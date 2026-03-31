@@ -62,10 +62,10 @@ Desenvolvido para ser leve, rápido e funcional, o app permite que você gerenci
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/pedro/webapp-projeto30d.git
+git clone https://github.com/pvswen/fitroutine-app.git
 
 # 2. Acesse o diretório
-cd webapp-projeto30d
+cd fitroutine-app
 
 # 3. Instale as dependências
 npm install
