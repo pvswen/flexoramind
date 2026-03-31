@@ -9,6 +9,7 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.17.0", t: "Redesign do Onboarding e Otimização UX", d: "Novo layout responsivo para Onboarding com split-screen no desktop, formulários centralizados em todas as resoluções e branding (Ícone + BETA) realinhado. Unificação do termo 'XP de Paz' e melhorias na navegação de métricas da Dashboard. (Onboarding.tsx, Dashboard.tsx, Saude.tsx, XPPage.tsx, Sobre.tsx, NotificacoesAjuda.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.16.0", t: "Redesign Completo da Interface Desktop", d: "Sidebar expandido para 260px com widget de perfil, layout da Dashboard dividido em dois painéis (conteúdo + widgets sticky), e grids desktop otimizados em todas as páginas da aplicação. Mobile e tablet sem alterações. (Sidebar.tsx, Topbar.tsx, App.tsx, Dashboard.tsx, Checklist.tsx, XPPage.tsx, Perfil.tsx, Config.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
   { v: "v0.15.0", t: "Identidade Visual PWA e Sincronização Total", d: "Novo ícone Android/iOS em gradiente azul-laranja, manifest oficial atualizado e remoção total do termo 'Deck de Sabedoria'. (pwa-icon.png, manifest.json)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.14.0", t: "Revolução dos Pensamentos Positivos", d: "Substituição do Deck de Sabedoria por uma biblioteca de 200+ pensamentos positivos e dicas de bem-estar. (MentalPage.tsx, positiveThoughts.ts)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
@@ -148,7 +149,7 @@ export function Changelog({ onBack }: ChangelogProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="max-w-7xl mx-auto pb-20 px-4"
+      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-20 px-4 lg:px-4"
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">

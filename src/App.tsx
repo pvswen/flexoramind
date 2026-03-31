@@ -166,8 +166,10 @@ function AppContent() {
         if (Notification.permission === 'granted') {
           new Notification('Hora de beber água!', {
             body: 'Mantenha-se hidratado para alcançar sua meta diária.',
-            icon: '/droplet-icon.png'
-          });
+            icon: '/droplet-icon.png',
+            silent: !state.settings?.notificationSound,
+            vibrate: (state.settings?.notificationVibration ? [200, 100, 200] : undefined) as any
+          } as any);
         }
       }, 2 * 60 * 60 * 1000);
       return () => clearInterval(intervalId);
@@ -182,8 +184,10 @@ function AppContent() {
         if ('Notification' in window && Notification.permission === 'granted' && state.settings?.notifications) {
           new Notification('Ei, não desista!', {
             body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no FitRoutine!',
-            icon: '/logo.svg'
-          });
+            icon: '/logo.svg',
+            silent: !state.settings?.notificationSound,
+            vibrate: (state.settings?.notificationVibration ? [200, 100, 200] : undefined) as any
+          } as any);
         }
       }, 15 * 60 * 1000);
     };

@@ -6,7 +6,6 @@ import { CardGlow } from '../components/CardGlow';
 import { motion, AnimatePresence } from 'motion/react';
 import { Calculator, Utensils, Calendar, Sparkles, CheckCircle2, Trophy, ArrowRight, BookOpen, Share2, Scale, Target, Plus, Bell, Heart, Dumbbell, ChevronRight, MessageSquare, X, Brain, Wind, User, AlertCircle, Edit3, Flame, Smile, Coffee, Apple, Moon, Zap, Soup } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon, TotalXPIcon, LevelIcon } from '../components/Icons';
-// @ts-ignore
 import Logo from '../assets/logo.svg?url';
 import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
@@ -268,7 +267,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             icon: <StrengthXPIcon />,
             tab: 'xp' 
           }] : [{ 
-            label: 'XP de Serenidade', 
+            label: 'XP de Paz', 
             val: state.xpMental || 0, 
             sub: 'XP', 
             icon: <SerenityXPIcon />,
@@ -473,6 +472,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                 <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Meta de Peso</h3>
               </div>
               <button 
+                onClick={() => { playSound('UI'); setActiveTab('saude'); setSubTab('metrics'); }}
                 className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"
               >
                 <Target size={12} /> Definir Meta
@@ -895,7 +895,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                           </div>
                         </div>
                         <div className={cn("flex justify-between items-end border-t pt-2", "border-gl/5")}>
-                          <div className="text-[8px] font-bold text-gr uppercase">Energia</div>
+                          <div className="text-[9px] font-bold text-gr uppercase">XP Paz</div>
                           <div className="text-right">
                             <span className={cn("text-xs font-bold", "text-gm")}>{meal.kcal}</span>
                             <span className="text-[8px] font-bold text-gr uppercase ml-0.5">kcal</span>
@@ -1076,7 +1076,10 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                   <Scale size={16} className="text-gd" />
                   <h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Meta de Peso</h3>
                 </div>
-                <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1">
+                <button 
+                  onClick={() => { playSound('UI'); setActiveTab('saude'); setSubTab('metrics'); }}
+                  className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"
+                >
                   <Target size={12} /> Definir Meta
                 </button>
               </div>

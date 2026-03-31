@@ -41,7 +41,7 @@ export function NotificacoesAjuda({ onBack }: { onBack: () => void }) {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="max-w-3xl mx-auto pb-20"
+      className="max-w-3xl lg:max-w-none mx-auto lg:mx-0 pb-20 lg:px-4"
     >
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">

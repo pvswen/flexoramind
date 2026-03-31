@@ -212,7 +212,7 @@ export function Perfil({ onGoToSettings, setActiveTab }: { onGoToSettings?: () =
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="max-w-4xl mx-auto space-y-6 pb-20 px-4 sm:px-6"
+      className="max-w-4xl lg:max-w-none mx-auto lg:mx-0 space-y-6 pb-20 px-4 sm:px-6 lg:px-4"
     >
       {/* Header Actions */}
       <div className={cn(glassCardClass, "p-4 flex items-center justify-between")}>

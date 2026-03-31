@@ -6,9 +6,9 @@ import { auth, googleProvider, signInWithPopup, signOut, createUserWithEmailAndP
 import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
-// @ts-ignore
-// @ts-ignore
 import Logo from '../assets/logo.svg?url';
+import LogoSplash from '../assets/logo-v.svg?url';
+import GoogleIcon from '../assets/google.svg?url';
 
 import { triggerHaptic } from '../utils/haptic';
 
@@ -305,7 +305,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="space-y-4"
+              className="space-y-4 lg:hidden"
               style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
             >
               <h1 className="text-3xl sm:text-4xl font-serif font-black text-white leading-[1.1] tracking-tight">
@@ -317,7 +317,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             </motion.div>
           </AnimatePresence>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 lg:hidden">
             {ONBOARDING_SLIDES.map((_, i) => (
               <button
                 key={i}
@@ -334,13 +334,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             ))}
           </div>
 
-          <div className="space-y-4 pt-4">
+          <div className="space-y-4 pt-4 lg:pt-8">
             <button
               onClick={() => {
                 playSound('UI');
                 setMode('choice');
               }}
-              className={cn("w-full text-dk py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all duration-500 shadow-xl active:scale-95", getModeColor(ONBOARDING_SLIDES[currentSlide].mode, currentSlide))}
+              className={cn(
+                "w-full text-dk py-4 lg:py-5 rounded-full font-black text-sm lg:text-base uppercase tracking-widest transition-all duration-500 shadow-xl active:scale-95 hover:scale-[1.02] hover:shadow-2xl", 
+                getModeColor(ONBOARDING_SLIDES[currentSlide].mode, currentSlide)
+              )}
             >
               Começar
             </button>
@@ -349,7 +352,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 playSound('UI');
                 setMode('login');
               }}
-              className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all duration-500 active:scale-95 border border-white/10"
+              className="w-full bg-white/10 backdrop-blur-md text-white py-4 lg:py-5 rounded-full font-bold text-sm lg:text-base hover:bg-white/20 transition-all duration-500 active:scale-95 border border-white/10 hover:border-white/30"
             >
               Entrar
             </button>
@@ -363,7 +366,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
+          className="space-y-6 lg:bg-white/5 lg:backdrop-blur-xl lg:p-10 lg:rounded-[40px] lg:border lg:border-white/10"
         >
           <div className="text-center mb-8">
             <p className="text-white/60 text-sm mt-2">Escolha como deseja continuar</p>
@@ -421,7 +424,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
+          className="space-y-6 lg:bg-white/5 lg:backdrop-blur-xl lg:p-10 lg:rounded-[40px] lg:border lg:border-white/10"
         >
           <div className="text-center mb-8">
             <h2 className="text-3xl font-serif font-black text-white tracking-tight">Bem-vindo de volta</h2>
@@ -572,7 +575,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar"
+        className="space-y-6 max-h-[80vh] overflow-y-auto pr-2 custom-scrollbar lg:bg-white/5 lg:backdrop-blur-xl lg:p-10 lg:rounded-[40px] lg:border lg:border-white/10"
       >
         <div className="text-center mb-6">
           <h2 className="text-2xl font-serif font-black text-white tracking-tight">Criar Conta</h2>
@@ -851,7 +854,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className={cn("absolute inset-0 transition-all duration-700", (mode === 'login' || mode === 'signup' || mode === 'forgot-password' || mode === 'choice') && "blur-md scale-105")}
+          className={cn("absolute inset-0 transition-all duration-700", (mode === 'login' || mode === 'signup' || mode === 'forgot-password' || mode === 'choice') && "blur-md scale-105 lg:blur-none lg:scale-100")}
         >
           <div 
             className="absolute inset-0 bg-cover bg-center bg-no-nowrap transition-transform duration-[10000ms] scale-110"
@@ -866,7 +869,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
       {/* Logo Overlay */}
       {mode === 'welcome' && (
-        <div className="absolute top-12 left-0 w-full flex flex-col items-center z-20">
+        <div className="absolute top-12 left-0 w-full flex flex-col items-center z-20 lg:hidden">
           <div className="w-16 h-16 bg-gl/20 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -893,9 +896,111 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       )}
 
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-8 pb-12 z-10">
-        <div className="max-w-md mx-auto w-full">
-          {renderContent()}
+      <div className="absolute inset-0 flex flex-col lg:flex-row items-center lg:items-stretch justify-end lg:justify-between z-10">
+        {/* Left Visual Panel (Desktop) */}
+        <div className={cn(
+          "hidden flex-col justify-center p-20 w-1/2 space-y-12 transition-all duration-700",
+          mode === 'welcome' ? "lg:flex" : "lg:hidden"
+        )}>
+          {mode === 'welcome' && (
+            <motion.div 
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="space-y-12 flex flex-col items-start"
+            >
+              <div className="flex flex-col items-center">
+                <span className="text-gl text-[12px] font-black uppercase tracking-[0.2em] mb-2">BETA</span>
+                <motion.div 
+                  className="w-24 h-24 bg-gl/20 backdrop-blur-2xl rounded-[32px] flex items-center justify-center border border-white/20 shadow-2xl relative"
+                >
+                  <div className="absolute inset-0 bg-gl/10 blur-2xl rounded-full" />
+                  <svg width="56" height="56" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="relative z-10">
+                    <defs>
+                      <linearGradient id="grad-lg-ref-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <motion.stop 
+                          offset="0%" 
+                          animate={{ stopColor: getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color1 }} 
+                          transition={{ duration: 0.5 }} 
+                        />
+                        <motion.stop 
+                          offset="100%" 
+                          animate={{ stopColor: getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color2 }} 
+                          transition={{ duration: 0.5 }} 
+                        />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#grad-lg-ref-2)"/>
+                    <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#grad-lg-ref-2)"/>
+                    <path d="M20 10V30" stroke="url(#grad-lg-ref-2)" strokeWidth="2"/>
+                  </svg>
+                </motion.div>
+              </div>
+              
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -40 }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-8 max-w-2xl"
+                >
+                  <h1 className="text-7xl xl:text-8xl font-serif font-black text-white leading-[0.9] tracking-tighter drop-shadow-2xl">
+                    {ONBOARDING_SLIDES[currentSlide].title.split(" ").map((word, i) => (
+                      <span key={i} className="block">{word}</span>
+                    ))}
+                  </h1>
+                  <p className="text-xl xl:text-2xl text-white/60 font-medium leading-relaxed max-w-lg">
+                    {ONBOARDING_SLIDES[currentSlide].subtitle}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="flex gap-4">
+                {ONBOARDING_SLIDES.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      playSound('UI');
+                      setCurrentSlide(i);
+                      setIsPaused(true);
+                    }}
+                    className="group relative h-1 bg-white/10 rounded-full overflow-hidden transition-all duration-300 w-12 hover:w-16"
+                  >
+                    <motion.div 
+                      className={cn("absolute inset-0", getModeColor(ONBOARDING_SLIDES[i].mode, i))}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: currentSlide === i ? 1 : 0 }}
+                      transition={{ duration: currentSlide === i ? 0.3 : 0 }}
+                      style={{ originX: 0 }}
+                    />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </div>
+
+        {/* Right Interactive Area (Desktop/Tablet/Mobile) */}
+        <div className={cn(
+          "w-full flex-1 flex flex-col justify-center items-center p-6 md:p-8 lg:p-12 lg:h-screen transition-all duration-700 relative",
+          mode === 'welcome' ? "lg:w-1/2" : "lg:w-full lg:bg-black/10"
+        )}>
+
+          <div className={cn(
+            "w-full transition-all duration-500 relative z-10",
+            "max-w-md mx-auto md:max-w-xl lg:max-w-md"
+          )}>
+            <div className={cn(
+              "w-full transition-all duration-500 shadow-2xl relative z-20",
+              "bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[32px] md:rounded-[40px]",
+              mode === 'welcome' 
+                ? "bg-transparent backdrop-blur-none border-none p-6 md:p-0"
+                : "p-8 md:p-10"
+            )}>
+              {renderContent()}
+            </div>
+          </div>
         </div>
       </div>
 

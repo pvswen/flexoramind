@@ -87,7 +87,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="max-w-6xl mx-auto space-y-16 lg:space-y-24 pb-28 px-4 sm:px-8 lg:px-12"
+      className="max-w-6xl lg:max-w-none mx-auto lg:mx-0 space-y-16 lg:space-y-24 pb-28 px-4 sm:px-8 lg:px-4"
     >
       {/* Hero Section */}
       <div className={cn(
@@ -230,7 +230,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               <ul className="text-left space-y-3 mb-8">
                 <li className="flex items-center gap-3 text-sm text-gr"><Sparkles size={14}/> Meditação e Respiração</li>
                 <li className="flex items-center gap-3 text-sm text-gr"><Sparkles size={14}/> Histórico de Humor e Diário</li>
-                <li className="flex items-center gap-3 text-sm text-gr"><Sparkles size={14}/> Geração de XP de Serenidade</li>
+                <li className="flex items-center gap-3 text-sm text-gr"><Sparkles size={14}/> Geração de XP de Paz</li>
               </ul>
               <div className="flex items-center justify-center gap-2 text-blue-600 font-black uppercase text-xs tracking-widest">
                 {appMode === 'mental' ? 'Ambiente Ativo' : 'Mudar para Modo Mental'} <ArrowRight size={16} />

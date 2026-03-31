@@ -49,6 +49,21 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     }
     updateSettings({ notifications: newState });
   };
+
+  const handleToggleHydrationNotif = async () => {
+    const newState = !state.settings.hydrationReminders;
+    if (newState && typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission === 'default') {
+        const permission = await Notification.requestPermission();
+        setNotifPermission(permission);
+        if (permission !== 'granted') return;
+      } else if (Notification.permission === 'denied') {
+        setActiveTab('notificacoes-ajuda');
+        return;
+      }
+    }
+    updateSettings({ hydrationReminders: newState });
+  };
   
   // Password state
   const [newPassword, setNewPassword] = useState('');
@@ -294,7 +309,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                   onClick={() => {
                     triggerHaptic('light');
                     playSound('UI');
-                    updateSettings({ hydrationReminders: !state.settings.hydrationReminders });
+                    handleToggleHydrationNotif();
                   }}
                   className={cn(
                     "w-12 h-6 rounded-full transition-colors relative shrink-0",

@@ -190,7 +190,7 @@ export function Compartilhar() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -30 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="max-w-7xl mx-auto space-y-6 md:space-y-10 pb-24 lg:pb-8"
+      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 space-y-6 md:space-y-10 pb-24 lg:pb-8 lg:px-4"
     >
       <div className="w-full flex flex-col items-center justify-center text-center space-y-3 mb-4 md:mb-8 pt-4">
         <div className="h-14 w-14 bg-gradient-to-tr from-gd to-gm rounded-2xl flex items-center justify-center shadow-lg shadow-gd/30 mb-2 transform hover:scale-110 transition-transform">

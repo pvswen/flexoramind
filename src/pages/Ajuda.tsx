@@ -35,7 +35,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="space-y-8 pb-12 max-w-6xl mx-auto"
+      className="space-y-8 pb-12 max-w-6xl lg:max-w-none mx-auto lg:mx-0 lg:px-4"
     >
       {/* Header com botão de voltar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-2">

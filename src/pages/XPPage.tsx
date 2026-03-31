@@ -102,7 +102,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
           <div className={cn("bg-cd rounded-r p-4 shadow-sh border text-center transition-all duration-500 relative", "border-gl/12")}>
             <div className={cn("flex justify-center mb-1", "text-gd")}><SerenityXPIcon size={20} /></div>
             <div className="text-2xl font-serif font-black text-dk">{xpMental}</div>
-            <div className="text-[9px] font-bold text-gr uppercase">XP Serenidade</div>
+            <div className="text-[9px] font-bold text-gr uppercase">XP Paz</div>
           </div>
         )}
         <div className={cn("bg-cd rounded-r p-4 shadow-sh border text-center transition-all duration-500 relative", "border-gl/12")}>
@@ -123,7 +123,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
             <div className="text-xs text-gr mb-3.5">{lv.desc}</div>
             <div className="font-serif text-[48px] font-black text-dk leading-none">{currentXP}</div>
             <div className="text-[11px] text-grl mt-1 font-bold tracking-[1px] uppercase">
-              Pontos de {appMode === 'physical' ? 'Força' : 'Serenidade'}
+              Pontos de {appMode === 'physical' ? 'Força' : 'Paz'}
             </div>
           </div>
           <div className="mt-2 text-center text-xs font-semibold text-gr dark:text-white/60">
