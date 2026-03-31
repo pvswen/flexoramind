@@ -1,5 +1,6 @@
 import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Save, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2 } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
@@ -17,113 +18,135 @@ import { triggerHaptic } from '../utils/haptic';
 
 export const WORKOUTS = {
   beginner: {
-    title: 'Despertar do Corpo (Iniciante)',
+    title: 'Treino Iniciante',
     icon: Heart,
     color: 'text-gd dark:text-gl',
     bg: 'bg-gp dark:bg-gd/20',
     border: 'border-gl/30 dark:border-gd/50',
-    desc: 'Movimentos suaves para despertar o corpo e acalmar a mente.',
-    rounds: '2 a 3 ciclos calmos',
+    desc: 'Adaptação + sair do sedentarismo. Criar hábito + ativar o corpo.',
+    rounds: 'Full Body (3x por semana)',
     exercises: [
-      { id: 'b1', name: 'Agachamento Básico', reps: '12 vezes', desc: 'Mantenha os pés na largura dos ombros, desça o quadril como se fosse sentar em uma cadeira, mantendo o peito erguido.', icon: <Dumbbell size={16} /> },
-      { id: 'b2', name: 'Flexão de Joelho', reps: '10 vezes', desc: 'Com os joelhos no chão, mãos alinhadas aos ombros, desça o peito em direção ao solo e empurre de volta.', icon: <Dumbbell size={16} /> },
-      { id: 'b3', name: 'Prancha Estática', reps: '30 segundos', desc: 'Apoie os antebraços no chão, mantenha o corpo alinhado da cabeça aos calcanhares, contraindo o abdômen.', icon: <Dumbbell size={16} /> },
-      { id: 'b4', name: 'Abdominal Básico', reps: '15 vezes', desc: 'Deitado, joelhos dobrados, levante apenas os ombros do chão contraindo o abdômen, sem puxar o pescoço.', icon: <Dumbbell size={16} /> },
-      { id: 'b5', name: 'Ponte de Glúteo', reps: '15 vezes', desc: 'Deitado, pés próximos ao quadril, eleve a bacia contraindo os glúteos no topo, depois desça devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'b6', name: 'Passada Simples', reps: '10 cada lado', desc: 'Dê um passo à frente, desça o joelho de trás em direção ao chão, mantendo o tronco ereto, depois volte.', icon: <Dumbbell size={16} /> },
-      { id: 'b7', name: 'Elevação de Panturrilha', reps: '15 vezes', desc: 'Em pé, suba na ponta dos pés o máximo que puder, segurando um segundo no topo, depois desça.', icon: <Dumbbell size={16} /> },
-      { id: 'b8', name: 'Alongamento Gato-Vaca', reps: '10 vezes', desc: 'Em quatro apoios, arqueie as costas para cima soltando o ar (gato), depois desça a barriga para baixo inspirando (vaca).', icon: <Dumbbell size={16} /> },
+      { id: 'b1', name: 'Agachamento livre', reps: '3x12–15', desc: 'Afaste as pernas na largura dos ombros. Flexione os joelhos descendo o quadril como se fosse sentar numa cadeira imaginária.', icon: <Dumbbell size={16} /> },
+      { id: 'b2', name: 'Flexão de braço (joelho)', reps: '3x8–12', desc: 'Apoie os joelhos e mãos no chão. Mantenha as costas retas, desça o peito ao chão e empurre o corpo de volta.', icon: <Dumbbell size={16} /> },
+      { id: 'b3', name: 'Remada com mochila', reps: '3x10–12', desc: 'Incline levemente o tronco à frente. Puxe a mochila até a barriga apertando as costas e retorne controladamente.', icon: <Dumbbell size={16} /> },
+      { id: 'b4', name: 'Elevação de joelhos (abdômen)', reps: '3x12', desc: 'Deitado de costas, flexione os joelhos no sentido do peito ativando intensamente o abdômen sem impulso.', icon: <Dumbbell size={16} /> },
+      { id: 'b5', name: 'Prancha', reps: '3x20–30s', desc: 'Apoie os antebraços no chão. Estilize o corpo como uma linha reta, focando na contração intensa de abdômen e glúteos.', icon: <Dumbbell size={16} /> },
     ]
   },
   intermediate: {
-    title: 'Chama Crescente (Intermediário)',
+    title: 'Treino Intermediário',
     icon: Activity,
     color: 'text-sky-600 dark:text-sky-400',
     bg: 'bg-sky-100 dark:bg-sky-900/30',
     border: 'border-sky-200 dark:border-sky-800',
-    desc: 'Um pouco mais de energia para fortalecer sua disposição diária.',
-    rounds: '3 a 4 ciclos fluídos',
+    desc: 'Hipertrofia sem academia. Ganho de massa com peso corporal.',
+    rounds: 'Divisão A/B (4–5x na semana)',
     exercises: [
-      { id: 'm1', name: 'Agachamento Básico', reps: '15 vezes', desc: 'Mantenha os pés na largura dos ombros, desça o quadril como se fosse sentar em uma cadeira, mantendo o peito erguido.', icon: <Dumbbell size={16} /> },
-      { id: 'm2', name: 'Flexão de Joelho', reps: '12 vezes', desc: 'Com os joelhos no chão, mãos alinhadas aos ombros, desça o peito em direção ao solo e empurre de volta.', icon: <Dumbbell size={16} /> },
-      { id: 'm3', name: 'Abdominal Básico', reps: '20 vezes', desc: 'Deitado, joelhos dobrados, levante apenas os ombros do chão contraindo o abdômen, sem puxar o pescoço.', icon: <Dumbbell size={16} /> },
-      { id: 'm4', name: 'Escalador', reps: '40 segundos', desc: 'Em posição de prancha, traga os joelhos alternadamente em direção ao peito em um ritmo constante.', icon: <Dumbbell size={16} /> },
-      { id: 'm5', name: 'Ponte de Glúteo', reps: '15 vezes', desc: 'Deitado, pés próximos ao quadril, eleve a bacia contraindo os glúteos no topo, depois desça devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'm6', name: 'Passada Simples', reps: '12 cada lado', desc: 'Dê um passo à frente, desça o joelho de trás em direção ao chão, mantendo o tronco ereto, depois volte.', icon: <Dumbbell size={16} /> },
-      { id: 'm7', name: 'Prancha Lateral', reps: '30 segundos cada lado', desc: 'Apoie o antebraço no chão, corpo de lado, eleve o quadril mantendo o alinhamento reto, segure a posição.', icon: <Dumbbell size={16} /> },
-      { id: 'm8', name: 'Elevação de Quadril', reps: '15 vezes', desc: 'Deitado, pés próximos ao quadril, eleve a bacia contraindo os glúteos no topo, depois desça devagar.', icon: <Dumbbell size={16} /> },
+      { id: 'i1', name: 'Flexão de braço', reps: '4x10–15', desc: 'Corpo reto na horizontal apoiado pelas mãos e ponta dos pés. Desça rente ao chão com controle e empurre firmemente.', icon: <Dumbbell size={16} /> },
+      { id: 'i2', name: 'Remada com mochila', reps: '4x10–12', desc: 'Incline o tronco com costas alinhadas. Puxe a carga pesada segurando nas pontas da mochila abrindo o peito na puxada.', icon: <Dumbbell size={16} /> },
+      { id: 'i3', name: 'Flexão inclinada (pé elevado)', reps: '3x8–12', desc: 'Apoie os pés num sofá. Faça a flexão regular focando integralmente o esforço na base superior do peito.', icon: <Dumbbell size={16} /> },
+      { id: 'i4', name: 'Prancha', reps: '3x30–40s', desc: 'Mantenha o encaixe do quadril estável paralelo ao chão. Não deixe sua coluna descer. Respire e trave o núcleo.', icon: <Dumbbell size={16} /> },
+      { id: 'i5', name: 'Agachamento', reps: '4x15', desc: 'Desça até que suas coxas fiquem pelo menos paralelas ao chão. A força propulsora vem direto dos calcanhares na subida.', icon: <Dumbbell size={16} /> },
+      { id: 'i6', name: 'Afundo', reps: '3x12', desc: 'Dê uma passada longa à frente. Desça flexionando a perna de trás de modo controlado até ambos joelhos formarem 90º.', icon: <Dumbbell size={16} /> },
+      { id: 'i7', name: 'Elevação de panturrilha', reps: '4x15–20', desc: 'Suba o máximo na ponta dos pés esticando tudo. O segredo principal é segurar o peso na total descida do calcanhar.', icon: <Dumbbell size={16} /> },
+      { id: 'i8', name: 'Abdominal', reps: '3x15', desc: 'Deitado e apoiado de joelhos, curve lentamente apenas o tronco focado nas costelas vindo de encontro ao umbigo para amassar o ventre.', icon: <Dumbbell size={16} /> },
     ]
   },
   advanced: {
-    title: 'Vigor Supremo (Avançado)',
+    title: 'Treino Avançado',
     icon: Dumbbell,
     color: 'text-rose-600 dark:text-rose-400',
     bg: 'bg-rose-100 dark:bg-rose-900/30',
     border: 'border-rose-200 dark:border-rose-800',
-    desc: 'Desafio intenso para liberar endorfina e renovar o ânimo.',
-    rounds: '4 a 5 ciclos vigorosos',
+    desc: 'Hipertrofia + condicionamento elevado com foco em desgaste e alta intensidade.',
+    rounds: 'Push / Pull / Legs (5–6x na semana)',
     exercises: [
-      { id: 'a1', name: 'Agachamento com Salto', reps: '15 vezes', desc: 'Agache e, ao subir, impulsione-se para cima saltando, aterrissando suavemente e já descendo para o próximo.', icon: <Dumbbell size={16} /> },
-      { id: 'a2', name: 'Agachamento com Salto', reps: '12 vezes', desc: 'Agache e, ao subir, impulsione-se para cima saltando, aterrissando suavemente e já descendo para o próximo.', icon: <Dumbbell size={16} /> },
-      { id: 'a3', name: 'Flexão Desafiadora', reps: '15 vezes', desc: 'Com pés elevados em uma cadeira ou sofá, faça a flexão de braços, focando na parte superior do peito.', icon: <Dumbbell size={16} /> },
-      { id: 'a4', name: 'Elevação de Pernas', reps: '20 vezes', desc: 'Deitado, mãos sob o quadril, eleve as pernas esticadas até 90 graus e desça devagar sem tocar o chão.', icon: <Dumbbell size={16} /> },
-      { id: 'a5', name: 'Escalador Veloz', reps: '60 segundos', desc: 'Em posição de prancha, traga os joelhos alternadamente em direção ao peito em um ritmo acelerado.', icon: <Dumbbell size={16} /> },
-      { id: 'a6', name: 'Flexão Declinada', reps: '15 vezes', desc: 'Com pés elevados em uma cadeira ou sofá, faça a flexão de braços, focando na parte superior do peito.', icon: <Dumbbell size={16} /> },
-      { id: 'a7', name: 'Elevação de Pernas', reps: '12 cada lado', desc: 'Deitado, mãos sob o quadril, eleve as pernas esticadas até 90 graus e desça devagar sem tocar o chão.', icon: <Dumbbell size={16} /> },
-      { id: 'a8', name: 'Prancha Estática', reps: '24 vezes', desc: 'Apoie os antebraços no chão, mantenha o corpo alinhado da cabeça aos calcanhares, contraindo o abdômen.', icon: <Dumbbell size={16} /> },
+      { id: 'a1', name: 'Flexão declinada', reps: '4x8–12', desc: 'Com as mãos mais estreitas, e pés num nível superior. Empurre suportando alta queima no impacto do peito clavicular.', icon: <Dumbbell size={16} /> },
+      { id: 'a2', name: 'Flexão explosiva', reps: '3x6–10', desc: 'Em movimento rápido e repentino arremesse potente seus polegares do tapete usando o impacto para hipertrofiar no impulso natural.', icon: <Dumbbell size={16} /> },
+      { id: 'a3', name: 'Mergulho em cadeira', reps: '3x10–12', desc: 'Estique as pernas em V raso e mãos nas pontas fixas do banco atrás de si. Caia mantendo cotovelo rasgando e dobre à perpendicular.', icon: <Dumbbell size={16} /> },
+      { id: 'a4', name: 'Remada com mochila pesada', reps: '4x10–12', desc: 'Levante toda a extensão pélvica lateral trazendo as alças concentrando-se profundamente com alavancas contínuas da envergadura das costas.', icon: <Dumbbell size={16} /> },
+      { id: 'a5', name: 'Remada unilateral', reps: '3x10', desc: 'Esquematize uma carga alta com apenas um lado de sustentação soltando total extensão e fazendo tração contra ombros unificadamente.', icon: <Dumbbell size={16} /> },
+      { id: 'a6', name: 'Isometria de Remada', reps: '3x20s', desc: 'Suspenda fixo um galão, bolsa ou saco em flexão constante de cotovelo até paralisar em falha sob ardência isométrica suprema nas costas.', icon: <Dumbbell size={16} /> },
+      { id: 'a7', name: 'Agachamento com salto', reps: '4x10', desc: 'Agache para captar energia tensional nas fibras frontais disparando salto propulsivo esticado para o teto reabsorvendo queda limpa.', icon: <Dumbbell size={16} /> },
+      { id: 'a8', name: 'Pistol squat', reps: '3x6–8', desc: 'Suspenso na flutuação unilateral estirando o tendão contraia sua tíbia descendo até amassar sua perna mimetizando assentar vertical e suba limpo.', icon: <Dumbbell size={16} /> },
+      { id: 'a9', name: 'Afundo', reps: '3x12', desc: 'Sem trancos laterais assente toda a base pesando as lâminas dos perônios até roçar solo para garantir fadigas e rompimentos completos da fáscia lateral.', icon: <Dumbbell size={16} /> },
+      { id: 'a10', name: 'Panturrilha', reps: '4x20', desc: 'Dificulte o ângulo num livro groso, exaurindo flexibilidade articular da base metatarsal gerando expansão profunda contínua do tornozelo subindo sem freio e relaxando com os calcanhares pendentes.', icon: <Dumbbell size={16} /> },
     ]
   }
 };
 
 export const GYM_WORKOUTS = {
-  superior: {
-    title: 'Força Elevada (Superiores)',
+  beginner: {
+    title: 'Treino Iniciante',
     icon: Activity,
-    color: 'text-slate-600 dark:text-slate-400',
-    bg: 'bg-slate-100 dark:bg-slate-900/30',
-    border: 'border-slate-200 dark:border-slate-800',
-    desc: 'Foco em peito, costas, ombros e braços.',
-    rounds: '4 séries de 10-12 reps',
+    color: 'text-emerald-600 dark:text-emerald-400',
+    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
+    border: 'border-emerald-200 dark:border-emerald-800',
+    desc: 'Adaptação neural e resistência muscular.',
+    rounds: 'Full Body (A/B alternado)',
     exercises: [
-      { id: 'g1', name: 'Supino com Halteres', reps: '12 vezes', desc: 'Deite-se no banco, segure os halteres acima do peito com os braços estendidos. Desça os halteres controladamente até que fiquem próximos ao peito, mantendo os cotovelos em um ângulo de 45 graus, depois empurre de volta à posição inicial.', icon: <Dumbbell size={16} /> },
-      { id: 'g2', name: 'Puxada Aberta', reps: '12 vezes', desc: 'Sente-se na máquina, segure a barra com uma pegada aberta. Puxe a barra em direção à parte superior do peito, focando em contrair as costas e aproximar as escápulas, depois retorne lentamente.', icon: <Dumbbell size={16} /> },
-      { id: 'g3', name: 'Desenvolvimento Militar', reps: '12 vezes', desc: 'Em pé ou sentado, segure a barra na altura dos ombros. Empurre a barra para cima até estender os braços, mantendo o abdômen contraído para estabilidade, depois desça controladamente.', icon: <Dumbbell size={16} /> },
-      { id: 'g4', name: 'Remada Curvada', reps: '12 vezes', desc: 'Incline o tronco para frente mantendo as costas retas. Segure a barra com as mãos na largura dos ombros. Puxe a barra em direção ao abdômen, contraindo as costas, e retorne devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'g5', name: 'Rosca Scott', reps: '12 vezes', desc: 'Sente-se no banco Scott, apoie os braços na almofada. Segure a barra ou halteres e faça a flexão dos braços, focando no bíceps, sem tirar os cotovelos do apoio, depois desça controladamente.', icon: <Dumbbell size={16} /> },
-      { id: 'g6', name: 'Tríceps Corda', reps: '12 vezes', desc: 'Na polia alta, segure a corda. Mantenha os cotovelos fixos ao lado do corpo e estenda os braços para baixo, separando a corda no final, depois retorne devagar.', icon: <Dumbbell size={16} /> },
+      { id: 'gb1', name: 'Agachamento Livre', reps: '3x10–12', desc: 'Apoie a barra firme nos ombros, mantenha pés alinhados, desça o quadril de forma controlada como um assento livre e suba com força.', icon: <Dumbbell size={16} /> },
+      { id: 'gb2', name: 'Supino Reto', reps: '3x10–12', desc: 'Deite em banco estável. Desça a barra tracionada até quase tocar o meio central do peitoral e empurre-a de volta.', icon: <Dumbbell size={16} /> },
+      { id: 'gb3', name: 'Puxada Frontal', reps: '3x10–12', desc: 'Sente-se bem preso inferior, segure com tração alta aberta esmagando atrás descendo vertical rente queixo focando e contraindo base cônica dorsal.', icon: <Dumbbell size={16} /> },
+      { id: 'gb4', name: 'Elevação Lateral', reps: '2x12–15', desc: 'Erga abertamente de modo flertado num voo simulado isométrico leve lateral a partir das pernas até trancar no ângulo das clavículas distantes.', icon: <Dumbbell size={16} /> },
+      { id: 'gb5', name: 'Abdominal', reps: '3x15', desc: 'No colchonete comprimido ao solo não dobre flexibilize seu pescoço, exija subida única das escápulas até que as partes da frente queimem com aperto.', icon: <Dumbbell size={16} /> },
+      { id: 'gb6', name: 'Leg Press', reps: '3x10–12', desc: 'Sentado com plataforma, libere trava sentindo esmagar o vetor inferior contra quadril de subida em força isocinética antes de explodir para chutar.', icon: <Dumbbell size={16} /> },
+      { id: 'gb7', name: 'Supino Inclinado Halter', reps: '3x10–12', desc: 'Sob banco com reclínio de quarenta e cinco graus, lance carga concentradamente alta num abraço concêntrico do feixe oblíquo mantido da cúpula estendida dos braços.', icon: <Dumbbell size={16} /> },
+      { id: 'gb8', name: 'Remada Baixa', reps: '3x10–12', desc: 'Travado embaixo na roldana, esmague puxador triângulo ao rumo umbilical e retraia todas escápulas empurrando o torque limpo traseiro do dorso total.', icon: <Dumbbell size={16} /> },
+      { id: 'gb9', name: 'Rosca Bíceps', reps: '2x12', desc: 'Na verticalção estrita curve pesos das frontes dos quads em alavanca primária focada subida espiral contra peito superior do biscego braquial fechado.', icon: <Dumbbell size={16} /> },
+      { id: 'gb10', name: 'Tríceps Pulley', reps: '2x12', desc: 'Trancando laterais presas firme da bacia e lombar exiba esticada na flexão cotovelo que arria cabo total fadigando espessura tríceprica focadíssima inferiormente nítida.', icon: <Dumbbell size={16} /> },
     ]
   },
-  inferior: {
-    title: 'Alicerce de Aço (Inferiores)',
+  intermediate: {
+    title: 'Treino Intermediário',
     icon: Activity,
-    color: 'text-orange-600 dark:text-orange-400',
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    border: 'border-orange-200 dark:border-orange-800',
-    desc: 'Foco em quadríceps, posteriores, glúteos e panturrilhas.',
-    rounds: '4 séries de 10-12 reps',
+    color: 'text-sky-600 dark:text-sky-400',
+    bg: 'bg-sky-100 dark:bg-sky-900/30',
+    border: 'border-sky-200 dark:border-sky-800',
+    desc: 'Hipertrofia consistente.',
+    rounds: 'Divisão ABC',
     exercises: [
-      { id: 'gm1', name: 'Agachamento Livre', reps: '12 vezes', desc: 'Com a barra nas costas (sobre os trapézios), pés na largura dos ombros. Desça o quadril como se fosse sentar, mantendo o peito erguido e joelhos alinhados com os pés, depois suba.', icon: <Dumbbell size={16} /> },
-      { id: 'gm2', name: 'Leg Press 45°', reps: '12 vezes', desc: 'Sente-se na máquina, pés na plataforma. Destrave a máquina, desça a plataforma até que os joelhos fiquem em um ângulo de 90 graus, depois empurre de volta sem travar os joelhos.', icon: <Dumbbell size={16} /> },
-      { id: 'gm3', name: 'Cadeira Extensora', reps: '12 vezes', desc: 'Sente-se na máquina, ajuste o rolo nas canelas. Estenda as pernas até quase esticá-las completamente, contraindo o quadríceps, depois retorne devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'gm4', name: 'Mesa Flexora', reps: '12 vezes', desc: 'Deite-se de bruços na máquina, ajuste o rolo nos calcanhares. Flexione os joelhos trazendo os calcanhares em direção aos glúteos, contraindo o posterior de coxa, depois retorne devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'gm5', name: 'Stiff com Barra', reps: '12 vezes', desc: 'Com a barra nas mãos, pés na largura dos ombros. Desça a barra rente às pernas, inclinando o tronco e empurrando o quadril para trás, sentindo o alongamento dos posteriores, depois suba contraindo glúteos.', icon: <Dumbbell size={16} /> },
+      { id: 'gi1', name: 'Supino Reto', reps: '4x8–10', desc: 'No equipamento reto, posicione punhos fechados com tensão elástica para mergulho ao peito explodindo isometria final completa dos braços.', icon: <Dumbbell size={16} /> },
+      { id: 'gi2', name: 'Supino Inclinado', reps: '3x8–10', desc: 'Posição inclinação de hiper sustentáculo puxe barras contra base clavícular para arrebentar as fibras claviores até fechar superior concentrado ao alto da nuca.', icon: <Dumbbell size={16} /> },
+      { id: 'gi3', name: 'Crucifixo', reps: '3x10–12', desc: 'Aberturas abduzidas do peitoral voando em deitação sobre deitar, sentindo alavanca que arrebenta alongamento elástico abrindo até paralelar chão.', icon: <Dumbbell size={16} /> },
+      { id: 'gi4', name: 'Tríceps Testa', reps: '3x10', desc: 'Braquial do deito fixo escorra barra z sobre dobra de fronte frontal esticando limpo apenas movimento braquio lateral exigindo pura compressão traseira extensora braço.', icon: <Dumbbell size={16} /> },
+      { id: 'gi5', name: 'Tríceps Corda', reps: '3x12', desc: 'Despeje polia trancando postura e quebre a corda dividindo em angulação rasgante triceps isolada ativando cabeças de força longa do ombro colateral.', icon: <Dumbbell size={16} /> },
+      { id: 'gi6', name: 'Puxada Frontal', reps: '4x8–10', desc: 'Em cima suspensa estocada do eixo trará a empunhadura espessa até fechar esmagando grande eixo dorsal na vertical sentindo rasgar lateral expansiva completa contraída à clavícula.', icon: <Dumbbell size={16} /> },
+      { id: 'gi7', name: 'Remada Curvada', reps: '3x8–10', desc: 'Com barra grossa engate eixo gravitacional frontal mantendo costas blindadas num bloco trator e amasse romboides com retração máxima ao eixo inferior peito do estomago em peso livre rígido do ângulo de pernas base semi-fixa na coluna esticada fadigando ao raso.', icon: <Dumbbell size={16} /> },
+      { id: 'gi8', name: 'Remada Baixa', reps: '3x10', desc: 'Trazimento neutro puxe pegador tracionando horizontal sem quebrar estática pélvica trincando esmagar de todo conjunto cônico lombo ao cinto estabilizador focado de grande dorsal.', icon: <Dumbbell size={16} /> },
+      { id: 'gi9', name: 'Rosca Direta', reps: '3x10', desc: 'Movimento sagital único braquial engatilha giro radial subida maciça esmagadora para um extremo fechamento isométrico hipertrofiado no pescoço livre solto balanços pendulares para exaurimento do pique principal bicipital natural contínuo reto vertical superior focado contra peitos inferiores.', icon: <Dumbbell size={16} /> },
+      { id: 'gi10', name: 'Rosca Alternada', reps: '3x12', desc: 'No livre cambaleio traga peso livre da vertical em rolamento circular concentrato alternado por contração torcional exigente exaustando cada fecho com pico prolongado no pulso contínuo forçando giro longo com retenção temporal.', icon: <Dumbbell size={16} /> },
+      { id: 'gi11', name: 'Agachamento', reps: '4x8–10', desc: 'Colar de barra rígida pise forte plantadas sapatilhas abaixe profundo no coxo e eleve alavanca trancada dos feixes musculares hipertrofiando da tíbia contra core pélvico forte espessando quad inferior com esmagamento na cintura base contínua estrita sem roubo na curva coluna flexível cravado ao topo estendido.', icon: <Dumbbell size={16} /> },
+      { id: 'gi12', name: 'Leg Press', reps: '3x10', desc: 'Tensão paralela estocada desça no vetor limite e exorte calço calcanhar forte recuo contra a máquina forçando total compressão do extensor natural rasgando joelhos fechados firmemente em quadríceps lateralis profundo engatilhado base larga pesada para frente sem arriar lombar colada cravada nas roldanas massivas focado sem perder tensão final da extensão da mola constante no pino sem solavanco repetição do feixe inferior anterior no ângulo fletado longo na trave principal extrema frontal sem destravo joelho focado central.', icon: <Dumbbell size={16} /> },
+      { id: 'gi13', name: 'Cadeira Extensora', reps: '3x12', desc: 'Travado estendido suba de chute contra rolete alavancado parando estrito no pique sentindo esmagar lágrima em patelar e solte num freio negativo engajador.', icon: <Dumbbell size={16} /> },
+      { id: 'gi14', name: 'Desenvolvimento', reps: '3x10', desc: 'Sente bem base pesada das orelhas engate tração esticando até centralizar toque vertical do feixe lateral isolado superior trincado total no ombro.', icon: <Dumbbell size={16} /> },
+      { id: 'gi15', name: 'Elevação Lateral', reps: '3x12', desc: 'Com postura sem gangorra espirre braço rígido leve curvatura cotovelos para exaurir laterais esticamentos de queima pura até fôlego curto nos trapézios distais.', icon: <Dumbbell size={16} /> },
     ]
   },
-  fullbody: {
-    title: 'Sinergia Total (Full Body)',
+  advanced: {
+    title: 'Treino Avançado',
     icon: Dumbbell,
-    color: 'text-amber-600 dark:text-amber-400',
-    bg: 'bg-amber-100 dark:bg-amber-900/30',
-    border: 'border-amber-200 dark:border-amber-800',
-    desc: 'Treino completo para o corpo todo.',
-    rounds: '3 séries de 10-12 reps',
+    color: 'text-rose-600 dark:text-rose-400',
+    bg: 'bg-rose-100 dark:bg-rose-900/30',
+    border: 'border-rose-200 dark:border-rose-800',
+    desc: 'Hipertrofia máxima e força.',
+    rounds: 'Divisão PPL (Push/Pull/Legs)',
     exercises: [
-      { id: 'ga1', name: 'Levantamento Terra', reps: '10 vezes', desc: 'Pés na largura dos ombros, barra no chão. Agache, segure a barra, mantenha as costas retas e o peito erguido. Levante a barra estendendo pernas e quadril simultaneamente, depois desça controladamente.', icon: <Dumbbell size={16} /> },
-      { id: 'ga2', name: 'Supino Inclinado Barra', reps: '12 vezes', desc: 'Deite-se no banco inclinado (30-45 graus). Segure a barra, desça até a parte superior do peito e empurre de volta, focando na parte superior do peitoral.', icon: <Dumbbell size={16} /> },
-      { id: 'ga3', name: 'Barra Fixa', reps: 'Falha', desc: 'Segure a barra com pegada aberta. Puxe o corpo para cima até que o queixo passe da barra, mantendo o controle, depois desça devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'ga4', name: 'Agachamento Frontal', reps: '10 vezes', desc: 'Barra apoiada na parte frontal dos ombros. Mantenha o tronco o mais ereto possível enquanto desce o quadril, depois suba.', icon: <Dumbbell size={16} /> },
-      { id: 'ga5', name: 'Elevação Lateral', reps: '15 vezes', desc: 'Em pé, halteres nas mãos. Eleve os braços para os lados até a altura dos ombros, mantendo uma leve flexão nos cotovelos, depois desça devagar.', icon: <Dumbbell size={16} /> },
-      { id: 'ga6', name: 'Elevação de Pernas Barra', reps: '15 vezes', desc: 'Pendurado na barra fixa, eleve as pernas esticadas ou dobradas até a altura do quadril ou peito, contraindo o abdômen, depois desça controladamente.', icon: <Dumbbell size={16} /> },
+      { id: 'ga1', name: 'Supino Reto', reps: '4x6–8', desc: 'Realize arqueamento firme das costas alavancando força tratora. Desça amortecendo sobre peitoral e estique explodindo base.', icon: <Dumbbell size={16} /> },
+      { id: 'ga2', name: 'Supino Inclinado', reps: '3x8', desc: 'No reclínio execute tensão máxima do alongamento sentindo rompimento frontal torácico espirrando punho na contração final nítida sobre o queixo limpo reto sem oscilação ou quebra balística concentrando tríceps superior focado com amplitude trincante sem largar as cinturas dos escapulares em posição firme presa forte das placas focado cônico no extremo vertical livre de pulso e base cravada de tensão com cadência rítmica respirando no freio contínuo e exaurindo no tempo isométrico.', icon: <Dumbbell size={16} /> },
+      { id: 'ga3', name: 'Desenvolvimento', reps: '4x6–8', desc: 'Sente trancando e mande forte estiramento superior isolando tríceps e engajando eixo central da deltoide frontal focado.', icon: <Dumbbell size={16} /> },
+      { id: 'ga4', name: 'Elevação Lateral', reps: '3x12', desc: 'Puxadas laterais extremas alinhadas sem repouso subindo peso fadigando lado isolado com cotovelos em quebra pálida sem relaxar trapézio na base.', icon: <Dumbbell size={16} /> },
+      { id: 'ga5', name: 'Tríceps Corda', reps: '3x10', desc: 'Abate base puxada cabo exaurindo extensão estrita espalhando nós das pontas pro lado oposto exigindo queima lateral do cotovelo hiperestendido tenso longo extensor colateral livre com trancos do fim.', icon: <Dumbbell size={16} /> },
+      { id: 'ga6', name: 'Barra Fixa', reps: '4x6–8', desc: 'Erga seu balanço rígido sentindo esmagar eixo cônico e erguendo queixo num salto isométrico total rasgando expansão tracionadora lombo costas limpo da inércia focado braquio estendido firme na tração extrema alta estática suspensa sem roubo pendular forçando descida pesada e alongada trincada e segura contínua de puxada natural.', icon: <Dumbbell size={16} /> },
+      { id: 'ga7', name: 'Remada Curvada', reps: '4x8', desc: 'Ajuste coluna forte travando base e jogue braço ao abdômen em pico esmagado travado retraindo juntas estirando trapézio estrito e descendo rígido longo concentrado para tração intensa de peito contra solo no freio torcendo lateral pura da flexão dorsal sem rebite do lombar para eixo perfeito frontal livre limpo forjado do braço tracionador longo trincado sem relaxar peso base forte nas placas focado total para dentro da cavidade do peito inferior puxando cinto pélvico cravado ao tronco e braquial em chama prolongada sem queda brusca.', icon: <Dumbbell size={16} /> },
+      { id: 'ga8', name: 'Pulldown', reps: '3x10', desc: 'Mantenha punhos em barra descendo de altura do cabo num baloiço de braços abertos fixos fadigando lats em extremo balanço focado.', icon: <Dumbbell size={16} /> },
+      { id: 'ga9', name: 'Rosca Direta', reps: '3x10', desc: 'Execução cravada pura na flexão com giro forçado, aperte braquial máximo trancando pesada força sem desvio da tração frontal limpa rolando no osso forte focada base livre.', icon: <Dumbbell size={16} /> },
+      { id: 'ga10', name: 'Rosca Martelo', reps: '3x12', desc: 'Subida reta pegada vertical de soco travando antebraço do tendão lateral cravado de exaustão espessa até ombro engolido limpo de inércia em controle isométrico.', icon: <Dumbbell size={16} /> },
+      { id: 'ga11', name: 'Agachamento', reps: '4x6–8', desc: 'Passagem brutal de rombo inferior engolindo balanço até fundo do limite cravando calcanhar para ejeta massa vertical sem ceder base da tensão pura trincada firme em coxas pesadas.', icon: <Dumbbell size={16} /> },
+      { id: 'ga12', name: 'Levantamento Terra', reps: '3x5–6', desc: 'Tração torcional explosiva rala sobre tíbias em engate lombo focado para arranco e trave de coluna final estrita amarrada sem solavanco das juntas tracionando rasgando debaixo rígido total e força contínua sem quebra base fixada dura colada à massa cravando calcanhar estendido sem desestabilização espinhal puxando centro livre engatilhado firme com o bracing estourado focado cravado do calço longo.', icon: <Dumbbell size={16} /> },
+      { id: 'ga13', name: 'Leg Press', reps: '3x10', desc: 'No trenó massivo comprima base pesada dos quadris esparramada inferiormente do banco ao pino esticando extremo eixo lateral no patelar sem desencaixe das chapas longas para explosão focada contínua.', icon: <Dumbbell size={16} /> },
+      { id: 'ga14', name: 'Mesa Flexora', reps: '3x10', desc: 'Isolamento de trás fletindo rolo nos glúteos e trancando queima do bíceps femural prolongando em cravados dois tempões esmagados descendo lento.', icon: <Dumbbell size={16} /> },
+      { id: 'ga15', name: 'Panturrilha', reps: '4x12–15', desc: 'Calços totais descendo ao rasgar ligamentos alongado puxando na exaustão impulsionada superior no travamento focado constante com falhas na contração temporal.', icon: <Dumbbell size={16} /> },
     ]
   }
 };
@@ -155,20 +178,20 @@ const LEVEL_WARMUPS: Record<string, string[]> = {
 
 const COACH_TIPS = {
   beginner: {
-    tip: "Foque na execução correta de cada movimento. A consistência é mais importante que a intensidade agora.",
-    focus: "Forma & Respiração",
+    tip: "Foque na execução e resistência inicial. Iniciantes respondem melhor a treinos full body com volume moderado (Schoenfeld, 2016).",
+    focus: "Forma & Adaptação",
     color: "text-emerald-600 dark:text-emerald-400",
     bg: "bg-emerald-50 dark:bg-emerald-900/20"
   },
   intermediate: {
-    tip: "Tente manter um ritmo constante. Desafie-se a diminuir o tempo de descanso entre as séries gradualmente.",
-    focus: "Ritmo & Resistência",
+    tip: "Aumente o volume progressivamente. Maior volume semanal (~10–20 séries por músculo) gera mais hipertrofia.",
+    focus: "Hipertrofia Consistente",
     color: "text-sky-600 dark:text-sky-400",
     bg: "bg-sky-50 dark:bg-sky-900/20"
   },
   advanced: {
-    tip: "Explore a conexão mente-músculo. Controle a fase negativa dos exercícios para máxima ativação.",
-    focus: "Performance & Intensidade",
+    tip: "Explore técnicas como Drop set e Rest-pause. Intensidade + volume + progressão = hipertrofia máxima.",
+    focus: "Performance & Máxima Hipertrofia",
     color: "text-rose-600 dark:text-rose-400",
     bg: "bg-rose-50 dark:bg-rose-900/20"
   }
@@ -538,7 +561,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       };
     }
 
-    return workoutType === 'casa' ? WORKOUTS.intermediate : GYM_WORKOUTS.superior;
+    return workoutType === 'casa' ? WORKOUTS.intermediate : GYM_WORKOUTS.intermediate;
   }, [workoutType, activeWorkout, state.customWorkouts]);
 
   const [exerciseSuggestions, setExerciseSuggestions] = useState<any[]>([]);
@@ -660,7 +683,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             onClick={() => {
               playSound('UI');
               setWorkoutType('academia');
-              setActiveWorkout('superior');
+              setActiveWorkout('beginner');
               updateWorkoutTimer({ time: 0, running: false, isCountdown: false });
             }}
             className={cn(
@@ -828,7 +851,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               <CardGlow />
               <div className="relative z-10">
                 <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2", workoutType === 'casa' ? "text-gd" : "text-orange-600 dark:text-orange-400")}>
-                  <Dumbbell size={14} /> ✦ {workoutType === 'academia' ? 'Foco Muscular' : 'Nível de Experiência'}
+                  <Dumbbell size={14} /> ✦ Série de Treinos
                 </div>
                 <div className="flex flex-col gap-2 sm:gap-3">
                   {(Object.keys(workoutType === 'casa' ? WORKOUTS : GYM_WORKOUTS) as Array<keyof typeof WORKOUTS>).map((key) => {
@@ -1060,7 +1083,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           </div>
 
           {/* Exercise List for Tracker */}
-          <div className="space-y-8">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
             {activeSession.exercises.map((ex) => {
               const exerciseImage = getExerciseImageFromDb(ex.name);
               return (
@@ -1238,7 +1261,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
       {/* Workout List Section */}
       {!activeSession && (
-        <div className="grid grid-cols-1 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-4 sm:space-y-6">
             <AnimatePresence mode="wait">
               <motion.div
@@ -1247,7 +1270,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.15 }}
-                className={cn("rounded-[32px] p-5 sm:p-6 shadow-xl transition-all duration-500", workoutType === 'casa' ? "bg-white dark:bg-sb border border-gd/10 dark:border-white/5" : "bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800")}
+                className={cn("rounded-[32px] p-5 sm:p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-orange-500/10", workoutType === 'casa' ? "bg-white dark:bg-sb border border-gd/10 dark:border-white/5" : "bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800")}
               >
                 <div className="flex justify-between items-start mb-5 sm:mb-6">
                   <div>
@@ -1320,8 +1343,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       <Desafios />
 
       {/* Exercise Detail Modal */}
-      <AnimatePresence>
-        {selectedExercise && (
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {selectedExercise && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -1415,144 +1439,155 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* Custom Workout Modal */}
-      <AnimatePresence>
-        {showCustomModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-          >
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showCustomModal && (
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-sb rounded-3xl p-6 w-full max-w-2xl shadow-2xl border border-gd/20 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+              key="custom-modal-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[2999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowCustomModal(false);
+              }}
             >
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-black text-dk dark:text-white flex items-center gap-2">
-                  <Plus className="text-gd" size={24} />
-                  Nova Série Personalizada
-                </h3>
-                <button
-                  onClick={() => { playSound('UI'); setShowCustomModal(false); }}
-                  className="p-2 text-gr hover:bg-cr dark:hover:bg-white/10 rounded-full transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-bold text-dk dark:text-white mb-2 uppercase tracking-wider">Título da Série</label>
-                  <input
-                    type="text"
-                    value={customTitle}
-                    onChange={(e) => setCustomTitle(e.target.value)}
-                    placeholder="Ex: Treino de Feriado"
-                    className="w-full bg-cr dark:bg-white/5 border border-cd dark:border-white/10 rounded-xl p-3 text-sm font-bold text-dk dark:text-white focus:outline-none focus:border-gd transition-colors"
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <label className="block text-sm font-bold text-dk dark:text-white uppercase tracking-wider">Exercícios</label>
-                  {customExercises.map((ex, idx) => (
-                    <div key={idx} className="p-4 rounded-2xl border border-gd/10 bg-gd/5 space-y-3 relative">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="relative">
-                          <input
-                            type="text"
-                            placeholder="Nome do exercício"
-                            value={ex.name}
-                            onChange={(e) => handleExerciseNameChange(idx, e.target.value)}
-                            className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold w-full"
-                          />
-                        </div>
-                        <input
-                          type="text"
-                          placeholder="Repetições (ex: 12x ou 30s)"
-                          value={ex.reps}
-                          onChange={(e) => {
-                            const newExs = [...customExercises];
-                            newExs[idx].reps = e.target.value;
-                            setCustomExercises(newExs);
-                          }}
-                          className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold"
-                        />
-                      </div>
-                      <div className="flex gap-2">
-                        <div className="flex-1">
-                          <input
-                            type="text"
-                            placeholder="URL da imagem (opcional)"
-                            value={ex.image || ''}
-                            onChange={(e) => {
-                              const newExs = [...customExercises];
-                              newExs[idx].image = e.target.value;
-                              setCustomExercises(newExs);
-                            }}
-                            className="w-full bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs"
-                          />
-                        </div>
-                        <div className="w-10 h-10 rounded-lg bg-white dark:bg-black/20 border border-cd dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0">
-                          {ex.image || getExerciseImageFromDb(ex.name) ? (
-                            <img src={ex.image || getExerciseImageFromDb(ex.name) || ''} alt="Preview" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                          ) : (
-                            <ImageOff size={16} className="text-gr/30" />
-                          )}
-                        </div>
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Breve descrição ou dica"
-                        value={ex.desc}
-                        onChange={(e) => {
-                          const newExs = [...customExercises];
-                          newExs[idx].desc = e.target.value;
-                          setCustomExercises(newExs);
-                        }}
-                        className="w-full bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs"
-                      />
-                      {customExercises.length > 1 && (
-                        <button
-                          onClick={() => {
-                            playSound('UI');
-                            setCustomExercises(customExercises.filter((_, i) => i !== idx));
-                          }}
-                          className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow-md"
-                        >
-                          <X size={12} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
+              <motion.div
+                key="custom-modal-content"
+                initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                className="bg-white dark:bg-sb rounded-3xl p-6 w-full max-w-2xl shadow-2xl border border-gd/20 dark:border-white/10 max-h-[90vh] overflow-y-auto relative z-[3000]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-xl font-black text-dk dark:text-white flex items-center gap-2">
+                    <Plus className="text-gd" size={24} />
+                    Nova Série Personalizada
+                  </h3>
                   <button
-                    onClick={() => {
-                      playSound('UI');
-                      setCustomExercises([...customExercises, { name: '', reps: '', desc: '', icon: <Dumbbell size={16} /> }]);
-                    }}
-                    className="w-full py-3 border-2 border-dashed border-gd/30 rounded-xl text-gd font-bold text-xs flex items-center justify-center gap-2 hover:bg-gd/5 transition-all"
+                    onClick={() => { playSound('UI'); setShowCustomModal(false); }}
+                    className="p-2 text-gr hover:bg-cr dark:hover:bg-white/10 rounded-full transition-colors"
                   >
-                    <Plus size={14} /> Adicionar Exercício
+                    <X size={20} />
                   </button>
                 </div>
 
-                <button
-                  onClick={handleAddCustomWorkout}
-                  className="w-full bg-gd hover:bg-gm text-white py-4 rounded-xl font-black transition-all shadow-lg flex items-center justify-center gap-2"
-                >
-                  <CheckCircle2 size={20} />
-                  Criar Série
-                </button>
-              </div>
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-bold text-dk dark:text-white mb-2 uppercase tracking-wider">Título da Série</label>
+                    <input
+                      type="text"
+                      value={customTitle}
+                      onChange={(e) => setCustomTitle(e.target.value)}
+                      placeholder="Ex: Treino de Feriado"
+                      className="w-full bg-cr dark:bg-white/5 border border-cd dark:border-white/10 rounded-xl p-3 text-sm font-bold text-dk dark:text-white focus:outline-none focus:border-gd transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <label className="block text-sm font-bold text-dk dark:text-white uppercase tracking-wider">Exercícios</label>
+                    {customExercises.map((ex, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl border border-gd/10 bg-gd/5 space-y-3 relative">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="Nome do exercício"
+                              value={ex.name}
+                              onChange={(e) => handleExerciseNameChange(idx, e.target.value)}
+                              className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold w-full"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Repetições (ex: 12x ou 30s)"
+                            value={ex.reps}
+                            onChange={(e) => {
+                              const newExs = [...customExercises];
+                              newExs[idx].reps = e.target.value;
+                              setCustomExercises(newExs);
+                            }}
+                            className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              placeholder="URL da imagem (opcional)"
+                              value={ex.image || ''}
+                              onChange={(e) => {
+                                const newExs = [...customExercises];
+                                newExs[idx].image = e.target.value;
+                                setCustomExercises(newExs);
+                              }}
+                              className="w-full bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs"
+                            />
+                          </div>
+                          <div className="w-10 h-10 rounded-lg bg-white dark:bg-black/20 border border-cd dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                            {ex.image || getExerciseImageFromDb(ex.name) ? (
+                              <img src={ex.image || getExerciseImageFromDb(ex.name) || ''} alt="Preview" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            ) : (
+                              <ImageOff size={16} className="text-gr/30" />
+                            )}
+                          </div>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Breve descrição ou dica"
+                          value={ex.desc}
+                          onChange={(e) => {
+                            const newExs = [...customExercises];
+                            newExs[idx].desc = e.target.value;
+                            setCustomExercises(newExs);
+                          }}
+                          className="w-full bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs"
+                        />
+                        {customExercises.length > 1 && (
+                          <button
+                            onClick={() => {
+                              playSound('UI');
+                              setCustomExercises(customExercises.filter((_, i) => i !== idx));
+                            }}
+                            className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow-md"
+                          >
+                            <X size={12} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+
+                    <button
+                      onClick={() => {
+                        playSound('UI');
+                        setCustomExercises([...customExercises, { name: '', reps: '', desc: '', icon: <Dumbbell size={16} /> }]);
+                      }}
+                      className="w-full py-3 border-2 border-dashed border-gd/30 rounded-xl text-gd font-bold text-xs flex items-center justify-center gap-2 hover:bg-gd/5 transition-all"
+                    >
+                      <Plus size={14} /> Adicionar Exercício
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={handleAddCustomWorkout}
+                    className="w-full bg-gd hover:bg-gm text-white py-4 rounded-xl font-black transition-all shadow-lg flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle2 size={20} />
+                    Criar Série
+                  </button>
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
       {/* Cancel Workout Confirmation Modal */}
       <AnimatePresence>
         {showWorkoutSuccess && (
@@ -1587,54 +1622,66 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             </motion.div>
           </motion.div>
         )}
-        {showCancelModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-sb rounded-3xl p-6 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center"
-            >
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <X className="text-red-500" size={32} />
-              </div>
-              <h3 className="text-xl font-black text-dk dark:text-white mb-2">Cancelar Treino?</h3>
-              <p className="text-gr dark:text-gray-400 text-sm mb-6">
-                Tem certeza que deseja cancelar o treino atual? Todos os dados registrados nesta sessão serão perdidos.
-              </p>
-              <div className="space-y-3">
-                <button
-                  onClick={() => {
-                    playSound('UI');
-                    setActiveSession(null);
-                    sessionStorage.removeItem('fitness_pendingWorkoutSession');
-                    setPendingSession(null);
-                    updateWorkoutTimer({ running: false });
-                    setShowCancelModal(false);
-                  }}
-                  className="w-full py-3.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-black text-sm shadow-lg shadow-red-500/20 transition-all"
-                >
-                  Sim, Cancelar Treino
-                </button>
-                <button
-                  onClick={() => {
-                    playSound('UI');
-                    setShowCancelModal(false);
-                  }}
-                  className="w-full py-3.5 bg-cr dark:bg-white/5 text-dk dark:text-white rounded-xl font-bold text-sm transition-all"
-                >
-                  Continuar Treinando
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
       </AnimatePresence>
+
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {showCancelModal && (
+              <motion.div
+                key="cancel-modal-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[2999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setShowCancelModal(false);
+                }}
+              >
+                <motion.div
+                  key="cancel-modal-content"
+                  initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                  className="bg-white dark:bg-[#1a1c18] rounded-[32px] p-8 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center relative z-[3000]"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="w-20 h-20 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <X className="text-red-500" size={40} />
+                  </div>
+                  <h3 className="text-2xl font-black text-dk dark:text-white mb-2">Cancelar Treino?</h3>
+                  <p className="text-gr dark:text-gray-400 text-sm mb-8 leading-relaxed">
+                    Tem certeza que deseja cancelar o treino atual? Todos os dados registrados nesta sessão serão perdidos.
+                  </p>
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => {
+                        playSound('UI');
+                        setActiveSession(null);
+                        sessionStorage.removeItem('fitness_pendingWorkoutSession');
+                        setPendingSession(null);
+                        updateWorkoutTimer({ running: false });
+                        setShowCancelModal(false);
+                      }}
+                      className="w-full py-4 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-black text-sm shadow-lg shadow-red-500/20 transition-all active:scale-95"
+                    >
+                      Sim, Cancelar Treino
+                    </button>
+                    <button
+                      onClick={() => {
+                        playSound('UI');
+                        setShowCancelModal(false);
+                      }}
+                      className="w-full py-4 bg-cr dark:bg-white/5 text-dk dark:text-white rounded-2xl font-bold text-sm transition-all active:scale-95 hover:bg-gray-100 dark:hover:bg-white/10"
+                    >
+                      Continuar Treinando
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </motion.div>
   );
 });

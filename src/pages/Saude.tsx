@@ -634,7 +634,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
 
             {/* Hydration Tracker */}
-            <div className={cn(glassCardClass, "p-6 flex flex-col gap-6")}>
+            <div className={cn(glassCardClass, "p-6 flex flex-col gap-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
               <CardGlow />
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
                 <div className="flex items-center gap-4">
@@ -790,7 +790,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
 
             {/* Main Chart Section */}
-            <div className={cn(glassStyle, "p-6")}>
+            <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
               <div className="flex justify-between items-center mb-6">
                 <h3 className="font-serif text-lg font-bold text-dk flex items-center gap-2">
                   <TrendingUp size={20} className="text-gd" />
@@ -826,7 +826,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
 
             {/* Analysis & Alerts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className={cn(glassStyle, "p-6")}>
+              <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                 <h4 className="font-bold text-dk mb-4 flex items-center gap-2">
                   <Info size={18} className="text-gm" />
                   Interpretação do IMC
@@ -845,7 +845,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                 </div>
               </div>
 
-              <div className={cn(glassStyle, "p-6")}>
+              <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                 <h4 className="font-bold text-dk mb-4 flex items-center gap-2">
                   <AlertCircle size={18} className="text-gd" />
                   Alertas e Metas
@@ -908,7 +908,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                 <div 
                   key={i} 
                   onClick={() => setExpandedMetric(expandedMetric === m.date ? null : m.date)}
-                  className={cn(glassStyle, "p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-all group")}
+                  className={cn(glassStyle, "p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 group")}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -1036,7 +1036,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {dailyLogs.map((s) => (
-                <div key={s.id} className={cn(glassStyle, "p-5 flex items-center justify-between group")}>
+                <div key={s.id} className={cn(glassStyle, "p-5 flex items-center justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                   <div className="flex items-center gap-4">
                     <button 
                       onClick={() => {
@@ -1112,7 +1112,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {supplementRecommendations.map((rec, i) => (
-                  <div key={i} className="bg-cr p-4 rounded-2xl border border-gl/5">
+                  <div key={i} className="bg-cr p-4 rounded-2xl border border-gl/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gd/10">
                     <div className="text-xs font-bold text-dk mb-1 font-serif">{rec.name}</div>
                     <p className="text-[10px] text-gr mb-2 leading-relaxed">{rec.reason}</p>
                     <div className="flex items-center justify-between">

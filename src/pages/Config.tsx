@@ -151,9 +151,9 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="space-y-8 max-w-4xl mx-auto pb-20"
+      className="space-y-8 pb-20"
     >
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-8">
         {/* Left Column: Preferences & Security */}
         <div className="space-y-8">
           {/* Aparência */}

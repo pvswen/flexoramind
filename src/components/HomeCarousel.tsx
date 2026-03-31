@@ -51,8 +51,22 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
     // Slot 2: Sobre FitRoutine (Fixo)
     const card2 = sobreCard;
 
-    // Slots 3-5: 3 Cards Únicos do Dia
-    const dailyOnes = DAILY_CARDS[day].slice(0, 3).map(card => ({
+    // Slots 3-5: 3 Cards Únicos filtrados pelo Modo Atual
+    const allUniqueCards = DAILY_CARDS.flat().filter((card, index, self) => 
+      index === self.findIndex((t) => t.title === card.title)
+    );
+    const modeCards = allUniqueCards.filter(c => {
+      const isMental = ['mental', 'diario', 'meditacao'].includes(c.actionTab);
+      return appMode === 'mental' ? isMental : !isMental;
+    });
+
+    const startIndex = (day * 3) % modeCards.length;
+    let selectedCards = modeCards.slice(startIndex, startIndex + 3);
+    if (selectedCards.length < 3) {
+      selectedCards = [...selectedCards, ...modeCards.slice(0, 3 - selectedCards.length)];
+    }
+
+    const dailyOnes = selectedCards.map(card => ({
       ...card,
       action: () => {
         if (['mental', 'diario', 'meditacao'].includes(card.actionTab)) setAppMode('mental');
@@ -88,7 +102,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
           dragConstraints={{ left: 0, right: 0 }}
           onDragEnd={handleDragEnd}
           className={cn(
-            "bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10",
+            "bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-white/5",
             "from-gd to-gm dark:from-black/40 dark:to-black/60",
             "h-[220px] flex flex-col justify-between cursor-grab active:cursor-grabbing"
           )}

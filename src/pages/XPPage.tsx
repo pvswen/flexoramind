@@ -75,7 +75,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="space-y-6"
+      className="space-y-6 pb-20 px-4 sm:px-6"
     >
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         <div 
@@ -112,7 +112,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_2fr] gap-[18px]">
         <div className={cn("bg-cd rounded-r p-[22px] shadow-sh border transition-all duration-500", "border-gl/12")}>
           <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-3.5", "text-gm")}>✦ Seu Nível</div>
           <div className="text-center py-3.5">

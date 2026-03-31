@@ -153,7 +153,7 @@ export const Checklist = React.memo(function Checklist({
 
       <div className={cn(
         "w-full max-w-full overflow-hidden",
-        !isImmersive && "flex-1 grid grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-4",
+        !isImmersive && "flex-1 grid grid-cols-1 lg:grid-cols-[220px_1fr_280px] gap-2 sm:gap-4",
         isImmersive && "grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6"
       )}>
         <div className="lg:col-span-2 space-y-4 sm:space-y-6 min-w-0 w-full overflow-x-hidden">

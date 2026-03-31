@@ -261,7 +261,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 { n: 2, icon: Flower2, label: 'Coisas que você pode cheirar' },
                 { n: 1, icon: Coffee, label: 'Uma coisa que você pode saborear' },
               ].map((item) => (
-                <div key={item.n} className="flex items-center gap-3 sm:gap-4 bg-white/50 dark:bg-black/40 p-3 sm:p-4 rounded-2xl border border-gd/10 dark:border-white/10 shadow-sm transition-all hover:border-gd/30">
+                <div key={item.n} className="flex items-center gap-3 sm:gap-4 bg-white/50 dark:bg-black/40 p-3 sm:p-4 rounded-2xl border border-gd/10 dark:border-white/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-gd/10 hover:border-gd/30">
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gd/20 flex items-center justify-center text-gd font-black text-[10px] sm:text-xs shrink-0">{item.n}</div>
                   <div className="flex items-center gap-2.5 text-[11px] sm:text-sm text-dk dark:text-white font-medium">
                     <item.icon size={14} className="text-gd shrink-0" />
@@ -365,7 +365,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       onClick={drawGratitude}
                       disabled={allGratitudes.length === 0}
                       className={cn(
-                        "w-full py-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all",
+                        "w-full py-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-gd/10",
                         allGratitudes.length > 0 ? "bg-white/50 dark:bg-white/10 border border-gd/20 hover:bg-gd/10" : "bg-gray-100 dark:bg-white/5 opacity-50 cursor-not-allowed"
                       )}
                     >
@@ -461,7 +461,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         }
                       }}
                       className={cn(
-                        "p-2.5 rounded-xl border transition-all text-left flex flex-col justify-center",
+                        "p-2.5 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-gd/10 text-left flex flex-col justify-center",
                         isScanned ? "bg-gd/10 border-gd/30" : "bg-white/40 dark:bg-white/5 border-transparent hover:border-gd/10"
                       )}
                     >
@@ -499,7 +499,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         }
                       }}
                       className={cn(
-                        "px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all border flex items-center gap-1.5",
+                        "px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-gd/10 border flex items-center gap-1.5",
                         isChecked ? "bg-gm border-gm text-white scale-105 shadow-sm" : "bg-white/60 dark:bg-white/5 border-transparent hover:bg-white/80 dark:hover:bg-white/10 text-dk dark:text-white/80"
                       )}
                     >
@@ -520,7 +520,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
               </p>
               <div className="space-y-2">
                 {cognitiveDistortions.map((item, idx) => (
-                  <div key={idx} className="bg-white/40 dark:bg-white/5 rounded-2xl border border-gd/5 overflow-hidden">
+                  <div key={idx} className="bg-white/40 dark:bg-white/5 rounded-2xl border border-gd/5 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gd/10">
                     <button
                       onClick={() => {
                         playSound('UI');
@@ -588,8 +588,9 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             </p>
           </div>
 
-          {/* Text Diary */}
-          <div className={cn(glassStyle, "p-5 sm:p-6")}>
+          <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
+            {/* Text Diary */}
+            <div className={cn(glassStyle, "p-5 sm:p-6 h-full flex flex-col")}>
             <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-4 flex items-center gap-2">
               <Book size={14} />
               Diário de Reflexão
@@ -606,7 +607,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             {currentPrompt && <p className="text-xs italic text-gr dark:text-white/60 mb-3 bg-gd/5 p-2 rounded-lg border border-gd/10">Sugestão: {currentPrompt}</p>}
             <textarea 
               className={cn(
-                "w-full min-h-[180px] p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-white/50 dark:bg-black/20 focus:border-gd focus:bg-white dark:focus:bg-black/40 outline-none transition-all resize-none shadow-inner",
+                "w-full min-h-[180px] flex-1 p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-white/50 dark:bg-black/20 focus:border-gd focus:bg-white dark:focus:bg-black/40 outline-none transition-all resize-none shadow-inner",
                 textError ? "border-red-500" : "border-cd dark:border-white/10"
               )}
               placeholder="Como foi seu dia? O que está em sua mente?"
@@ -634,18 +635,21 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 </button>
               ))}
             </div>
-            <button 
-              onClick={() => {
-                handleSaveDiary();
-              }}
-              className="w-full py-3.5 bg-gd text-white rounded-2xl font-black mt-5 flex items-center justify-center gap-2 shadow-shl"
-            >
-              <CheckCircle2 size={18} /> Salvar Diário
-            </button>
+            <div className="mt-auto pt-4">
+              <button 
+                onClick={() => {
+                  handleSaveDiary();
+                }}
+                className="w-full py-3.5 bg-gd text-white rounded-2xl font-black flex items-center justify-center gap-2 shadow-shl"
+              >
+                <CheckCircle2 size={18} /> Salvar Diário
+              </button>
+            </div>
           </div>
 
-          {/* Mood Diary */}
-          <div className={cn(glassStyle, "p-5 sm:p-6")}>
+          <div className="space-y-6 flex flex-col">
+            {/* Mood Diary */}
+            <div className={cn(glassStyle, "p-5 sm:p-6")}>
             <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-4 flex items-center gap-2">
               <Smile size={14} />
               Humor no Momento
@@ -695,13 +699,13 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             </button>
           </div>
 
-          {/* Gratitude Journal */}
-          <div className={cn(glassStyle, "p-5 sm:p-6")}>
-            <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-4 flex items-center gap-2">
-              <Heart size={14} />
-              Registro de Gratidão
-            </h3>
-            <div className="space-y-3">
+            {/* Gratitude Journal */}
+            <div className={cn(glassStyle, "p-5 sm:p-6 flex-1 flex flex-col")}>
+              <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-4 flex items-center gap-2">
+                <Heart size={14} />
+                Registro de Gratidão
+              </h3>
+              <div className="space-y-3 flex-1 flex flex-col">
               {gratitude.map((text, i) => (
                 <input
                   key={i}
@@ -729,15 +733,19 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
               >
                 + Adicionar mais um
               </button>
-              <button 
-                onClick={() => {
-                  handleSaveGratitude();
-                }}
-                className="w-full py-3.5 bg-gd text-white rounded-2xl font-black mt-4 shadow-sh"
-              >
-                Salvar Gratidões
-              </button>
+              <div className="mt-auto pt-4">
+                <button 
+                  onClick={() => {
+                    handleSaveGratitude();
+                  }}
+                  className="w-full py-3.5 bg-gd text-white rounded-2xl font-black shadow-sh"
+                >
+                  Salvar Gratidões
+                </button>
+              </div>
             </div>
+          </div>
+          </div>
           </div>
 
           <Checklist isEmbedded={true} />

@@ -4,8 +4,8 @@ import {
   Leaf, Star, Crown, Medal, CheckCircle2, Droplet, Frown, Meh, Laugh, Book, Zap, X, Sun, Moon, SmilePlus, Wind, MessageCircle,
   BookOpen, GlassWater, Drumstick, Carrot, Ban, Smartphone, BedDouble, Clock, HeartPulse, ClipboardList, Anchor, Lightbulb, Apple, Coffee, MessageSquare
 } from 'lucide-react';
-import { 
-  LevelBeginnerIcon, LevelApprenticeIcon, LevelCommittedIcon, LevelDedicatedIcon, LevelMasterIcon, LevelLegendaryIcon 
+import {
+  LevelBeginnerIcon, LevelApprenticeIcon, LevelCommittedIcon, LevelDedicatedIcon, LevelMasterIcon, LevelLegendaryIcon
 } from './components/Icons';
 
 export const QUOTES = [
@@ -42,36 +42,46 @@ export const QUOTES = [
 ];
 
 export const MODULES = [
-  { id: 'm', icon: <Brain size={20} />, title: 'Mentalidade', color: '#9fc19f', tasks: [
-    { text: 'Escrevi 3 gratidões no diário', icon: <Heart size={16} />, actionTab: 'diario' },
-    { text: 'Fiz meditação ou respiração consciente (5 min)', icon: <Wind size={16} />, actionTab: 'meditacao' },
-    { text: 'Visualizei meu objetivo de bem-estar', icon: <Target size={16} /> },
-    { text: 'Li ou ouvi algo inspirador por 10 minutos', icon: <BookOpen size={16} /> }
-  ] },
-  { id: 'a', icon: <Apple size={20} />, title: 'Alimentação', color: '#9bc1b5', tasks: [
-    { text: 'Bebi pelo menos 2L de água', icon: <GlassWater size={16} /> },
-    { text: 'Comi proteína nas refeições principais', icon: <Drumstick size={16} /> },
-    { text: 'Consumi frutas e vegetais (2+ refeições)', icon: <Carrot size={16} /> },
-    { text: 'Evitei ultraprocessados e refrigerantes', icon: <Ban size={16} /> }
-  ] },
-  { id: 's', icon: <Moon size={20} />, title: 'Sono', color: '#a08eb1', tasks: [
-    { text: 'Desliguei telas 30 min antes de dormir', icon: <Smartphone size={16} /> },
-    { text: 'Fiz minha rotina noturna', icon: <BedDouble size={16} /> },
-    { text: 'Dormi entre 7 e 9 horas', icon: <Clock size={16} /> },
-    { text: 'Acordei no horário definido', icon: <Sun size={16} /> }
-  ] },
-  { id: 'e', icon: <HeartPulse size={20} />, title: 'Estresse', color: '#cfbca6', tasks: [
-    { text: 'Pratiquei exercício de respiração', icon: <Wind size={16} /> },
-    { text: 'Tirei pausa consciente de 5 min', icon: <Coffee size={16} /> },
-    { text: 'Fiz algo que me deu alegria', icon: <Smile size={16} /> },
-    { text: 'Escrevi sobre como me senti', icon: <Edit3 size={16} /> }
-  ] },
-  { id: 'h', icon: <CheckCircle2 size={20} />, title: 'Hábitos', color: '#cfc9a6', tasks: [
-    { text: 'Revisei meu diário de hábitos', icon: <ClipboardList size={16} /> },
-    { text: 'Preparei ambiente para amanhã', icon: <Settings size={16} /> },
-    { text: 'Pratiquei meu hábito âncora do dia', icon: <Anchor size={16} /> },
-    { text: 'Refleti sobre o que funcionou bem', icon: <Lightbulb size={16} /> }
-  ] }
+  {
+    id: 'm', icon: <Brain size={20} />, title: 'Mentalidade', color: '#9fc19f', tasks: [
+      { text: 'Escrevi 3 gratidões no diário', icon: <Heart size={16} />, actionTab: 'diario' },
+      { text: 'Fiz meditação ou respiração consciente (5 min)', icon: <Wind size={16} />, actionTab: 'meditacao' },
+      { text: 'Visualizei meu objetivo de bem-estar', icon: <Target size={16} /> },
+      { text: 'Li ou ouvi algo inspirador por 10 minutos', icon: <BookOpen size={16} /> }
+    ]
+  },
+  {
+    id: 'a', icon: <Apple size={20} />, title: 'Alimentação', color: '#9bc1b5', tasks: [
+      { text: 'Bebi pelo menos 2L de água', icon: <GlassWater size={16} /> },
+      { text: 'Comi proteína nas refeições principais', icon: <Drumstick size={16} /> },
+      { text: 'Consumi frutas e vegetais (2+ refeições)', icon: <Carrot size={16} /> },
+      { text: 'Evitei ultraprocessados e refrigerantes', icon: <Ban size={16} /> }
+    ]
+  },
+  {
+    id: 's', icon: <Moon size={20} />, title: 'Sono', color: '#a08eb1', tasks: [
+      { text: 'Desliguei telas 30 min antes de dormir', icon: <Smartphone size={16} /> },
+      { text: 'Fiz minha rotina noturna', icon: <BedDouble size={16} /> },
+      { text: 'Dormi entre 7 e 9 horas', icon: <Clock size={16} /> },
+      { text: 'Acordei no horário definido', icon: <Sun size={16} /> }
+    ]
+  },
+  {
+    id: 'e', icon: <HeartPulse size={20} />, title: 'Estresse', color: '#cfbca6', tasks: [
+      { text: 'Pratiquei exercício de respiração', icon: <Wind size={16} /> },
+      { text: 'Tirei pausa consciente de 5 min', icon: <Coffee size={16} /> },
+      { text: 'Fiz algo que me deu alegria', icon: <Smile size={16} /> },
+      { text: 'Escrevi sobre como me senti', icon: <Edit3 size={16} /> }
+    ]
+  },
+  {
+    id: 'h', icon: <CheckCircle2 size={20} />, title: 'Hábitos', color: '#cfc9a6', tasks: [
+      { text: 'Revisei meu diário de hábitos', icon: <ClipboardList size={16} /> },
+      { text: 'Preparei ambiente para amanhã', icon: <Settings size={16} /> },
+      { text: 'Pratiquei meu hábito âncora do dia', icon: <Anchor size={16} /> },
+      { text: 'Refleti sobre o que funcionou bem', icon: <Lightbulb size={16} /> }
+    ]
+  }
 ];
 
 export const TOTAL_TASKS = MODULES.reduce((a, m) => a + m.tasks.length, 0);
@@ -178,7 +188,7 @@ export const DAILY_CARDS = [
   // Quarta
   [
     { id: 'func1', title: 'Pausas Guiadas', desc: 'Encontre a serenidade utilizando a respiração de Autocuidado no painel Mental.', icon: Heart, actionTab: 'mental', actionText: 'Respirar' },
-    { id: 'func2', title: 'Missões Diárias', desc: 'Abuse do XP alcançando os novos checkpoints liberados para hoje!', icon: Flame, actionTab: 'xp', actionText: 'Ir para Status' },
+    { id: 'func2', title: 'Missões Diárias', desc: 'Ganhe XP alcançando os novos checkpoints liberados para hoje!', icon: Flame, actionTab: 'xp', actionText: 'Ir para Status' },
     { id: 'func3', title: 'Seu Calendário', desc: 'Relembre quais foram os bons ventos preenchendo o diário da Agenda.', icon: Calendar, actionTab: 'saude', actionText: 'Abrir Agenda' }
   ],
   // Quinta
@@ -261,7 +271,7 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Elevação Lateral": "lateral raise",
   "Afundo com Halteres": "dumbbell lunge",
   "Paralelas": "dip",
-  "Barra Fixa": "pull-up",
+  "Barra Fixa": "pull up",
   "Levantamento Terra": "deadlift",
   "Supino Inclinado Barra": "incline barbell",
   "Agachamento Frontal": "front squat",
@@ -303,5 +313,40 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Prancha Lateral": "side plank",
   "Elevação de Quadril": "hip thrust",
   "Escalador Veloz": "mountain climber",
-  "Flexão Declinada": "decline push"
+  "Flexão Declinada": "decline push",
+  "Supino Reto": "bench press",
+  "Puxada Frontal": "lat pulldown",
+  "Abdominal": "crunch",
+  "Leg Press": "leg press",
+  "Supino Inclinado Halter": "incline dumbbell press",
+  "Remada Baixa": "seated cable rows",
+  "Rosca Bíceps": "bicep curl",
+  "Tríceps Pulley": "triceps pushdown",
+  "Supino Inclinado": "barbell incline bench press",
+  "Crucifixo": "dumbbell flyes",
+  "Agachamento": "barbell squat",
+  "Tríceps Testa": "skull crusher",
+  "Rosca Direta": "barbell curl",
+  "Rosca Alternada": "dumbbell curl",
+  "Desenvolvimento": "shoulder press",
+  "Pulldown": "lat pulldown",
+  "Rosca Martelo": "hammer curl",
+  "Panturrilha": "calf raise",
+  "Agachamento livre": "bodyweight squat",
+  "Flexão de braço (joelho)": "pushups",
+  "Remada com mochila": "bodyweight mid row",
+  "Elevação de joelhos (abdômen)": "reverse crunch",
+  "Prancha": "plank",
+  "Flexão de braço": "pushups",
+  "Flexão inclinada (pé elevado)": "decline push",
+  "Afundo": "bodyweight walking lunge",
+  "Elevação de panturrilha": "calf stretch",
+  "Flexão declinada": "decline push",
+  "Flexão explosiva": "plyo push",
+  "Mergulho em cadeira": "bench dip",
+  "Remada com mochila pesada": "bodyweight mid row",
+  "Remada unilateral": "one arm dumbbell row",
+  "Isometria de Remada": "plank",
+  "Agachamento com salto": "freehand jump squat",
+  "Pistol squat": "pistol squat"
 };

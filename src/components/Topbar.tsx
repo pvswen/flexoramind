@@ -87,7 +87,7 @@ export function Topbar({
     <div className={cn(
       "fixed top-0 flex items-center justify-between px-4 sm:px-6 py-3 h-[64px] md:h-[80px] z-50 backdrop-blur-2xl transition-colors duration-700",
       "bg-white/70 dark:bg-black/70 border-b border-gl/20 shadow-[0_4px_30px_rgba(0,0,0,0.05)]",
-      isSidebarCollapsed ? "w-full left-0" : "w-full md:w-[calc(100%-180px)] lg:w-[calc(100%-220px)] left-0 md:left-[180px] lg:left-[220px]"
+      isSidebarCollapsed ? "w-full left-0" : "w-full md:w-[calc(100%-180px)] lg:w-[calc(100%-260px)] left-0 md:left-[180px] lg:left-[260px]"
     )}>
       <AnimatePresence mode="wait">
         {isMobileSearchOpen ? (

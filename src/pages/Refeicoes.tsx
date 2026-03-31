@@ -151,7 +151,7 @@ export const Refeicoes = React.memo(() => {
                   <div 
                     key={i} 
                     onClick={() => playSound('UI')}
-                    className={cn(glassCardClass, "p-5 group flex flex-col h-full cursor-pointer")}
+                    className={cn(glassCardClass, "p-5 group flex flex-col h-full cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}
                   >
                     <CardGlow />
                     <div className="relative z-10 flex flex-col h-full">

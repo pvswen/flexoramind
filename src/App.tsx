@@ -277,7 +277,7 @@ function AppContent() {
           />
           <main className={cn(
             "flex-1 pb-20 md:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
-            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[180px] lg:ml-[220px] md:w-[calc(100%-180px)] lg:w-[calc(100%-220px)] w-full"
+            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[180px] lg:ml-[260px] md:w-[calc(100%-180px)] lg:w-[calc(100%-260px)] w-full"
           )}>
             <Topbar 
               title={PTITLES[activeTab] || activeTab} 
@@ -287,7 +287,7 @@ function AppContent() {
               activeTab={activeTab}
             />
             <div className={cn(
-              "flex-1 p-3 sm:p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden transition-all duration-300",
+              "flex-1 p-3 sm:p-6 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
               activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
             )}>
               <AnimatePresence mode="wait">
