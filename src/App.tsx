@@ -1,0 +1,346 @@
+import { useState, useEffect, lazy, Suspense, useRef } from 'react';
+import { AppProvider, useAppContext } from './context/AppContext';
+import { useSoundContext, SoundProvider } from './context/SoundContext';
+import { TimerProvider } from './context/TimerContext';
+import { cn } from './lib/utils';
+import { Sidebar } from './components/Sidebar';
+import { Topbar } from './components/Topbar';
+import { Loading } from './components/Loading';
+
+// Lazy load pages for better performance on weak devices
+const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const Checklist = lazy(() => import('./pages/Checklist').then(m => ({ default: m.Checklist })));
+const XPPage = lazy(() => import('./pages/XPPage').then(m => ({ default: m.XPPage })));
+const Saude = lazy(() => import('./pages/Saude').then(m => ({ default: m.Saude })));
+const MentalPage = lazy(() => import('./pages/MentalPage').then(m => ({ default: m.MentalPage })));
+const Treinos = lazy(() => import('./pages/Treinos').then(m => ({ default: m.Treinos })));
+const Refeicoes = lazy(() => import('./pages/Refeicoes').then(m => ({ default: m.Refeicoes })));
+const Calendario = lazy(() => import('./pages/Calendario').then(m => ({ default: m.Calendario })));
+const Compartilhar = lazy(() => import('./pages/Compartilhar').then(m => ({ default: m.Compartilhar })));
+const Config = lazy(() => import('./pages/Config').then(m => ({ default: m.Config })));
+const Perfil = lazy(() => import('./pages/Perfil').then(m => ({ default: m.Perfil })));
+const Onboarding = lazy(() => import('./pages/Onboarding').then(m => ({ default: m.Onboarding })));
+const Sobre = lazy(() => import('./pages/Sobre').then(m => ({ default: m.Sobre })));
+const Ajuda = lazy(() => import('./pages/Ajuda').then(m => ({ default: m.Ajuda })));
+const NotificacoesAjuda = lazy(() => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda })));
+const Changelog = lazy(() => import('./pages/Changelog').then(m => ({ default: m.Changelog })));
+
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Brain, BicepsFlexed, MessageCircle } from 'lucide-react';
+
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorDisplay } from './components/ErrorDisplay';
+
+const PTITLES: Record<string, string> = {
+  dashboard: 'Início',
+  checklist: 'Checklist Diário',
+  xp: 'Progresso',
+  saude: 'Saúde',
+  mental: 'Mente',
+  diario: 'Diário de Reflexão',
+  meditacao: 'Meditação',
+  treinos: 'Treinos',
+  refeicoes: 'Plano de Refeições',
+  calendario: 'Agenda',
+  compartilhar: 'Compartilhar',
+  config: 'Configurações',
+  perfil: 'Meu Perfil',
+  sobre: 'O que é o FitRoutine?',
+  ajuda: 'Ajuda e Privacidade',
+  'notificacoes-ajuda': 'Ativar Notificações',
+  changelog: 'Notas de Atualização',
+};
+
+const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog'];
+const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog'];
+
+function ModeTransitionOverlay({ mode }: { mode: string }) {
+  const [isVisible, setIsVisible] = useState(false);
+  const lastMode = useRef(mode);
+
+  useEffect(() => {
+    if (mode !== lastMode.current) {
+      lastMode.current = mode;
+      setIsVisible(true);
+      const timer = setTimeout(() => setIsVisible(false), 1150); // 1150 + 300(in) + 300(out) = 1.75s total
+      return () => clearTimeout(timer);
+    }
+  }, [mode]);
+
+  return (
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          key={mode}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className={cn(
+            "fixed inset-0 z-[200] pointer-events-none flex items-center justify-center backdrop-blur-md",
+            mode === 'physical' ? "bg-amber-500/5" : "bg-blue-600/5"
+          )}
+          style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.1 }}
+            transition={{ duration: 0.3 }}
+            className={cn(
+              "p-8 rounded-[40px] shadow-2xl flex flex-col items-center gap-4 border border-white/20",
+              mode === 'physical' 
+                ? "bg-amber-500 text-white shadow-amber-500/40" 
+                : "bg-blue-600 text-white shadow-blue-600/40"
+            )}
+            style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
+          >
+            <div className="p-4 bg-white/20 rounded-2xl">
+              {mode === 'physical' ? <BicepsFlexed size={48} /> : <MessageCircle size={48} />}
+            </div>
+            <div className="text-center">
+              <h2 className="text-2xl font-serif font-black uppercase tracking-widest mb-1">
+                {mode === 'physical' ? 'Modo Físico' : 'Modo Mental'}
+              </h2>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function AppContent() {
+  const { state, isDataLoaded, user, isDeveloper, error, setError } = useAppContext();
+  const { playSound } = useSoundContext();
+  const [activeTab, setActiveTab] = useState('dashboard');
+  
+  const handleSetActiveTab = (tab: string) => {
+    playSound('UI');
+    setActiveTab(tab);
+  };
+  const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPostSignupLoading, setIsPostSignupLoading] = useState(false);
+
+  // Route Guard
+  useEffect(() => {
+    if (state.appMode === 'physical' && !PHYSICAL_TABS.includes(activeTab)) {
+      handleSetActiveTab('dashboard');
+    } else if (state.appMode === 'mental' && !MENTAL_TABS.includes(activeTab)) {
+      handleSetActiveTab('dashboard');
+    }
+  }, [state.appMode, activeTab]);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      const timer = setTimeout(() => setIsLoading(false), 500);
+      return () => clearTimeout(timer);
+    } else {
+      setIsLoading(true);
+    }
+  }, [isDataLoaded]);
+
+  // Handle global no-animations class
+  useEffect(() => {
+    if (state.settings.allAnimations === false) {
+      document.documentElement.classList.add('no-animations');
+    } else {
+      document.documentElement.classList.remove('no-animations');
+    }
+  }, [state.settings.allAnimations]);
+
+  // Hydration Reminder Logic
+  useEffect(() => {
+    const handlePreloadError = (event: any) => {
+      window.location.reload();
+    };
+    window.addEventListener('vite:preloadError', handlePreloadError);
+    return () => window.removeEventListener('vite:preloadError', handlePreloadError);
+  }, []);
+
+  useEffect(() => {
+    if (state.settings?.hydrationReminders) {
+      const intervalId = setInterval(() => {
+        if (Notification.permission === 'granted') {
+          new Notification('Hora de beber água!', {
+            body: 'Mantenha-se hidratado para alcançar sua meta diária.',
+            icon: '/droplet-icon.png'
+          });
+        }
+      }, 2 * 60 * 60 * 1000);
+      return () => clearInterval(intervalId);
+    }
+  }, [state.settings?.hydrationReminders]);
+
+  useEffect(() => {
+    let inactivityTimer: NodeJS.Timeout;
+    const resetInactivityTimer = () => {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        if ('Notification' in window && Notification.permission === 'granted' && state.settings?.notifications) {
+          new Notification('Ei, não desista!', {
+            body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no FitRoutine!',
+            icon: '/logo.svg'
+          });
+        }
+      }, 15 * 60 * 1000);
+    };
+
+    window.addEventListener('mousemove', resetInactivityTimer);
+    window.addEventListener('keypress', resetInactivityTimer);
+    window.addEventListener('touchstart', resetInactivityTimer);
+    resetInactivityTimer();
+    
+    if (state.lastLoginDate) {
+      const lastLogin = new Date(state.lastLoginDate);
+      const now = new Date();
+      const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (diffDays >= 2 && 'Notification' in window && Notification.permission === 'granted' && state.settings?.notifications) {
+        new Notification('Sentimos sua falta!', {
+          body: `Você não treina há ${diffDays} dias. Vamos retomar o foco hoje?`,
+          icon: '/logo.svg'
+        });
+      }
+    }
+    
+    return () => {
+      clearTimeout(inactivityTimer);
+      window.removeEventListener('mousemove', resetInactivityTimer);
+      window.removeEventListener('keypress', resetInactivityTimer);
+      window.removeEventListener('touchstart', resetInactivityTimer);
+    };
+  }, [state.settings?.notifications]);
+
+  useEffect(() => {
+    if (isPostSignupLoading) {
+      if (state.name) {
+        const timer = setTimeout(() => setIsPostSignupLoading(false), 1500);
+        return () => clearTimeout(timer);
+      } else {
+        const timer = setTimeout(() => setIsPostSignupLoading(false), 3000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [state.name, isPostSignupLoading]);
+
+  if (isLoading || isPostSignupLoading) {
+    return <Loading />;
+  }
+
+  const toggleSidebar = () => setIsSidebarCollapsed(!isSidebarCollapsed);
+
+  return (
+    <MotionConfig reducedMotion={state.settings.allAnimations === false ? "always" : "never"}>
+    <div className="relative w-full min-h-screen overflow-x-hidden">
+      <ErrorDisplay error={error} onClear={() => setError(null)} />
+      
+
+
+      <AnimatePresence mode="wait">
+        {(!user && !isDeveloper) || !state.name ? (
+        <motion.div
+          key="onboarding"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="w-full h-screen"
+        >
+          <Suspense fallback={<Loading />}>
+            <Onboarding onComplete={() => setIsPostSignupLoading(true)} />
+          </Suspense>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="main-app"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className={cn(
+            "flex min-h-screen text-dk font-sans transition-colors duration-700 bg-cr",
+          )}
+        >
+          {/* Mode Transition Animation */}
+          {state.settings.modeTransitionOverlay && (
+            <ModeTransitionOverlay mode={state.appMode} />
+          )}
+
+          <Sidebar 
+            activeTab={activeTab} 
+            setActiveTab={handleSetActiveTab} 
+            isCollapsed={isSidebarCollapsed} 
+            toggleSidebar={toggleSidebar} 
+          />
+          <main className={cn(
+            "flex-1 pb-20 md:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
+            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[180px] lg:ml-[220px] md:w-[calc(100%-180px)] lg:w-[calc(100%-220px)] w-full"
+          )}>
+            <Topbar 
+              title={PTITLES[activeTab] || activeTab} 
+              toggleSidebar={toggleSidebar} 
+              isSidebarCollapsed={isSidebarCollapsed}
+              setActiveTab={handleSetActiveTab}
+              activeTab={activeTab}
+            />
+            <div className={cn(
+              "flex-1 p-3 sm:p-6 md:p-10 max-w-7xl mx-auto w-full overflow-x-hidden transition-all duration-300",
+              activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
+            )}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.15, ease: 'linear' }}
+                  className="w-full"
+                  style={{ willChange: 'opacity, transform', transform: 'translateZ(0)' }}
+                >
+                  <Suspense fallback={<Loading />}>
+                    {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
+                    {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'mental' && <MentalPage activeTab="mental" />}
+                    {activeTab === 'diario' && <MentalPage activeTab="diario" />}
+                    {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}
+                    {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'refeicoes' && <Refeicoes />}
+                    {activeTab === 'calendario' && <Calendario initialSubTab={activeSubTab} setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'compartilhar' && <Compartilhar />}
+                    {activeTab === 'config' && <Config subTab={activeSubTab} setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'perfil' && <Perfil onGoToSettings={() => handleSetActiveTab('config')} setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'sobre' && <Sobre setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'ajuda' && <Ajuda onBack={() => handleSetActiveTab('config')} onGoToChangelog={() => handleSetActiveTab('changelog')} />}
+                    {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
+                    {activeTab === 'notificacoes-ajuda' && <NotificacoesAjuda onBack={() => handleSetActiveTab('config')} />}
+                  </Suspense>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </main>
+        </motion.div>
+      )}
+      </AnimatePresence>
+    </div>
+    </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppProvider>
+        <SoundProvider>
+          <TimerProvider>
+            <AppContent />
+          </TimerProvider>
+        </SoundProvider>
+      </AppProvider>
+    </ErrorBoundary>
+  );
+}

@@ -1,0 +1,217 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap');
+@import "tailwindcss";
+
+@property --theme-gd {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --theme-gm {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --theme-gl {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --theme-gp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --theme-gxp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --color-gd: var(--theme-gd);
+  --color-gm: var(--theme-gm);
+  --color-gl: var(--theme-gl);
+  --color-gp: var(--theme-gp);
+  --color-gxp: var(--theme-gxp);
+  --color-cr: #f0f0e8;
+  --color-cd: #e0ddd0;
+  --color-sb: #0a0a0a;
+  --color-dk: #171717;
+  --color-dk2: #262626;
+  --color-dk3: #404040;
+  --color-gr: #5a606a;
+  --color-grl: #8a919e;
+
+  --shadow-sh: 0 2px 16px rgba(0, 0, 0, 0.05);
+  --shadow-shl: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  --radius-r: 18px;
+  --radius-rs: 11px;
+}
+
+:root {
+  /* Physical (Default) - Energetic Palette (Amber/Orange) */
+  --theme-gd: #d97706; /* Amber 600 */
+  --theme-gm: #f59e0b; /* Amber 500 */
+  --theme-gl: #fcd34d; /* Amber 300 */
+  --theme-gp: #fffbeb; /* Amber 50 */
+  --theme-gxp: #fef3c7; /* Amber 100 */
+}
+
+.theme-mental {
+  /* Mental - Calming Palette (Blue) */
+  --theme-gd: #2563eb; /* Blue 600 */
+  --theme-gm: #3b82f6; /* Blue 500 */
+  --theme-gl: #93c5fd; /* Blue 300 */
+  --theme-gp: #eff6ff; /* Blue 50 */
+  --theme-gxp: #dbeafe; /* Blue 100 */
+}
+
+.glass {
+  @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+}
+
+.dark .glass {
+  @apply bg-black/20 border-white/5;
+}
+
+.dark {
+  --color-cr: #0a0a0a;
+  --color-cd: #121212;
+  --color-sb: #050505;
+  --color-dk: #f5f5f5;
+  --color-dk2: #e5e5e5;
+  --color-dk3: #d4d4d4;
+  --color-gp: #171717;
+  --color-gxp: #1f1f1f;
+  --color-gr: #a3a3a3;
+  --color-grl: #737373;
+  --shadow-sh: 0 4px 20px rgba(0, 0, 0, 0.6);
+  --shadow-shl: 0 12px 48px rgba(0, 0, 0, 0.8);
+}
+
+.dark.theme-mental {
+  --theme-gd: #2563eb; /* Blue 600 */
+  --theme-gm: #3b82f6; /* Blue 500 */
+  --theme-gl: #60a5fa; /* Blue 400 */
+  --theme-gp: #1e3a8a; /* Blue 900 */
+  --theme-gxp: #1e40af; /* Blue 800 */
+}
+
+.dark.theme-physical {
+  --theme-gd: #d97706; /* Amber 600 */
+  --theme-gm: #f59e0b; /* Amber 500 */
+  --theme-gl: #fbbf24; /* Amber 400 */
+  --theme-gp: #78350f; /* Amber 900 */
+  --theme-gxp: #92400e; /* Amber 800 */
+}
+
+*, ::before, ::after {
+  box-sizing: border-box;
+}
+
+@layer base {
+  body {
+    @apply bg-cr text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[12px];
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.5;
+    transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* High Performance Layout Transitions */
+  body, main, aside, nav, .bg-cd, .bg-cr, .bg-sb {
+    transition: background-color 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: background-color;
+  }
+
+  /* Specific Card Transitions only for scale/hover, not for theme change */
+  .glass {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-[-0.02em];
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-gp rounded-full;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s ease both;
+}
+
+/* Progress ring animation */
+.rfill {
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+}
+
+.loader {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top: 4px solid #FFD700;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Kill switch for all animations */
+.no-animations *,
+.no-animations *::before,
+.no-animations *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

@@ -1,0 +1,1897 @@
+﻿commit 20800acff2e4b8905fbf2b02047ea5daaa97eb9d
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 12:05:05 2026 -0300
+
+    Initial commit
+
+ README.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+commit c92ed28c9b33c8a3e7450fdaad95aea8f78606d5
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 12:05:49 2026 -0300
+
+    feat: Initialize Projeto Vida Saud├ível app
+    
+    Sets up the basic structure for the "Projeto Vida Saud├ível" application. This includes initializing project dependencies, configuring Vite for development and build, and setting up a basic React application structure with routing and styling. The README.md has been updated with local development instructions.
+
+ .env.example                |    9 +
+ .gitignore                  |    8 +
+ README.md                   |   19 +-
+ index.html                  |   13 +
+ metadata.json               |    5 +
+ package-lock.json           | 5091 +++++++++++++++++++++++++++++++++++++++++++
+ package.json                |   39 +
+ src/App.tsx                 |   58 +
+ src/components/Sidebar.tsx  |  141 ++
+ src/context/AppContext.tsx  |  204 ++
+ src/data/constants.ts       |   83 +
+ src/index.css               |    9 +
+ src/lib/utils.ts            |    6 +
+ src/main.tsx                |   10 +
+ src/pages/Alimentacao.tsx   |  144 ++
+ src/pages/Checklist.tsx     |   80 +
+ src/pages/Configuracoes.tsx |  233 ++
+ src/pages/Dashboard.tsx     |  230 ++
+ src/pages/Diario.tsx        |  206 ++
+ src/pages/Guia.tsx          |  128 ++
+ src/pages/Onboarding.tsx    |   70 +
+ src/pages/Progresso.tsx     |  129 ++
+ src/pages/Rotinas.tsx       |  160 ++
+ src/pages/Treino.tsx        |  220 ++
+ tsconfig.json               |   26 +
+ vite.config.ts              |   24 +
+ 26 files changed, 7340 insertions(+), 5 deletions(-)
+
+commit 30af4f11441f1d0a24541fc3d9770b822c2d6a18
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 12:08:15 2026 -0300
+
+    .
+
+ index.html | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit 113399ede7f34e025b070fdc61cd7888a6103d70
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 13:39:32 2026 -0300
+
+    feat: Refactor app structure and theming
+    
+    This commit introduces significant refactoring to the application's structure and introduces a comprehensive theming system.
+    
+    Key changes include:
+    - **Internationalization:** The main HTML file now defaults to 'en' language, preparing for broader localization.
+    - **Componentization:** The `App.tsx` component has been restructured to incorporate new components like `Sidebar` and `Topbar`. It also manages the collapsible state of the sidebar.
+    - **Page Renaming and Restructuring:** Several pages have been renamed and reorganized to better reflect their purpose. For example, `Treino`, `Alimentacao`, `Rotinas`, `Guia`, `Progresso`, and `Configuracoes` have been replaced by more specific pages like `XPPage`, `Graficos`, `Checklist`, `Desafios`, `Refeicoes`, `Calendario`, `Compartilhar`, and `Config`.
+    - **Context Updates:** The `AppContext` has been updated to reflect the new page structure, including changes to `DayData` and `DiaryEntry` interfaces. Unused notification-related state has been removed.
+    - **Theming and Styling:** A robust theming system has been implemented in `index.css`, defining custom color and shadow variables for both light and dark modes. This includes improved base styles for the body and typography, custom scrollbar styling, and new animations.
+    - **Sidebar Redesign:** The `Sidebar` component has been completely overhauled to use a new set of icons and navigation items that align with the refactored page structure.
+    - **Dashboard Refinement:** The `Dashboard` page has been updated to use the new `Checklist` component and has been simplified to focus on core dashboard elements.
+
+ index.html                 |   4 +-
+ src/App.tsx                |  74 +++++---
+ src/components/Sidebar.tsx | 196 +++++++++-----------
+ src/components/Topbar.tsx  |  57 ++++++
+ src/constants.ts           |  81 +++++++++
+ src/context/AppContext.tsx |  96 +++++-----
+ src/index.css              |  77 ++++++++
+ src/pages/Calendario.tsx   | 118 ++++++++++++
+ src/pages/Checklist.tsx    | 437 ++++++++++++++++++++++++++++++++++++++-------
+ src/pages/Compartilhar.tsx | 264 +++++++++++++++++++++++++++
+ src/pages/Config.tsx       | 253 ++++++++++++++++++++++++++
+ src/pages/Dashboard.tsx    | 382 +++++++++++++++++++--------------------
+ src/pages/Desafios.tsx     |  74 ++++++++
+ src/pages/Diario.tsx       | 366 ++++++++++++++++++-------------------
+ src/pages/Graficos.tsx     | 168 +++++++++++++++++
+ src/pages/Onboarding.tsx   | 184 ++++++++++++++-----
+ src/pages/Refeicoes.tsx    |  94 ++++++++++
+ src/pages/XPPage.tsx       | 118 ++++++++++++
+ 18 files changed, 2360 insertions(+), 683 deletions(-)
+
+commit 2ad4ad831e7d22c0c5d19576a0eb1bb27e3b71e9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 13:56:50 2026 -0300
+
+    fix: Improve layout responsiveness and overflow handling
+    
+    This commit addresses several layout issues by:
+    - Adding `max-w-full` and `overflow-x-hidden` to key containers to prevent horizontal scrolling.
+    - Adjusting padding and spacing values for better consistency across different screen sizes.
+    - Ensuring elements within grids and flex containers properly adapt to available space.
+    
+    These changes aim to create a more robust and user-friendly experience by preventing unexpected scrollbars and improving the visual flow of content on various devices.
+
+ src/App.tsx               |  4 ++--
+ src/components/Topbar.tsx |  2 +-
+ src/index.css             |  7 ++++++-
+ src/pages/Checklist.tsx   | 16 ++++++++--------
+ src/pages/Dashboard.tsx   | 26 +++++++++++++-------------
+ src/pages/Diario.tsx      |  8 ++++----
+ src/pages/Graficos.tsx    | 24 ++++++++++++------------
+ 7 files changed, 46 insertions(+), 41 deletions(-)
+
+commit 1b1c4e230f2bb46645d6c428a3d0862c0ba6c0a9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 14:00:13 2026 -0300
+
+    feat: Rename project to FitRoutine
+    
+    Update project name and branding across the application, including the title, metadata, sidebar, and onboarding page.
+
+ index.html                 | 2 +-
+ metadata.json              | 2 +-
+ src/components/Sidebar.tsx | 2 +-
+ src/pages/Compartilhar.tsx | 2 +-
+ src/pages/Onboarding.tsx   | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+commit 8d622a974776252788a3a908222ab7ee29ebad05
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 14:34:37 2026 -0300
+
+    feat: Add Health and Ebook pages
+    
+    Introduces new "Sa├║de & Bem-estar" and "Guia FitRoutine" pages to the application. This update also includes:
+    - Integration of health-related metrics and tracking.
+    - Addition of an Ebook section for user guidance.
+    - Updates to the sidebar and navigation to accommodate these new sections.
+    - Refactoring of the AppContext to include workout tracking and guide page state.
+    - Enhancements to the Dashboard page with new calculation and tip modules.
+    - New "Treino" (Workout) page with exercise tracking functionality.
+
+ src/App.tsx                |   9 +-
+ src/components/Sidebar.tsx |  49 +++----
+ src/constants.ts           |  33 +++++
+ src/context/AppContext.tsx |  31 +++-
+ src/pages/Calendario.tsx   |  79 +++++++++-
+ src/pages/Dashboard.tsx    | 350 +++++++++++++++++++++++++++++----------------
+ src/pages/Diario.tsx       |  22 ++-
+ src/pages/Ebook.tsx        | 133 +++++++++++++++++
+ src/pages/Graficos.tsx     |  58 +++++---
+ src/pages/Rotinas.tsx      | 159 ++++++++++++--------
+ src/pages/Saude.tsx        | 177 +++++++++++++++++++++++
+ src/pages/Treino.tsx       | 116 ++++++++-------
+ 12 files changed, 928 insertions(+), 288 deletions(-)
+
+commit 8649a22b1f3c4396976cae4b96cc1ff0d78870a8
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 14:53:07 2026 -0300
+
+    feat: Implement loading screen and onboarding flow
+    
+    Adds a loading screen animation displayed on app startup. Refactors the onboarding flow to be triggered only when user name is not present in the state, improving the initial user experience and data handling. Includes minor UI adjustments for sidebar navigation and health calculations.
+
+ src/App.tsx                |  13 ++++-
+ src/components/Loading.tsx |  20 ++++++++
+ src/components/Sidebar.tsx |   4 +-
+ src/context/AppContext.tsx |   4 +-
+ src/pages/Checklist.tsx    |   4 +-
+ src/pages/Ebook.tsx        | 125 ++++++---------------------------------------
+ src/pages/Saude.tsx        |  18 ++++++-
+ 7 files changed, 71 insertions(+), 117 deletions(-)
+
+commit 55812f0c3ad9e0ff9219a48ee8644ac762863d69
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 14:54:55 2026 -0300
+
+    .
+
+ public/ebook.pdf | 120970 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 120970 insertions(+)
+
+commit f358f92df4c97cd768aa18fa0d00ded56392e6ea
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 15:03:57 2026 -0300
+
+    feat: Integrate Projeto Vida Saud├ível ebook viewer
+    
+    Replaces the generic Ebook page with a dedicated viewer for the "Projeto Vida Saud├ível" ebook.
+    
+    This change updates the navigation and title to reflect the new ebook name, introduces a React PDF viewer component to display the ebook, and implements scroll position saving for a better user experience. The old Ebook page component has been removed.
+
+ public/ebook.pdf                  | 120968 +----------------------------------
+ src/App.tsx                       |      6 +-
+ src/pages/Ebook.tsx               |     42 -
+ src/pages/ProjetoVidaSaudavel.tsx |     63 +
+ 4 files changed, 67 insertions(+), 121012 deletions(-)
+
+commit dd865372642e2408094944982b4a04f6c9b59fa4
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 15:04:59 2026 -0300
+
+    ebook feito
+
+ public/ebook.pdf | 120968 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120967 insertions(+), 1 deletion(-)
+
+commit f33cf458a5c4f0ce9a2f74e854203d9bea408b69
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 15:14:38 2026 -0300
+
+    feat: Implement PDF reader component
+    
+    Refactors the `ProjetoVidaSaudavel` page to use a new reusable `PdfReader` component. This component encapsulates PDF loading, page rendering, scroll progress saving/restoration, and fullscreen functionality. Adds a basic CSS loader for potential future use.
+
+ public/ebook.pdf                  | 120968 +----------------------------------
+ src/components/PdfReader.tsx      |     81 +
+ src/hooks/useResizeObserver.ts    |     22 +
+ src/index.css                     |     18 +
+ src/pages/ProjetoVidaSaudavel.tsx |     64 +-
+ 5 files changed, 129 insertions(+), 121024 deletions(-)
+
+commit d128e60ba49246244ce339b5a358a2bab01963f5
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 15:18:59 2026 -0300
+
+    feat: Enhance ebook promotion and UI
+    
+    Introduce a dedicated "Projeto Vida Saud├ível" promotion section on the dashboard and update the sidebar link.
+    Refine the PDF reader component's UI for better responsiveness and visual appeal, including smaller touch targets and adjusted padding.
+
+ src/components/PdfReader.tsx | 16 ++++++++--------
+ src/components/Sidebar.tsx   |  2 +-
+ src/pages/Dashboard.tsx      | 29 +++++++++++++++++------------
+ 3 files changed, 26 insertions(+), 21 deletions(-)
+
+commit 8744c3a4d87c27011730713498ec8f1aef5a5f2c
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 15:20:54 2026 -0300
+
+    .
+
+ public/ebook.pdf | 120968 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120967 insertions(+), 1 deletion(-)
+
+commit fc6164b6afa9198d4f28b13dadd0144b24049dbd
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 15:33:21 2026 -0300
+
+    feat: Add "Projeto Vida Saud├ível" eBook reader
+    
+    Integrates an eBook reader component to display the "Projeto Vida Saud├ível" eBook within the dashboard. Updates the dashboard description to reflect the eBook's content and adds the necessary icon.
+
+ public/ebook.pdf             | 120968 +---------------------------------------
+ src/components/PdfReader.tsx |     51 +-
+ src/pages/Dashboard.tsx      |      9 +-
+ 3 files changed, 43 insertions(+), 120985 deletions(-)
+
+commit efe067d1180e7dacce76fd6ed0229f43c853e163
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 15:35:19 2026 -0300
+
+    .
+
+ public/ebook.pdf | 120968 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120967 insertions(+), 1 deletion(-)
+
+commit f1d5995d3ba267b2897c0d609d1cc4791c0c4428
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Mon Mar 23 15:57:27 2026 -0300
+
+    refactor: Update fonts and ebook metadata
+    
+    Switches the application's primary and heading fonts from "DM Sans" and "Playfair Display" to "Inter" and "Montserrat" respectively. This aligns with a more modern and readable typographic hierarchy.
+    
+    Additionally, updates the metadata within the `ebook.pdf` file, changing the title to "Projeto Vida Saud├ível".
+
+ public/ebook.pdf | 120968 +---------------------------------------------------
+ src/index.css    |     12 +-
+ 2 files changed, 8 insertions(+), 120972 deletions(-)
+
+commit 2caca08e48bf78f55aa52e607e662d1a4d498348
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 23 15:58:20 2026 -0300
+
+    Update ebook.pdf
+
+ public/ebook.pdf | 120968 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120967 insertions(+), 1 deletion(-)
+
+commit 94aadad3a6dbea37c653d202d62de98e55083841
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 10:30:05 2026 -0300
+
+    feat: Implement user profile and Firebase integration
+    
+    Adds a new 'Perfil' route and integrates Firebase for user authentication and data persistence. This includes updating the AppContext to store user-specific information like photoURL, tutorial completion status, and last login date. Notification permission requests and inactivity reminders are also included.
+
+ firebase-applet-config.json       |     10 +
+ package-lock.json                 |    903 +
+ package.json                      |      1 +
+ public/ebook.pdf                  | 120968 +----------------------------------
+ public/logo.svg                   |      4 +
+ src/App.tsx                       |     76 +-
+ src/components/Loading.tsx        |      7 +-
+ src/components/PdfReader.tsx      |     52 +-
+ src/components/Sidebar.tsx        |      3 +-
+ src/components/Topbar.tsx         |     31 +-
+ src/constants.ts                  |     42 +-
+ src/context/AppContext.tsx        |    105 +-
+ src/firebase.ts                   |     11 +
+ src/pages/Checklist.tsx           |     27 +-
+ src/pages/Dashboard.tsx           |     11 +-
+ src/pages/Onboarding.tsx          |    377 +-
+ src/pages/Perfil.tsx              |    330 +
+ src/pages/ProjetoVidaSaudavel.tsx |      9 +-
+ src/pages/Saude.tsx               |      4 +-
+ 19 files changed, 1864 insertions(+), 121107 deletions(-)
+
+commit c97d3119be30ce413c81245018bdb68168f984f1
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 10:40:36 2026 -0300
+
+    feat: Introduce guest mode and error handling
+    
+    Add a guest mode to onboarding to allow users to explore the app without creating an account.
+    
+    Implement a robust Firestore error handling mechanism to log detailed error information, including authentication context, operation type, and path, to aid in debugging.
+    
+    Refactor `App.tsx` to remove the notification permission banner and associated logic, as this is no longer relevant.
+    
+    Wrap the `App` component in `ErrorBoundary` in `main.tsx` for centralized error catching.
+
+ firebase-blueprint.json          | 40 ++++++++++++++++
+ firestore.rules                  | 66 +++++++++++++++++++++++++++
+ src/App.tsx                      | 28 ------------
+ src/components/ErrorBoundary.tsx | 67 +++++++++++++++++++++++++++
+ src/context/AppContext.tsx       | 59 ++++++++++++++++++++++--
+ src/main.tsx                     |  5 +-
+ src/pages/Onboarding.tsx         | 43 ++++++++++++------
+ src/pages/Perfil.tsx             | 98 ++++++++++++++++++++--------------------
+ 8 files changed, 312 insertions(+), 94 deletions(-)
+
+commit 8d9e75dff4eb525f74d8851b35571a644a7b42f7
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 10:43:48 2026 -0300
+
+    fix: Sanitize state before saving to Firestore
+    
+    Removes undefined values from the user state and default state before persisting them to Firestore. This prevents potential errors caused by Firestore's limitations on undefined data.
+
+ src/context/AppContext.tsx | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+commit 11a4c143e332a7c10b134529b71012376e264dee
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 11:00:36 2026 -0300
+
+    feat: Improve onboarding and data loading flow
+    
+    This commit refactors the onboarding and data loading logic to provide a smoother user experience. Key changes include:
+    
+    - **Delayed App Loading:** The application now waits for `isDataLoaded` to be true before hiding the initial loading screen, ensuring all necessary data is available.
+    - **Onboarding Logic:** The onboarding flow is enhanced to better handle existing authenticated users who may not have completed their profile setup, guiding them to the profile completion step directly.
+    - **Guest Mode Handling:** Improved handling for guest users.
+    - **UI Tweaks:** Minor visual adjustments to the onboarding and guide pages for better usability.
+
+ src/App.tsx                       |  24 ++++++---
+ src/components/PdfReader.tsx      | 104 ++++++++++++++++++++++----------------
+ src/context/AppContext.tsx        |  16 ++++--
+ src/pages/Guia.tsx                |  18 +++----
+ src/pages/Onboarding.tsx          |  19 +++++--
+ src/pages/Perfil.tsx              |   2 +-
+ src/pages/ProjetoVidaSaudavel.tsx |   5 ++
+ 7 files changed, 120 insertions(+), 68 deletions(-)
+
+commit 88a98f3c05a9db29cfecb7fa59fdf11e6570b235
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 11:16:40 2026 -0300
+
+    feat: Add account deactivation and sharing features
+    
+    Introduces account deactivation functionality, allowing users to temporarily disable their accounts and setting a deactivation end date.
+    
+    Adds a new sharing feature to the dashboard, enabling users to generate and download an image of their progress card. This involves integrating the `html-to-image` library and providing theme selection for the shared card.
+    
+    Updates navigation to allow going from the profile page to settings.
+
+ package-lock.json          |   7 ++
+ package.json               |   1 +
+ src/App.tsx                |   2 +-
+ src/context/AppContext.tsx |  38 +++++-
+ src/pages/Calendario.tsx   |   6 -
+ src/pages/Config.tsx       | 298 ++++++++++++++++++++++++---------------------
+ src/pages/Dashboard.tsx    | 233 ++++++++++++++++++++++++++++++++---
+ src/pages/Desafios.tsx     |   6 -
+ src/pages/Diario.tsx       |   9 +-
+ src/pages/Perfil.tsx       | 137 +++++++--------------
+ src/pages/Refeicoes.tsx    |   6 -
+ src/pages/XPPage.tsx       |   6 -
+ 12 files changed, 467 insertions(+), 282 deletions(-)
+
+commit ae8a107919c9846ec135a4f4999c1229783675c0
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 12:19:39 2026 -0300
+
+    feat(app): Improve navigation and UI
+    
+    Refactors the main application layout and components to enhance user experience and introduce new features. This includes:
+    
+    - **New Page:** Adds a dedicated "Dicas de Sa├║de" (Health Tips) page.
+    - **Navigation Updates:** Adjusts sidebar and mobile navigation for better usability.
+    - **UI Polish:** Implements subtle animations and visual refinements across various components.
+    - **Inactivity Notifications:** Enhances the inactivity notification message for user engagement.
+    - **Styling Updates:** Modifies global styles for improved typography and layout.
+    - **Dashboard & Checklist Enhancements:** Updates current day calculation and refactors modal logic in Dashboard and Checklist pages.
+
+ public/ebook.pdf                     |  50 +++-
+ public/guia.pdf                      |  50 ++++
+ src/App.tsx                          |  12 +-
+ src/components/ShareModal.tsx        | 309 ++++++++++++++++++++++
+ src/components/ShareProgressCard.tsx |  42 +++
+ src/components/Sidebar.tsx           |  18 +-
+ src/components/Topbar.tsx            |  31 +--
+ src/index.css                        |   4 +-
+ src/pages/Alimentacao.tsx            |  87 ++++---
+ src/pages/Calendario.tsx             |  23 +-
+ src/pages/Checklist.tsx              |  18 +-
+ src/pages/Compartilhar.tsx           |  69 +++--
+ src/pages/Config.tsx                 |  10 +-
+ src/pages/Dashboard.tsx              | 482 +++++++++++++----------------------
+ src/pages/Diario.tsx                 | 275 +++++++++++---------
+ src/pages/DicasSaude.tsx             |  43 ++++
+ src/pages/Graficos.tsx               |  18 +-
+ src/pages/Perfil.tsx                 |  41 ++-
+ src/pages/Progresso.tsx              |   9 +-
+ src/pages/ProjetoVidaSaudavel.tsx    |  11 +-
+ src/pages/Refeicoes.tsx              |  68 +++--
+ src/pages/Rotinas.tsx                |  10 +-
+ src/pages/Saude.tsx                  |  50 +++-
+ src/pages/Treino.tsx                 |  10 +-
+ src/pages/XPPage.tsx                 |  12 +-
+ 25 files changed, 1130 insertions(+), 622 deletions(-)
+
+commit 07c7041bdf1487cf877db62f7f967412acfbf22f
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 12:38:31 2026 -0300
+
+    feat: Remove Projeto Vida Saud├ível feature
+    
+    The 'Projeto Vida Saud├ível' feature has been removed from the application. This includes its navigation links, menu items, and associated page components. The refactoring aims to streamline the user interface and remove unused or deprecated functionality.
+
+ src/App.tsx                |   2 -
+ src/components/Sidebar.tsx |  14 +-
+ src/pages/Dashboard.tsx    |   2 +-
+ src/pages/Diario.tsx       |  25 +++-
+ src/pages/Saude.tsx        | 309 ++++++++++++++++++++++++---------------------
+ src/pages/TreinoPage.tsx   |  87 +++++++++++++
+ 6 files changed, 285 insertions(+), 154 deletions(-)
+
+commit a578a729e31a57fcbdde8f2e327783be7efc7d34
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 12:47:15 2026 -0300
+
+    feat(diario): Add sub-tab navigation and ebook integration
+    
+    Introduces sub-tab navigation to the daily journal page, allowing users to switch between checklist, journal entry, health tips, and the health e-book. The dashboard now links directly to the e-book sub-tab. PdfReader component styling adjusted for better fit.
+
+ src/App.tsx                       |  5 +++--
+ src/components/PdfReader.tsx      | 24 ++++++++++++------------
+ src/components/Sidebar.tsx        | 15 ++++++---------
+ src/pages/Dashboard.tsx           |  4 ++--
+ src/pages/Diario.tsx              | 22 ++++++++++++----------
+ src/pages/ProjetoVidaSaudavel.tsx |  2 +-
+ 6 files changed, 36 insertions(+), 36 deletions(-)
+
+commit b348e925b465b0d0869f7eca30e5c8de148b012f
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 17:42:19 2026 -0300
+
+    remo├º├úo do modo de convidado por enquanto
+
+ firebase-applet-config.json | 16 +++++++--------
+ public/guia.pdf             | 50 ---------------------------------------------
+ 2 files changed, 8 insertions(+), 58 deletions(-)
+
+commit 9c3042986a356fecd604183df2409f617dedb47e
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 18:46:49 2026 -0300
+
+    .
+
+ firebase-applet-config.json            |   8 +-
+ firebase-blueprint.json                |  41 +++-
+ firestore.rules                        |  14 +-
+ src/App.tsx                            |  17 ++
+ src/components/GuestRestrictedView.tsx |  36 ++++
+ src/components/Sidebar.tsx             |  10 +-
+ src/constants.ts                       |   6 -
+ src/context/AppContext.tsx             |  88 +++++++-
+ src/index.css                          |  34 +++
+ src/pages/Calendario.tsx               | 283 +++++++++++++------------
+ src/pages/Checklist.tsx                |  66 ++----
+ src/pages/Config.tsx                   | 137 +++++++++++-
+ src/pages/Dashboard.tsx                | 132 +++++++++++-
+ src/pages/Diario.tsx                   |  10 +-
+ src/pages/Onboarding.tsx               |  66 +++++-
+ src/pages/Perfil.tsx                   |  91 +++++---
+ src/pages/Refeicoes.tsx                |  45 +++-
+ src/pages/Saude.tsx                    | 309 +++++++++++++--------------
+ src/pages/Treino.tsx                   | 232 ---------------------
+ src/pages/TreinoPage.tsx               |  87 --------
+ src/pages/Treinos.tsx                  | 369 +++++++++++++++++++++++++++++++++
+ 21 files changed, 1343 insertions(+), 738 deletions(-)
+
+commit 182170d4afd33215d74ef83a6ce7a873165aea23
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 18:54:08 2026 -0300
+
+    otimiza├º├Áes em checklist
+
+ src/pages/Checklist.tsx | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+commit a03a00d909ebca5c6bd484dff61f072a05b78628
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 19:48:40 2026 -0300
+
+    reformula├º├úo do menu saude, remo├º├úo do menu resumo, transferencia das fun├º├Áes de resmo para agenda
+
+ src/App.tsx                |   17 +-
+ src/components/Sidebar.tsx |   10 +-
+ src/components/Topbar.tsx  |   17 +-
+ src/context/AppContext.tsx |   91 +++-
+ src/pages/Calendario.tsx   |  654 ++++++++++++++++++++------
+ src/pages/Checklist.tsx    |    2 +-
+ src/pages/Dashboard.tsx    |    4 +-
+ src/pages/Diario.tsx       |  275 -----------
+ src/pages/Saude.tsx        | 1082 ++++++++++++++++++++++++++++++++++++--------
+ 9 files changed, 1543 insertions(+), 609 deletions(-)
+
+commit eccd20464a51f8b70eda8d9e42bbbedc57742c24
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Tue Mar 24 19:52:21 2026 -0300
+
+    ebook
+
+ public/ebook.pdf | 120980 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120950 insertions(+), 30 deletions(-)
+
+commit c680a56be8181354c7d7f8081eb3134f3a23acfd
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 20:33:17 2026 -0300
+
+    adi├º├Áes em saude e guia, ajustes em pdfreader
+
+ public/ebook.pdf             | 120980 +---------------------------------------
+ src/components/PdfReader.tsx |     41 +-
+ src/context/AppContext.tsx   |     27 +-
+ src/pages/Guia.tsx           |    116 +-
+ src/pages/Saude.tsx          |    126 +-
+ 5 files changed, 201 insertions(+), 121089 deletions(-)
+
+commit 3709a97bb84ac0e4947136b2d03da1c4492b4a22
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Tue Mar 24 20:34:25 2026 -0300
+
+    Update ebook.pdf
+
+ public/ebook.pdf | 120980 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120950 insertions(+), 30 deletions(-)
+
+commit cf96fc968f51201632de0a0a36bbb0710159b236
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 20:47:28 2026 -0300
+
+    leitor corrigido
+
+ public/ebook.pdf             | 120980 +---------------------------------------
+ src/components/PdfReader.tsx |      8 +-
+ 2 files changed, 34 insertions(+), 120954 deletions(-)
+
+commit a50dadc000e710ac39405e134a4ff60ff1c4ba92
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Tue Mar 24 20:47:59 2026 -0300
+
+    Update ebook.pdf
+
+ public/ebook.pdf | 120980 +++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 120950 insertions(+), 30 deletions(-)
+
+commit 03f8010a4c2d50afdf72b34d179355595d8a65b4
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 21:19:48 2026 -0300
+
+    remo├º├úo de ebook, adi├º├úo de diario mental
+
+ package.json                      |      1 -
+ public/ebook.pdf                  | 120980 +----------------------------------
+ src/App.tsx                       |      3 +
+ src/components/PdfReader.tsx      |    163 -
+ src/components/Sidebar.tsx        |      8 +-
+ src/pages/Calendario.tsx          |    196 +-
+ src/pages/Dashboard.tsx           |     29 +-
+ src/pages/Guia.tsx                |    154 -
+ src/pages/MentalPage.tsx          |    165 +
+ src/pages/ProjetoVidaSaudavel.tsx |     30 -
+ src/pages/Saude.tsx               |      6 +-
+ 11 files changed, 211 insertions(+), 121524 deletions(-)
+
+commit f8bcd0765340edfbc28800d94627c8938827f109
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 22:31:00 2026 -0300
+
+    ,..
+
+ src/App.tsx                |  26 ++-
+ src/assets/logo.svg        |  11 ++
+ src/components/Sidebar.tsx |   4 +-
+ src/components/Topbar.tsx  |  20 +-
+ src/context/AppContext.tsx |  49 ++++-
+ src/pages/Alimentacao.tsx  |   4 +-
+ src/pages/Calendario.tsx   |   4 +-
+ src/pages/MentalPage.tsx   |   4 +-
+ src/pages/Perfil.tsx       |  12 ++
+ src/pages/Refeicoes.tsx    |   4 +-
+ src/pages/Saude.tsx        | 479 +++++++++++++++++++++++++++++++++++++--------
+ 11 files changed, 516 insertions(+), 101 deletions(-)
+
+commit f0dc7bab5f0c98d900e1f801bb087ded14eca807
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Tue Mar 24 22:57:03 2026 -0300
+
+    ..
+
+ src/components/Sidebar.tsx |  4 ++--
+ src/pages/Dashboard.tsx    | 48 +++++++++++++++++++++++++++++++++++++++++++---
+ src/vite-env.d.ts          |  1 +
+ 3 files changed, 48 insertions(+), 5 deletions(-)
+
+commit 12be31a35e6a8c8b398f09b711dbac6a29cb251c
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 00:09:46 2026 -0300
+
+    resolver bug de nao apagar os dados da conta
+
+ index.html                    |   1 +
+ src/App.tsx                   |   2 +-
+ src/components/ShareModal.tsx |  12 ++-
+ src/components/Sidebar.tsx    |   6 +-
+ src/context/AppContext.tsx    |  49 ++++++++-
+ src/firebase.ts               |   2 +-
+ src/pages/Config.tsx          |  18 +++-
+ src/pages/Dashboard.tsx       | 244 +++++++++++++++++++++++-------------------
+ src/pages/MentalPage.tsx      |  57 ++++++++--
+ src/pages/Perfil.tsx          |   8 +-
+ src/pages/Saude.tsx           |  19 +++-
+ src/pages/XPPage.tsx          |  16 ++-
+ 12 files changed, 292 insertions(+), 142 deletions(-)
+
+commit 8ae37fbea70a0ead67a3d8a2406a680edc1047b2
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 00:17:21 2026 -0300
+
+    bug de deletar os dados corrigido
+
+ src/components/Sidebar.tsx |  3 ++-
+ src/context/AppContext.tsx |  3 ++-
+ src/pages/Config.tsx       | 49 +++++++++++++++++++++++++++++++++++++++++-----
+ src/pages/Graficos.tsx     |  6 +++---
+ src/pages/Saude.tsx        |  2 +-
+ 5 files changed, 52 insertions(+), 11 deletions(-)
+
+commit cbcb6481198cbd6a61d098f602b27b243bc7e965
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 00:19:06 2026 -0300
+
+    adicionado peso, meta de peso, tdee, tmb e imc para serem apagados
+
+ src/context/AppContext.tsx | 2 ++
+ 1 file changed, 2 insertions(+)
+
+commit dee9cbcd3619acc13d7fb61ab57a43435fcc259f
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 01:26:29 2026 -0300
+
+    aplicativo 90% finalizado
+
+ src/App.tsx                | 114 +++++----
+ src/components/Sidebar.tsx |  12 +-
+ src/components/Topbar.tsx  |   8 +-
+ src/constants.ts           |   8 +-
+ src/context/AppContext.tsx |   3 +
+ src/firebase.ts            |   4 +-
+ src/pages/Calendario.tsx   |  28 ++-
+ src/pages/Checklist.tsx    |   2 +-
+ src/pages/Dashboard.tsx    |  30 +--
+ src/pages/Onboarding.tsx   | 616 ++++++++++++++++++++++++++++++++-------------
+ src/pages/Perfil.tsx       |  39 ++-
+ 11 files changed, 574 insertions(+), 290 deletions(-)
+
+commit d3cd07f70eabe7a16515bff7e7af8fa75d667c5d
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 01:46:10 2026 -0300
+
+    bug corrigido, conta demonstra├º├úo 100% removida do c├│digo
+
+ src/App.tsx                            |   6 +-
+ src/components/GuestRestrictedView.tsx |  36 --
+ src/context/AppContext.tsx             |  93 +++---
+ src/pages/Calendario.tsx               | 595 ++++++++++++++++-----------------
+ src/pages/Desafios.tsx                 |   3 +-
+ src/pages/Perfil.tsx                   |  89 ++---
+ src/pages/Progresso.tsx                |  55 +--
+ 7 files changed, 402 insertions(+), 475 deletions(-)
+
+commit 8c648415002a73a6a3b2dc078d2d3167e09b20f1
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 10:13:37 2026 -0300
+
+    feat: Implement error handling and routing
+    
+    Introduces an ErrorBoundary component and updates the AppContext to manage and display errors. This change also refactors the sidebar navigation by removing the 'Desafios' tab and adjusting mobile navigation links for better organization. Firestore error handling is improved by centralizing error logging and dispatching custom events.
+
+ src/App.tsx                     |  28 ++--
+ src/components/DatePicker.tsx   | 320 ++++++++++++++++++++++++++++++++++++++++
+ src/components/ErrorDisplay.tsx |  39 +++++
+ src/components/Sidebar.tsx      |   3 +-
+ src/context/AppContext.tsx      |  80 ++++------
+ src/firebase.ts                 |  55 +++++++
+ src/pages/Calendario.tsx        | 183 +++++++++++++++++++----
+ src/pages/Configuracoes.tsx     |   8 +-
+ src/pages/Dashboard.tsx         |   5 +-
+ src/pages/Desafios.tsx          |   2 +-
+ src/pages/MentalPage.tsx        | 155 +++++++++++++++++--
+ src/pages/Onboarding.tsx        |  44 +++---
+ src/pages/Perfil.tsx            |   9 +-
+ src/pages/Treinos.tsx           |  69 +++++++--
+ 14 files changed, 848 insertions(+), 152 deletions(-)
+
+commit e5766616614baaba90192caa804a066c05305617
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 13:02:59 2026 -0300
+
+    feat: Redesign app with improved UI and new search functionality
+    
+    This commit introduces several UI enhancements and a new search feature to the FitRoutine application.
+    
+    Key changes include:
+    - A redesigned SVG logo with a gradient effect.
+    - Updates to the `App.tsx` to accommodate new UI elements and adjust padding for better layout.
+    - Implementation of a `SearchBar` component with animated opening and closing, search filtering, and suggestion display.
+    - Enhancements to the `ShareModal` to more accurately reflect progress and reduce hardcoded values.
+    - Adjustments to the `Sidebar` and mobile navigation for better z-indexing and visual layering.
+    - Introduction of a `SupportSections` component for handling user feedback and support requests with distinct sections for privacy, bugs, FAQ, and support.
+    - Refinements to the `Topbar` component to include search and settings icons, and prepare for future integrations.
+    - General styling and minor logic adjustments across various components for a more cohesive and modern user experience.
+
+ public/logo.svg                     |  13 +-
+ src/App.tsx                         |   2 +-
+ src/components/SearchBar.tsx        | 110 +++++++
+ src/components/ShareModal.tsx       |   6 +-
+ src/components/Sidebar.tsx          |   2 +-
+ src/components/SupportSections.tsx  | 209 ++++++++++++++
+ src/components/Topbar.tsx           | 103 +++++--
+ src/components/XpStreakSwitcher.tsx |  55 ++++
+ src/constants.ts                    |  13 +
+ src/context/AppContext.tsx          |  49 +++-
+ src/firebase.ts                     |  14 +-
+ src/index.css                       |  16 ++
+ src/pages/Calendario.tsx            |  38 ++-
+ src/pages/Config.tsx                | 551 ++++++++++++++++++------------------
+ src/pages/Desafios.tsx              |   2 +-
+ src/pages/Onboarding.tsx            |  15 +-
+ src/pages/Perfil.tsx                | 349 ++++++++++++++---------
+ src/pages/Progresso.tsx             |   9 +-
+ src/pages/Refeicoes.tsx             |  62 +++-
+ 19 files changed, 1131 insertions(+), 487 deletions(-)
+
+commit 99e7eb6ba3d69e21f79f786634c582e8a2eabb3d
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 13:05:19 2026 -0300
+
+    feat(Topbar): Improve mobile search overlay
+    
+    Refactors the mobile search overlay to use a layered approach. This provides a better visual experience with a dark, blurred background and a clearly defined content area for the search bar.
+
+ src/components/Topbar.tsx | 23 +++++++++++++++++------
+ 1 file changed, 17 insertions(+), 6 deletions(-)
+
+commit c308e696af03cc54ada848692f4d753b2ea7fae3
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 13:11:16 2026 -0300
+
+    feat(Topbar): Improve search bar layout on larger screens
+    
+    Adjusts the desktop/tablet search bar to be more responsive and correctly centered. The search bar is now set to `isOpen={false}` by default, which is more appropriate for the main navigation bar context.
+
+ src/components/Topbar.tsx | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit da1dd1865c7a62c90819ed028069174a3e8fefb1
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 13:12:14 2026 -0300
+
+    feat: Disable Firestore persistence by default
+    
+    Commented out the `enableIndexedDbPersistence` call in `firebase.ts`. This is to address potential issues with persistence not working as expected in certain environments or configurations, and to simplify initial setup. Also added console logs to AppContext for better visibility into Firestore sync events.
+
+ src/context/AppContext.tsx |  3 +++
+ src/firebase.ts            | 18 +++++++++---------
+ 2 files changed, 12 insertions(+), 9 deletions(-)
+
+commit c1802f818580b3859f8387821a2762aad9c2698a
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 13:48:49 2026 -0300
+
+    feat: Enhance SearchBar and UI layout
+    
+    Introduce a `variant` prop to `SearchBar` for more flexible integration.
+    Refactor `Topbar` to remove redundant elements and improve layout.
+    Adjust `Dashboard` and `Perfil` pages for better responsiveness and spacing, including a truncate for profile description and responsive grid for gender selection.
+
+ src/components/SearchBar.tsx | 163 +++++++++++++++++++-------------------
+ src/components/Topbar.tsx    | 181 ++++++++++++++++++++-----------------------
+ src/pages/Dashboard.tsx      |  28 +------
+ src/pages/Perfil.tsx         |   6 +-
+ 4 files changed, 171 insertions(+), 207 deletions(-)
+
+commit 4298909d64b4e7e725f5db7246a50d44f3c2696c
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 14:46:06 2026 -0300
+
+    refactor: Adjust theme colors and improve component states
+    
+    Updated color variables in `index.css` to refine the application's theme.
+    Modified `ShareModal` and `Compartilhar` to include new color styles.
+    Updated `Sidebar` and `Topbar` to improve mobile navigation and theme integration.
+    Enabled daily reminders and added a notification toggle in `Calendario`.
+    Passed `subTab` prop to `Config` in `App.tsx` for better state management.
+    Adjusted `SupportSections` to accept `initialSection` prop.
+
+ src/App.tsx                        |  2 +-
+ src/components/ShareModal.tsx      |  2 +-
+ src/components/Sidebar.tsx         |  4 +--
+ src/components/SupportSections.tsx |  4 +--
+ src/components/Topbar.tsx          |  2 +-
+ src/index.css                      | 12 ++++-----
+ src/pages/Calendario.tsx           | 24 ++++++++++++++++-
+ src/pages/Compartilhar.tsx         | 28 ++++++++++++++------
+ src/pages/Config.tsx               |  4 +--
+ src/pages/Configuracoes.tsx        | 31 ----------------------
+ src/pages/Dashboard.tsx            | 53 ++++++++++++++++++++++++++++----------
+ src/pages/Perfil.tsx               | 26 +++++++++----------
+ 12 files changed, 111 insertions(+), 81 deletions(-)
+
+commit 569cc637650971a34bc5d7794842a74d03aa257f
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 15:28:58 2026 -0300
+
+    feat(capacitor): Integrate Step Counter and Geolocation
+    
+    Integrates Capacitor for native mobile features, including step counting and geolocation.
+    
+    - Added Capacitor core and CLI dependencies to `package.json` and `package-lock.json`.
+    - Requested `geolocation` permission in `metadata.json`.
+    - Introduced `StepCounter` component to track steps using device motion events.
+    - Added `Footprints` icon to `lucide-react` imports in `Dashboard.tsx` and `Saude.tsx`.
+    - Conditionally displays step count and related information based on native platform availability using `Capacitor.isNativePlatform()`.
+    - Added `cap:init`, `cap:sync`, `cap:open:android`, and `cap:open:ios` scripts to `package.json` for Capacitor workflow.
+
+ capacitor.config.ts            |   12 +
+ metadata.json                  |    2 +-
+ package-lock.json              | 1191 ++++++++++++++++++++++++++++------------
+ package.json                   |    8 +-
+ src/components/StepCounter.tsx |  123 +++++
+ src/pages/Dashboard.tsx        |   28 +-
+ src/pages/Saude.tsx            |   21 +-
+ src/services/gemini.ts         |   33 ++
+ 8 files changed, 1059 insertions(+), 359 deletions(-)
+
+commit 5b488845cf98714f0f88ec42eb6c9a126c19ed46
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 15:40:44 2026 -0300
+
+    feat: Add PWA support and enhance mobile experience
+    
+    Integrates VitePWA for Progressive Web App capabilities, including offline support and app icon configuration.
+    Updates index.html to include PWA meta tags and icons.
+    Improves responsiveness and UI elements for mobile devices, particularly on the Dashboard and Saude pages.
+    Adjusts styling and layout for better readability and usability on smaller screens.
+
+ index.html              |    4 +
+ package-lock.json       | 9257 +++++++++++++++++++++++++++++++++--------------
+ package.json            |    3 +-
+ src/pages/Dashboard.tsx |   10 +-
+ src/pages/Saude.tsx     |   12 +-
+ vite.config.ts          |   34 +-
+ 6 files changed, 6512 insertions(+), 2808 deletions(-)
+
+commit 571333a6834d688264ea8ce289a8a6cfd88819b7
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 15:45:20 2026 -0300
+
+    feat: Adapt health stats display for non-native environments
+    
+    The health statistics display has been updated to better reflect available data on web platforms. On native mobile, the "Steps" count remains prominent. On the web, this card now shows "Progress Today" or "Current Streak," with alternative metrics like body fat percentage where step data is not applicable.
+
+ src/pages/Dashboard.tsx | 19 +++++++++++++------
+ src/pages/Saude.tsx     | 16 +++++++---------
+ 2 files changed, 20 insertions(+), 15 deletions(-)
+
+commit 43f29167f986984b3583ad9c9808b0d78806e618
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 15:54:23 2026 -0300
+
+    feat: Remove geolocation and notification permissions
+    
+    Removes the request for geolocation permissions from metadata.json.
+    Updates the hydration reminder logic in App.tsx to no longer explicitly request notification permissions, as this is now handled by the operating system.
+    Adds a check for native platform and geolocation availability in Dashboard.tsx.
+
+ metadata.json           |  2 +-
+ src/App.tsx             |  5 ----
+ src/pages/Dashboard.tsx | 67 ++++++++++++++++++++++++++++++++++++++++++++++---
+ 3 files changed, 64 insertions(+), 10 deletions(-)
+
+commit 98ad34c84750c050611ae8a317692c1e3692ac17
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 16:02:04 2026 -0300
+
+    feat: Request notification permission for hydration
+    
+    Adds logic to request notification permission when hydration reminders are enabled on native platforms. For web, it checks browser notification settings and alerts the user if denied. Also updates permission monitoring on dashboard.
+
+ src/pages/Config.tsx    | 47 ++++++++++++++++++++++++++++++++++++++++++++---
+ src/pages/Dashboard.tsx | 12 ++++++++++++
+ src/pages/Saude.tsx     | 18 ++++++++++++++++--
+ 3 files changed, 72 insertions(+), 5 deletions(-)
+
+commit 69c8bbb46872b86a240021e1a70a1c5e184b9cdb
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 16:05:48 2026 -0300
+
+    feat: Improve notification permission handling
+    
+    Adds a check to inform users when notifications are denied and provides guidance on how to re-enable them. Also refactors the notification card display logic to correctly handle all permission states (`granted`, `denied`, `default`, `unsupported`).
+
+ src/pages/Dashboard.tsx | 35 ++++++++++++++++++++++++++++-------
+ 1 file changed, 28 insertions(+), 7 deletions(-)
+
+commit fc5ac6ccee52a7c12ab17d11459c61b91ed472e9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 16:10:57 2026 -0300
+
+    feat: Improve notification handling and UI
+    
+    Refactors how notification permissions are requested and handled across various screens. Replaces intrusive `alert` calls with modals for a better user experience, especially when notification permissions are denied or unsupported. Updates the UI in `Config.tsx`, `Dashboard.tsx`, and `Saude.tsx` to integrate the new modal for notification permission requests and guidance.
+    
+    Additionally, introduces a confirmation modal for clearing application data in `Configuracoes.tsx` to prevent accidental data loss.
+
+ src/context/AppContext.tsx  |  2 +-
+ src/pages/Config.tsx        | 67 ++++++++++++++++++++++++++++++++++++++++++---
+ src/pages/Configuracoes.tsx | 52 ++++++++++++++++++++++++++++++-----
+ src/pages/Dashboard.tsx     | 67 +++++++++++++++++++++++++++++++++++++++++++--
+ src/pages/Saude.tsx         | 61 ++++++++++++++++++++++++++++++++++++++++-
+ 5 files changed, 233 insertions(+), 16 deletions(-)
+
+commit f63deb38c82f96d9142a8d02e7dc34173a7dab78
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 16:54:59 2026 -0300
+
+    feat: Add challenges page and navigation
+    
+    Introduces a new "Challenges" page and integrates it into the application's navigation. This includes updating the sidebar, main navigation, and route configurations to accommodate the new section.
+    The "XP" section has been renamed to "Overall Health" and the "Checklist" page is now accessible.
+    Also includes minor updates to notification settings and mobile navigation.
+
+ src/App.tsx                 |   7 +-
+ src/components/Sidebar.tsx  |  12 ++-
+ src/constants.ts            |   2 +
+ src/context/AppContext.tsx  |   7 +-
+ src/pages/Alimentacao.tsx   | 151 ----------------------------
+ src/pages/Config.tsx        | 169 ++++++++++++++++---------------
+ src/pages/Configuracoes.tsx | 240 --------------------------------------------
+ src/pages/Dashboard.tsx     | 110 ++++++++------------
+ src/pages/DicasSaude.tsx    |  43 --------
+ src/pages/Graficos.tsx      | 174 --------------------------------
+ src/pages/Progresso.tsx     | 128 -----------------------
+ src/pages/Rotinas.tsx       | 199 ------------------------------------
+ src/pages/Saude.tsx         |  55 +++++++---
+ src/pages/Treinos.tsx       |  65 ++----------
+ 14 files changed, 205 insertions(+), 1157 deletions(-)
+
+commit 436b59ae6ca8db779ba501951fdea42712ea7f60
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 17:01:03 2026 -0300
+
+    feat(sidebar): Rearrange mobile navigation items and highlight center item
+    
+    Reorders the mobile navigation items for better usability and applies a visual emphasis to the center item. This change improves the mobile experience by prioritizing key actions and providing clearer visual feedback.
+
+ src/components/Sidebar.tsx | 21 +++++++++++----------
+ 1 file changed, 11 insertions(+), 10 deletions(-)
+
+commit 143c42170b034bafde4e724a45c18a180503b742
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 18:45:11 2026 -0300
+
+    app 95% finalizado
+
+ firebase-blueprint.json             |  19 ++
+ firestore.rules                     |   3 +-
+ src/App.tsx                         |   3 -
+ src/components/Sidebar.tsx          |   9 +-
+ src/components/Topbar.tsx           |   2 -
+ src/components/XpStreakSwitcher.tsx |   6 +-
+ src/constants.ts                    |  16 ++
+ src/context/AppContext.tsx          |  35 ++-
+ src/pages/Dashboard.tsx             |  18 +-
+ src/pages/Desafios.tsx              |   2 +-
+ src/pages/MentalPage.tsx            | 158 +++++++++++++-
+ src/pages/Saude.tsx                 | 425 +++++++++++++++++++++++++-----------
+ src/pages/Treinos.tsx               |  13 ++
+ 13 files changed, 554 insertions(+), 155 deletions(-)
+
+commit 8cc51b06c91981e91d94fda46188ba8b8322e2d4
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Wed Mar 25 18:56:09 2026 -0300
+
+    As altera├º├Áes solicitadas foram conclu├¡das com sucesso:
+    Renomea├º├úo: A tela anteriormente chamada de "Sa├║de Geral" foi renomeada para "Progresso" em todo o aplicativo (na barra lateral e no t├¡tulo da p├ígina).
+    Redirecionamento: O card de "Progresso Hoje" na tela de In├¡cio (Dashboard) agora redireciona corretamente para a nova tela de "Progresso".
+    Novos Cards de Progresso: A tela de Progresso (antiga Sa├║de Geral) agora exibe cards com as informa├º├Áes de Streak (sequ├¬ncia de dias), Progresso Hoje (porcentagem de tarefas conclu├¡das) e XP Total.
+
+ src/App.tsx                |  2 +-
+ src/components/Sidebar.tsx |  2 +-
+ src/pages/Dashboard.tsx    |  2 +-
+ src/pages/XPPage.tsx       | 41 +++++++++++++++++++++++++++++++++++++++--
+ 4 files changed, 42 insertions(+), 5 deletions(-)
+
+commit 6848ed877b1d0d719eecf80859effb06a519dfe9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 01:38:01 2026 -0300
+
+    remodelagem do app.
+
+ src/App.tsx                        |  26 +-
+ src/assets/logo.svg                |  12 +-
+ src/components/HomeCarousel.tsx    | 102 +++++
+ src/components/Sidebar.tsx         | 168 ++++++---
+ src/components/StepCounter.tsx     | 123 -------
+ src/components/SupportSections.tsx |   2 +-
+ src/components/Topbar.tsx          |  52 ++-
+ src/constants.ts                   |  96 +++--
+ src/context/AppContext.tsx         |  29 +-
+ src/index.css                      | 108 ++++--
+ src/pages/Calendario.tsx           | 396 +++++++++++++-------
+ src/pages/Checklist.tsx            |  53 +--
+ src/pages/Compartilhar.tsx         |  24 +-
+ src/pages/Config.tsx               | 161 +-------
+ src/pages/Dashboard.tsx            | 737 ++++++++++++++++++++++---------------
+ src/pages/Desafios.tsx             |   2 +-
+ src/pages/MentalPage.tsx           | 552 ++++++++++++---------------
+ src/pages/Perfil.tsx               |  73 ++--
+ src/pages/Refeicoes.tsx            |  61 +--
+ src/pages/Saude.tsx                |  97 +++--
+ src/pages/Treinos.tsx              | 165 +++++++--
+ src/pages/XPPage.tsx               |  72 ++--
+ 22 files changed, 1753 insertions(+), 1358 deletions(-)
+
+commit 8fdd0471acd8de38930f64c3f4911791c3acc78d
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 12:25:25 2026 -0300
+
+    feat: Add support and about sections to app
+    
+    Introduces new pages and navigation for "About FitRoutine" and "Help & Privacy".
+    
+    Refactors the sidebar and top navigation to accommodate these new sections. The `Checklist` page and `SupportSections` component have also been updated to reflect these changes, including adjustments to XP awarding and section filtering. The `AppContext` was updated to include XP for task toggles and workout additions.
+    
+    The visual styling of cards in the Checklist page has been standardized.
+
+ src/App.tsx                        |  12 +-
+ src/components/HomeCarousel.tsx    |  20 +-
+ src/components/Sidebar.tsx         |   1 -
+ src/components/SupportSections.tsx | 103 ++++-------
+ src/context/AppContext.tsx         |  11 +-
+ src/pages/Ajuda.tsx                | 152 +++++++++++++++
+ src/pages/Checklist.tsx            | 129 ++++++-------
+ src/pages/Config.tsx               |  75 +++++---
+ src/pages/Dashboard.tsx            |  16 +-
+ src/pages/Desafios.tsx             |   2 +-
+ src/pages/MentalPage.tsx           |  14 +-
+ src/pages/Perfil.tsx               |  88 ++++-----
+ src/pages/Refeicoes.tsx            |  65 ++++---
+ src/pages/Saude.tsx                |  60 ++++++
+ src/pages/Sobre.tsx                | 154 ++++++++++++++++
+ src/pages/Treinos.tsx              | 368 ++++++++++++++++++++++++++++---------
+ src/pages/XPPage.tsx               |  26 ++-
+ 17 files changed, 946 insertions(+), 350 deletions(-)
+
+commit a3c04838dc92054c0a6a9912ba9a7e09e1384fa9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 13:43:32 2026 -0300
+
+    feat: Implement timer display in Topbar and new tab
+    
+    Integrates timer countdowns (pomodoro, self-care, workout) into the Topbar component, providing real-time status updates to the user. Introduces a new 'Notifica├º├ÁesAjuda' tab and updates navigation arrays to include it, allowing users to manage notification settings directly within the app. Also refactors Sidebar to use updated color classes and imports new TimerState interfaces into AppContext.
+
+ src/App.tsx                     |  14 ++--
+ src/components/Sidebar.tsx      |   6 +-
+ src/components/Topbar.tsx       | 134 +++++++++++++++++++++++++++++++------
+ src/constants.ts                |   4 +-
+ src/context/AppContext.tsx      |  94 +++++++++++++++++++++++++-
+ src/pages/Calendario.tsx        |   4 +-
+ src/pages/Checklist.tsx         |  51 ++++++--------
+ src/pages/Config.tsx            |  18 ++++-
+ src/pages/Dashboard.tsx         | 144 +++++++++++++++++++++++-----------------
+ src/pages/MentalPage.tsx        | 127 +++++++++++++++++++++++++++--------
+ src/pages/NotificacoesAjuda.tsx | 112 +++++++++++++++++++++++++++++++
+ src/pages/Saude.tsx             |   4 +-
+ src/pages/Sobre.tsx             |  26 ++++++--
+ src/pages/Treinos.tsx           |  25 ++-----
+ 14 files changed, 588 insertions(+), 175 deletions(-)
+
+commit 9998d6b263feaac9f95d299242a9403b5f663646
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 14:35:26 2026 -0300
+
+    feat: Update onboarding and logo with gradient
+    
+    Refactors the onboarding experience by updating slide content and images for a more engaging and comprehensive user introduction.
+    Applies a new gradient to the application logo to enhance visual appeal and branding.
+
+ src/assets/logo.svg      |  12 ++++--
+ src/pages/Onboarding.tsx | 100 +++++++++++++++++++++++++++++++++--------------
+ 2 files changed, 80 insertions(+), 32 deletions(-)
+
+commit 358f0beaecd7d39c9047414708b960b2866a12aa
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 15:12:43 2026 -0300
+
+    feat: Improve visual appeal of onboarding and date picker
+    
+    This commit enhances the user interface by updating color schemes and styles for both the onboarding experience and the date picker component. The changes aim to provide a more visually consistent and appealing design across the FitRoutine application.
+
+ src/components/DatePicker.tsx | 20 ++++++++++----------
+ src/pages/Onboarding.tsx      | 42 +++++++++++++++++++++++++-----------------
+ 2 files changed, 35 insertions(+), 27 deletions(-)
+
+commit 57d66eefdc3fde9a9eca83fc571e39d98c43ac75
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 15:17:49 2026 -0300
+
+    fix: Update favicon and manifest link
+    
+    Replaces the application logo with a dedicated favicon and updates the manifest link to point to the new favicon file.
+
+ index.html         |  4 ++--
+ public/favicon.svg | 11 +++++++++++
+ 2 files changed, 13 insertions(+), 2 deletions(-)
+
+commit 017b17de0bcdb3fdd0ed6cc34721634cac61882e
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 16:15:48 2026 -0300
+
+    feat: Improve user experience and theme consistency
+    
+    Refactored theme variables in CSS for better consistency across different modes and resolutions.
+    Enhanced error handling for login and profile update operations, providing more user-friendly messages for common issues like network errors or invalid inputs.
+    Added data migration logic to populate the user's name if missing, ensuring a complete profile.
+    Improved state management by merging nested objects correctly when updating application state.
+    Corrected the deactivation alert to use the global error state for better consistency.
+    Updated onboarding flow to show more specific error messages for Google login, password reset, and email login.
+    Added a specific error message for invalid profile attribute updates.
+
+ src/context/AppContext.tsx | 20 ++++++++++++++--
+ src/index.css              | 44 +++++++++++++++++------------------
+ src/pages/Config.tsx       |  4 ++--
+ src/pages/Onboarding.tsx   | 58 +++++++++++++++++++++++++++++++++-------------
+ src/pages/Perfil.tsx       | 11 ++++++++-
+ src/pages/Sobre.tsx        | 38 +++++++++++++++++++-----------
+ 6 files changed, 119 insertions(+), 56 deletions(-)
+
+commit e2ff33203f1e84c7a2354e3182fa84953a737579
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 17:43:53 2026 -0300
+
+    feat: Adjust sidebar width and update labels
+    
+    Reduces the default sidebar width on medium screens from 220px to 180px, with larger screens retaining the 220px width. Updates the "Treino" label to "F├¡sico" across the application for better semantic accuracy and adjusts main stats grid columns on dashboard for better responsiveness.
+
+ src/App.tsx                |   2 +-
+ src/components/Sidebar.tsx |   2 +-
+ src/components/Topbar.tsx  |   8 +-
+ src/pages/Calendario.tsx   | 361 +++++++++++++++++----------------------------
+ src/pages/Dashboard.tsx    |  55 ++-----
+ 5 files changed, 154 insertions(+), 274 deletions(-)
+
+commit 294997e34cdb473ac04cb9efd3c6867e47638e3b
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 19:06:38 2026 -0300
+
+    feat: Improve timer navigation and visibility
+    
+    Adds IDs to timer widgets and updates Topbar to scroll to them when activated. This enhances user experience by immediately focusing on the relevant timer section after switching modes. Also, adds meta tag for mobile web app compatibility.
+
+ index.html                |  1 +
+ src/components/Topbar.tsx | 12 ++++++++++++
+ src/pages/Checklist.tsx   |  2 +-
+ src/pages/MentalPage.tsx  |  2 +-
+ src/pages/Treinos.tsx     |  1 +
+ 5 files changed, 16 insertions(+), 2 deletions(-)
+
+commit 6d357b606a7a52cb534df4e77902913727e66082
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 19:36:05 2026 -0300
+
+    feat: Extract timer logic into a dedicated context
+    
+    Moves timer-related state and logic (pomodoro, selfCareTimer, workoutTimer) from AppContext to a new TimerContext.
+    
+    This improves separation of concerns and makes timer management more modular and testable.
+    
+    Removes the Google GenAI dependency as it is no longer used.
+
+ package.json                 |  1 -
+ src/App.tsx                  |  5 ++-
+ src/components/Topbar.tsx    |  6 ++--
+ src/context/AppContext.tsx   | 82 +++++---------------------------------------
+ src/context/TimerContext.tsx | 82 ++++++++++++++++++++++++++++++++++++++++++++
+ src/pages/Checklist.tsx      | 37 +++++++++++---------
+ src/pages/Dashboard.tsx      | 69 +++++++++++++++++++++----------------
+ src/pages/MentalPage.tsx     | 73 ++++++++++++++-------------------------
+ src/pages/Treinos.tsx        | 33 ++++++++++--------
+ src/services/gemini.ts       | 33 ------------------
+ src/utils/summary.ts         | 78 +++++++++++++++++++++++++++++++++++++++++
+ 11 files changed, 280 insertions(+), 219 deletions(-)
+
+commit aaf205a6f6666cd4a06bd944000efa738ba3f08b
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 21:05:26 2026 -0300
+
+    feat: Refactor calendar and update daily check-in fields
+    
+    Introduces changes to the calendar page to better integrate with other sections of the app.
+    Also expands the daily check-in functionality by adding new fields for mood, energy, sleep hours, and gratitude, enhancing the user's ability to track their well-being comprehensively.
+    Updates some text elements to align with the broader theme of "bem-estar".
+
+ src/App.tsx                    |   2 +-
+ src/components/CheckinGrid.tsx | 111 +++++++++++++++++++++++++++++++++++++++++
+ src/constants.ts               |   4 +-
+ src/context/AppContext.tsx     |  11 ++--
+ src/pages/Calendario.tsx       |  35 +++++++++----
+ src/pages/Checklist.tsx        |  56 ++++++++++++---------
+ src/pages/Dashboard.tsx        |  30 ++++++-----
+ src/pages/MentalPage.tsx       |   2 +-
+ src/pages/Saude.tsx            | 100 +++----------------------------------
+ src/utils/summary.ts           |   3 ++
+ 10 files changed, 206 insertions(+), 148 deletions(-)
+
+commit 2a94f6677e7d3cf5c1e2c877ab0d5339f4167790
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Thu Mar 26 23:36:37 2026 -0300
+
+    Melhorias de UI/UX
+    Ajuste de Tipografia Mobile: Reduzi o tamanho da fonte dos r├│tulos "XP de Serenidade" e "XP de For├ºa" em dispositivos m├│veis, tanto na p├ígina de Checklist quanto nos cards de resumo da Dashboard, garantindo melhor legibilidade.
+    Ajuste de Layout: Corrigi o alinhamento e o posicionamento do t├¡tulo "Modo Foco" na p├ígina de Checklist, centralizando-o e adicionando um ├¡cone para uma melhor experi├¬ncia visual.
+    Corre├º├Áes de Erros
+    Corre├º├úo de Importa├º├úo: Resolvi o erro "Sparkles is not defined" que ocorria no componente Checklist, adicionando a importa├º├úo do ├¡cone Sparkles do pacote lucide-react.
+    Atualiza├º├Áes de Conte├║do
+    Pergunta de Humor: Alterei a pergunta do check-in de humor de "Como voc├¬ est├í se sentindo hoje?" para "Como foi o seu dia hoje?" nos arquivos CheckinGrid.tsx e constants.ts.
+
+ src/components/CheckinGrid.tsx | 37 +++++++++++++++++++++++++++----------
+ src/components/Sidebar.tsx     |  6 +++---
+ src/components/Topbar.tsx      |  6 +++---
+ src/constants.ts               |  2 +-
+ src/pages/Calendario.tsx       | 18 ++++++++++++------
+ src/pages/Checklist.tsx        | 11 +++++++----
+ src/pages/Dashboard.tsx        | 10 +++++-----
+ src/pages/MentalPage.tsx       |  2 +-
+ src/pages/Saude.tsx            | 18 +-----------------
+ 9 files changed, 60 insertions(+), 50 deletions(-)
+
+commit b7720a64cbd9df28ed4c45184e4ed99609deff04
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 00:21:14 2026 -0300
+
+    1. Integra├º├úo de Efeitos Sonoros
+    src/constants.ts: Adicionado o objeto SOUNDS contendo os links para os efeitos sonoros de sucesso, alertas, intera├º├úo de UI e motiva├º├úo.
+    src/hooks/useSound.ts (Novo arquivo): Criado para gerenciar o carregamento e a reprodu├º├úo dos ├íudios de forma eficiente.
+    src/context/SoundContext.tsx (Novo arquivo): Criado o SoundProvider para disponibilizar a funcionalidade de ├íudio globalmente no app.
+    src/App.tsx: Envolvido o componente principal com o SoundProvider para habilitar o uso de sons em todo o aplicativo.
+    2. Refinamentos de UI/UX
+    src/pages/Dashboard.tsx: Alterada a legenda do card de "Notifica├º├Áes Bloqueadas" para indicar claramente que o clique redireciona para as instru├º├Áes de ativa├º├úo.
+    src/pages/NotificacoesAjuda.tsx:
+    Atualizados os t├¡tulos para "Navegador", "Android" e "iOS".
+    Substitu├¡dos os ├¡cones para utilizar os s├¡mbolos corretos (Globo para Navegador, Smartphone para Android, Apple para iOS).
+    src/pages/Onboarding.tsx:
+    Adicionado o r├│tulo "BETA" abaixo da logo.
+    Adicionado o r├│tulo "BETA" acima do t├¡tulo "FitRoutine".
+    3. Corre├º├Áes T├®cnicas
+    src/App.tsx: Removida uma importa├º├úo duplicada do SoundProvider que estava causando erro de compila├º├úo.
+    src/hooks/useSound.ts: Corrigido um erro de tipagem no useEffect de limpeza (cleanup), especificando o tipo HTMLAudioElement para o elemento de ├íudio.
+
+ package-lock.json               | 314 ++--------------------------------------
+ package.json                    |   2 +
+ src/App.tsx                     |   8 +-
+ src/constants.ts                |   7 +
+ src/context/SoundContext.tsx    |  17 +++
+ src/hooks/useSound.ts           |  31 ++++
+ src/pages/Dashboard.tsx         |   2 +-
+ src/pages/MentalPage.tsx        |  57 ++++++--
+ src/pages/NotificacoesAjuda.tsx |   8 +-
+ src/pages/Onboarding.tsx        |  12 +-
+ src/pages/Treinos.tsx           |  12 +-
+ 11 files changed, 144 insertions(+), 326 deletions(-)
+
+commit 1be9333e007219366999c94bf67abff63cac81ed
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 00:30:44 2026 -0300
+
+    adi├º├úo do nome BETA nos titulos do fitroutine
+
+ src/components/Sidebar.tsx | 7 +++++--
+ src/pages/Dashboard.tsx    | 9 ++++++---
+ src/pages/Onboarding.tsx   | 9 +++------
+ 3 files changed, 14 insertions(+), 11 deletions(-)
+
+commit b861938cd88f5abbfbaccdc6c29b47da4cf0dcc0
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 13:09:26 2026 -0300
+
+    feat: Integrate react-easy-crop for image cropping
+    
+    This commit introduces the `react-easy-crop` library to enable image cropping functionality within the application.
+    
+    The following changes were made:
+    - Added `react-easy-crop` and its dependency `normalize-wheel` to `package.json`.
+    - Updated `package-lock.json` to reflect the new dependencies.
+    - Minor UI adjustments related to tab navigation and sound effects are also included.
+
+ package-lock.json              |  21 ++++
+ package.json                   |   1 +
+ src/App.tsx                    |  43 ++++---
+ src/components/CheckinGrid.tsx |  89 ++++++++++++---
+ src/constants.ts               |   7 +-
+ src/context/TimerContext.tsx   |  51 ++++++---
+ src/pages/Calendario.tsx       |  75 ++++++++-----
+ src/pages/Checklist.tsx        |  22 +++-
+ src/pages/Compartilhar.tsx     |  16 ++-
+ src/pages/Config.tsx           |  85 +++++++++++---
+ src/pages/Dashboard.tsx        | 125 ++++++++++++++++-----
+ src/pages/Desafios.tsx         |   3 +
+ src/pages/MentalPage.tsx       |  89 ++++++++++++---
+ src/pages/Onboarding.tsx       |  23 +++-
+ src/pages/Perfil.tsx           | 250 +++++++++++++++++++++++++++++++++++------
+ src/pages/Refeicoes.tsx        |  18 ++-
+ src/pages/Saude.tsx            | 114 ++++++++++++-------
+ src/pages/Treinos.tsx          | 169 +++++++++++++++++++++++++---
+ src/pages/XPPage.tsx           |   2 +-
+ 19 files changed, 963 insertions(+), 240 deletions(-)
+
+commit 6f6c1a677851fe27fbfdd87c2cf2f9d42926f65c
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 14:12:38 2026 -0300
+
+    feat: Add custom workout support
+    
+    Introduce the ability for users to create and manage their own custom workouts. This includes schema updates for Firebase, updated Firestore security rules, and new context functions to handle the creation and deletion of custom workouts. UI adjustments have also been made to accommodate this new feature.
+
+ firebase-blueprint.json    |  51 +++++++++
+ firestore.rules            |   2 +
+ src/App.tsx                |   2 +-
+ src/context/AppContext.tsx |  61 +++++++---
+ src/pages/Calendario.tsx   | 134 ++++++++++++++++++++--
+ src/pages/Config.tsx       |  52 +++++++--
+ src/pages/Saude.tsx        |  30 ++++-
+ src/pages/Treinos.tsx      | 275 +++++++++++++++++++++++++++++++++------------
+ 8 files changed, 499 insertions(+), 108 deletions(-)
+
+commit be9a2023839fb8f0fefe723019a645ee06738381
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 17:40:41 2026 -0300
+
+    feat: Implement lazy loading and performance optimizations
+    
+    This commit introduces lazy loading for application pages to improve initial load times and performance, especially on less powerful devices. It also includes optimizations in components like `HomeCarousel` and `Sidebar` by using `React.memo` and `useMemo`/`useCallback` to prevent unnecessary re-renders. Additionally, a debounce mechanism has been added to the Firestore save operation in `AppContext` to reduce write frequency and improve responsiveness. Minor cleanup in `ShareModal` ensures canvas state is reset correctly.
+
+ src/App.tsx                     |  73 ++++++++--------
+ src/components/CheckinGrid.tsx  |   4 +-
+ src/components/HomeCarousel.tsx |  62 +++++++-------
+ src/components/ShareModal.tsx   |   6 ++
+ src/components/Sidebar.tsx      |  27 +++---
+ src/context/AppContext.tsx      | 183 +++++++++++++++++++++-------------------
+ src/context/TimerContext.tsx    |  12 ++-
+ src/hooks/useResizeObserver.ts  |  13 +--
+ src/pages/Calendario.tsx        |  66 +++++++++------
+ src/pages/Checklist.tsx         |   6 +-
+ src/pages/Dashboard.tsx         |  15 ++--
+ src/pages/MentalPage.tsx        |  12 +--
+ src/pages/Refeicoes.tsx         |  56 ++++++------
+ src/pages/Saude.tsx             |   8 +-
+ src/pages/Treinos.tsx           |  26 +++---
+ src/pages/XPPage.tsx            |   5 +-
+ 16 files changed, 317 insertions(+), 257 deletions(-)
+
+commit 88a12c298839d2754cdb9ddb1a5b6afd2ea910b9
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Fri Mar 27 17:58:01 2026 -0300
+
+    feat: Use lucide icons for XP and streak
+    
+    Replaces text-based emojis for XP and streak with corresponding lucide icons (Zap and Flame) for better visual representation and consistency across the application. This change improves the user experience by making key metrics more visually distinct and appealing.
+
+ src/components/ShareModal.tsx       |   6 +-
+ src/components/XpStreakSwitcher.tsx |   5 +-
+ src/constants.ts                    | 209 ----------------------------------
+ src/constants.tsx                   | 221 ++++++++++++++++++++++++++++++++++++
+ src/context/AppContext.tsx          |   2 +-
+ src/pages/Calendario.tsx            |   6 +-
+ src/pages/Checklist.tsx             |   6 +-
+ src/pages/Compartilhar.tsx          |   6 +-
+ src/pages/Dashboard.tsx             |  12 +-
+ src/pages/Desafios.tsx              |  13 ++-
+ src/pages/MentalPage.tsx            |  16 +--
+ src/pages/NotificacoesAjuda.tsx     |   4 +-
+ src/pages/Refeicoes.tsx             |   6 +-
+ src/pages/Treinos.tsx               | 104 ++++++++---------
+ 14 files changed, 315 insertions(+), 301 deletions(-)
+
+commit cc0efeb4858f210b6f29f57664fd41148c033dbe
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 13:09:53 2026 -0300
+
+    feat: Update branding and remove Capacitor dependencies
+    
+    Refactors the application's branding by changing the primary color and updating the favicon/app icon. It also removes leftover Capacitor dependencies and related scripts, simplifying the project structure.
+
+ .env.example                     |    5 -
+ index.html                       |    8 +-
+ package-lock.json                |  955 ++++++++----------------
+ package.json                     |    8 +-
+ public/favicon.svg               |   14 +-
+ public/logo.svg                  |   14 +-
+ scripts/fetchExerciseDbImages.js |  152 ++++
+ src/components/CheckinGrid.tsx   |   31 +-
+ src/components/Topbar.tsx        |   18 -
+ src/constants.tsx                |    2 +-
+ src/context/AppContext.tsx       |   62 +-
+ src/firebase.ts                  |    4 +-
+ src/index.css                    |    8 +-
+ src/pages/Calendario.tsx         |    7 +-
+ src/pages/Config.tsx             |   15 +-
+ src/pages/Dashboard.tsx          |  145 ++--
+ src/pages/Refeicoes.tsx          |    6 +-
+ src/pages/Saude.tsx              |   76 +-
+ src/pages/Treinos.tsx            | 1498 ++++++++++++++++++++++++++------------
+ src/pages/XPPage.tsx             |   21 +-
+ src/utils/exerciseImages.ts      |   47 ++
+ src/utils/translations.ts        |   65 ++
+ vite.config.ts                   |    3 +-
+ 23 files changed, 1835 insertions(+), 1329 deletions(-)
+
+commit dae4c98ec9f15341980b8a67f53dc6901cd5b0a5
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 13:26:35 2026 -0300
+
+    feat: Map exercise names to English keys
+    
+    Introduces an `EXERCISE_MAPPING` constant to map Portuguese exercise names to their English equivalents. This change centralizes exercise name translation and facilitates potential future integrations or multilingual support. The `Treinos.tsx` file is updated to import and utilize this new mapping, improving code organization and maintainability.
+
+ src/constants.tsx     |  64 +++++++++++++++++++++++++++++++
+ src/pages/Treinos.tsx | 102 ++++++++++++++++++++++----------------------------
+ 2 files changed, 108 insertions(+), 58 deletions(-)
+
+commit 5a4c4aab6f8a39f432532fa52a69978da7d285fe
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 13:30:50 2026 -0300
+
+    feat: Update app icon with gradient and use favicon for PWA
+    
+    The application icon has been updated with a subtle gradient for a more modern look. Additionally, the PWA configuration now correctly points to `favicon.svg` for all icon sizes, ensuring consistent branding across platforms and browsers.
+
+ public/favicon.svg | 8 +++++++-
+ public/logo.svg    | 8 +++++++-
+ vite.config.ts     | 6 +++---
+ 3 files changed, 17 insertions(+), 5 deletions(-)
+
+commit 1ac3b72f87bd2dcf6c83438ec1b28ae6d3245651
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 13:53:01 2026 -0300
+
+    feat: Update app assets and context
+    
+    Updates SVG assets for logo and favicon with new dimensions and color gradients. Adds Portuguese translations for exercise names in constants and includes `saveWorkoutSession` in the AppContext.
+
+ public/favicon.svg         | 14 +++++++-------
+ public/logo.svg            | 14 +++++++-------
+ src/constants.tsx          | 21 ++++++++++++++++++++-
+ src/context/AppContext.tsx |  2 +-
+ 4 files changed, 35 insertions(+), 16 deletions(-)
+
+commit 1c62294668b2db90b0deaeac8e12fea5551831f8
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 14:27:30 2026 -0300
+
+    feat(Treinos): Log image loading status
+    
+    Add console logs to track successful and failed image loads for exercises in the Treinos page. This helps in debugging image display issues.
+
+ src/pages/Treinos.tsx | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+commit 0f7808e74fda40d54a047d1ddd88db9a96112ed2
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 14:37:39 2026 -0300
+
+    feat: Update 'Treinos' page exercise descriptions
+    
+    Refactored exercise names and descriptions on the 'Treinos' page to use more common and descriptive terminology for bodyweight exercises. This aims to improve clarity and user understanding of the routines.
+
+ src/pages/Treinos.tsx | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+commit 5d829937b6eea8af1e6a4b23fab0afa81faa127c
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 14:40:35 2026 -0300
+
+    feat(Treinos): Improve exercise descriptions
+    
+    Update descriptions for exercises in the Treinos page to provide clearer instructions and form cues for users.
+
+ src/pages/Treinos.tsx | 48 ++++++++++++++++++++++++------------------------
+ 1 file changed, 24 insertions(+), 24 deletions(-)
+
+commit 01f3a5a66a51c48d7722c11c7e9aedfa4b8d0f13
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 14:43:32 2026 -0300
+
+    feat(Treinos): Melhorar descri├º├Áes de exerc├¡cios
+    
+    Atualiza as descri├º├Áes dos exerc├¡cios na p├ígina de treinos para fornecer instru├º├Áes mais detalhadas sobre a execu├º├úo correta, visando melhorar a experi├¬ncia do usu├írio e a efic├ícia do treino.
+
+ src/pages/Treinos.tsx | 42 ++++++++++++++++++++++++------------------
+ 1 file changed, 24 insertions(+), 18 deletions(-)
+
+commit cdd0a64fcb5f4992668d3729b0ce2297fc668a38
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 15:09:12 2026 -0300
+
+    feat: Add workout sharing and favorites
+    
+    Implements functionality for users to share exercise details and mark exercises as favorites. This enhances user engagement and personalization within the FitRoutine app.
+
+ src/pages/Treinos.tsx | 43 +++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 39 insertions(+), 4 deletions(-)
+
+commit 2beaae62580e45e86039d288e1fdd86ee1ac0190
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 15:18:09 2026 -0300
+
+    feat: Request geolocation permission on dashboard load
+    
+    Triggers the browser's geolocation permission prompt when the dashboard loads. This is a prerequisite for future features that may require location data, such as tracking workout locations or suggesting nearby gyms. The current implementation doesn't process the permission result, focusing solely on obtaining it.
+
+ src/pages/Dashboard.tsx | 10 ----------
+ 1 file changed, 10 deletions(-)
+
+commit 739791a9074d0b36734b489ae59fc376fc6a0338
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sat Mar 28 16:52:35 2026 -0300
+
+    feat: Improve error handling and date picker logic
+    
+    This commit enhances the application's robustness by introducing more specific error messages for common issues like dynamic import failures and permission errors. It also refines the DatePicker component to ensure correct date handling when navigating between months and selecting dates, particularly in edge cases. Additionally, package dependencies have been updated, including the addition of `@capacitor/cli`.
+
+ package-lock.json                | 1008 +++++++++++++++++++++++++++-----------
+ package.json                     |    1 +
+ src/components/DatePicker.tsx    |   36 +-
+ src/components/ErrorBoundary.tsx |   26 +-
+ src/constants.tsx                |    2 -
+ src/pages/Perfil.tsx             |    4 +
+ src/pages/Treinos.tsx            |   34 ++
+ 7 files changed, 808 insertions(+), 303 deletions(-)
+
+commit 7a922027b5a26674a6ec734ea6dc19ac8e9ce57c
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sun Mar 29 11:55:42 2026 -0300
+
+    refactor: Optimize animations and add preload error handling
+    
+    Reduces animation durations across the application for a snappier feel.
+    Implements a `vite:preloadError` event listener to automatically reload the page if critical assets fail to load, improving resilience.
+    Adds a back arrow to the Topbar for mobile navigation.
+    Removes unused CSS for liquid glass effects.
+
+ src/App.tsx                        |  16 +-
+ src/components/CheckinGrid.tsx     |   2 +-
+ src/components/DatePicker.tsx      |   2 +-
+ src/components/HomeCarousel.tsx    |   2 +-
+ src/components/SupportSections.tsx |   2 +-
+ src/components/Topbar.tsx          |  23 ++-
+ src/context/AppContext.tsx         |  10 +-
+ src/hooks/useSound.ts              |  13 +-
+ src/index.css                      |  54 ------
+ src/pages/Ajuda.tsx                |  10 ++
+ src/pages/Calendario.tsx           | 164 +++++++++++--------
+ src/pages/Checklist.tsx            | 327 +++++++++++++++++++------------------
+ src/pages/Compartilhar.tsx         |  10 ++
+ src/pages/Config.tsx               |  22 ++-
+ src/pages/Dashboard.tsx            | 201 +++++++++++++++--------
+ src/pages/MentalPage.tsx           |  12 +-
+ src/pages/NotificacoesAjuda.tsx    |  16 +-
+ src/pages/Onboarding.tsx           |  36 +++-
+ src/pages/Perfil.tsx               |  15 +-
+ src/pages/Refeicoes.tsx            | 224 +++++++++++++------------
+ src/pages/Saude.tsx                |  81 +++++----
+ src/pages/Sobre.tsx                | 233 +++++++++++++++++---------
+ src/pages/Treinos.tsx              | 277 +++++++++++++++++--------------
+ src/pages/XPPage.tsx               |  11 +-
+ src/utils/haptic.ts                |  26 +++
+ 25 files changed, 1075 insertions(+), 714 deletions(-)
+
+commit df0746d72ded944acdede2c01aa23fa2304f0e62
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sun Mar 29 12:44:54 2026 -0300
+
+    feat: Refactor XP and Level icons to use custom SVG components
+    
+    Replaces generic lucide-react icons with dedicated SVG components for XP and level achievements. This improves consistency and allows for easier styling and potential animation of these key UI elements.
+
+ src/components/Icons.tsx | 90 ++++++++++++++++++++++++++++++++++++++++++++++++
+ src/constants.tsx        | 15 ++++----
+ src/pages/Ajuda.tsx      |  1 +
+ src/pages/Dashboard.tsx  | 38 ++++----------------
+ src/pages/Sobre.tsx      | 75 ++++++++++++++++++++++++++++++++++------
+ src/pages/XPPage.tsx     |  5 +--
+ 6 files changed, 175 insertions(+), 49 deletions(-)
+
+commit b18f9a15c2f193268a7627d48f62b8987cf8cecd
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sun Mar 29 13:32:46 2026 -0300
+
+    refactor: Clean up UI elements and icons
+    
+    Removes redundant UI elements for level status on the dashboard and simplifies interactive elements on the XP page. Updates icon imports in the About page.
+
+ src/pages/Dashboard.tsx |  6 ------
+ src/pages/Sobre.tsx     |  6 +-----
+ src/pages/XPPage.tsx    | 21 +++++----------------
+ 3 files changed, 6 insertions(+), 27 deletions(-)
+
+commit 9c9ec5ce4ed32af282a3a05f8da5474fd73da2c8
+Author: Pedro Vinicius <128546645+pvswen@users.noreply.github.com>
+Date:   Sun Mar 29 15:18:09 2026 -0300
+
+    feat: Add workout plan entity and admin role
+    
+    Introduces the `WorkoutPlan` entity to allow gym administrators to assign structured workout routines to students.
+    Includes the `gym_admin` role, enabling specific access and functionalities for administrators within the application.
+    Updates Firestore schemas and security rules to accommodate the new entity and role.
+    Enhances the UI to conditionally display admin-specific navigation elements based on the user's role.
+    Adds email and role fields to the `AppState` for user management.
+
+ firebase-blueprint.json      | 30 +++++++++++++++++
+ firestore.rules              | 35 ++++++++++++++++++-
+ src/App.tsx                  |  7 ++--
+ src/components/Sidebar.tsx   |  3 +-
+ src/context/AppContext.tsx   |  4 +++
+ src/pages/AdminPage.tsx      | 59 ++++++++++++++++++++++++++++++++
+ src/pages/Sobre.tsx          | 80 +++++++++-----------------------------------
+ src/pages/Treinos.tsx        |  8 +++++
+ src/services/adminService.ts | 36 ++++++++++++++++++++
+ 9 files changed, 194 insertions(+), 68 deletions(-)
+
+commit 732638bd2f2be9520b3ff59461d56d6810e47664
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 03:01:06 2026 -0300
+
+    .
+
+ firestore.rules                |  23 +--
+ src/App.tsx                    |  17 +-
+ src/components/CheckinGrid.tsx |  26 +--
+ src/components/Sidebar.tsx     |  17 +-
+ src/components/Topbar.tsx      |  10 +-
+ src/constants.tsx              |  45 ++---
+ src/context/AppContext.tsx     |   2 +-
+ src/pages/AdminPage.tsx        |  59 -------
+ src/pages/Calendario.tsx       |  68 ++------
+ src/pages/Checklist.tsx        |  27 ++-
+ src/pages/Dashboard.tsx        |  20 +--
+ src/pages/MentalPage.tsx       | 388 ++++++++++++++++++++++++++++++++++++-----
+ src/pages/Refeicoes.tsx        |  22 ++-
+ src/pages/XPPage.tsx           |  96 +++++++---
+ 14 files changed, 546 insertions(+), 274 deletions(-)
+
+commit 23f1c0c268038eac82e0c95bcffb1a75e50b4b51
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 03:41:19 2026 -0300
+
+     otimiza├º├úo do modo mental e moderniza├º├úo visual com lucide icons
+    
+    - substitui├º├úo de emojis por ├¡cones lucide (panorama, refei├º├Áes, checklist)
+    - implementa├º├úo de l├│gica adaptativa para o modo mental no dashboard
+    - adi├º├úo de m├®tricas de estresse e ansiedade no check-in
+    - atualiza├º├úo da timeline com sugest├Áes espec├¡ficas de mindfulness
+
+ src/App.tsx               |  4 ++--
+ src/components/Topbar.tsx |  2 +-
+ src/constants.tsx         | 44 ++++++++++++++++++++++----------------------
+ src/pages/Checklist.tsx   | 12 +++++++-----
+ src/pages/Dashboard.tsx   |  2 +-
+ src/pages/MentalPage.tsx  |  8 ++++----
+ src/pages/Refeicoes.tsx   |  4 ++--
+ 7 files changed, 39 insertions(+), 37 deletions(-)
+
+commit e6032df08d911bb2c1b985c573bf73e48c884a3e
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 10:39:09 2026 -0300
+
+    Interface Premium do Zero, Corre├º├úo do Bug
+    
+    Corre├º├úo do Bug [object Object]: O erro ocorria porque a fun├º├úo que desenha a imagem do card no Canvas (ctx.fillText) estava tentando renderizar ├¡cones React (como a chama <Flame /> e o raio <Zap />) como se fossem texto, misturando na string, gerando a sa├¡da [object Object]. Transformei os contadores do grid (XP, Dias de Ofensiva e N├¡vel) de volta para apenas blocos com informa├º├Áes em texto, reparando completamente a gera├º├úo do PNG sem comprometer a identidade original do card gerado.
+    
+    Interface Premium do Zero:
+    
+    A nova tela foi reerguida inteiramente com responsividade inteligente focada no fluxo mobile-first, mas que expande perfeitamente bem ao longo de telas maiores (laptops e tablets) dividindo de forma super limpa a visualiza├º├úo e as op├º├Áes do layout;
+    O Preview do card agora encontra-se repousando num container limpo, que se molda a uma pr├®-visualiza├º├úo mais adequada do "aspect-ratio" do Canvas e conta com as fun├º├Áes de curtir e abaixar.
+    O campo de mensagens e o grid com os temas tamb├®m receberam novos tratamentos contendo efeitos incr├¡veis (hover, blur, anima├º├Áes nos bot├Áes de tema selecionados);
+    Foi inserido ao final um banner moderno promovendo o engajamento com tags suger├¡das do aplicativo.
+    Comentei as partes solicitadas visando n├úo esbarrar ou alterar al├®m do estrito para essa tarefa. A tela agora est├í fluida e os cards est├úo sendo renderizados perfeitamente!
+
+ src/pages/Compartilhar.tsx | 263 +++++++++++++++++++++++++++------------------
+ src/pages/Onboarding.tsx   |   2 +-
+ 2 files changed, 160 insertions(+), 105 deletions(-)
+
+commit 807d2d671f92971ab2d01fbd10982d968b64d0bc
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 11:11:16 2026 -0300
+
+    Teste de nova sidebar
+
+ src/components/Sidebar.tsx | 71 +++++++++++++++++++++++++++-------------------
+ 1 file changed, 42 insertions(+), 29 deletions(-)
+
+commit 4d89baca9b5deed0e7dc487b7adf7cea21496072
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 11:41:10 2026 -0300
+
+    Revamp checklist UI and pomodoro & mood feedback
+    
+    Redesign the Checklist page UI: update header (new Sparkles icon, typography and subtitle), rework the Pomodoro widget with a gradient progress ring, larger timer, improved controls and visuals, and add running indicator. Refresh Quick Stats card with new layout, icons (CheckCircle2, Trophy, Quote), XP display and motivational quote. Import additional icons from lucide-react. On MentalPage, add moodSaved state to provide temporary success feedback (animated label), disable the save button while showing success, and prevent duplicate saves. Small styling and accessibility improvements throughout.
+
+ src/pages/Checklist.tsx  | 152 +++++++++++++++++++++++++++++------------------
+ src/pages/MentalPage.tsx |  23 +++++--
+ 2 files changed, 112 insertions(+), 63 deletions(-)
+
+commit bea411100ea494fb40621ea7872620cb17e1d981
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 12:06:03 2026 -0300
+
+    Refinamento do Registro Mental em Agenda, Espa├ºamento na Vis├úo de Rotina Di├íria
+
+ src/pages/Calendario.tsx | 25 ++++++++++++++++++++++++-
+ src/pages/Checklist.tsx  |  2 +-
+ 2 files changed, 25 insertions(+), 2 deletions(-)
+
+commit bea53f1e01449dbc8fec24f173ed6eaa3d06a20e
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 13:16:47 2026 -0300
+
+    .
+
+ public/ebook.pdf           |  50 ---
+ src/assets/logo.svg        |   2 +-
+ src/components/Sidebar.tsx |   1 -
+ src/components/Topbar.tsx  | 112 +++++--
+ src/hooks/useSound.ts      |  23 +-
+ src/pages/Calendario.tsx   | 770 ---------------------------------------------
+ src/pages/MentalPage.tsx   |   8 +-
+ src/pages/Perfil.tsx       |  23 +-
+ src/pages/Treinos.tsx      | 206 +++++++-----
+ 9 files changed, 241 insertions(+), 954 deletions(-)
+
+commit 3e0da2c890526ea5f803aff8fa9e9b11e2e1db7e
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 15:21:43 2026 -0300
+
+    otimiza├º├úo no layout da topbar de rastreio de treinos, corre├º├úo de bugs em agenda,.
+
+ src/App.tsx               |   5 +-
+ src/components/Topbar.tsx |   2 +-
+ src/pages/Calendario.tsx  | 770 ++++++++++++++++++++++++++++++++++++++++++++++
+ src/pages/Treinos.tsx     | 347 ++++++++++-----------
+ 4 files changed, 950 insertions(+), 174 deletions(-)
+
+commit bac8e290311bd4c0ba03c4bef59d528b6da354e7
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 19:54:19 2026 -0300
+
+    refatora├º├úo e otimiza├º├úo do c├│digo
+
+ index.html                   |  2 ++
+ scripts/refactor.cjs         | 52 ++++++++++++++++++++++++++++++++++
+ scripts/refactor_safe.cjs    | 62 ++++++++++++++++++++++++++++++++++++++++
+ scripts/remove_locals.cjs    | 48 +++++++++++++++++++++++++++++++
+ src/components/CardGlow.tsx  | 17 +++++++++++
+ src/components/GlassCard.tsx | 41 +++++++++++++++++++++++++++
+ src/index.css                | 36 ++++++++++++++++++++++--
+ src/lib/utils.ts             |  5 ++++
+ src/pages/Ajuda.tsx          | 10 ++-----
+ src/pages/Calendario.tsx     | 23 ++++++---------
+ src/pages/Checklist.tsx      | 18 ++++--------
+ src/pages/Compartilhar.tsx   | 10 ++-----
+ src/pages/Config.tsx         | 10 ++-----
+ src/pages/Dashboard.tsx      | 67 +++++++++++++++++++++-----------------------
+ src/pages/MentalPage.tsx     | 12 ++------
+ src/pages/Perfil.tsx         | 16 ++++-------
+ src/pages/Refeicoes.tsx      | 16 ++++-------
+ src/pages/Saude.tsx          | 16 ++++-------
+ src/pages/Sobre.tsx          | 10 ++-----
+ src/pages/Treinos.tsx        | 14 +++------
+ src/pages/XPPage.tsx         | 12 ++------
+ 21 files changed, 341 insertions(+), 156 deletions(-)
+
+commit d0e94db1eba134172c65caad57dd211acf092474
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 20:26:04 2026 -0300
+
+    otimiza├º├úo do c├│digo da aplica├º├úo
+
+ analise_aplicacao.md          | 70 +++++++++++++++++++++++++++++++++++++++++++
+ scripts/fix_treinos.cjs       | 27 +++++++++++++++++
+ src/components/CardGlow.tsx   | 20 +++++++++----
+ src/components/GlassCard.tsx  |  2 ++
+ src/components/ShareModal.tsx | 12 ++++----
+ src/lib/utils.ts              |  2 +-
+ src/pages/Treinos.tsx         | 30 +++++++++----------
+ 7 files changed, 135 insertions(+), 28 deletions(-)
+
+commit 3ca956cac3317f12748a567b9e107be69d9e75e8
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 21:31:30 2026 -0300
+
+    Performance de Elite (Jank-Free),Conte├║do e Informa├º├úo (P├ígina Sobre) Interface e Anima├º├Áes
+    
+    . Performance de Elite (Jank-Free)
+    Acelera├º├úo por GPU: Implementamos will-change e translateZ(0) nos componentes de anima├º├úo para for├ºar o processamento via hardware.
+    React 19 Transitions: O gerenciamento de modos (F├¡sico/Mental) agora utiliza React.startTransition, priorizando a fluidez visual sobre a renderiza├º├úo pesada em segundo plano.
+    Otimiza├º├úo de CSS: Substitu├¡mos o custoso transition-all por transi├º├Áes pontuais (transition-colors, transition-transform) e limpamos regras globais que causavam lentid├úo.
+    Ô£¿ 2. Interface e Anima├º├Áes
+    Novo Overlay de Transi├º├úo: Adicionamos uma interface de transi├º├úo elegante que aparece por 2 segundos com efeitos de fade-in/out ao alternar o contexto da aplica├º├úo.
+    Iconografia Atualizada: O Modo Mental agora ├® representado pelo ├¡cone de bal├úo de pensamento (MessageCircle), tornando a interface mais intuitiva.
+    ­ƒôØ 3. Conte├║do e Informa├º├úo (P├ígina Sobre)
+    Refatora├º├úo Informativa: Toda a linguagem po├®tica da p├ígina "O que ├® FitRoutine?" foi substitu├¡da por descri├º├Áes t├®cnicas e diretas sobre os m├│dulos (Treinos, Dieta, Biometria, XP).
+    Navega├º├úo Inteligente: Corrigimos os links de recursos para apontarem para as abas corretas (ex: Mindfulness agora abre diretamente em Medita├º├úo).
+    Detalhamento de Gamifica├º├úo: Adicionamos uma arquitetura funcional explicando o sistema de XP e n├¡veis baseado em dados reais de uso.
+
+ analise_aplicacao.md       |  11 +-
+ src/App.tsx                |  86 ++++++++---
+ src/components/Sidebar.tsx |  10 +-
+ src/components/Topbar.tsx  |   6 +-
+ src/context/AppContext.tsx |   4 +-
+ src/index.css              |  14 +-
+ src/pages/Sobre.tsx        | 350 ++++++++++++++++++++++++++++-----------------
+ 7 files changed, 315 insertions(+), 166 deletions(-)
+
+commit e2e67b23b156bba90d8fdae05f9e70d6e801ff35
+Author: Pedro Vinicius <pedroviniciuscaxias@gmail.com>
+Date:   Mon Mar 30 22:39:51 2026 -0300
+
+     implementa├º├úo de controles de anima├º├úo global e centraliza├º├úo do loader
+    
+    Controles de Anima├º├úo:
+    Adicionadas op├º├Áes de Anima├º├Áes Globais e Transi├º├úo de Modo nas configura├º├Áes de Apar├¬ncia.
+    Implementada depend├¬ncia l├│gica: desabilitar anima├º├Áes globais agora desativa automaticamente a transi├º├úo de modo.
+    Integrado MotionConfig no App.tsx para controle mestre de dura├º├úo de anima├º├Áes do Framer Motion.
+    Criado "kill-switch" CSS no index.css para anular instantaneamente todas as transi├º├Áes e anima├º├Áes (incluindo Tailwind) via classe .no-animations.
+    Otimiza├º├úo do Loader:
+    Refatorado o componente Loading utilizando React Portals para garantir centraliza├º├úo absoluta na tela, independente de transforma├º├Áes no layout pai.
+    Adicionado efeito de backdrop-blur e ajuste de z-index para uma sobreposi├º├úo global premium.
+    Configura├º├Áes e Persist├¬ncia:
+    Atualizada a interface AppSettings e o estado inicial no AppContext para suportar e persistir as novas prefer├¬ncias de usu├írio.
+    Corrigida a estrutura JSX da p├ígina de configura├º├Áes.
+
+ src/App.tsx                     | 44 +++++++++++++++++++++++-----------
+ src/components/HomeCarousel.tsx |  3 +++
+ src/components/Loading.tsx      |  8 ++++---
+ src/context/AppContext.tsx      | 21 ++++++++++++----
+ src/index.css                   | 10 ++++++++
+ src/pages/Config.tsx            | 53 +++++++++++++++++++++++++++++++++++++++--
+ src/pages/Dashboard.tsx         |  8 ++++---
+ src/pages/Onboarding.tsx        | 21 ++++++++++------
+ 8 files changed, 135 insertions(+), 33 deletions(-)

@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "AppState": {
+      "title": "AppState",
+      "description": "The main state object for a user's progress and settings.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "gym_admin"] },
+        "dob": { "type": "string" },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "startDate": { "type": "string" },
+        "xp": { "type": "number" },
+        "days": { "type": "object" },
+        "diary": { "type": "object" },
+        "shopping": { "type": "object" },
+        "challenges": { "type": "object" },
+        "workouts": { "type": "object" },
+        "guiaPage": { "type": "number" },
+        "settings": { 
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+            "notifications": { "type": "boolean" }
+          }
+        },
+        "photoURL": { "type": "string" },
+        "tutorialCompleted": { "type": "boolean" },
+        "lastLoginDate": { "type": "string" },
+        "weightGoal": { "type": "number" },
+        "weightHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string" },
+              "weight": { "type": "number" }
+            }
+          }
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "time": { "type": "string" },
+              "frequency": { "type": "array", "items": { "type": "string" } },
+              "type": { "type": "string" },
+              "active": { "type": "boolean" }
+            }
+          }
+        },
+        "evolutionPhase": { "type": "number" },
+        "experienceLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "customWorkouts": {
+          "type": "object",
+          "properties": {
+            "casa": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "title": { "type": "string" },
+                  "exercises": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "name": { "type": "string" },
+                        "reps": { "type": "string" },
+                        "desc": { "type": "string" },
+                        "icon": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "academia": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "title": { "type": "string" },
+                  "exercises": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "name": { "type": "string" },
+                        "reps": { "type": "string" },
+                        "desc": { "type": "string" },
+                        "icon": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dailyCheckins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string" },
+              "workoutDone": { "type": "boolean" },
+              "dietFollowed": { "type": "boolean" },
+              "weight": { "type": "number" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "supplementLogs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "dosage": { "type": "string" },
+                "time": { "type": "string" },
+                "taken": { "type": "boolean" },
+                "frequency": { "type": "string" },
+                "type": { "type": "string" },
+                "notes": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+    "WorkoutPlan": {
+      "title": "WorkoutPlan",
+      "description": "A workout plan generated by the gym admin for a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "adminId": { "type": "string" },
+        "title": { "type": "string" },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "reps": { "type": "string" },
+              "desc": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "adminId", "title", "exercises", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AppState" },
+      "description": "Stores the application state for each user."
+    },
+    "/workout_plans/{planId}": {
+      "schema": { "$ref": "#/entities/WorkoutPlan" },
+      "description": "Stores workout plans generated by admins."
+    }
+  }
+}
