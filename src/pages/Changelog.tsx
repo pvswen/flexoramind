@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award } from 'lucide-react';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -9,6 +9,9 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.19.0", t: "Navegação Inteligente e Refinamento de Acessibilidade", d: "Implementação de botão de voltar context-aware, expansão da Sidebar desktop com Ferramentas e proteção da Barra de Pesquisa contra distorções de temas. Refinamento visual dos backgrounds constantes em cards de customização e correção de contraste no carrossel. (App.tsx, Topbar.tsx, Sidebar.tsx, Customizacao.tsx, SearchBar.tsx, index.css)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.18.0", t: "Motor de Temas Imersivo e Sincronização Estética", d: "Introdução de temas exclusivos (Zen, Aero, Y2K, Minimalista, Floresta) com backgrounds dinâmicos, overlays de transição personalizados e botões que se adaptam à alma de cada tema. A funcionalidade de temas pode apresentar instabilidade, pois ainda não foi concluída. (App.tsx, ThemeController.tsx, index.css, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.17.5", t: "Refinamento de Perfil e Sistema de Badges", d: "Integração de badges fitness/mentais na Topbar e menu de perfil. Centralização do nome de usuário na barra superior para desktop e remoção do widget duplicado na Sidebar. (Topbar.tsx, Sidebar.tsx, Customizacao.tsx, constants.tsx)", type: "ui", icon: Award, color: "text-gd", bg: "bg-gp" },
   { v: "v0.17.0", t: "Redesign do Onboarding e Otimização UX", d: "Novo layout responsivo para Onboarding com split-screen no desktop, formulários centralizados em todas as resoluções e branding (Ícone + BETA) realinhado. Unificação do termo 'XP de Paz' e melhorias na navegação de métricas da Dashboard. (Onboarding.tsx, Dashboard.tsx, Saude.tsx, XPPage.tsx, Sobre.tsx, NotificacoesAjuda.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.16.0", t: "Redesign Completo da Interface Desktop", d: "Sidebar expandido para 260px com widget de perfil, layout da Dashboard dividido em dois painéis (conteúdo + widgets sticky), e grids desktop otimizados em todas as páginas da aplicação. Mobile e tablet sem alterações. (Sidebar.tsx, Topbar.tsx, App.tsx, Dashboard.tsx, Checklist.tsx, XPPage.tsx, Perfil.tsx, Config.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
   { v: "v0.15.0", t: "Identidade Visual PWA e Sincronização Total", d: "Novo ícone Android/iOS em gradiente azul-laranja, manifest oficial atualizado e remoção total do termo 'Deck de Sabedoria'. (pwa-icon.png, manifest.json)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },

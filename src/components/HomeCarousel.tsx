@@ -102,7 +102,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
           dragConstraints={{ left: 0, right: 0 }}
           onDragEnd={handleDragEnd}
           className={cn(
-            "bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-white/5",
+            "home-carousel-card bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-white/5",
             "from-gd to-gm dark:from-black/40 dark:to-black/60",
             "h-[220px] flex flex-col justify-between cursor-grab active:cursor-grabbing"
           )}

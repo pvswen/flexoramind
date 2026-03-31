@@ -229,10 +229,11 @@ export const DESTAQUE_PHRASES = [
 ];
 
 export const SOUNDS = {
-  SUCCESS: "https://cdn.pixabay.com/download/audio/2025/12/18/audio_b23afb7e39.mp3?filename=humordome-xp-gain-magic-tone-453274.mp3",
+  SUCCESS: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_49a54d836e.mp3?filename=freesound_community-item-pick-up-38258.mp3",
   ALERT: "https://cdn.pixabay.com/download/audio/2025/03/07/audio_ba7d3793e2.mp3?filename=olivia_parker-notification-sound-soft-and-pleasant-demo-310485.mp3",
-  UI: "https://cdn.pixabay.com/download/audio/2024/04/21/audio_6158d88dcf.mp3?filename=skyscraper_seven-click-buttons-ui-menu-sounds-effects-button-2-203594.mp3",
+  UI: "https://cdn.pixabay.com/download/audio/2025/09/05/audio_2b677bbcc4.mp3?filename=lesiakower-minimalist-button-hover-sound-effect-399749.mp3",
   MOTIVATION: "https://cdn.pixabay.com/download/audio/2026/01/12/audio_edd359a3b3.mp3?filename=openmindaudio-podcast-sting-bright-pop-transition-464757.mp3",
+  XP: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_49a54d836e.mp3?filename=freesound_community-item-pick-up-38258.mp3", 
 };
 
 export const EXERCISE_MAPPING: Record<string, string> = {
@@ -349,4 +350,155 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Isometria de Remada": "plank",
   "Agachamento com salto": "freehand jump squat",
   "Pistol squat": "pistol squat"
+};
+
+export const THEMES = {
+  default: {
+    id: 'default',
+    name: 'FitRoutine Padrão',
+    light: {
+      physical: {
+        primary: '#d97706', secondary: '#f59e0b', accent: '#fcd34d', bg: '#f8f5f2', card: '#e0ddd0', text: '#171717'
+      },
+      mental: {
+        primary: '#2563eb', secondary: '#3b82f6', accent: '#93c5fd', bg: '#f8f5f2', card: '#e0ddd0', text: '#171717'
+      }
+    },
+    dark: {
+      physical: {
+        primary: '#d97706', secondary: '#92400e', accent: '#fbbf24', bg: '#0a0a0a', card: '#121212', text: '#f5f5f5'
+      },
+      mental: {
+        primary: '#2563eb', secondary: '#1e40af', accent: '#60a5fa', bg: '#0a0a0a', card: '#121212', text: '#f5f5f5'
+      }
+    },
+    bgImage: ''
+  },
+
+  'frutiger-aero': {
+    id: 'frutiger-aero',
+    name: 'Frutiger Aero',
+    appearance: 'light',
+    colors: {
+      physical: {
+        primary: '#8DC63F', secondary: '#00AEEF', accent: '#FFFFFF', bg: '#00AEEF', card: 'rgba(255, 255, 255, 0.7)', text: '#01579B'
+      },
+      mental: {
+        primary: '#00AEEF', secondary: '#E1F5FE', accent: '#FFFFFF', bg: '#8DC63F', card: 'rgba(255, 255, 255, 0.7)', text: '#01579B'
+      }
+    },
+    bgImage: '/themes/aero_bg.png'
+  },
+  y2k: {
+    id: 'y2k',
+    name: 'Y2K Cyber',
+    appearance: 'dark',
+    colors: {
+      physical: {
+        primary: '#FF00FF', secondary: '#C0C0C0', accent: '#00FFFF', bg: '#000000', card: '#111111', text: '#FFFFFF'
+      },
+      mental: {
+        primary: '#00FFFF', secondary: '#FF00FF', accent: '#FFFFFF', bg: '#000000', card: '#111111', text: '#FFFFFF'
+      }
+    },
+    bgImage: '/themes/y2k_bg.png'
+  },
+  moderno: {
+    id: 'moderno',
+    name: 'Editorial Moderno',
+    appearance: 'light',
+    colors: {
+      physical: { primary: '#a8d55a', secondary: '#1a2010', accent: '#5a8f2a', bg: '#f0f0e8', card: '#ffffff', text: '#0a0d06' },
+      mental: { primary: '#5a8f2a', secondary: '#a8d55a', accent: '#1a2010', bg: '#f0f0e8', card: '#ffffff', text: '#0a0d06' }
+    },
+    bgImage: '/themes/moderno_bg.png'
+  },
+  minimalist: {
+    id: 'minimalist',
+    name: 'Minimalist Editorial',
+    appearance: 'light',
+    colors: {
+      physical: { primary: '#3a6b1a', secondary: '#5a606a', accent: '#5a8f2a', bg: '#f0f0e8', card: '#e0ddd0', text: '#1a2010' },
+      mental: { primary: '#5a8f2a', secondary: '#3a6b1a', accent: '#5a606a', bg: '#f0f0e8', card: '#e0ddd0', text: '#1a2010' }
+    },
+    bgImage: '/themes/minimalist_bg.png'
+  },
+  forest: {
+    id: 'forest',
+    name: 'Orgânico Floresta',
+    appearance: 'dark',
+    colors: {
+      physical: { primary: '#a8d55a', secondary: '#1a3a10', accent: '#3a6b1a', bg: '#0c1a08', card: '#1a3a10', text: '#ffffff' },
+      mental: { primary: '#3a6b1a', secondary: '#a8d55a', accent: '#ffffff', bg: '#0c1a08', card: '#1a3a10', text: '#ffffff' }
+    },
+    bgImage: '/themes/floresta_bg.png'
+  }
+};
+
+export const BADGES = [
+  { id: 'early_bird', name: 'Atleta do Amanhecer', desc: 'Sua marca de quem acorda antes do sol para treinar. (Antes das 7h)', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+      <circle cx="12" cy="12" r="4" />
+    </svg>
+  )},
+  { id: 'water_king', name: 'Mestre da Hidratação', desc: 'Exibe seu compromisso em bater a meta diária de água e vitalidade.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />
+    </svg>
+  )},
+  { id: 'zen_master', name: 'Mente Blindada', desc: 'Simboliza sua paz interior e foco em meditações e calma contínua.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a10 10 0 0 1 0 20M12 2a10 10 0 0 0 0 20M12 7v10M7 12h10" />
+    </svg>
+  )},
+  { id: 'iron_will', name: 'Disciplina de Ferro', desc: 'Mostra para todos a sua sequência inabalável de dias seguidos de treino.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 7h12M6 17h12M2 12h4M18 12h4M10 7v10" />
+      <rect x="2" y="7" width="4" height="10" rx="1" />
+      <rect x="18" y="7" width="4" height="10" rx="1" />
+    </svg>
+  )},
+  { id: 'power_lifter', name: 'Força Bruta', desc: 'Representa sua evolução constante e superação de cargas máximas.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M13 2 7 14h5l-1 8 6-12h-5l1-8Z" />
+    </svg>
+  )},
+  { id: 'yoga_flow', name: 'Fluidez & Paz', desc: 'Selo de maestria em flexibilidade, equilíbrio e controle corporal total.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  )}
+];
+
+export const THEME_SFX = {
+  default: {
+    UI: SOUNDS.UI,
+    SUCCESS: SOUNDS.SUCCESS,
+    XP: SOUNDS.XP
+  },
+
+  'frutiger-aero': {
+    UI: "https://cdn.pixabay.com/download/audio/2025/10/13/audio_fff979905f.mp3?filename=mrstokes302-juicy-bubble-pop-sfx-419513.mp3", 
+    SUCCESS: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_180357ed0f.mp3?filename=freesound_community-melancholy-ui-chime-47804.mp3", 
+    XP: "https://cdn.pixabay.com/download/audio/2022/03/10/audio_180357ed0f.mp3?filename=freesound_community-melancholy-ui-chime-47804.mp3" 
+  },
+  y2k: {
+    UI: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_35e85ca150.mp3?filename=freesound_community-one_beep-99630.mp3", 
+    SUCCESS: "https://cdn.pixabay.com/download/audio/2023/04/10/audio_b837c83014.mp3?filename=make_more_sound-8-bit-video-game-win-level-sound-version-1-145827.mp3", 
+    XP: "https://cdn.pixabay.com/download/audio/2023/04/10/audio_b837c83014.mp3?filename=make_more_sound-8-bit-video-game-win-level-sound-version-1-145827.mp3" 
+  },
+  moderno: { UI: SOUNDS.UI, SUCCESS: SOUNDS.SUCCESS, XP: SOUNDS.XP },
+  minimalist: { 
+    UI: "https://cdn.pixabay.com/download/audio/2023/05/29/audio_697c02e935.mp3?filename=r0t0r-click-151673.mp3", 
+    SUCCESS: SOUNDS.SUCCESS, 
+    XP: SOUNDS.XP 
+  },
+  forest: { 
+    UI: "https://cdn.pixabay.com/download/audio/2023/05/29/audio_697c02e935.mp3?filename=r0t0r-click-151673.mp3", 
+    SUCCESS: SOUNDS.SUCCESS, 
+    XP: SOUNDS.XP 
+  }
 };

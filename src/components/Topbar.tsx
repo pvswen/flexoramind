@@ -1,8 +1,9 @@
-import { Menu, X, Settings, Search, BicepsFlexed, MessageCircle, ArrowLeft, User, LogOut } from 'lucide-react';
+import { Menu, X, Settings, Search, BicepsFlexed, MessageCircle, ArrowLeft, User, LogOut, Palette } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
 import { useTimerContext } from '../context/TimerContext';
+import { BADGES } from '../constants';
 import { cn } from '../lib/utils';
 import Logo from '../assets/logo.svg?url';
 import { SearchBar } from './SearchBar';
@@ -12,13 +13,15 @@ export function Topbar({
   toggleSidebar, 
   isSidebarCollapsed,
   setActiveTab,
-  activeTab
+  activeTab,
+  previousTab
 }: { 
   title: string;
   toggleSidebar: () => void;
   isSidebarCollapsed: boolean;
   setActiveTab: (tab: string) => void;
   activeTab: string;
+  previousTab: string;
 }) {
   const { state, setAppMode, logout } = useAppContext();
   const { pomodoro, selfCareTimer, workoutTimer } = useTimerContext();
@@ -86,7 +89,7 @@ export function Topbar({
   return (
     <div className={cn(
       "fixed top-0 flex items-center justify-between px-4 sm:px-6 py-3 h-[64px] md:h-[80px] z-50 backdrop-blur-2xl transition-colors duration-700",
-      "bg-white/70 dark:bg-black/70 border-b border-gl/20 shadow-[0_4px_30px_rgba(0,0,0,0.05)]",
+      "bg-cr/70 border-b border-gl/20 shadow-[0_4px_30px_rgba(0,0,0,0.05)]",
       isSidebarCollapsed ? "w-full left-0" : "w-full md:w-[calc(100%-180px)] lg:w-[calc(100%-260px)] left-0 md:left-[180px] lg:left-[260px]"
     )}>
       <AnimatePresence mode="wait">
@@ -116,10 +119,10 @@ export function Topbar({
             className="flex items-center justify-between w-full"
           >
             <div className={cn("flex items-center gap-3 shrink-0", isMobileSearchOpen && "hidden md:flex")}>
-              {/* Back Arrow for Mobile/Tablet */}
+              {/* Smart back button for Mobile/Tablet — goes to previous page, not always dashboard */}
               {activeTab !== 'dashboard' && (
                 <button 
-                  onClick={() => setActiveTab('dashboard')}
+                  onClick={() => setActiveTab(previousTab !== activeTab ? previousTab : 'dashboard')}
                   className="md:hidden p-1.5 rounded-lg hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-all active:scale-95"
                   aria-label="Voltar"
                 >
@@ -154,7 +157,7 @@ export function Topbar({
             </div>
 
             {/* Mode Switcher - Desktop/Tablet */}
-            <div className="hidden md:flex items-center bg-black/5 dark:bg-white/5 p-1 rounded-2xl border border-black/5 dark:border-white/10 ml-4 relative">
+            <div className="hidden md:flex items-center bg-sb p-1 rounded-2xl border border-black/5 dark:border-white/10 ml-4 relative">
               <motion.div 
                 layoutId="mode-bg"
                 className={cn(
@@ -240,16 +243,28 @@ export function Topbar({
               <div className="relative">
                 <button
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                  className="ml-2 w-8 h-8 rounded-full overflow-hidden border border-white/20 shadow-sm transition-transform active:scale-95 relative z-50"
+                  className="flex items-center gap-2 lg:gap-3 ml-2 transition-transform active:scale-95 relative z-50"
                   aria-label="Ir para o perfil"
                 >
-                  {state.photoURL ? (
-                    <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  ) : (
-                    <div className="w-full h-full bg-gd flex items-center justify-center text-white text-xs font-bold">
-                      {state.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  {/* Desktop User Info */}
+                  <div className="hidden lg:flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-dk dark:text-white max-w-[120px] truncate leading-none">{state.name}</span>
+                    {state.customization?.activeBadge && (
+                      <div className="w-4 h-4 text-gd shrink-0" title={BADGES.find(b => b.id === state.customization?.activeBadge)?.name}>
+                        {BADGES.find(b => b.id === state.customization!.activeBadge)?.icon('currentColor')}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="w-8 h-8 rounded-full overflow-hidden border border-white/20 shadow-sm shrink-0">
+                    {state.photoURL ? (
+                      <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    ) : (
+                      <div className="w-full h-full bg-gd flex items-center justify-center text-white text-xs font-bold">
+                        {state.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
                 </button>
 
                 <AnimatePresence>
@@ -281,7 +296,14 @@ export function Topbar({
                               )}
                             </div>
                             <div className="flex flex-col items-start min-w-0">
-                              <p className="text-[15px] font-bold text-dk dark:text-white truncate w-full">{state.name}</p>
+                              <div className="flex items-center gap-1.5 w-full">
+                                <p className="text-[15px] font-bold text-dk dark:text-white truncate">{state.name}</p>
+                                {state.customization?.activeBadge && (
+                                  <div className="w-4 h-4 text-gd shrink-0" title={BADGES.find(b => b.id === state.customization?.activeBadge)?.name}>
+                                    {BADGES.find(b => b.id === state.customization!.activeBadge)?.icon('currentColor')}
+                                  </div>
+                                )}
+                              </div>
                               <p className="text-xs text-gr font-medium truncate w-full mt-0.5">
                                 {state.height > 0 ? `${state.height}cm` : '-- cm'} • {state.weight > 0 ? `${state.weight}kg` : '-- kg'}
                               </p>
@@ -297,6 +319,15 @@ export function Topbar({
                             className="w-full flex items-center gap-3.5 px-3.5 py-3 text-sm font-bold text-dk dark:text-white/90 hover:bg-black/5 dark:hover:bg-white/10 rounded-xl transition-colors"
                           >
                             <User size={16} className="text-gd" /> Editar Perfil
+                          </button>
+                          <button
+                            onClick={() => {
+                              setIsProfileMenuOpen(false);
+                              setActiveTab('customizacao');
+                            }}
+                            className="w-full flex items-center gap-3.5 px-3.5 py-3 text-sm font-bold text-dk dark:text-white/90 hover:bg-black/5 dark:hover:bg-white/10 rounded-xl transition-colors"
+                          >
+                            <Palette size={16} className="text-gd" /> Editar Temas
                           </button>
                           
                           <button

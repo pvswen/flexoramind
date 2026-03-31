@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import { Moon, Sun, Monitor, Bell, Trash2, User, Save, AlertTriangle, Lock, ShieldOff, LogOut, Plus, X, Clock, HelpCircle, ChevronRight, Settings, Bug, Mail } from 'lucide-react';
+import { Moon, Sun, Monitor, Bell, Trash2, User, Save, AlertTriangle, Lock, ShieldOff, LogOut, Plus, X, Clock, HelpCircle, ChevronRight, Settings, Bug, Mail, Palette } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
@@ -11,7 +11,7 @@ import { useSoundContext } from '../context/SoundContext';
 import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
-  const { state, updateSettings, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
+  const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
   const { playSound } = useSoundContext();
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -174,7 +174,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           {/* Aparência */}
           <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
             <SectionHeader icon={Sun} title="Aparência" subtitle="Tema do aplicativo" />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {(['light', 'dark', 'system'] as const).map(t => (
                 <button
                   key={t}
@@ -182,10 +182,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                     triggerHaptic('light');
                     playSound('UI');
                     updateSettings({ theme: t });
+                    if (state.customization?.themeId !== 'default') {
+                      updateCustomization({ themeId: 'default' });
+                    }
                   }}
                   className={cn(
-                    "flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all group",
-                    state.settings.theme === t 
+                    "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-2xl border-2 transition-all group",
+                    state.settings.theme === t && state.customization?.themeId === 'default'
                       ? "border-gd bg-gp text-gd shadow-sm" 
                       : "border-transparent bg-cr text-gr hover:bg-cd"
                   )}
@@ -195,12 +198,54 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                     {t === 'dark' && <Moon size={20} />}
                     {t === 'system' && <Monitor size={20} />}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
-                    {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-center">
+                    {t === 'light' ? 'Solar' : t === 'dark' ? 'Lunar' : 'Sistema'}
                   </span>
                 </button>
               ))}
+
+              {/* Tema Personalizado */}
+              <button
+                onClick={() => {
+                  triggerHaptic('light');
+                  playSound('UI');
+                  setActiveTab('customizacao');
+                }}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-2xl border-2 transition-all group",
+                  state.customization?.themeId && state.customization.themeId !== 'default'
+                    ? "border-gd bg-gp text-gd shadow-sm" 
+                    : "border-transparent bg-cr text-gr hover:bg-cd"
+                )}
+              >
+                <div className="transition-transform group-hover:scale-110">
+                  <Palette size={20} />
+                </div>
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-center truncate w-full">
+                  Exclusivo
+                </span>
+              </button>
             </div>
+
+            <button
+              onClick={() => {
+                triggerHaptic('medium');
+                playSound('UI');
+                setActiveTab('customizacao');
+              }}
+              className="mt-6 w-full flex items-center justify-between p-4 bg-gp rounded-2xl border-2 border-gd/20 hover:border-gd/50 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-gd shadow-sm transition-transform group-hover:rotate-12">
+                  <Palette size={16} />
+                </div>
+                <div className="text-left">
+                  <p className="text-xs font-black text-gd uppercase mt-0.5">Editar Temas</p>
+                  <p className="text-[10px] text-gr font-bold">Personalize cores e badges</p>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-gd group-hover:translate-x-1 transition-transform" />
+            </button>
 
             {/* Preferências de Animação */}
             <div className="mt-8 pt-6 border-t border-gl/5 space-y-4">

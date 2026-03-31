@@ -11,6 +11,17 @@ export interface AppSettings {
   allAnimations: boolean;
 }
 
+export type ThemeId = 'default' | 'zen' | 'frutiger-aero' | 'y2k' | 'moderno' | 'minimalist' | 'forest';
+
+export interface CustomizationState {
+  themeId: ThemeId;
+  activeBadge: string;
+  unlockedThemes: ThemeId[];
+  unlockedBadges: string[];
+  useThemeSounds: boolean;
+  showThemeBackground: boolean;
+}
+
 export interface PomodoroState {
   running: boolean;
   time: number;
@@ -66,6 +77,7 @@ export interface AppState {
   supplementLogs?: Record<string, SupplementLog[]>;
   calendarMigrationDone?: boolean;
   pwaInstalled?: boolean;
+  customization?: CustomizationState;
   // pomodoro?: PomodoroState;
   // selfCareTimer?: SelfCareTimerState;
   // workoutTimer?: WorkoutTimerState;
@@ -183,6 +195,14 @@ const defaultState: AppState = {
   healthHistory: [],
   supplementLogs: {},
   pwaInstalled: false,
+  customization: {
+    themeId: 'default',
+    activeBadge: '',
+    unlockedThemes: ['default', 'zen', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
+    unlockedBadges: [],
+    useThemeSounds: true,
+    showThemeBackground: true
+  }
 };
 
 interface AppContextType {
@@ -190,6 +210,8 @@ interface AppContextType {
   updateState: (updates: Partial<AppState>) => void;
   updateProfile: (updates: { name: string; dob: string; height: number; weight: number; gender: 'male' | 'female' | 'other'; photoURL: string }) => void;
   updateSettings: (updates: Partial<AppSettings>) => void;
+  updateDailyCheckin: (date: string, data: Partial<AppState['dailyCheckins'][string]>) => void;
+  updateCustomization: (updates: Partial<CustomizationState>) => void;
   toggleTask: (day: number, taskIdx: number) => void;
   toggleChallenge: (challengeId: string) => void;
   saveDiary: (day: number, entry: DiaryEntry) => void;
@@ -406,18 +428,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Apply theme
   useEffect(() => {
     const root = window.document.documentElement;
-    const theme = state.settings.theme;
 
-    root.classList.remove('light', 'dark', 'theme-physical', 'theme-mental');
+    root.classList.remove('theme-physical', 'theme-mental');
     root.classList.add(`theme-${state.appMode}`);
 
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.classList.add(systemTheme);
-    } else {
-      root.classList.add(theme);
-    }
-  }, [state.settings.theme, state.appMode]);
+    // Note: Dark/Light mode appearance is strictly handled by ThemeController
+  }, [state.appMode]);
 
   const updateState = React.useCallback((updates: Partial<AppState>) => {
     setState((prev) => ({ ...prev, ...updates }));
@@ -441,6 +457,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         settings: newSettings,
       };
     });
+  }, []);
+
+  const updateDailyCheckin = React.useCallback((date: string, data: Partial<AppState['dailyCheckins'][string]>) => {
+    setState((prev) => ({
+      ...prev,
+      dailyCheckins: {
+        ...prev.dailyCheckins,
+        [date]: {
+          ...(prev.dailyCheckins?.[date] || { date }),
+          ...data
+        }
+      }
+    }));
+  }, []);
+
+  const updateCustomization = React.useCallback((updates: Partial<CustomizationState>) => {
+    setState((prev) => ({
+      ...prev,
+      customization: {
+        ...(prev.customization || {
+          themeId: 'default',
+          activeBadge: '',
+          unlockedThemes: ['default', 'zen', 'frutiger-aero', 'y2k'],
+          unlockedBadges: []
+        }),
+        ...updates
+      }
+    }));
   }, []);
 
   const awardXP = React.useCallback((amt: number, _reason: string, type: 'physical' | 'mental' = 'physical') => {
@@ -537,7 +581,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearShopping = React.useCallback(() => {
     setState((prev) => ({ ...prev, shopping: {}, customShoppingItems: [] }));
   }, []);
-
+  
   const clearHistory = React.useCallback(async () => {
 
     setState((prev) => {
@@ -856,14 +900,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession,
+    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
     saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession,
+    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
   ]);
 

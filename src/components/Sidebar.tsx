@@ -1,9 +1,10 @@
 import React from 'react';
-import { Home, CheckSquare, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, MessageCircle, Sparkles, Wind, Brain } from 'lucide-react';
+import { Home, CheckSquare, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, MessageCircle, Sparkles, Wind, Brain, Palette, HelpCircle } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
 import Logo from '../assets/logo.svg?url';
 import { useAppContext } from '../context/AppContext';
+import { THEMES, BADGES } from '../constants';
 
 export const Sidebar = React.memo(({ 
   activeTab, 
@@ -79,7 +80,7 @@ export const Sidebar = React.memo(({
     <>
       {/* Desktop Sidebar */}
       <aside className={cn(
-        "hidden md:flex flex-col w-[180px] lg:w-[260px] bg-white dark:bg-sb fixed h-full py-8 z-[60] overflow-y-auto scrollbar-hide border-r border-gray-200 dark:border-white/5 shadow-2xl transition-transform duration-500",
+        "hidden md:flex flex-col w-[180px] lg:w-[260px] bg-sb fixed h-full py-8 z-[60] overflow-y-auto scrollbar-hide border-r border-gray-200 dark:border-white/5 shadow-2xl transition-transform duration-500",
         isCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
         <div className="px-6 mb-8 flex items-center gap-3">
@@ -119,21 +120,17 @@ export const Sidebar = React.memo(({
           )}
         </nav>
 
+        {/* Desktop-only Ferramentas section */}
+        <nav className="flex flex-col px-3 gap-1 mt-2">
+          <p className="text-[9px] font-bold text-gr dark:text-white/20 uppercase tracking-[2px] px-4 mb-1 mt-2">Ferramentas</p>
+          {appMode === 'physical' && renderNavItem({ id: 'checklist', icon: CheckSquare, label: 'Checklist' })}
+          {renderNavItem({ id: 'config', icon: Settings, label: 'Config.' })}
+          {renderNavItem({ id: 'customizacao', icon: Palette, label: 'Temas' })}
+          {renderNavItem({ id: 'ajuda', icon: HelpCircle, label: 'Ajuda' })}
+        </nav>
+
         <div className="mt-auto px-4 lg:px-6 pt-6 pb-4 border-t border-gray-200 dark:border-white/5 space-y-4">
-          {/* Profile Widget - Desktop Only */}
-          <div className="hidden lg:flex items-center gap-3 p-3 rounded-2xl bg-gp/40 dark:bg-white/5 border border-gd/10 dark:border-white/10">
-            <div className="w-9 h-9 rounded-full bg-gd flex items-center justify-center text-white text-sm font-black shrink-0 overflow-hidden">
-              {state.photoURL ? (
-                <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                state.name?.charAt(0).toUpperCase() || 'U'
-              )}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[12px] font-bold text-dk dark:text-white truncate">{state.name}</span>
-              <span className="text-[9px] text-gr dark:text-white/50 truncate">{appMode === 'physical' ? 'Modo Físico' : 'Modo Mental'}</span>
-            </div>
-          </div>
+
           <div className="bg-gp/30 dark:bg-gd/5 rounded-[20px] p-4 border border-gd/10 dark:border-gl/10 shadow-inner">
             <p className={cn("text-[9px] font-bold uppercase tracking-[3px] mb-2", "text-gd dark:text-gl")}>Status Atual</p>
             <p className="text-[11px] text-dk/70 dark:text-white/60 leading-relaxed italic font-medium">

@@ -983,8 +983,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
         {/* Right Interactive Area (Desktop/Tablet/Mobile) */}
         <div className={cn(
-          "w-full flex-1 flex flex-col justify-center items-center p-6 md:p-8 lg:p-12 lg:h-screen transition-all duration-700 relative",
-          mode === 'welcome' ? "lg:w-1/2" : "lg:w-full lg:bg-black/10"
+          "w-full flex-1 flex flex-col items-center p-6 md:p-8 lg:p-12 lg:h-screen transition-all duration-700 relative",
+          mode === 'welcome' 
+            ? "justify-center lg:w-1/2" 
+            : "justify-end pb-8 md:justify-center md:pb-8 lg:w-full lg:bg-black/10"
         )}>
 
           <div className={cn(

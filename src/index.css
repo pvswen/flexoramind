@@ -89,12 +89,194 @@
   --theme-gxp: #dbeafe; /* Blue 100 */
 }
 
+/* --- Base Card Styles --- */
 .glass {
-  @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+  @apply transition-all duration-300;
+  background-color: var(--color-cd);
+  border: 1px solid var(--color-gd);
+  border-radius: 12px;
 }
 
-.dark .glass {
+/* --- THEME SPECIFIC CARDS --- */
+
+/* 1. Modo Padrão (Glassmorphism Exclusivo) */
+[data-theme-id="default"] .glass {
+  @apply bg-white/10 backdrop-blur-md border-white/20 shadow-xl rounded-[24px];
+  border-width: 1px;
+}
+.dark [data-theme-id="default"] .glass {
   @apply bg-black/20 border-white/5;
+}
+
+
+
+/* 3. Frutiger Aero (Glossy 2000s) */
+[data-theme-id="frutiger-aero"] .glass {
+  @apply rounded-3xl border-2 relative overflow-hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.1) 100%);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 20px 20px -15px rgba(255, 255, 255, 0.8), 0 8px 32px 0 rgba(0, 50, 100, 0.1);
+  backdrop-filter: blur(5px);
+}
+[data-theme-id="frutiger-aero"] .glass::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 45%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* 4. Y2K Cyber (Neon Tech) */
+[data-theme-id="y2k"] .glass {
+  @apply rounded-xl border-2;
+  background-color: var(--color-cd);
+  border-color: var(--color-gl);
+  box-shadow: 0 0 10px var(--color-gd);
+}
+
+/* 5. Editorial Moderno (Clean Premium Line) */
+[data-theme-id="moderno"] .glass {
+  @apply rounded-[16px] border shadow-sm;
+  background-color: var(--color-cd);
+  border-color: var(--color-dk2);
+}
+
+/* 6. Minimalist (Brutalism & Hard Shadows) */
+[data-theme-id="minimalist"] .glass {
+  @apply rounded-none border-[3px];
+  background-color: var(--color-cd);
+  border-color: var(--color-dk);
+  box-shadow: 4px 4px 0px var(--color-dk);
+}
+
+/* 7. Orgânico Floresta (Earthy textures) */
+[data-theme-id="forest"] .glass {
+  @apply rounded-[24px] border;
+  background-color: var(--color-cd);
+  border-color: var(--color-gd);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* --- THEME SPECIFIC SIDEBARS --- */
+
+[data-theme-id="frutiger-aero"] { --color-sb: #e0f2fe; }
+[data-theme-id="y2k"] { --color-sb: #000000; }
+[data-theme-id="moderno"] { --color-sb: #f0f0e8; }
+[data-theme-id="minimalist"] { --color-sb: #e0ddd0; }
+[data-theme-id="forest"] { --color-sb: #0c1a08; }
+
+/* Invert sidebar border for light themes */
+[data-theme-id="frutiger-aero"] aside,
+[data-theme-id="moderno"] aside,
+[data-theme-id="minimalist"] aside {
+  border-right-color: rgba(0,0,0,0.05) !important;
+}
+
+/* --- THEME SPECIFIC OVERLAYS --- */
+.mode-overlay-card {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+
+[data-theme-id="frutiger-aero"] .mode-overlay-card {
+  @apply rounded-[40px] border-[3px];
+  background: linear-gradient(135deg, #fff 0%, #e0f2fe 100%);
+  box-shadow: 0 0 40px rgba(0, 174, 239, 0.3), inset 0 0 20px #fff;
+  color: #01579B;
+}
+
+[data-theme-id="y2k"] .mode-overlay-card {
+  @apply rounded-none border-[4px];
+  background-color: #000;
+  box-shadow: 0 0 30px var(--color-gd);
+  color: var(--color-gd);
+}
+
+[data-theme-id="minimalist"] .mode-overlay-card {
+  @apply rounded-none border-[6px];
+  background-color: #fff;
+  box-shadow: 15px 15px 0px #000;
+  color: #000;
+}
+
+/* --- THEME TRANSITION (targeted, non-blocking) --- */
+/* Only runs during the brief transition window when ThemeController adds this class */
+.theme-switching,
+.theme-switching body,
+.theme-switching aside,
+.theme-switching main,
+.theme-switching .glass,
+.theme-switching [class*="bg-"],
+.theme-switching [class*="text-"],
+.theme-switching [class*="border-"] {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease !important;
+}
+
+/* --- THEME SPECIFIC BUTTONS (Inside Cards) --- */
+/* Target filled buttons using bg- classes or common color classes */
+.glass button[class*="bg-"],
+.glass a[class*="bg-"] {
+  transition: all 0.2s ease;
+}
+
+[data-theme-id="frutiger-aero"] .glass button[class*="bg-"] {
+  border-radius: 9999px;
+  border-bottom: 3px solid rgba(255,255,255,0.5);
+  background: linear-gradient(to bottom, var(--color-gm), var(--color-gd)) !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  color: #fff !important;
+}
+[data-theme-id="frutiger-aero"] .glass button[class*="bg-"]:active {
+  border-bottom-width: 0;
+  transform: translateY(2px);
+}
+
+/* Y2K: Neon cyber buttons — hard edges + neon glow, no broken borders */
+[data-theme-id="y2k"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]) {
+  border-radius: 0 !important;
+  border: 2px solid var(--color-gl) !important;
+  box-shadow: 2px 2px 0px var(--color-gl), 0 0 8px var(--color-gd);
+  color: var(--color-gl) !important;
+  background: transparent !important;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+[data-theme-id="y2k"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+[data-theme-id="y2k"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]):hover {
+  background: var(--color-gd) !important;
+  color: #000 !important;
+}
+
+/* Minimalist/Brutalist: hard black shadow, no round corners */
+[data-theme-id="minimalist"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]) {
+  border-radius: 0 !important;
+  border: 2px solid var(--color-dk) !important;
+  box-shadow: 3px 3px 0px var(--color-dk);
+  background: var(--color-cd) !important;
+  color: var(--color-dk) !important;
+  font-weight: 800;
+}
+[data-theme-id="minimalist"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--color-dk);
+}
+[data-theme-id="minimalist"] .glass button[class*="bg-"]:not([class*="rounded-full"]):not([class*="w-12"]):hover {
+  background: var(--color-dk) !important;
+  color: var(--color-cd) !important;
+}
+
+[data-theme-id="forest"] .glass button[class*="bg-"] {
+  border-radius: 0.75rem !important;
 }
 
 .dark {
@@ -132,9 +314,36 @@
   box-sizing: border-box;
 }
 
+#bg-layer {
+  position: fixed;
+  inset: 0;
+  background-image: var(--theme-bg-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.35;
+  z-index: 0;
+  pointer-events: none;
+  transition: background-image 0.8s ease-in-out, opacity 0.5s ease;
+}
+
+.dark #bg-layer {
+  opacity: 0.18;
+}
+
+#root {
+  min-height: 100vh;
+  position: relative;
+  z-index: 10;
+}
+
 @layer base {
+  html {
+    @apply bg-cr;
+  }
+
   body {
-    @apply bg-cr text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[12px];
+    @apply bg-transparent text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[12px];
     -webkit-text-size-adjust: 100%;
     line-height: 1.5;
     transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -215,3 +424,364 @@
   transition-duration: 0s !important;
   transition-delay: 0s !important;
 }
+
+/* ============================================================
+   THEME-SPECIFIC PAGE ADAPTATIONS
+   Purely visual — no functionality changes.
+   Targets: Dashboard, Saúde, Treinos, Refeições, XP, Agenda,
+            Perfil, Mente, Diário, Meditação, Config.
+   ============================================================ */
+
+/* ---- Shared variables used across all theme sections ---- */
+:root {
+  --page-radius-pill: 9999px;
+  --page-radius-sharp: 0px;
+  --page-radius-soft: 16px;
+  --page-radius-organic: 28px;
+}
+
+/* ══════════════════════════════════════════════
+   FRUTIGER AERO — Glossy, bubbly, pastel
+   ══════════════════════════════════════════════ */
+
+/* Page headings */
+[data-theme-id="frutiger-aero"] h1,
+[data-theme-id="frutiger-aero"] h2 {
+  background: linear-gradient(135deg, var(--color-gd), var(--color-gm));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Inputs & textareas */
+[data-theme-id="frutiger-aero"] input:not(.search-input),
+[data-theme-id="frutiger-aero"] textarea:not(.search-input),
+[data-theme-id="frutiger-aero"] select:not(.search-input) {
+  border-radius: 9999px !important;
+  border: 2px solid rgba(255,255,255,0.6) !important;
+  background: rgba(255,255,255,0.5) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.06), 0 2px 8px rgba(0,174,239,0.1);
+}
+
+/* Progress bars */
+[data-theme-id="frutiger-aero"] [role="progressbar"],
+[data-theme-id="frutiger-aero"] progress,
+[data-theme-id="frutiger-aero"] .h-2,
+[data-theme-id="frutiger-aero"] .h-3 {
+  border-radius: 9999px !important;
+  overflow: hidden;
+}
+
+/* Stat chips / badges / pills */
+[data-theme-id="frutiger-aero"] .rounded-full,
+[data-theme-id="frutiger-aero"] [class*="rounded-full"] {
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.7), 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Tab / nav items */
+[data-theme-id="frutiger-aero"] button[class*="rounded"] {
+  border-radius: 9999px !important;
+}
+
+/* Horizontal dividers & separators — use rgba, never opacity on full elements */
+[data-theme-id="frutiger-aero"] hr {
+  border-color: rgba(255,255,255,0.4) !important;
+}
+
+/* ══════════════════════════════════════════════
+   Y2K CYBER — Neon, sharp, terminal
+   ══════════════════════════════════════════════ */
+
+/* Page headings — neon glow */
+[data-theme-id="y2k"] h1,
+[data-theme-id="y2k"] h2 {
+  color: var(--color-gd) !important;
+  text-shadow: 0 0 12px var(--color-gd), 0 0 24px var(--color-gm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme-id="y2k"] h3,
+[data-theme-id="y2k"] h4 {
+  color: var(--color-gl) !important;
+  letter-spacing: 0.04em;
+}
+
+/* Inputs — terminal look */
+[data-theme-id="y2k"] input:not(.search-input),
+[data-theme-id="y2k"] textarea:not(.search-input),
+[data-theme-id="y2k"] select:not(.search-input) {
+  border-radius: 0 !important;
+  border: 1px solid var(--color-gl) !important;
+  background: rgba(0,0,0,0.6) !important;
+  color: var(--color-gl) !important;
+  font-family: monospace;
+  box-shadow: 0 0 6px var(--color-gd);
+  caret-color: var(--color-gd);
+}
+[data-theme-id="y2k"] input::placeholder,
+[data-theme-id="y2k"] textarea::placeholder {
+  color: var(--color-gm) !important;
+  opacity: 0.6;
+}
+
+/* Progress bars — neon bar (only actual tracks have overflow-hidden) */
+[data-theme-id="y2k"] .h-2.overflow-hidden > div,
+[data-theme-id="y2k"] .h-3.overflow-hidden > div {
+  box-shadow: 0 0 8px var(--color-gd), 0 0 16px var(--color-gm);
+}
+[data-theme-id="y2k"] .h-2.overflow-hidden,
+[data-theme-id="y2k"] .h-3.overflow-hidden {
+  border-radius: 0 !important;
+  background: rgba(255,255,255,0.05) !important;
+  border: 1px solid var(--color-gl);
+}
+
+/* Horizontal rules */
+[data-theme-id="y2k"] hr {
+  border-color: var(--color-gl) !important;
+  box-shadow: 0 0 4px var(--color-gd);
+}
+
+/* Sub-labels and meta text */
+[data-theme-id="y2k"] [class*="text-gr"] {
+  color: var(--color-gm) !important;
+  font-family: monospace;
+}
+
+/* ══════════════════════════════════════════════
+   EDITORIAL MODERNO — Clean, typographic, minimal
+   ══════════════════════════════════════════════ */
+
+/* Page headings */
+[data-theme-id="moderno"] h1 {
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  border-bottom: 3px solid var(--color-gd);
+  padding-bottom: 4px;
+  display: inline-block;
+}
+[data-theme-id="moderno"] h2,
+[data-theme-id="moderno"] h3 {
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+/* Inputs */
+[data-theme-id="moderno"] input:not(.search-input),
+[data-theme-id="moderno"] textarea:not(.search-input),
+[data-theme-id="moderno"] select:not(.search-input) {
+  border-radius: 8px !important;
+  border: 1.5px solid var(--color-dk3) !important;
+  background: var(--color-cr) !important;
+  color: var(--color-dk) !important;
+}
+[data-theme-id="moderno"] input:focus,
+[data-theme-id="moderno"] textarea:focus {
+  border-color: var(--color-gd) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+}
+
+/* Progress bars — thin editorial (only tracks) */
+[data-theme-id="moderno"] .h-2.overflow-hidden,
+[data-theme-id="moderno"] .h-3.overflow-hidden {
+  border-radius: 2px !important;
+  background: var(--color-cd) !important;
+}
+
+/* Tabs & pills — use underline style */
+[data-theme-id="moderno"] [class*="rounded-full"][class*="bg-gd"] {
+  border-radius: 4px !important;
+}
+
+/* Dividers — hairline */
+[data-theme-id="moderno"] hr {
+  border-color: rgba(26, 32, 16, 0.12) !important;
+}
+
+/* ══════════════════════════════════════════════
+   MINIMALIST EDITORIAL — Brutalist, bold, raw
+   ══════════════════════════════════════════════ */
+
+/* Page headings — heavy */
+[data-theme-id="minimalist"] h1 {
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1;
+}
+[data-theme-id="minimalist"] h2,
+[data-theme-id="minimalist"] h3 {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* Inputs — raw box */
+[data-theme-id="minimalist"] input:not(.search-input),
+[data-theme-id="minimalist"] textarea:not(.search-input),
+[data-theme-id="minimalist"] select:not(.search-input) {
+  border-radius: 0 !important;
+  border: 2px solid var(--color-dk) !important;
+  background: var(--color-cr) !important;
+  color: var(--color-dk) !important;
+  box-shadow: 3px 3px 0px var(--color-dk);
+}
+[data-theme-id="minimalist"] input:focus,
+[data-theme-id="minimalist"] textarea:focus {
+  border-color: var(--color-gd) !important;
+  box-shadow: 3px 3px 0px var(--color-gd);
+  outline: none;
+}
+
+/* Progress bars — thick, hard (only actual tracks) */
+[data-theme-id="minimalist"] .h-2.overflow-hidden,
+[data-theme-id="minimalist"] .h-3.overflow-hidden {
+  border-radius: 0 !important;
+  border: 1px solid var(--color-dk);
+  background: var(--color-cr) !important;
+}
+[data-theme-id="minimalist"] .h-2.overflow-hidden > div,
+[data-theme-id="minimalist"] .h-3.overflow-hidden > div {
+  border-radius: 0 !important;
+}
+
+/* Rounded pills → sharp */
+[data-theme-id="minimalist"] [class*="rounded-full"]:not([class*="w-4"]):not([class*="w-3"]):not([class*="w-2"]) {
+  border-radius: 0 !important;
+}
+[data-theme-id="minimalist"] [class*="rounded-xl"],
+[data-theme-id="minimalist"] [class*="rounded-2xl"],
+[data-theme-id="minimalist"] [class*="rounded-3xl"] {
+  border-radius: 0 !important;
+}
+
+/* Dividers */
+[data-theme-id="minimalist"] hr {
+  border-color: var(--color-dk) !important;
+  border-width: 2px !important;
+}
+
+/* ══════════════════════════════════════════════
+   ORGÂNICO FLORESTA — Earthy, natural, soft
+   ══════════════════════════════════════════════ */
+
+/* Page headings */
+[data-theme-id="forest"] h1,
+[data-theme-id="forest"] h2 {
+  color: var(--color-gm) !important;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+[data-theme-id="forest"] h3,
+[data-theme-id="forest"] h4 {
+  color: var(--color-gd) !important;
+}
+
+/* Inputs — rounded, earthy */
+[data-theme-id="forest"] input:not(.search-input),
+[data-theme-id="forest"] textarea:not(.search-input),
+[data-theme-id="forest"] select:not(.search-input) {
+  border-radius: 12px !important;
+  border: 1.5px solid var(--color-gd) !important;
+  background: rgba(10, 26, 8, 0.6) !important;
+  color: #fff !important;
+}
+[data-theme-id="forest"] input::placeholder,
+[data-theme-id="forest"] textarea::placeholder {
+  color: var(--color-gm) !important;
+  opacity: 0.6;
+}
+[data-theme-id="forest"] input:focus,
+[data-theme-id="forest"] textarea:focus {
+  border-color: var(--color-gm) !important;
+  box-shadow: 0 0 0 3px rgba(168,213,90,0.15);
+  outline: none;
+}
+
+/* Progress bars — organic, slightly rounded (only actual tracks) */
+[data-theme-id="forest"] .h-2.overflow-hidden,
+[data-theme-id="forest"] .h-3.overflow-hidden {
+  border-radius: 8px !important;
+  background: rgba(255,255,255,0.06) !important;
+}
+[data-theme-id="forest"] .h-2.overflow-hidden > div,
+[data-theme-id="forest"] .h-3.overflow-hidden > div {
+  border-radius: 8px !important;
+  box-shadow: 0 0 6px var(--color-gd);
+}
+
+/* Dividers */
+[data-theme-id="forest"] hr {
+  border-color: rgba(168,213,90,0.2) !important;
+}
+
+/* Meta text */
+[data-theme-id="forest"] [class*="text-gr"] {
+  color: var(--color-gm) !important;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   HOME CAROUSEL — Theme-specific contrast fixes
+   Ensures h2 title and p description are always readable
+   ============================================================ */
+
+/* Frutiger Aero — Fixes the "invisible" title caused by global h2 rules */
+[data-theme-id="frutiger-aero"] .home-carousel-card h2,
+[data-theme-id="frutiger-aero"] .home-carousel-card p {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+/* Y2K — light text on dark card, add neon glow to title */
+[data-theme-id="y2k"] .home-carousel-card h2 {
+  color: var(--color-gl) !important;
+  text-shadow: 0 0 10px var(--color-gd);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+[data-theme-id="y2k"] .home-carousel-card p {
+  color: rgba(255,255,255,0.85) !important;
+}
+
+/* Editorial Moderno — primary is light color, card bg is light */
+/* Force dark bg + dark text for good contrast */
+[data-theme-id="moderno"] .home-carousel-card {
+  background: linear-gradient(135deg, #1a2010, #3a6b1a) !important;
+}
+[data-theme-id="moderno"] .home-carousel-card h2,
+[data-theme-id="moderno"] .home-carousel-card p {
+  color: #fff !important;
+  text-shadow: none;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Minimalist — primary is dark green, but bg can be light */
+/* Use solid dark card */
+[data-theme-id="minimalist"] .home-carousel-card {
+  background: linear-gradient(135deg, #1a2010, #3a6b1a) !important;
+  border-radius: 0 !important;
+  border: 3px solid #3a6b1a !important;
+  box-shadow: 6px 6px 0px #1a2010;
+}
+[data-theme-id="minimalist"] .home-carousel-card h2,
+[data-theme-id="minimalist"] .home-carousel-card p {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Orgânico Floresta — dark card, text is fine but amplify legibility */
+[data-theme-id="forest"] .home-carousel-card h2 {
+  color: var(--color-gm) !important;
+  font-style: italic;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+}
+[data-theme-id="forest"] .home-carousel-card p {
+  color: rgba(255,255,255,0.88) !important;
+}
+

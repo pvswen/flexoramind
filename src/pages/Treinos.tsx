@@ -154,16 +154,16 @@ export const GYM_WORKOUTS = {
 const PHASES_INFO: Record<number, { name: string; focus: string; tip: string; color: string }> = {
   1: { name: 'Despertar', focus: 'Conexão Corpo & Mente', tip: 'Comece devagar. O objetivo hoje é apenas sentir o seu corpo se movimentando.', color: 'from-gd to-gm' },
   2: { name: 'Hábito Doce', focus: 'Consistência Gentil', tip: 'Não se cobre perfeição. O importante é aparecer para você mesmo todos os dias.', color: 'from-gm to-gd' },
-  3: { name: 'Fluidez', focus: 'Ritmo & Respiração', tip: 'Tente sincronizar cada movimento com uma respiração profunda e calma.', color: 'from-sky-400 to-sky-600' },
-  4: { name: 'Presença', focus: 'Foco no Agora', tip: 'Se a mente divagar, gentilmente traga o foco de volta para a sensação do exercício.', color: 'from-sky-500 to-sky-700' },
-  5: { name: 'Fortalecer', focus: 'Resiliência Interna', tip: 'Sinta a força que você já tem. Cada repetição constrói segurança em si mesmo.', color: 'from-amber-400 to-amber-600' },
-  6: { name: 'Energia Vital', focus: 'Disposição & Ânimo', tip: 'Use o exercício como uma ferramenta para renovar sua energia mental.', color: 'from-amber-500 to-amber-700' },
-  7: { name: 'Superação', focus: 'Pequenas Vitórias', tip: 'Celebre o fato de ter começado. Cada fase vencida é um carinho na sua autoestima.', color: 'from-orange-400 to-orange-600' },
-  8: { name: 'Harmonia', focus: 'Equilíbrio Total', tip: 'Corpo e mente trabalham juntos. Sinta essa integração durante o treino.', color: 'from-orange-500 to-orange-700' },
-  9: { name: 'Vigor', focus: 'Confiança Renovada', tip: 'Você está mais forte do que imagina. Deixe essa confiança transbordar para sua vida.', color: 'from-rose-400 to-rose-600' },
-  10: { name: 'Plenitude', focus: 'Autocuidado Ativo', tip: 'Treinar é um ato de amor próprio. Aproveite este tempo que é só seu.', color: 'from-rose-500 to-rose-700' },
-  11: { name: 'Liberdade', focus: 'Expressão Corporal', tip: 'Sinta a liberdade de se movimentar sem julgamentos. Você é capaz.', color: 'from-indigo-400 to-indigo-600' },
-  12: { name: 'Estilo de Vida', focus: 'Bem-Estar Eterno', tip: 'Parabéns! O movimento agora faz parte de quem você é. Siga brilhando.', color: 'from-indigo-500 to-indigo-700' },
+  3: { name: 'Fluidez', focus: 'Ritmo & Respiração', tip: 'Tente sincronizar cada movimento com uma respiração profunda e calma.', color: 'from-gd/80 to-gm/80' },
+  4: { name: 'Presença', focus: 'Foco no Agora', tip: 'Se a mente divagar, gentilmente traga o foco de volta para a sensação do exercício.', color: 'from-gm/80 to-gd/80' },
+  5: { name: 'Fortalecer', focus: 'Resiliência Interna', tip: 'Sinta a força que você já tem. Cada repetição constrói segurança em si mesmo.', color: 'from-gd to-gl' },
+  6: { name: 'Energia Vital', focus: 'Disposição & Ânimo', tip: 'Use o exercício como uma ferramenta para renovar sua energia mental.', color: 'from-gl to-gd' },
+  7: { name: 'Superação', focus: 'Pequenas Vitórias', tip: 'Celebre o fato de ter começado. Cada fase vencida é um carinho na sua autoestima.', color: 'from-gd to-gm' },
+  8: { name: 'Harmonia', focus: 'Equilíbrio Total', tip: 'Corpo e mente trabalham juntos. Sinta essa integração durante o treino.', color: 'from-gm to-gd' },
+  9: { name: 'Vigor', focus: 'Confiança Renovada', tip: 'Você está mais forte do que imagina. Deixe essa confiança transbordar para sua vida.', color: 'from-gd/90 to-gl/90' },
+  10: { name: 'Plenitude', focus: 'Autocuidado Ativo', tip: 'Treinar é um ato de amor próprio. Aproveite este tempo que é só seu.', color: 'from-gl/90 to-gd/90' },
+  11: { name: 'Liberdade', focus: 'Expressão Corporal', tip: 'Sinta a liberdade de se movimentar sem julgamentos. Você é capaz.', color: 'from-gd to-gm' },
+  12: { name: 'Estilo de Vida', focus: 'Bem-Estar Eterno', tip: 'Parabéns! O movimento agora faz parte de quem você é. Siga brilhando.', color: 'from-gm to-gd' },
 };
 
 const LEVEL_WARMUPS: Record<string, string[]> = {
@@ -180,20 +180,20 @@ const COACH_TIPS = {
   beginner: {
     tip: "Foque na execução e resistência inicial. Iniciantes respondem melhor a treinos full body com volume moderado (Schoenfeld, 2016).",
     focus: "Forma & Adaptação",
-    color: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-50 dark:bg-emerald-900/20"
+    color: "text-gd",
+    bg: "bg-gp dark:bg-gd/10"
   },
   intermediate: {
     tip: "Aumente o volume progressivamente. Maior volume semanal (~10–20 séries por músculo) gera mais hipertrofia.",
     focus: "Hipertrofia Consistente",
-    color: "text-sky-600 dark:text-sky-400",
-    bg: "bg-sky-50 dark:bg-sky-900/20"
+    color: "text-gm",
+    bg: "bg-gp dark:bg-gm/10"
   },
   advanced: {
     tip: "Explore técnicas como Drop set e Rest-pause. Intensidade + volume + progressão = hipertrofia máxima.",
     focus: "Performance & Máxima Hipertrofia",
-    color: "text-rose-600 dark:text-rose-400",
-    bg: "bg-rose-50 dark:bg-rose-900/20"
+    color: "text-gd dark:text-gl",
+    bg: "bg-gp dark:bg-gd/10"
   }
 };
 
@@ -624,7 +624,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           transition={{ duration: 0.15 }}
-          className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
+          className="bg-gradient-to-r from-gd to-gm rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -641,7 +641,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 playSound('SUCCESS');
                 setExperienceLevel(state.experienceLevel === 'beginner' ? 'intermediate' : 'advanced');
               }}
-              className="bg-white text-indigo-600 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-opacity-90 transition-all shrink-0"
+              className="bg-white text-gd px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-opacity-90 transition-all shrink-0"
             >
               Subir de Nível
             </button>
@@ -651,9 +651,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
       {/* Workout Type Selector */}
       {!activeSession && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 mb-6 flex items-start gap-3">
-          <Info className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" size={20} />
-          <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+        <div className="bg-gp dark:bg-gd/10 border border-gd/20 rounded-2xl p-4 mb-6 flex items-start gap-3">
+          <Info className="text-gd shrink-0 mt-0.5" size={20} />
+          <p className="text-xs text-gd/80 leading-relaxed">
             <strong>Aviso:</strong> Os exercícios e séries presentes neste aplicativo são apenas sugestões. Consulte sempre um profissional especializado antes de iniciar qualquer atividade. O uso deste aplicativo não garante resultados, como ganho de massa muscular ou perda de peso.
           </p>
         </div>
@@ -689,7 +689,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             className={cn(
               "flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 sm:py-4 rounded-xl text-[12px] sm:text-sm font-black transition-all duration-300",
               workoutType === 'academia'
-                ? "bg-slate-800 dark:bg-slate-700 text-white shadow-[0_4px_12px_rgba(30,41,59,0.3)] scale-[1.02]"
+                ? "bg-gd text-white shadow-[0_4px_12px_rgba(194,65,12,0.3)] scale-[1.02]"
                 : "text-gr hover:bg-white/50 dark:hover:bg-white/5"
             )}
           >
@@ -731,7 +731,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           <div className={cn(glassCardClass, "p-5 sm:p-6 h-fit")}>
             <CardGlow />
             <div className="relative z-10">
-              <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-5 sm:mb-6 flex items-center gap-2", workoutType === 'casa' ? "text-gd" : "text-orange-600 dark:text-orange-400")}>
+              <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-5 sm:mb-6 flex items-center gap-2 text-gd")}>
                 <Activity size={14} /> ✦ {workoutType === 'academia' ? 'Jornada de Força' : 'Jornada de Bem-Estar'}
               </div>
 
@@ -739,8 +739,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className={cn(
-                      "w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-lg sm:text-xl shadow-lg",
-                      workoutType === 'academia' ? "bg-slate-800 text-white" : `bg-gradient-to-br text-white ${currentPhaseInfo.color}`
+                      "w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-lg sm:text-xl shadow-lg bg-gradient-to-br text-white",
+                      currentPhaseInfo.color
                     )}>
                       {phase}
                     </div>
@@ -791,7 +791,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <Heart size={14} />
                     </div>
                     <h4 className="text-xs sm:text-sm font-bold text-dk dark:text-white">
-                      {workoutType === 'academia' ? 'Foco do Treino' : 'Dica para o Coração & Mente'}
+                      Dica para o Coração & Mente
                     </h4>
                   </div>
                   <p className="text-[11px] sm:text-xs leading-relaxed text-gr dark:text-gray-400">
@@ -805,7 +805,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <RotateCcw size={14} />
                     </div>
                     <h4 className="text-xs sm:text-sm font-bold text-dk dark:text-white">
-                      {workoutType === 'academia' ? 'Preparando o Corpo' : 'Para Começar Bem'}
+                      Para Começar Bem
                     </h4>
                   </div>
                   <ul className="space-y-1.5 sm:space-y-2">
@@ -850,7 +850,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             <div className={cn(glassCardClass, "p-5 sm:p-6")}>
               <CardGlow />
               <div className="relative z-10">
-                <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2", workoutType === 'casa' ? "text-gd" : "text-orange-600 dark:text-orange-400")}>
+                <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 text-gd")}>
                   <Dumbbell size={14} /> ✦ Série de Treinos
                 </div>
                 <div className="flex flex-col gap-2 sm:gap-3">
@@ -900,9 +900,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           className={cn(
                             "w-full flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 rounded-xl font-bold transition-all border-2 text-left",
                             isActive
-                              ? workoutType === 'casa'
-                                ? "bg-indigo-100 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                                : "bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800 text-orange-600 dark:text-orange-400 shadow-sm"
+                              ? "bg-indigo-100 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
                               : "bg-white/40 dark:bg-white/5 border-transparent text-gr dark:text-gray-400 hover:border-white/20"
                           )}
                         >
@@ -994,10 +992,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             <div className="flex items-center justify-between bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 rounded-[20px] p-4 sm:p-5">
               <div className="flex flex-col items-center flex-1">
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
-                  <Timer size={14} className="text-sky-500" />
+                  <Timer size={14} className="text-gd" />
                   <span>Duração</span>
                 </div>
-                <span className="text-lg sm:text-xl font-black text-sky-500 tabular-nums leading-none">
+                <span className="text-lg sm:text-xl font-black text-gd tabular-nums leading-none">
                   {formatTime(workoutTimer.time)}
                 </span>
               </div>
@@ -1006,7 +1004,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
               <div className="flex flex-col items-center flex-1">
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
-                  <Weight size={14} className="text-indigo-500" />
+                  <Weight size={14} className="text-gm" />
                   <span>Volume</span>
                 </div>
                 <span className="text-lg sm:text-xl font-black text-dk dark:text-white tabular-nums leading-none">
@@ -1018,7 +1016,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
               <div className="flex flex-col items-center flex-1">
                 <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
-                  <ListChecks size={14} className="text-emerald-500" />
+                  <ListChecks size={14} className="text-gl font-black" />
                   <span>Séries</span>
                 </div>
                 <span className="text-lg sm:text-xl font-black text-dk dark:text-white tabular-nums leading-none">
@@ -1026,59 +1024,59 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 </span>
               </div>
             </div>
-          </div>
 
-          {/* Persistent Rest Timer */}
-          <div className="bg-white dark:bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-white/20 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-sky-500/10 flex items-center justify-center text-sky-500 shrink-0">
-                <Timer size={20} className={isResting ? "animate-pulse" : ""} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-bold text-dk dark:text-white truncate">Timer de Descanso</h3>
-                <p className="text-[10px] sm:text-xs text-gr dark:text-gray-400 truncate">Entre exercícios e séries</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between w-full sm:w-auto gap-2 sm:gap-6">
-              <div className="flex items-center gap-1 sm:gap-3">
-                <button
-                  onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
-                >
-                  <Minus size={16} />
-                </button>
-                <div className="text-2xl sm:text-3xl font-black font-mono w-16 sm:w-24 text-center tabular-nums text-sky-500 shrink-0">
-                  {formatTime(restTimer)}
+            {/* Timer Control */}
+            <div className="bg-white dark:bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-white/20 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gd/10 flex items-center justify-center text-gd shrink-0">
+                  <Timer size={20} className={isResting ? "animate-pulse" : ""} />
                 </div>
-                <button
-                  onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
-                >
-                  <Plus size={16} />
-                </button>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-bold text-dk dark:text-white truncate">Timer de Descanso</h3>
+                  <p className="text-[10px] sm:text-xs text-gr dark:text-gray-400 truncate">Entre exercícios e séries</p>
+                </div>
               </div>
 
-              <button
-                onClick={() => {
-                  playSound('UI');
-                  if (isResting) {
-                    setIsResting(false);
-                  } else {
-                    if (restTimer === 0) setRestTimer(restTime);
-                    setIsResting(true);
-                  }
-                }}
-                className={cn(
-                  "px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 min-w-[90px] sm:min-w-[120px] justify-center shrink-0",
-                  isResting
-                    ? "bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20"
-                    : "bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/20"
-                )}
-              >
-                {isResting ? <Square size={14} className="fill-current" /> : <Play size={14} className="fill-current" />}
-                {isResting ? 'Parar' : 'Iniciar'}
-              </button>
+              <div className="flex items-center justify-between w-full sm:w-auto gap-2 sm:gap-6">
+                <div className="flex items-center gap-1 sm:gap-3">
+                  <button
+                    onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
+                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <div className="text-2xl sm:text-3xl font-black font-mono w-16 sm:w-24 text-center tabular-nums text-gd shrink-0">
+                    {formatTime(restTimer)}
+                  </div>
+                  <button
+                    onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
+                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => {
+                    playSound('UI');
+                    if (isResting) {
+                      setIsResting(false);
+                    } else {
+                      if (restTimer === 0) setRestTimer(restTime);
+                      setIsResting(true);
+                    }
+                  }}
+                  className={cn(
+                    "px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 min-w-[90px] sm:min-w-[120px] justify-center shrink-0",
+                    isResting
+                      ? "bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20"
+                      : "bg-gd hover:bg-gm text-white shadow-lg shadow-gd/20"
+                  )}
+                >
+                  {isResting ? <Square size={14} className="fill-current" /> : <Play size={14} className="fill-current" />}
+                  {isResting ? 'Parar' : 'Iniciar'}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1128,7 +1126,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-lg sm:text-xl font-black text-sky-500 truncate">{ex.name}</h3>
+                        <h3 className="text-lg sm:text-xl font-black text-gd truncate">{ex.name}</h3>
                         <div className="flex items-center gap-2">
                           <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-2 rounded-full transition-colors", favorites.includes(ex.exerciseId) ? "text-rose-500" : "text-gr dark:text-gray-400 hover:text-rose-500")}>
                             <Heart size={20} className={favorites.includes(ex.exerciseId) ? "fill-current" : ""} />
@@ -1170,7 +1168,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         animate={{ opacity: 1, x: 0 }}
                         className={cn(
                           "flex items-center p-1.5 sm:p-2 rounded-xl transition-all duration-300",
-                          set.completed ? "bg-emerald-500/10 dark:bg-emerald-500/20" : "bg-black/5 dark:bg-white/5"
+                          set.completed ? "bg-gd/10 dark:bg-gd/20" : "bg-black/5 dark:bg-white/5"
                         )}
                       >
                         <div className="w-6 sm:w-8 text-center font-black text-sm text-dk dark:text-white shrink-0">
@@ -1216,8 +1214,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             className={cn(
                               "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all border",
                               set.completed
-                                ? "bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-105"
-                                : "bg-white dark:bg-black/40 border-black/10 dark:border-white/10 text-gr dark:text-gray-400 hover:border-emerald-500/50 hover:text-emerald-500"
+                                ? "bg-gd border-gd text-white shadow-lg shadow-gd/30 scale-105"
+                                : "bg-white dark:bg-black/40 border-black/10 dark:border-white/10 text-gr dark:text-gray-400 hover:border-gd/50 hover:text-gd"
                             )}
                           >
                             <motion.div

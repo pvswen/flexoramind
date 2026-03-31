@@ -2,6 +2,7 @@ import { useState, useEffect, lazy, Suspense, useRef } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
+import { ThemeController } from './components/ThemeController';
 import { cn } from './lib/utils';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
@@ -24,6 +25,7 @@ const Sobre = lazy(() => import('./pages/Sobre').then(m => ({ default: m.Sobre }
 const Ajuda = lazy(() => import('./pages/Ajuda').then(m => ({ default: m.Ajuda })));
 const NotificacoesAjuda = lazy(() => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda })));
 const Changelog = lazy(() => import('./pages/Changelog').then(m => ({ default: m.Changelog })));
+const Customizacao = lazy(() => import('./pages/Customizacao'));
 
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle } from 'lucide-react';
@@ -49,12 +51,14 @@ const PTITLES: Record<string, string> = {
   ajuda: 'Ajuda e Privacidade',
   'notificacoes-ajuda': 'Ativar Notificações',
   changelog: 'Notas de Atualização',
+  customizacao: 'Customização',
 };
 
-const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog'];
-const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog'];
+const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog', 'customizacao'];
+const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog', 'customizacao'];
 
 function ModeTransitionOverlay({ mode }: { mode: string }) {
+  const { state } = useAppContext();
   const [isVisible, setIsVisible] = useState(false);
   const lastMode = useRef(mode);
 
@@ -78,7 +82,9 @@ function ModeTransitionOverlay({ mode }: { mode: string }) {
           transition={{ duration: 0.3 }}
           className={cn(
             "fixed inset-0 z-[200] pointer-events-none flex items-center justify-center backdrop-blur-md",
-            mode === 'physical' ? "bg-amber-500/5" : "bg-blue-600/5"
+            state.customization?.themeId === 'default' || !state.customization?.themeId
+              ? (mode === 'physical' ? "bg-amber-500/10" : "bg-blue-600/10")
+              : "bg-black/20"
           )}
           style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
         >
@@ -88,12 +94,18 @@ function ModeTransitionOverlay({ mode }: { mode: string }) {
             exit={{ opacity: 0, scale: 1.1 }}
             transition={{ duration: 0.3 }}
             className={cn(
-              "p-8 rounded-[40px] shadow-2xl flex flex-col items-center gap-4 border border-white/20",
-              mode === 'physical' 
-                ? "bg-amber-500 text-white shadow-amber-500/40" 
-                : "bg-blue-600 text-white shadow-blue-600/40"
+              "mode-overlay-card p-8 rounded-[40px] shadow-2xl flex flex-col items-center gap-4 border border-white/20",
+              (state.customization?.themeId === 'default' || !state.customization?.themeId)
+                ? (mode === 'physical' 
+                    ? "bg-amber-500 text-white shadow-amber-500/40" 
+                    : "bg-blue-600 text-white shadow-blue-600/40")
+                : "bg-cd text-dk shadow-shl"
             )}
-            style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
+            style={{ 
+              willChange: 'opacity', 
+              transform: 'translateZ(0)',
+              borderColor: 'var(--theme-gl)'
+            }}
           >
             <div className="p-4 bg-white/20 rounded-2xl">
               {mode === 'physical' ? <BicepsFlexed size={48} /> : <MessageCircle size={48} />}
@@ -114,9 +126,11 @@ function AppContent() {
   const { state, isDataLoaded, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [previousTab, setPreviousTab] = useState('dashboard');
   
   const handleSetActiveTab = (tab: string) => {
     playSound('UI');
+    setPreviousTab(activeTab); // Track where we came from
     setActiveTab(tab);
   };
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
@@ -238,7 +252,7 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion={state.settings.allAnimations === false ? "always" : "never"}>
-    <div className="relative w-full min-h-screen overflow-x-hidden">
+    <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       
 
@@ -265,7 +279,7 @@ function AppContent() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           className={cn(
-            "flex min-h-screen text-dk font-sans transition-colors duration-700 bg-cr",
+            "flex min-h-screen text-dk font-sans transition-colors duration-700 bg-transparent relative z-0",
           )}
         >
           {/* Mode Transition Animation */}
@@ -289,11 +303,13 @@ function AppContent() {
               isSidebarCollapsed={isSidebarCollapsed}
               setActiveTab={handleSetActiveTab}
               activeTab={activeTab}
+              previousTab={previousTab}
             />
             <div className={cn(
               "flex-1 p-3 sm:p-6 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
               activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
             )}>
+              <ThemeController />
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTab}
@@ -322,6 +338,7 @@ function AppContent() {
                     {activeTab === 'ajuda' && <Ajuda onBack={() => handleSetActiveTab('config')} onGoToChangelog={() => handleSetActiveTab('changelog')} />}
                     {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
                     {activeTab === 'notificacoes-ajuda' && <NotificacoesAjuda onBack={() => handleSetActiveTab('config')} />}
+                    {activeTab === 'customizacao' && <Customizacao />}
                   </Suspense>
                 </motion.div>
               </AnimatePresence>

@@ -1,16 +1,17 @@
 import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
-import { Camera, Save, LogOut, Settings, User, Share2, AlertCircle, Trash2, Scale, Ruler, Target, Heart, Info, ChevronRight, X, Check } from 'lucide-react';
+import { Camera, Save, LogOut, Settings, User, Share2, AlertCircle, Trash2, Scale, Ruler, Target, Heart, Info, ChevronRight, X, Check, Star, Palette, Award, Music } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
 import { auth, updateProfile as updateFirebaseProfile } from '../firebase';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import Cropper from 'react-easy-crop';
+import { THEMES, BADGES } from '../constants';
 
 export function Perfil({ onGoToSettings, setActiveTab }: { onGoToSettings?: () => void, setActiveTab?: (id: string) => void }) {
-  const { state, updateState, logout } = useAppContext();
+  const { state, updateState, updateCustomization, logout } = useAppContext();
   const { playSound } = useSoundContext();
   const [name, setName] = useState(state.name);
   const [dob, setDob] = useState(state.dob);

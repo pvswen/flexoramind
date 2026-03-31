@@ -47,7 +47,7 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Pesquisar"
                 className={cn(
-                  "flex-1 bg-transparent outline-none text-[15px] font-medium placeholder:text-dk/40 dark:placeholder:text-white/40",
+                  "flex-1 bg-transparent outline-none text-[15px] font-medium placeholder:text-dk/40 dark:placeholder:text-white/40 search-input",
                   variant === 'default' ? "text-dk dark:text-white" : "text-gray-900 dark:text-white"
                 )}
                 autoFocus
