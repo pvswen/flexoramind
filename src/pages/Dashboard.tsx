@@ -110,7 +110,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
   return (
     <div className="animate-fade-up w-full max-w-full overflow-x-hidden p-0.5 pb-28 md:pb-10">
-      <div className="lg:grid lg:grid-cols-[1fr_360px] lg:gap-8 lg:items-start">
+      <div className="xl:grid xl:grid-cols-[1fr_360px] xl:gap-8 xl:items-start">
       {/* ===== LEFT COLUMN ===== */}
       <div className="space-y-4 sm:space-y-6">
       
@@ -236,7 +236,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         transition={{ duration: 0.15, delay: 0.1 }}
         className={cn(
           glassCardClass,
-          "lg:hidden p-5 sm:p-6 border-l-4 border-gd dark:border-gl flex flex-col justify-center"
+          "xl:hidden p-5 sm:p-6 border-l-4 border-gd dark:border-gl flex flex-col justify-center"
         )}
       >
         <CardGlow />
@@ -251,34 +251,38 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
 
       {/* Main Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-3 sm:gap-4">
         {[
           { 
             label: 'Streak Atual', 
             val: streak, 
             sub: 'DIAS', 
             icon: <Flame size={24} className="text-gd" />,
-            tab: 'calendario' 
+            tab: 'calendario',
+            colSpan: 'md:col-span-2 xl:col-span-1'
           },
           ...(appMode === 'physical' ? [{ 
             label: 'XP de Força', 
             val: state.xpPhysical || 0, 
             sub: 'XP', 
             icon: <StrengthXPIcon />,
-            tab: 'xp' 
+            tab: 'xp',
+            colSpan: 'md:col-span-2 xl:col-span-1'
           }] : [{ 
             label: 'XP de Paz', 
             val: state.xpMental || 0, 
             sub: 'XP', 
             icon: <SerenityXPIcon />,
-            tab: 'xp' 
+            tab: 'xp',
+            colSpan: 'md:col-span-2 xl:col-span-1'
           }]),
           { 
             label: 'XP Total', 
             val: state.xp || 0, 
             sub: 'XP', 
             icon: <TotalXPIcon />,
-            tab: 'xp' 
+            tab: 'xp',
+            colSpan: 'md:col-span-2 xl:col-span-1'
           },
           { 
             label: 'Nível', 
@@ -286,7 +290,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             icon: lv.icon,
             pct: xpPct, 
             tab: 'xp',
-            isLevel: true
+            isLevel: true,
+            colSpan: 'md:col-span-3 xl:col-span-1'
           },
           { 
             label: 'Progresso Hoje', 
@@ -295,7 +300,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             icon: <CheckCircle2 size={24} className="text-gd" />,
             tab: appMode === 'physical' ? 'checklist' : 'diario',
             pct: todayPct,
-            colSpan: 'col-span-2 sm:col-span-1'
+            colSpan: 'col-span-2 sm:col-span-1 md:col-span-3 xl:col-span-1'
           }
         ].map((s: any, i) => (
           <motion.div 
@@ -353,7 +358,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </div>
 
       {/* Feature Cards Grid (Desktop Optimized) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6">
         {/* Dynamic Card: Onboarding vs Progresso Geral */}
         {currentDay <= 7 ? (
           <motion.div 
@@ -366,20 +371,19 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             }}
             className={cn(
               glassCardClass,
-              "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 bg-gradient-to-r from-gd/10 to-gm/10 border-gd/20 cursor-pointer hover:bg-gd/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10"
+              "p-6 sm:p-7 flex flex-col xl:flex-row items-center xl:justify-between gap-6 bg-gradient-to-r from-gd/10 to-gm/10 border-gd/20 cursor-pointer hover:bg-gd/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10",
+              "md:min-h-[220px] xl:min-h-[160px]"
             )}
           >
             <CardGlow />
-            <div className="flex items-center gap-4 w-full sm:w-auto">
-              <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 bg-gd text-white shadow-md")}>
-                <Sparkles size={20} className="sm:hidden" />
-                <Sparkles size={24} className="hidden sm:block" />
+            <div className="flex flex-col items-center xl:flex-row xl:items-center gap-4 w-full text-center xl:text-left">
+              <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 bg-gd text-white shadow-lg mb-2 xl:mb-0")}>
+                <Sparkles size={28} />
               </div>
-              <div className="flex-1">
-                <h3 className="text-base sm:text-lg font-bold text-dk">O que é FitRoutine?</h3>
-                <p className="text-xs sm:text-sm text-gr">Seu guia completo para uma vida mais saudável, equilibrando corpo e mente.</p>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-lg sm:text-xl font-bold text-dk mb-1">O que é FitRoutine?</h3>
+                <p className="text-sm text-gr max-w-[300px] xl:max-w-none">Seu guia completo para uma vida mais saudável, equilibrando corpo e mente.</p>
               </div>
-              <ChevronRight size={20} className="text-gd sm:hidden" />
             </div>
             <button 
               className={cn("w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm", "bg-gd hover:bg-gm")}
@@ -398,20 +402,19 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             }}
             className={cn(
               glassCardClass,
-              "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10"
+              "p-6 sm:p-7 flex flex-col xl:flex-row items-center xl:justify-between gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10",
+              "md:min-h-[220px] xl:min-h-[160px]"
             )}
           >
             <CardGlow />
-            <div className="flex items-center gap-4 w-full sm:w-auto">
-              <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-                <Trophy size={20} className="sm:hidden" />
-                <Trophy size={24} className="hidden sm:block" />
+            <div className="flex flex-col items-center xl:flex-row xl:items-center gap-4 w-full text-center xl:text-left">
+              <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0", "bg-gp text-gd shadow-sm mb-2 xl:mb-0")}>
+                <Trophy size={28} />
               </div>
               <div className="flex-1">
-                <h3 className="text-base sm:text-lg font-bold text-dk">{appMode === 'physical' ? 'Acompanhe seu Progresso' : 'Sua Jornada de Paz'}</h3>
-                <p className="text-xs sm:text-sm text-gr">{appMode === 'physical' ? 'Veja sua evolução completa ao longo do tempo.' : 'Visualize seu crescimento mental e emocional.'}</p>
+                <h3 className="text-lg sm:text-xl font-bold text-dk mb-1">{appMode === 'physical' ? 'Acompanhe seu Progresso' : 'Sua Jornada de Paz'}</h3>
+                <p className="text-sm text-gr max-w-[300px] xl:max-w-none">{appMode === 'physical' ? 'Veja sua evolução completa ao longo do tempo.' : 'Visualize seu crescimento mental e emocional.'}</p>
               </div>
-              <ChevronRight size={20} className="text-gd sm:hidden" />
             </div>
             <button 
               className={cn("w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm", "bg-gd hover:bg-gm")}
@@ -433,7 +436,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           }}
           className={cn(
             glassCardClass,
-            "p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 w-full h-full"
+            "p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 w-full h-full",
+            "md:min-h-[100px]"
           )}
         >
           <CardGlow />
@@ -452,7 +456,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </div>
 
       {/* Weight Goal & Progress Widget - mobile/tablet only */}
-      <div className="lg:hidden">
+      <div className="xl:hidden">
       {appMode === 'physical' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <motion.div 
@@ -463,7 +467,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               setActiveTab('saude');
               setSubTab('metrics');
             }}
-            className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all")}
+            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
           >
             <CardGlow />
             <div className="flex justify-between items-center mb-6">
@@ -524,7 +528,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                 }
               }, 100);
             }}
-            className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all")}
+            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
           >
             <CardGlow />
             <div className="flex justify-between items-center mb-6">
@@ -560,7 +564,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               playSound('UI');
               setActiveTab('diario');
             }}
-            className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all")}
+            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
           >
             <CardGlow />
             <div className="flex justify-between items-center mb-6">
@@ -617,7 +621,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </div> {/* end lg:hidden weight/mental */}
 
       {/* Desafios & Timeline - mobile/tablet only */}
-      <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* Desafios Card */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -639,20 +643,18 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           }}
           className={cn(
             glassCardClass,
-            "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+            "p-6 sm:p-8 flex flex-col items-center justify-between gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[220px]"
           )}
         >
           <CardGlow />
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-              <Target size={20} className="sm:hidden" />
-              <Target size={24} className="hidden sm:block" />
+          <div className="flex flex-col items-center text-center gap-4 w-full">
+            <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0", "bg-gp text-gd shadow-sm")}>
+              <Target size={28} />
             </div>
-            <div className="flex-1">
-              <h3 className="text-base sm:text-lg font-bold text-dk">{appMode === 'physical' ? 'Participe de Desafios' : 'Desafios de Mindfulness'}</h3>
-              <p className="text-xs sm:text-sm text-gr">{appMode === 'physical' ? 'Complete desafios e evolua mais rápido.' : 'Pratique a presença plena diariamente.'}</p>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-dk">{appMode === 'physical' ? 'Participe de Desafios' : 'Desafios de Mindfulness'}</h3>
+              <p className="text-sm text-gr max-w-[340px]">{appMode === 'physical' ? 'Complete desafios e evolua mais rápido.' : 'Pratique a presença plena diariamente.'}</p>
             </div>
-            <ChevronRight size={20} className="text-gd sm:hidden" />
           </div>
           <button 
             className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm", "bg-gd hover:bg-gm")}
@@ -671,7 +673,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             playSound('UI');
             setActiveTab('calendario');
           }}
-          className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group")}
+          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[220px] flex flex-col justify-center")}
         >
           <CardGlow />
           <div className="flex justify-between items-center mb-6">
@@ -726,7 +728,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         }}
         className={cn(
           glassCardClass,
-          "hidden lg:flex p-5 sm:p-6 flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10"
+          "hidden xl:flex p-5 sm:p-6 flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10"
         )}
       >
         <CardGlow />
@@ -747,7 +749,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </motion.div>
 
       {/* Calculator & Diet - mobile/tablet only */}
-      <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -760,7 +762,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               setActiveTab(appMode === 'physical' ? 'saude' : 'calendario');
             }
           }}
-          className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group")}
+          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[380px] flex flex-col justify-between")}
         >
           <CardGlow />
           <div className="flex justify-between items-center mb-6">
@@ -783,20 +785,20 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className={cn("p-3 rounded-xl border", "bg-cr border-gl/5")}>
-                <div className="text-[9px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'IMC' : 'HUMOR MÉDIO'}</div>
-                <div className="text-xl font-serif font-black text-dk">{appMode === 'physical' ? bmi.toFixed(1) : <Smile size={24} className="text-gd" />}</div>
-                <div className={cn("text-[9px] font-bold mt-0.5 truncate", "text-gd")}>{appMode === 'physical' ? bmiCategory : 'Estável'}</div>
+          <div className="space-y-4 flex-1 flex flex-col justify-center">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className={cn("p-4 rounded-xl border", "bg-cr border-gl/5")}>
+                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'IMC' : 'HUMOR MÉDIO'}</div>
+                <div className="text-2xl font-serif font-black text-dk">{appMode === 'physical' ? bmi.toFixed(1) : <Smile size={28} className="text-gd" />}</div>
+                <div className={cn("text-[10px] font-bold mt-0.5 truncate", "text-gd")}>{appMode === 'physical' ? bmiCategory : 'Estável'}</div>
               </div>
-              <div className={cn("p-3 rounded-xl border", "bg-cr border-gl/5")}>
-                <div className="text-[9px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'Gasto (TDEE)' : 'STRESS'}</div>
-                <div className="text-xl font-serif font-black text-dk">{appMode === 'physical' ? tdee : 'Baixo'}</div>
-                <div className={cn("text-[9px] font-bold mt-0.5", "text-gm")}>{appMode === 'physical' ? 'kcal/dia' : 'Nível 2/5'}</div>
+              <div className={cn("p-4 rounded-xl border", "bg-cr border-gl/5")}>
+                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'Gasto (TDEE)' : 'STRESS'}</div>
+                <div className="text-2xl font-serif font-black text-dk">{appMode === 'physical' ? tdee : 'Baixo'}</div>
+                <div className={cn("text-[10px] font-bold mt-0.5", "text-gm")}>{appMode === 'physical' ? 'kcal/dia' : 'Nível 2/5'}</div>
               </div>
             </div>
-            <div className="text-[10px] text-gr leading-relaxed">
+            <div className="text-[11px] sm:text-xs text-gr leading-relaxed">
               {appMode === 'physical' 
                 ? 'O IMC avalia seu peso em relação à altura. O TDEE estima seu gasto calórico diário total.' 
                 : 'Acompanhe como seu humor e níveis de stress variam ao longo da semana.'}
@@ -851,7 +853,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               setActiveTab(appMode === 'physical' ? 'refeicoes' : 'meditacao');
             }
           }}
-          className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group")}
+          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[380px] flex flex-col justify-between")}
         >
           <CardGlow />
           {appMode === 'physical' ? (
@@ -998,7 +1000,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-dk font-serif tracking-tight">Notas de Atualização</h3>
-            <p className="text-xs sm:text-sm text-gr">Confira o que há de novo na versão v0.16.0.</p>
+            <p className="text-xs sm:text-sm text-gr">Confira o que há de novo na versão v0.20.0.</p>
           </div>
         </div>
         <button 
@@ -1045,7 +1047,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </div> {/* end left column */}
 
       {/* ===== RIGHT SIDEBAR (desktop only) ===== */}
-      <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:sticky lg:top-[100px]">
+      <div className="hidden xl:flex xl:flex-col xl:gap-6 xl:sticky xl:top-[100px]">
 
         {/* Quote Card */}
         <motion.div

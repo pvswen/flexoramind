@@ -57,7 +57,7 @@
   --color-gxp: var(--theme-gxp);
   --color-cr: #f0f0e8;
   --color-cd: #e0ddd0;
-  --color-sb: #0a0a0a;
+  --color-sb: #ffffff;
   --color-dk: #171717;
   --color-dk2: #262626;
   --color-dk3: #404040;
@@ -343,10 +343,16 @@
   }
 
   body {
-    @apply bg-transparent text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[12px];
+    @apply bg-transparent text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[12px] sm:text-[13px];
     -webkit-text-size-adjust: 100%;
     line-height: 1.5;
     transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (max-width: 640px) {
+    body {
+      font-size: 11px;
+    }
   }
 
   /* High Performance Layout Transitions */

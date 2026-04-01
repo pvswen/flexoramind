@@ -306,7 +306,7 @@ function AppContent() {
               previousTab={previousTab}
             />
             <div className={cn(
-              "flex-1 p-3 sm:p-6 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
+              "flex-1 p-0 sm:p-2 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
               activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
             )}>
               <ThemeController />
