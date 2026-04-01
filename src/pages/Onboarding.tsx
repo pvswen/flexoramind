@@ -985,7 +985,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         <div className={cn(
           "w-full flex-1 flex flex-col items-center p-6 md:p-8 lg:p-12 lg:h-screen transition-all duration-700 relative",
           mode === 'welcome' 
-            ? "justify-center lg:w-1/2" 
+            ? "justify-end pb-12 lg:justify-center lg:pb-0 lg:w-1/2" 
             : "justify-end pb-8 md:justify-center md:pb-8 lg:w-full lg:bg-black/10"
         )}>
 
