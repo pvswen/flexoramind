@@ -9,6 +9,7 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.24.0", t: "Ajuste de Fluxo no Onboarding Mobile", d: "Reposicionamento estratégico do conteúdo de boas-vindas (títulos, descrições e botões) para a parte inferior da tela em dispositivos móveis, melhorando a ergonomia e o foco visual. (Onboarding.tsx)", type: "ui", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
   { v: "v0.23.0", t: "Arquitetura de Áudio e Refino de UX", d: "Novo sistema de gerenciamento de áudio com interrupção de sobreposição (anti-ghosting), modo silencioso ativado por padrão para conformidade PWA e novos seletores de SFX nas configurações. Ajuste de espaçamento horizontal na Topbar mobile para melhor respiro visual. (useSound.ts, Config.tsx, AppContext.tsx, Topbar.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.22.0", t: "Expansão de Temas Premium e Novos Badges", d: "Implementação de 7 novos temas imersivos (Dreamcore, Gótico, Cartoon, Retro, Cyber-Samurai, Solarpunk, Deep-Sea) com engine visual customizada em propriedades nativas CSS. Inclusão de 5 novos badges vetoriais (SVG) e correção definitiva da leitura de opacidade em HEX no Tailwind para garantir a visibilidade dos ícones da aba Badges. (constants.tsx, ThemeController.tsx, Customizacao.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
   { v: "v0.21.0", t: "Sincronização de Layout e Gerenciamento de Temas", d: "Inclusão do tema Padrão como primeira escolha na customização, ajuste de padding responsivo (p-6/sm:p-8) e padronização de largura total em todas as interfaces. Implementação de agrupamento por data no histórico de atualizações para melhor navegação. (Customizacao.tsx, Changelog.tsx, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
@@ -174,7 +175,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
         <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
           <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 31 de Março de 2026</span>
+          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 01 de Abril de 2026</span>
         </div>
       </div>
 
@@ -192,8 +193,9 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 2) date = "31 de Março de 2026";
-            else if (idx <= 6) date = "30 de Março de 2026";
+            if (idx === 0) date = "01 de Abril de 2026";
+            else if (idx <= 3) date = "31 de Março de 2026";
+            else if (idx <= 7) date = "30 de Março de 2026";
             else if (idx <= 10) date = "29 de Março de 2026";
             else if (idx <= 13) date = "28 de Março de 2026";
             else if (idx <= 15) date = "25 de Março de 2026";
