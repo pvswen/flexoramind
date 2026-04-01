@@ -73,7 +73,20 @@ export interface AppState {
   experienceLevel?: 'beginner' | 'intermediate' | 'advanced';
   customWorkouts?: Record<'casa' | 'academia', CustomWorkout[]>;
   workoutHistory?: WorkoutSession[];
-  dailyCheckins?: Record<string, { date: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; sleepHours?: number; mood?: number; hydration?: number; energy?: number; gratitude?: string }>;
+  dailyCheckins?: Record<string, { 
+    date: string; 
+    workoutDone?: boolean; 
+    dietFollowed?: boolean; 
+    weight?: number; 
+    notes?: string; 
+    sleepHours?: number; 
+    sleepQuality?: number; 
+    sleepNotes?: string; 
+    mood?: number; 
+    hydration?: number; 
+    energy?: number; 
+    gratitude?: string 
+  }>;
   healthHistory?: HealthMetrics[];
   supplementLogs?: Record<string, SupplementLog[]>;
   calendarMigrationDone?: boolean;
@@ -232,7 +245,8 @@ interface AppContextType {
   addReminder: (reminder: { time: string; frequency: string[]; type: string }) => void;
   toggleReminder: (id: string) => void;
   deleteReminder: (id: string) => void;
-  saveCheckin: (checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => void;
+  saveCheckin: (checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => void;
+  updateSleep: (date: string, hours: number, quality: number, notes?: string) => void;
   updateHydration: (date: string, amount: number) => void;
   addHealthMetrics: (metrics: HealthMetrics) => void;
   editHealthMetric: (date: string, updatedMetrics: HealthMetrics) => void;
@@ -702,7 +716,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => {
+  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => {
     setState((prev) => ({
       ...prev,
       dailyCheckins: {
@@ -710,6 +724,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         [checkin.date]: {
           ...(prev.dailyCheckins?.[checkin.date] || {}),
           ...checkin
+        }
+      }
+    }));
+  }, []);
+
+  const updateSleep = React.useCallback((date: string, hours: number, quality: number, notes?: string) => {
+    setState((prev) => ({
+      ...prev,
+      dailyCheckins: {
+        ...(prev.dailyCheckins || {}),
+        [date]: {
+          ...(prev.dailyCheckins?.[date] || { date }),
+          sleepHours: hours,
+          sleepQuality: quality,
+          sleepNotes: notes
         }
       }
     }));
@@ -901,14 +930,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
     saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
-    saveCheckin, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
+    saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
     saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
-    saveCheckin, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
+    saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
   ]);

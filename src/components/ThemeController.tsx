@@ -2,20 +2,7 @@ import { useEffect, useRef, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { THEMES } from '../constants';
 
-// Preload all theme background images on startup to avoid flash
-const preloadThemeImages = () => {
-  Object.values(THEMES).forEach((theme: any) => {
-    [theme.bgImage, theme.bgImageLight, theme.bgImageDark].forEach((src) => {
-      if (src) {
-        const img = new Image();
-        img.src = src;
-      }
-    });
-  });
-};
-
-// Run once on module load
-preloadThemeImages();
+// Background images are lazy-loaded by browser to optimize for weak connections.
 
 export const ThemeController = () => {
   const { state } = useAppContext();
@@ -64,6 +51,14 @@ export const ThemeController = () => {
     const { theme, appearance, isDefault, modeColors, bgImage } = themeData;
     const root = document.documentElement;
 
+    // --- Dynamic Image Preloading / Prefetching for weak connections ---
+    // Start downloading the large image via the browser's preload mechanics
+    // BEFORE applying CSS, to start the network request as early as possible.
+    if (showBg && bgImage) {
+      const img = new Image();
+      img.src = bgImage;
+    }
+
     // Add the transition class BEFORE changes so CSS picks it up
     root.classList.add('theme-switching');
 
@@ -77,6 +72,14 @@ export const ThemeController = () => {
       } else {
         root.classList.remove('dark');
         root.classList.add('light');
+      }
+
+      if (appMode === 'mental') {
+        root.classList.add('theme-mental');
+        root.classList.remove('theme-physical');
+      } else {
+        root.classList.add('theme-physical');
+        root.classList.remove('theme-mental');
       }
 
       if (showBg && bgImage) {

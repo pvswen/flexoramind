@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useRef } from 'react';
+import React, { useState, useEffect, lazy, Suspense, useRef } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -7,6 +7,13 @@ import { cn } from './lib/utils';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
+import { LEVELS } from './constants';
+import confetti from 'canvas-confetti';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
+import { glassCardClass } from './lib/utils';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorDisplay } from './components/ErrorDisplay';
 
 // Lazy load pages for better performance on weak devices
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
@@ -27,11 +34,123 @@ const NotificacoesAjuda = lazy(() => import('./pages/NotificacoesAjuda').then(m 
 const Changelog = lazy(() => import('./pages/Changelog').then(m => ({ default: m.Changelog })));
 const Customizacao = lazy(() => import('./pages/Customizacao'));
 
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { Brain, BicepsFlexed, MessageCircle } from 'lucide-react';
 
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { ErrorDisplay } from './components/ErrorDisplay';
+// ──────────────────────────────────────────────────────────────
+// Level-Up Modal Component
+// Detects when XP crosses a level threshold and celebrates!
+// ──────────────────────────────────────────────────────────────
+
+function LevelUpModal() {
+  const { state } = useAppContext();
+  const { playSound } = useSoundContext();
+  const [levelUpData, setLevelUpData] = useState<{ from: string; to: string; icon: React.ReactNode } | null>(null);
+  const prevLevelIdx = useRef<number | null>(null);
+
+  useEffect(() => {
+    const xp = state.xp;
+    let newIdx = 0;
+    for (let i = LEVELS.length - 1; i >= 0; i--) {
+      if (xp >= LEVELS[i].min) { newIdx = i; break; }
+    }
+
+    if (prevLevelIdx.current === null) {
+      prevLevelIdx.current = newIdx;
+      return;
+    }
+
+    if (newIdx > prevLevelIdx.current) {
+      // Level up!
+      const fromLevel = LEVELS[prevLevelIdx.current];
+      const toLevel = LEVELS[newIdx];
+      setLevelUpData({
+        from: fromLevel.name,
+        to: toLevel.name,
+        icon: toLevel.icon
+      });
+      playSound('SUCCESS');
+      // Confetti burst
+      confetti({
+        particleCount: 150,
+        spread: 90,
+        origin: { y: 0.4 },
+        colors: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
+      });
+      // Second burst
+      setTimeout(() => {
+        confetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.2 } });
+        confetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.8 } });
+      }, 300);
+    }
+
+    prevLevelIdx.current = newIdx;
+  }, [state.xp]);
+
+  if (!levelUpData) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        key="level-up-overlay"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[500] flex items-center justify-center p-4"
+        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)' }}
+        onClick={() => setLevelUpData(null)}
+      >
+        <motion.div
+          key="level-up-card"
+          initial={{ scale: 0.6, opacity: 0, y: 40 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.8, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          onClick={e => e.stopPropagation()}
+          className={cn(
+            glassCardClass,
+            "relative w-full max-w-sm p-8 flex flex-col items-center gap-4 text-center overflow-hidden"
+          )}
+        >
+          {/* Animated shimmer background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-6xl"
+          >
+            {levelUpData.icon}
+          </motion.div>
+          <div>
+            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">✨ Subiu de Nível! ✨</div>
+            <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
+            <p className="text-sm text-gr dark:text-white/60 mt-2">
+              Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
+              <strong className="text-gm">{levelUpData.to}</strong>.
+            </p>
+          </div>
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
+            className="h-1.5 bg-gradient-to-r from-gd to-gm rounded-full"
+          />
+          <button
+            onClick={() => setLevelUpData(null)}
+            className="mt-2 px-8 py-3 bg-gradient-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
+          >
+            <Sparkles size={16} className="inline mr-2" />
+            Incrível!
+          </button>
+          <button
+            onClick={() => setLevelUpData(null)}
+            className="absolute top-4 right-4 text-gr hover:text-dk transition-colors"
+          >
+            <X size={18} />
+          </button>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
 
 const PTITLES: Record<string, string> = {
   dashboard: 'Início',
@@ -52,10 +171,11 @@ const PTITLES: Record<string, string> = {
   'notificacoes-ajuda': 'Ativar Notificações',
   changelog: 'Notas de Atualização',
   customizacao: 'Customização',
+  sono: 'Rastreador de Sono',
 };
 
-const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog', 'customizacao'];
-const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog', 'customizacao'];
+const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog', 'customizacao', 'sono'];
+const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog', 'customizacao', 'sono'];
 
 function ModeTransitionOverlay({ mode }: { mode: string }) {
   const { state } = useAppContext();
@@ -255,7 +375,8 @@ function AppContent() {
     <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       
-
+      {/* Global Level-Up celebration modal */}
+      <LevelUpModal />
 
       <AnimatePresence mode="wait">
         {(!user && !isDeveloper) || !state.name ? (
@@ -328,6 +449,7 @@ function AppContent() {
                     {activeTab === 'mental' && <MentalPage activeTab="mental" />}
                     {activeTab === 'diario' && <MentalPage activeTab="diario" />}
                     {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}
+                    {activeTab === 'sono' && <MentalPage activeTab="sono" />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}
                     {activeTab === 'calendario' && <Calendario initialSubTab={activeSubTab} setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}

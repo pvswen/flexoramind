@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, MISSIONS, TOTAL_TASKS } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { motion } from 'motion/react';
-import { Calendar, Heart, Book, Droplets, Flame, CheckCircle2, Trophy, Brain, Sparkles, ChevronRight, Smartphone } from 'lucide-react';
+import { Calendar, Heart, Book, Droplets, Flame, CheckCircle2, Trophy, Brain, Sparkles, ChevronRight, Smartphone, TrendingUp, Moon, Zap } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string) => void }) => {
   const { state } = useAppContext();
@@ -202,6 +203,102 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
             })}
           </div>
         </div>
+      </div>
+
+      <div className={cn("bg-cd rounded-r p-[22px] shadow-sh border transition-all duration-500", "border-gl/12")}>
+        <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-6 text-gm flex items-center gap-2")}>
+          <TrendingUp size={14} /> ✦ Histórico Semanal
+        </div>
+
+        {/* Build last-7-days chart data from dailyCheckins */}
+        {(() => {
+          const today = new Date();
+          const chartData = Array.from({ length: 7 }).map((_, i) => {
+            const d = new Date(today);
+            d.setDate(today.getDate() - (6 - i));
+            const key = d.toISOString().split('T')[0];
+            const checkin = state.dailyCheckins?.[key] || {};
+            const dayLabel = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+            return {
+              day: dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1),
+              humor: (checkin as any).mood || 0,
+              sono: (checkin as any).sleepHours || 0,
+              energia: (checkin as any).energy || 0,
+            };
+          });
+
+          const hasMood = chartData.some(d => d.humor > 0);
+          const hasSleep = chartData.some(d => d.sono > 0);
+
+          return (
+            <div className="space-y-6">
+              {/* Mood Chart */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Heart size={12} className="text-gd" />
+                  <span className="text-[10px] font-bold text-gr uppercase tracking-wider">Humor (1-5)</span>
+                </div>
+                {hasMood ? (
+                  <ResponsiveContainer width="100%" height={100}>
+                    <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -30, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="humorGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--theme-gd)" stopOpacity={0.4} />
+                          <stop offset="95%" stopColor="var(--theme-gd)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.1)" />
+                      <XAxis dataKey="day" tick={{ fontSize: 9, fill: 'var(--theme-gr)' }} axisLine={false} tickLine={false} />
+                      <YAxis domain={[0, 5]} tick={{ fontSize: 9, fill: 'var(--theme-gr)' }} />
+                      <Tooltip
+                        contentStyle={{ background: 'var(--theme-cd)', border: '1px solid var(--theme-gl)', borderRadius: 12, fontSize: 11 }}
+                        labelStyle={{ color: 'var(--theme-dk)' }}
+                      />
+                      <Area type="monotone" dataKey="humor" stroke="var(--theme-gd)" strokeWidth={2} fill="url(#humorGrad)" dot={{ r: 3, fill: 'var(--theme-gd)' }} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-[100px] flex items-center justify-center text-[11px] text-gr italic bg-white/30 dark:bg-white/5 rounded-xl border border-white/20">
+                    Registre seu humor no Diário para ver o gráfico
+                  </div>
+                )}
+              </div>
+
+              {/* Sleep Chart */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Moon size={12} className="text-gm" />
+                  <span className="text-[10px] font-bold text-gr uppercase tracking-wider">Sono (horas)</span>
+                </div>
+                {hasSleep ? (
+                  <ResponsiveContainer width="100%" height={100}>
+                    <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -30, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="sonoGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--theme-gm)" stopOpacity={0.4} />
+                          <stop offset="95%" stopColor="var(--theme-gm)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.1)" />
+                      <XAxis dataKey="day" tick={{ fontSize: 9, fill: 'var(--theme-gr)' }} axisLine={false} tickLine={false} />
+                      <YAxis domain={[0, 12]} tick={{ fontSize: 9, fill: 'var(--theme-gr)' }} />
+                      <Tooltip
+                        contentStyle={{ background: 'var(--theme-cd)', border: '1px solid var(--theme-gl)', borderRadius: 12, fontSize: 11 }}
+                        labelStyle={{ color: 'var(--theme-dk)' }}
+                        formatter={(v: any) => [`${v}h`, 'Sono']}
+                      />
+                      <Area type="monotone" dataKey="sono" stroke="var(--theme-gm)" strokeWidth={2} fill="url(#sonoGrad)" dot={{ r: 3, fill: 'var(--theme-gm)' }} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-[100px] flex items-center justify-center text-[11px] text-gr italic bg-white/30 dark:bg-white/5 rounded-xl border border-white/20">
+                    Registre seu sono no Modo Mental para ver o gráfico
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className={cn("bg-cd rounded-r p-[22px] shadow-sh border transition-all duration-500", "border-gl/12")}>

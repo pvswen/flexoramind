@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, CheckSquare, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, MessageCircle, Sparkles, Wind, Brain, Palette, HelpCircle } from 'lucide-react';
+import { Home, CheckSquare, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, MessageCircle, Sparkles, Wind, Brain, Palette, HelpCircle, Moon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion } from 'motion/react';
 import Logo from '../assets/logo.svg?url';
@@ -38,6 +38,7 @@ export const Sidebar = React.memo(({
     { id: 'mental', icon: Brain, label: 'Mente' },
     { id: 'diario', icon: Book, label: 'Diário de Humor' },
     { id: 'meditacao', icon: Wind, label: 'Meditação' },
+    { id: 'sono', icon: Moon, label: 'Sono' },
   ], []);
 
   // For mobile, we want 6 key items based on mode

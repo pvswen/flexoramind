@@ -28,12 +28,30 @@ export const useSound = () => {
       ...currentSFX
     };
 
-    // Preload sounds using Howler for zero-delay playback
+    // Smart preloading for week connections: always preload UI clicks for zero-lag,
+    // but lazy-load larger success/XP sounds in the background.
     Object.entries(allSoundsToLoad).forEach(([key, url]) => {
-      audioRefs.current[key] = new Howl({
+      const isCritical = key === 'UI';
+      
+      const howl = new Howl({
         src: [url as string],
-        preload: true,
+        preload: isCritical, // Only preload the UI bump immediately
       });
+      
+      audioRefs.current[key] = howl;
+
+      // Stagger loading for non-critical reward sounds only when the browser is idle
+      // It avoids competing with large background images and the initial render blocking
+      if (!isCritical) {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => {
+            howl.load();
+          }, { timeout: 3000 });
+        } else {
+          // Fallback for Safari & older browsers
+          setTimeout(() => howl.load(), 2000);
+        }
+      }
     });
 
     return () => {

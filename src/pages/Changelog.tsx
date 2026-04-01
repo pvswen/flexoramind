@@ -9,6 +9,12 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.25.0", t: "Jejum Intermitente — Fasting Tracker", d: "Nova seção premium de Jejum Intermitente em Refeições com tracker circular SVG animado em tempo real, 3 protocolos (16:8, 18:6, Oscilante), contador hh:mm ao vivo e indicadores de janela alimentar. (Refeicoes.tsx)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.25.0", t: "Modal Level-Up com Confetes", d: "Componente global LevelUpModal que detecta automaticamente quando o XP cruza um threshold de nível e dispara 3 bursts de confetes coloridos via canvas-confetti, exibindo a nova patente com animação spring. (App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.25.0", t: "Gráficos de Histórico Semanal", d: "Dois AreaCharts interativos (recharts) na página de Progresso mostrando Humor e Sono dos últimos 7 dias com gradientes temáticos, tooltips customizados e fallback informativo quando não há dados. (XPPage.tsx)", type: "feat", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
+  { v: "v0.25.0", t: "Fix: Timer Delta Time — Precísão em Aba Inativa", d: "O setInterval nativo era throttlado pelo browser em abas inativas (1 tick/min). Refatorado para usar Date.now() como referência de tempo real via lastTickRef. O timer agora mantém precisão mesmo com tela bloqueada ou app em segundo plano. (TimerContext.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
+  { v: "v0.25.0", t: "Fix: Zombie Audio — Cleanup no Desmonte", d: "Sons de natureza (Howler.js) continuavam tocando indefinidamente ao navegar para outras abas. Adicionado useEffect de cleanup que chama soundInstance.stop() ao desmontar MentalPage. (MentalPage.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
+  { v: "v0.25.0", t: "Hook useMediaQuery + Sidebar Sticky Fix", d: "Substituído window.innerWidth estático pelo hook reativo useMediaQuery(window.matchMedia), garantindo re-render automático ao girar tablet ou redimensionar browser. Sidebar direita do Dashboard corrigida com max-h + overflow-y-auto para notebooks 13/'14'. (Dashboard.tsx, hooks/useMediaQuery.ts)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.24.0", t: "Ajuste de Fluxo no Onboarding Mobile", d: "Reposicionamento estratégico do conteúdo de boas-vindas (títulos, descrições e botões) para a parte inferior da tela em dispositivos móveis, melhorando a ergonomia e o foco visual. (Onboarding.tsx)", type: "ui", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
   { v: "v0.23.0", t: "Arquitetura de Áudio e Refino de UX", d: "Novo sistema de gerenciamento de áudio com interrupção de sobreposição (anti-ghosting), modo silencioso ativado por padrão para conformidade PWA e novos seletores de SFX nas configurações. Ajuste de espaçamento horizontal na Topbar mobile para melhor respiro visual. (useSound.ts, Config.tsx, AppContext.tsx, Topbar.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.22.0", t: "Expansão de Temas Premium e Novos Badges", d: "Implementação de 7 novos temas imersivos (Dreamcore, Gótico, Cartoon, Retro, Cyber-Samurai, Solarpunk, Deep-Sea) com engine visual customizada em propriedades nativas CSS. Inclusão de 5 novos badges vetoriais (SVG) e correção definitiva da leitura de opacidade em HEX no Tailwind para garantir a visibilidade dos ícones da aba Badges. (constants.tsx, ThemeController.tsx, Customizacao.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
@@ -193,13 +199,13 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx === 0) date = "01 de Abril de 2026";
-            else if (idx <= 3) date = "31 de Março de 2026";
-            else if (idx <= 7) date = "30 de Março de 2026";
-            else if (idx <= 10) date = "29 de Março de 2026";
-            else if (idx <= 13) date = "28 de Março de 2026";
-            else if (idx <= 15) date = "25 de Março de 2026";
-            else if (idx === 16) date = "24 de Março de 2026";
+            if (idx <= 5) date = "01 de Abril de 2026";
+            else if (idx <= 7) date = "31 de Março de 2026";
+            else if (idx <= 11) date = "30 de Março de 2026";
+            else if (idx <= 14) date = "29 de Março de 2026";
+            else if (idx <= 17) date = "28 de Março de 2026";
+            else if (idx <= 19) date = "25 de Março de 2026";
+            else if (idx === 20) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

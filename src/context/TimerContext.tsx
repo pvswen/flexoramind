@@ -36,13 +36,27 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   const [selfCareTimer, setSelfCareTimer] = useState<SelfCareTimerState>({ running: false, time: 0 });
   const [workoutTimer, setWorkoutTimer] = useState<WorkoutTimerState>({ running: false, time: 0 });
 
+  // Delta Time ref — stores the last tick timestamp to compensate for browser throttling.
+  // When a browser tab is inactive or the phone locks the screen, setTimeout/setInterval
+  // may fire only once per minute. By tracking wall-clock time, we calculate the REAL
+  // elapsed seconds even if the interval was delayed.
+  const lastTickRef = useRef<number>(Date.now());
+
   useEffect(() => {
     const interval = setInterval(() => {
-      // Pomodoro
+      const now = Date.now();
+      // Real elapsed seconds since last tick (may be > 1 if browser throttled)
+      const deltaSecs = Math.round((now - lastTickRef.current) / 1000);
+      lastTickRef.current = now;
+      // Cap at 60s to avoid huge jumps when resuming from a long background suspension
+      const safeD = Math.min(Math.max(deltaSecs, 1), 60);
+
+      // Pomodoro (countdown)
       setPomodoro(prev => {
         if (!prev.running) return prev;
-        if (prev.time > 0) {
-          return { ...prev, time: prev.time - 1 };
+        const newTime = prev.time - safeD;
+        if (newTime > 0) {
+          return { ...prev, time: newTime };
         } else {
           playSound('SUCCESS');
           if (prev.phase === 'focus') {
@@ -53,29 +67,31 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         }
       });
 
-      // Self Care
+      // Self Care (countdown)
       setSelfCareTimer(prev => {
         if (!prev.running) return prev;
-        if (prev.time > 0) {
-          return { ...prev, time: prev.time - 1 };
+        const newTime = prev.time - safeD;
+        if (newTime > 0) {
+          return { ...prev, time: newTime };
         } else {
           playSound('SUCCESS');
           return { ...prev, running: false, time: 0 };
         }
       });
 
-      // Workout
+      // Workout (count-up or countdown)
       setWorkoutTimer(prev => {
         if (!prev.running) return prev;
         if (prev.isCountdown) {
-          if (prev.time > 0) {
-            return { ...prev, time: prev.time - 1 };
+          const newTime = prev.time - safeD;
+          if (newTime > 0) {
+            return { ...prev, time: newTime };
           } else {
             playSound('SUCCESS');
             return { ...prev, running: false, time: 0 };
           }
         } else {
-          return { ...prev, time: prev.time + 1 };
+          return { ...prev, time: prev.time + safeD };
         }
       });
     }, 1000);
@@ -83,9 +99,21 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [playSound]);
 
-  const updatePomodoro = React.useCallback((updates: Partial<PomodoroState>) => setPomodoro(prev => ({ ...prev, ...updates })), []);
-  const updateSelfCareTimer = React.useCallback((updates: Partial<SelfCareTimerState>) => setSelfCareTimer(prev => ({ ...prev, ...updates })), []);
-  const updateWorkoutTimer = React.useCallback((updates: Partial<WorkoutTimerState>) => setWorkoutTimer(prev => ({ ...prev, ...updates })), []);
+  const updatePomodoro = React.useCallback((updates: Partial<PomodoroState>) => {
+    // Reset delta on manual update so the first tick after an action is clean
+    lastTickRef.current = Date.now();
+    setPomodoro(prev => ({ ...prev, ...updates }));
+  }, []);
+
+  const updateSelfCareTimer = React.useCallback((updates: Partial<SelfCareTimerState>) => {
+    lastTickRef.current = Date.now();
+    setSelfCareTimer(prev => ({ ...prev, ...updates }));
+  }, []);
+
+  const updateWorkoutTimer = React.useCallback((updates: Partial<WorkoutTimerState>) => {
+    lastTickRef.current = Date.now();
+    setWorkoutTimer(prev => ({ ...prev, ...updates }));
+  }, []);
 
   const contextValue = React.useMemo(() => ({ 
     pomodoro, selfCareTimer, workoutTimer, updatePomodoro, updateSelfCareTimer, updateWorkoutTimer 

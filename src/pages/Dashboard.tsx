@@ -11,6 +11,7 @@ import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
 import { calculateWeeklySummary } from '../utils/summary';
 import { CheckinGrid } from '../components/CheckinGrid';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
@@ -106,7 +107,9 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
   const currentMealPlan = useMemo(() => MEAL_PLAN[(currentDay - 1) % 7], [currentDay]);
 
-  const isMobile = typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
+  // Reactive media query — re-renders when the viewport crosses the 1024px breakpoint
+  // (e.g., tablet rotation or browser resize), unlike the static window.innerWidth check.
+  const isMobile = useMediaQuery('(max-width: 1023px)');
 
   return (
     <div className="animate-fade-up w-full max-w-full overflow-x-hidden p-0.5 pb-28 md:pb-10">
@@ -618,6 +621,52 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           </motion.div>
         </div>
       )}
+      
+      {/* Sleep Tracker Card - Mobile/Tablet */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        onClick={() => {
+          playSound('UI');
+          setActiveTab('sono');
+        }}
+        className={cn(glassCardClass, "p-5 md:p-6 mt-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all flex flex-col justify-between")}
+      >
+        <CardGlow />
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center gap-2">
+            <Moon size={18} className="text-gd" />
+            <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Rastreador de Sono</h3>
+          </div>
+          <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1">
+            <Plus size={12} /> {todayCheckin?.sleepHours ? 'Editar' : 'Registrar'}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+            {todayCheckin?.sleepHours ? (
+              <>
+                  <div className="flex-1">
+                    <div className="text-[10px] font-bold text-gr uppercase mb-1">Horas Dormidas</div>
+                    <div className="text-3xl font-serif font-black text-dk">{todayCheckin.sleepHours} <span className="text-sm font-normal text-gr">h</span></div>
+                  </div>
+                  <div className="w-px h-10 bg-gl/10" />
+                  <div className="flex-1 text-right">
+                    <div className="text-[10px] font-bold text-gr uppercase mb-1">Qualidade</div>
+                    <div className="text-3xl font-serif font-black text-gd">{['💤', '🥱', '😐', '🙂', '🤩'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}</div>
+                  </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-2 w-full space-y-4">
+                <p className="text-xs text-gr text-center">Como foi sua noite? Registre suas horas de sono.</p>
+                <button className="px-6 py-2.5 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2">
+                  <Moon size={16} /> Registrar Sono
+                </button>
+              </div>
+            )}
+        </div>
+      </motion.div>
+
       </div> {/* end lg:hidden weight/mental */}
 
       {/* Desafios & Timeline - mobile/tablet only */}
@@ -1047,7 +1096,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </div> {/* end left column */}
 
       {/* ===== RIGHT SIDEBAR (desktop only) ===== */}
-      <div className="hidden xl:flex xl:flex-col xl:gap-6 xl:sticky xl:top-[100px]">
+      {/*
+        STICKY SIDEBAR FIX: On 13"/14" laptops the combined height of all right-column
+        widgets exceeds the viewport, causing the bottom cards to be scrolled off-screen
+        permanently. overflow-y-auto + max-height limits the column to the visible area
+        so the user can scroll within the sidebar independently.
+      */}
+      <div className="hidden xl:flex xl:flex-col xl:gap-6 xl:sticky xl:top-[100px] xl:max-h-[calc(100vh-120px)] xl:overflow-y-auto xl:pb-4 scrollbar-hide">
 
         {/* Quote Card */}
         <motion.div
@@ -1164,6 +1219,37 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </motion.div>
           </div>
         )}
+
+        {/* Sleep Tracker Card - Desktop */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          onClick={() => { playSound('UI'); setActiveTab('sono'); }}
+          className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
+        >
+          <CardGlow />
+          <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center gap-2"><Moon size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Rastreador de Sono</h3></div>
+            <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"><Plus size={12} /> {todayCheckin?.sleepHours ? 'Editar' : 'Registrar'}</button>
+          </div>
+          {todayCheckin?.sleepHours ? (
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex-1">
+                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Horas</div>
+                <div className="text-2xl font-serif font-black text-dk">{todayCheckin.sleepHours} <span className="text-xs font-normal text-gr">h</span></div>
+              </div>
+              <div className="w-px h-8 bg-gl/10" />
+              <div className="flex-1 text-right">
+                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Qualidade</div>
+                <div className="text-2xl font-serif font-black text-gd">{['💤', '🥱', '😐', '🙂', '🤩'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-2 space-y-3">
+              <p className="text-xs text-gr text-center">Como foi sua noite de descanso?</p>
+              <button className="px-5 py-2 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"><Moon size={14} /> Registrar Sono</button>
+            </div>
+          )}
+        </motion.div>
 
         {/* Timeline Card */}
         <motion.div

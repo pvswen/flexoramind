@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Howl } from 'howler';
 import { motion, AnimatePresence } from 'motion/react';
-import { Smile, Heart, Wind, Play, Pause, Book, CheckCircle2, Square, Phone, Eye, Ear, Hand, Flower2, Coffee, Repeat, Quote, BarChart3, Sparkles, ChevronRight, Loader2, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets, CloudRain, Waves, Trees } from 'lucide-react';
+import { Smile, Heart, Wind, Play, Pause, Book, CheckCircle2, Square, Phone, Eye, Ear, Hand, Flower2, Coffee, Repeat, Quote, BarChart3, Sparkles, ChevronRight, Loader2, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets, CloudRain, Waves, Trees, Moon } from 'lucide-react';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { useAppContext } from '../context/AppContext';
@@ -13,7 +13,13 @@ import { calculateWeeklySummary } from '../utils/summary';
 import { POSITIVE_THOUGHTS } from '../data/positiveThoughts';
 
 export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: string }) => {
-  const { state, saveDiary, awardXP } = useAppContext();
+  const { state, saveDiary, awardXP, updateSleep } = useAppContext();
+  
+  const todayStr = new Date().toISOString().split('T')[0];
+  const todayEntry = state.dailyCheckins?.[todayStr];
+  const [sleepHours, setSleepHours] = useState(todayEntry?.sleepHours || 8);
+  const [sleepQuality, setSleepQuality] = useState(todayEntry?.sleepQuality || 0);
+  const [sleepNotes, setSleepNotes] = useState(todayEntry?.sleepNotes || '');
   const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
   const { playSound } = useSoundContext();
   const [mood, setMood] = useState(0);
@@ -50,6 +56,15 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
     { label: 'Floresta', icon: <Trees size={20} />, url: 'https://cdn.pixabay.com/download/audio/2025/02/03/audio_7599bcb342.mp3?filename=audiopapkin-forest-ambience-296528.mp3' },
     { label: 'Fogo', icon: <Flame size={20} />, url: 'https://cdn.pixabay.com/download/audio/2026/03/10/audio_5894d22731.mp3?filename=soundreality-fire-crackling-sound-499636.mp3' },
   ], []);
+
+  // ZOMBIE AUDIO FIX: Stop any active nature sound when the component unmounts.
+  // Without this, navigating away (e.g., to Dashboard) leaves a Howl instance
+  // playing forever in the browser's audio context with no way to pause it.
+  useEffect(() => {
+    return () => {
+      soundInstance?.stop();
+    };
+  }, [soundInstance]);
 
   const toggleSound = React.useCallback((sound: any) => {
     if (activeSound === sound.label) {
@@ -209,6 +224,12 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
       });
       awardXP(15, 'Técnica de respiração', 'mental');
     }
+  };
+
+  const handleSaveSleep = () => {
+    playSound('SUCCESS');
+    updateSleep(todayStr, sleepHours, sleepQuality, sleepNotes);
+    awardXP(15, 'Registro de sono', 'mental');
   };
 
 
@@ -901,6 +922,106 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             <p className="text-[9px] text-gr dark:text-white/40 mt-4 text-center italic">
               Use fones de ouvido para uma experiência mais imersiva.
             </p>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'sono' && (
+        <div className="space-y-6">
+          <div className={cn(glassStyle, "p-5 sm:p-6")}>
+            <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-6 flex items-center gap-2">
+              <Moon size={14} />
+              Registro de Sono Diário
+            </h3>
+            
+            <div className="space-y-8">
+              {/* Horas */}
+              <div>
+                <label className="text-xs font-bold text-dk dark:text-white/80 uppercase tracking-wider mb-3 block">1. Horas Dormidas</label>
+                <div className="flex items-center justify-between bg-white/40 dark:bg-black/20 p-4 rounded-2xl border border-gd/10">
+                  <button 
+                    onClick={() => { playSound('UI'); setSleepHours(Math.max(0, sleepHours - 0.5)); }}
+                    className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
+                  >-</button>
+                  <div className="text-4xl font-serif font-black text-gd">{sleepHours.toFixed(1)} <span className="text-base text-gr">h</span></div>
+                  <button 
+                    onClick={() => { playSound('UI'); setSleepHours(Math.min(24, sleepHours + 0.5)); }}
+                    className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
+                  >+</button>
+                </div>
+              </div>
+
+              {/* Qualidade */}
+              <div>
+                <label className="text-xs font-bold text-dk dark:text-white/80 uppercase tracking-wider mb-3 block">2. Qualidade da Noite</label>
+                <div className="flex justify-between items-center gap-2">
+                  {[
+                    { val: 1, icon: '💤', label: 'Péssimo' },
+                    { val: 2, icon: '🥱', label: 'Ruim' },
+                    { val: 3, icon: '😐', label: 'Razoável' },
+                    { val: 4, icon: '🙂', label: 'Bom' },
+                    { val: 5, icon: '🤩', label: 'Excelente' }
+                  ].map((q) => (
+                    <button
+                      key={q.val}
+                      onClick={() => { playSound('UI'); setSleepQuality(q.val); }}
+                      className={cn(
+                        "flex-1 flex flex-col items-center justify-center p-3 rounded-2xl transition-all border",
+                        sleepQuality === q.val 
+                          ? "bg-gd text-white border-gd shadow-sh scale-105" 
+                          : "bg-white/40 dark:bg-white/5 border-gd/5 hover:border-gd/30 dark:hover:bg-white/10"
+                      )}
+                    >
+                      <span className="text-2xl mb-1">{q.icon}</span>
+                      <span className={cn("text-[9px] font-bold", sleepQuality === q.val ? "text-white" : "text-dk dark:text-white/40")}>{q.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Notas */}
+              <div>
+                <label className="text-xs font-bold text-dk dark:text-white/80 uppercase tracking-wider mb-3 block">3. Notas (Opcional)</label>
+                <textarea
+                  value={sleepNotes}
+                  onChange={(e) => setSleepNotes(e.target.value)}
+                  placeholder="Dificuldade para dormir? Acordou de madrugada? Sentiu frio/calor?"
+                  className="w-full p-4 rounded-2xl bg-white/40 dark:bg-black/20 border border-gd/10 resize-none h-24 text-sm focus:border-gd outline-none transition-all dark:text-white placeholder:text-dk/30 dark:placeholder:text-white/20"
+                />
+              </div>
+              
+              <button 
+                onClick={handleSaveSleep}
+                disabled={sleepHours === 0 || sleepQuality === 0}
+                className="w-full py-4 text-white rounded-2xl font-black shadow-sh transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed bg-gd hover:bg-gm active:scale-95"
+              >
+                <Moon size={18} /> {todayEntry?.sleepHours ? 'Atualizar Registro' : 'Salvar Registro'}
+              </button>
+            </div>
+          </div>
+          
+          <div className={cn(glassStyle, "p-5 sm:p-6")}>
+             <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd flex items-center gap-2 mb-5">
+               <Sparkles size={14} /> Higiene do Sono
+             </h3>
+             <ul className="space-y-4">
+               <li className="flex gap-4 text-xs text-dk dark:text-white/80 font-medium">
+                 <div className="w-6 h-6 rounded-full bg-gd/10 text-gd flex items-center justify-center shrink-0">1</div>
+                 <p>Evite contato prolongado com telas azuis (celulares e TVs) ao menos 1h antes de deitar.</p>
+               </li>
+               <li className="flex gap-4 text-xs text-dk dark:text-white/80 font-medium">
+                 <div className="w-6 h-6 rounded-full bg-gd/10 text-gd flex items-center justify-center shrink-0">2</div>
+                 <p>Mantenha a temperatura do seu quarto fresca, preferencialmente entre 18°C e 22°C.</p>
+               </li>
+               <li className="flex gap-4 text-xs text-dk dark:text-white/80 font-medium">
+                 <div className="w-6 h-6 rounded-full bg-gd/10 text-gd flex items-center justify-center shrink-0">3</div>
+                 <p>Evite o consumo de café, energéticos ou pré-treinos após as 15h da tarde.</p>
+               </li>
+               <li className="flex gap-4 text-xs text-dk dark:text-white/80 font-medium">
+                 <div className="w-6 h-6 rounded-full bg-gd/10 text-gd flex items-center justify-center shrink-0">4</div>
+                 <p>Escute os <span className="text-gd font-bold">sons da natureza</span> (aba meditação) se tiver problemas de insônia.</p>
+               </li>
+             </ul>
           </div>
         </div>
       )}

@@ -3,20 +3,175 @@ import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import React, { useState, FormEvent } from 'react';
-import { Apple, Info, Target, TrendingUp, TrendingDown, Dumbbell, Zap, Coffee, UtensilsCrossed, Soup, Droplets, Utensils } from 'lucide-react';
+import React, { useState, FormEvent, useEffect } from 'react';
+import { Apple, Info, Target, Dumbbell, Zap, Coffee, UtensilsCrossed, Soup, Droplets, Utensils, Timer, Play, Square } from 'lucide-react';
 
 import { motion, AnimatePresence } from 'motion/react';
 
+// ──────────────────────────────────────────────────────────────
+// Fasting Tracker Component
+// ──────────────────────────────────────────────────────────────
 
+interface FastingProtocol {
+  id: string;
+  name: string;
+  fastHours: number;
+  eatHours: number;
+  desc: string;
+}
+
+const FASTING_PROTOCOLS: FastingProtocol[] = [
+  { id: '16-8', name: '16:8', fastHours: 16, eatHours: 8, desc: 'Protocolo clássico — 16h de jejum, 8h de janela alimentar.' },
+  { id: '18-6', name: '18:6', fastHours: 18, eatHours: 6, desc: 'Protocolo intermediário — 18h de jejum, 6h de janela alimentar.' },
+  { id: 'osc', name: 'Oscilante', fastHours: 14, eatHours: 10, desc: 'Jejum adaptativo suave, ideal para iniciantes.' },
+];
+
+function FastingTracker() {
+  const { playSound } = useSoundContext();
+  const [protocol, setProtocol] = useState<FastingProtocol>(FASTING_PROTOCOLS[0]);
+  const [fastingStart, setFastingStart] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0); // seconds
+
+  useEffect(() => {
+    if (!fastingStart) return;
+    const interval = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - fastingStart) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [fastingStart]);
+
+  const targetSecs = protocol.fastHours * 3600;
+  const progress = Math.min(elapsed / targetSecs, 1);
+  const progressPct = Math.round(progress * 100);
+
+  const hours = Math.floor(elapsed / 3600);
+  const mins = Math.floor((elapsed % 3600) / 60);
+
+  const isComplete = progress >= 1;
+
+  const r = 70;
+  const circumference = 2 * Math.PI * r;
+  const strokeDash = circumference * progress;
+
+  return (
+    <div className={cn(glassCardClass, "p-5 sm:p-6")}>
+      <CardGlow />
+      <div className="relative z-10">
+        <h3 className="font-serif text-[10px] font-bold tracking-[2px] uppercase text-gd mb-1 flex items-center gap-2">
+          <Timer size={14} />
+          Jejum Intermitente
+        </h3>
+        <p className="text-xs text-gr dark:text-white/60 mb-5">Escolha um protocolo e rastreie seu jejum em tempo real.</p>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          {FASTING_PROTOCOLS.map(p => (
+            <button
+              key={p.id}
+              onClick={() => {
+                if (fastingStart) return;
+                playSound('UI');
+                setProtocol(p);
+              }}
+              className={cn(
+                "px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all",
+                protocol.id === p.id
+                  ? "bg-gd text-white border-gd shadow-lg shadow-gd/20"
+                  : "bg-white/40 dark:bg-white/5 text-gr dark:text-white/60 border-white/20 hover:border-gd/40",
+                fastingStart && protocol.id !== p.id && "opacity-40 cursor-not-allowed"
+              )}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+
+        <p className="text-[10px] text-gr dark:text-white/50 italic mb-6">{protocol.desc}</p>
+
+        <div className="flex flex-col sm:flex-row items-center gap-8">
+          {/* Ring */}
+          <div className="relative shrink-0">
+            <svg width="180" height="180" viewBox="0 0 180 180" className="rotate-[-90deg]">
+              <circle cx="90" cy="90" r={r} fill="none" stroke="rgba(128,128,128,0.15)" strokeWidth="12" />
+              <circle
+                cx="90" cy="90" r={r} fill="none"
+                stroke={isComplete ? '#22c55e' : 'url(#fastGrad)'}
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={`${strokeDash} ${circumference}`}
+                className="transition-all duration-500"
+              />
+              <defs>
+                <linearGradient id="fastGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="var(--theme-gd)" />
+                  <stop offset="100%" stopColor="var(--theme-gm)" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              {fastingStart ? (
+                <>
+                  <span className="text-3xl font-serif font-black text-dk dark:text-white tabular-nums">
+                    {String(hours).padStart(2, '0')}:{String(mins).padStart(2, '0')}
+                  </span>
+                  <span className="text-[9px] font-bold text-gr dark:text-white/50 uppercase tracking-widest mt-1">
+                    {isComplete ? 'Concluído! 🎉' : `Meta: ${protocol.fastHours}h`}
+                  </span>
+                  <span className="text-xs font-black text-gd">{progressPct}%</span>
+                </>
+              ) : (
+                <>
+                  <Timer size={28} className="text-gd opacity-40" />
+                  <span className="text-xs text-gr dark:text-white/40 mt-1 font-bold">{protocol.fastHours}h</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 flex-1 w-full">
+            <div className="grid grid-cols-2 gap-3">
+              <div className={cn("p-3 rounded-xl border text-center transition-all", fastingStart ? "bg-gd/10 border-gd/30" : "bg-white/40 dark:bg-white/5 border-white/20")}>
+                <div className="text-[9px] font-bold text-gr uppercase mb-1">Janela de Jejum</div>
+                <div className="text-xl font-black text-dk dark:text-white">{protocol.fastHours}h</div>
+              </div>
+              <div className={cn("p-3 rounded-xl border text-center transition-all", !fastingStart ? "bg-gm/10 border-gm/30" : "bg-white/40 dark:bg-white/5 border-white/20")}>
+                <div className="text-[9px] font-bold text-gr uppercase mb-1">Janela Alimentar</div>
+                <div className="text-xl font-black text-dk dark:text-white">{protocol.eatHours}h</div>
+              </div>
+            </div>
+
+            {!fastingStart ? (
+              <button
+                onClick={() => { playSound('SUCCESS'); setFastingStart(Date.now()); setElapsed(0); }}
+                className="flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-lg shadow-gd/30 hover:shadow-gd/50 transition-all hover:-translate-y-0.5"
+              >
+                <Play size={18} /> Iniciar Jejum
+              </button>
+            ) : (
+              <button
+                onClick={() => { playSound('UI'); setFastingStart(null); setElapsed(0); }}
+                className="flex items-center justify-center gap-2 py-3.5 bg-red-500 text-white rounded-2xl font-black text-sm shadow-lg"
+              >
+                <Square size={18} /> Encerrar Jejum
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────
+// Main Refeicoes Component
+// ──────────────────────────────────────────────────────────────
 
 export const Refeicoes = React.memo(() => {
   const { state, toggleShopping, addShoppingItem, clearShopping } = useAppContext();
   const { playSound } = useSoundContext();
   
   const getInitialDay = React.useCallback(() => {
-    const day = new Date().getDay(); // 0 = Sunday, 1 = Monday, ...
-    return (day + 6) % 7; // 0 = Monday, 1 = Tuesday, ..., 6 = Sunday
+    const day = new Date().getDay();
+    return (day + 6) % 7;
   }, []);
 
   const [selectedDay, setSelectedDay] = useState(getInitialDay());
@@ -66,6 +221,9 @@ export const Refeicoes = React.memo(() => {
         className="space-y-6"
       >
 
+      {/* Fasting Tracker */}
+      <FastingTracker />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Direcionamento Alimentar */}
@@ -113,10 +271,7 @@ export const Refeicoes = React.memo(() => {
             {MEAL_PLAN.map((d, i) => (
               <button 
                 key={i}
-                onClick={() => {
-                  playSound('UI');
-                  setSelectedDay(i);
-                }}
+                onClick={() => { playSound('UI'); setSelectedDay(i); }}
                 className={cn(
                   "px-4 py-2 rounded-xl text-xs font-bold transition-all border",
                   selectedDay === i 
@@ -212,10 +367,7 @@ export const Refeicoes = React.memo(() => {
             <div className="flex justify-between items-center mb-3">
               <span className="text-xs text-gr dark:text-gray-400">{allIngredients.length} ingredientes</span>
               <button 
-                onClick={() => {
-                  playSound('UI');
-                  clearShopping();
-                }}
+                onClick={() => { playSound('UI'); clearShopping(); }}
                 className="text-[11px] font-bold px-3 py-1.5 rounded-lg transition-all bg-gd/20 text-gd hover:bg-gd hover:text-white"
               >
                 Limpar ✓
@@ -238,9 +390,7 @@ export const Refeicoes = React.memo(() => {
                 >
                   <div className={cn(
                     "w-[19px] h-[19px] border-2 rounded-md flex items-center justify-center shrink-0 transition-all text-[10px] text-white",
-                    state.shopping[ing] 
-                      ? "bg-gd border-gd" 
-                      : "border-white/30"
+                    state.shopping[ing] ? "bg-gd border-gd" : "border-white/30"
                   )}>
                     {state.shopping[ing] && '✓'}
                   </div>
