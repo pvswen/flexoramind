@@ -29,7 +29,10 @@ import {
   Utensils,
   Sun,
   Edit3,
-  X
+  X,
+  Lightbulb,
+  Star,
+  Award
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -329,10 +332,13 @@ const HealthTipCard: React.FC<{ tip: HealthTip, onRedirect?: (tab: string) => vo
 export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: setGlobalActiveTab }: { activeSubTab: string | null, setActiveSubTab: (tab: string | null) => void, setActiveTab: (tab: string) => void }) => {
   const { playSound } = useSoundContext();
   const { state, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, saveCheckin, updateHydration, setHydrationGoal, resetHydration, updateSettings, updateWeight, setWeightGoal } = useAppContext();
-  const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'supplements' | 'tips'>((activeSubTab as any) || 'overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'supplements' | 'tips'>((activeSubTab as any) === 'sleep' ? 'overview' : (activeSubTab as any) || 'overview');
   
+  const today = new Date().toISOString().split('T')[0];
+  const todayCheckin = state.dailyCheckins?.[today] || {};
+
   useEffect(() => {
-    if (activeSubTab) {
+    if (activeSubTab && activeSubTab !== 'sleep') {
       setActiveTab(activeSubTab as any);
     }
   }, [activeSubTab]);
@@ -382,8 +388,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
     }
   }, [saveMessage]);
 
-  const today = new Date().toISOString().split('T')[0];
-  const todayCheckin = state.dailyCheckins?.[today] || {};
+  const todayCheckin_old = state.dailyCheckins?.[today] || {}; // Renamed to avoid shadowing
 
   // Form states
   const [metricForm, setMetricForm] = useState({
@@ -581,6 +586,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
           </motion.div>
         )}
+
 
         {activeTab === 'overview' && (
           <motion.div 

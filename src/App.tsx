@@ -449,7 +449,7 @@ function AppContent() {
                     {activeTab === 'mental' && <MentalPage activeTab="mental" />}
                     {activeTab === 'diario' && <MentalPage activeTab="diario" />}
                     {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}
-                    {activeTab === 'sono' && <MentalPage activeTab="sono" />}
+                    {activeTab === 'sono' && <Calendario initialSubTab="sleep" setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}
                     {activeTab === 'calendario' && <Calendario initialSubTab={activeSubTab} setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}

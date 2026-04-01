@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { useSoundContext } from './SoundContext';
 
 export interface PomodoroState {
   running: boolean;
@@ -31,7 +30,6 @@ interface TimerContextType {
 const TimerContext = createContext<TimerContextType | undefined>(undefined);
 
 export function TimerProvider({ children }: { children: React.ReactNode }) {
-  const { playSound } = useSoundContext();
   const [pomodoro, setPomodoro] = useState<PomodoroState>({ running: false, time: 25 * 60, phase: 'focus', taskName: '' });
   const [selfCareTimer, setSelfCareTimer] = useState<SelfCareTimerState>({ running: false, time: 0 });
   const [workoutTimer, setWorkoutTimer] = useState<WorkoutTimerState>({ running: false, time: 0 });
@@ -58,7 +56,6 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         if (newTime > 0) {
           return { ...prev, time: newTime };
         } else {
-          playSound('SUCCESS');
           if (prev.phase === 'focus') {
             return { ...prev, running: false, time: 5 * 60, phase: 'break' };
           } else {
@@ -74,7 +71,6 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         if (newTime > 0) {
           return { ...prev, time: newTime };
         } else {
-          playSound('SUCCESS');
           return { ...prev, running: false, time: 0 };
         }
       });
@@ -87,7 +83,6 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
           if (newTime > 0) {
             return { ...prev, time: newTime };
           } else {
-            playSound('SUCCESS');
             return { ...prev, running: false, time: 0 };
           }
         } else {
@@ -97,7 +92,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [playSound]);
+  }, []);
 
   const updatePomodoro = React.useCallback((updates: Partial<PomodoroState>) => {
     // Reset delta on manual update so the first tick after an action is clean

@@ -331,7 +331,7 @@ export default function Customizacao() {
                       "aspect-square flex flex-col items-center justify-center p-3 sm:p-4 transition-all duration-300 relative group overflow-hidden",
                       isActive 
                         ? "bg-gp shadow-xl scale-[1.05] border-2 border-gd z-10" 
-                        : "bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 grayscale opacity-60 hover:opacity-100 hover:grayscale-0 hover:scale-[1.02] border border-transparent"
+                        : "bg-black/8 dark:bg-white/8 hover:bg-black/12 dark:hover:bg-white/12 hover:scale-[1.02] border border-transparent"
                     )}
                     style={{ borderRadius: 'var(--card-radius, 16px)' }}
                   >
@@ -339,7 +339,8 @@ export default function Customizacao() {
                       <div className="absolute inset-0 bg-gradient-to-tr from-gp to-transparent pointer-events-none opacity-50" />
                     )}
                     <div className="w-8 h-8 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-110 relative z-10 flex items-center justify-center">
-                      {badge.icon(isActive ? themeColor : '#8a919e')}
+                      {/* Using themeColor for active, and a higher-contrast neutral for inactive */}
+                      {badge.icon(isActive ? themeColor : (appearance === 'dark' ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.35)'))}
                     </div>
                     {isActive && (
                       <div className="absolute top-2 right-2 w-5 h-5 bg-gd text-white rounded-full flex items-center justify-center shadow-md animate-in zoom-in duration-200">

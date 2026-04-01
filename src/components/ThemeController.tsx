@@ -43,6 +43,8 @@ export const ThemeController = () => {
     return { theme, appearance, isDefault, modeColors, bgImage };
   }, [themeId, appMode, settingsTheme, themeMode]);
 
+  const lastRequestIdRef = useRef<number>(0);
+
   useEffect(() => {
     // Skip DOM operations if nothing actually changed
     if (prevPropsRef.current === propsKey) return;
@@ -50,20 +52,65 @@ export const ThemeController = () => {
 
     const { theme, appearance, isDefault, modeColors, bgImage } = themeData;
     const root = document.documentElement;
+    const requestId = ++lastRequestIdRef.current;
 
-    // --- Dynamic Image Preloading / Prefetching for weak connections ---
-    // Start downloading the large image via the browser's preload mechanics
-    // BEFORE applying CSS, to start the network request as early as possible.
-    if (showBg && bgImage) {
-      const img = new Image();
-      img.src = bgImage;
-    }
+    // --- Dynamic Image Preloading / Prefetching ---
+    // We preload the image and ONLY apply it to the CSS variable once it's ready.
+    // This creates an "atomic" transition with no partial loading or white flashes.
+    const runImageLoading = async () => {
+      if (showBg && bgImage) {
+        const img = new Image();
+        // @ts-ignore - fetchPriority is supported in modern browsers
+        img.fetchPriority = 'high';
+        
+        const imageLoadPromise = new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve; // Continue even on error to not block UI
+        });
+        
+        img.src = bgImage;
+        await imageLoadPromise;
+        
+        // If a new request has started since we began loading, abort this one
+        if (requestId !== lastRequestIdRef.current) return;
+
+        const bgValue = `url("${bgImage}")`;
+        const prevBg = prevBgRef.current;
+
+        if (prevBg !== bgValue) {
+          root.style.setProperty('--theme-bg-image-prev', prevBg);
+          root.style.setProperty('--theme-bg-image', bgValue);
+          
+          root.classList.remove('bg-image-transitioning');
+          void root.offsetHeight; // force reflow
+          root.classList.add('bg-image-transitioning');
+          prevBgRef.current = bgValue;
+
+          const bgTimer = setTimeout(() => {
+            if (requestId === lastRequestIdRef.current) {
+              root.classList.remove('bg-image-transitioning');
+              root.style.removeProperty('--theme-bg-image-prev');
+            }
+          }, 450);
+          (root as any).__bgTimer = bgTimer;
+        }
+      } else {
+        // No background image (either disabled or not present)
+        const bgValue = 'none';
+        const prevBg = prevBgRef.current;
+
+        if (prevBg !== bgValue) {
+          root.style.setProperty('--theme-bg-image', bgValue);
+          root.style.removeProperty('--theme-bg-image-prev');
+          prevBgRef.current = bgValue;
+        }
+      }
+    };
 
     // Add the transition class BEFORE changes so CSS picks it up
     root.classList.add('theme-switching');
 
-    // Use requestAnimationFrame to batch all DOM writes in one frame,
-    // preventing layout thrashing and main-thread blocking.
+    // Use requestAnimationFrame to batch all DOM writes in one frame
     requestAnimationFrame(() => {
       // --- Appearance classes ---
       if (appearance === 'dark') {
@@ -82,35 +129,15 @@ export const ThemeController = () => {
         root.classList.remove('theme-mental');
       }
 
-      if (showBg && bgImage) {
+      const hasBg = !!(showBg && bgImage);
+      if (hasBg) {
         root.classList.add('has-bg-image');
       } else {
         root.classList.remove('has-bg-image');
       }
 
-      const bgValue = (showBg && bgImage) ? `url("${bgImage}")` : 'none';
-
-      // Cross-fade: set outgoing image as "prev", incoming as new
-      const prevBg = prevBgRef.current;
-      if (prevBg !== bgValue) {
-        // Set the previous image on the pseudo-layer for cross-fade out
-        root.style.setProperty('--theme-bg-image-prev', prevBg);
-        root.style.setProperty('--theme-bg-image', bgValue);
-        // Trigger animation by toggling a class
-        root.classList.remove('bg-image-transitioning');
-        void root.offsetHeight; // force reflow to restart animation
-        root.classList.add('bg-image-transitioning');
-        prevBgRef.current = bgValue;
-
-        // Clean up the transition class after animation completes
-        const bgTimer = setTimeout(() => {
-          root.classList.remove('bg-image-transitioning');
-          root.style.removeProperty('--theme-bg-image-prev');
-        }, 450);
-        // Store timer id for cleanup — we don't have access to return here
-        // so we use a data attribute as a simple flag
-        (root as any).__bgTimer = bgTimer;
-      }
+      // Start the async image loading process
+      runImageLoading();
 
       const mapping: Record<string, string> = {
         '--theme-gd': modeColors.primary,
@@ -133,66 +160,42 @@ export const ThemeController = () => {
       }
 
       // Theme-specific style attributes
-      if (themeId === 'frutiger-aero') {
-        root.setAttribute('data-theme-style', 'aero');
-        root.style.setProperty('--glass-blur', '20px');
-        root.style.setProperty('--glass-opacity', '0.65');
-        root.style.setProperty('--card-radius', '24px');
-      } else if (themeId === 'y2k') {
-        root.setAttribute('data-theme-style', 'cyber');
-        root.style.setProperty('--glass-blur', '4px');
-        root.style.setProperty('--glass-opacity', '0.35');
-        root.style.setProperty('--card-radius', '0px');
-      } else if (themeId === 'moderno') {
-        root.setAttribute('data-theme-style', 'editorial');
-        root.style.setProperty('--glass-blur', '8px');
-        root.style.setProperty('--glass-opacity', '0.5');
-        root.style.setProperty('--card-radius', '12px');
-      } else if (themeId === 'minimalist') {
-        root.setAttribute('data-theme-style', 'brutalist');
-        root.style.setProperty('--glass-blur', '0px');
-        root.style.setProperty('--glass-opacity', '1');
-        root.style.setProperty('--card-radius', '0px');
-      } else if (themeId === 'forest') {
-        root.setAttribute('data-theme-style', 'organic');
-        root.style.setProperty('--glass-blur', '12px');
-        root.style.setProperty('--glass-opacity', '0.55');
-        root.style.setProperty('--card-radius', '20px');
-      } else if (themeId === 'dreamcore') {
-        root.setAttribute('data-theme-style', 'liminal');
-        root.style.setProperty('--glass-blur', '30px');
-        root.style.setProperty('--glass-opacity', '0.5');
-        root.style.setProperty('--card-radius', '32px');
-      } else if (themeId === 'gotico') {
-        root.setAttribute('data-theme-style', 'gothic');
-        root.style.setProperty('--glass-blur', '10px');
-        root.style.setProperty('--glass-opacity', '0.7');
-        root.style.setProperty('--card-radius', '8px');
-      } else if (themeId === 'cartoon') {
-        root.setAttribute('data-theme-style', 'cartoon');
-        root.style.setProperty('--glass-blur', '0px');
-        root.style.setProperty('--glass-opacity', '1');
-        root.style.setProperty('--card-radius', '16px');
-      } else if (themeId === 'retro') {
-        root.setAttribute('data-theme-style', 'retro-80s');
-        root.style.setProperty('--glass-blur', '6px');
-        root.style.setProperty('--glass-opacity', '0.8');
-        root.style.setProperty('--card-radius', '0px');
-      } else if (themeId === 'cyber-samurai') {
-        root.setAttribute('data-theme-style', 'bushido');
-        root.style.setProperty('--glass-blur', '8px');
-        root.style.setProperty('--glass-opacity', '0.6');
-        root.style.setProperty('--card-radius', '0px');
-      } else if (themeId === 'solarpunk') {
-        root.setAttribute('data-theme-style', 'eco');
-        root.style.setProperty('--glass-blur', '12px');
-        root.style.setProperty('--glass-opacity', '0.5');
-        root.style.setProperty('--card-radius', '20px');
-      } else if (themeId === 'deep-sea') {
-        root.setAttribute('data-theme-style', 'abyssal');
-        root.style.setProperty('--glass-blur', '24px');
-        root.style.setProperty('--glass-opacity', '0.4');
-        root.style.setProperty('--card-radius', '28px');
+      const themesWithStyles: Record<string, string> = {
+        'frutiger-aero': 'aero',
+        'y2k': 'cyber',
+        'moderno': 'editorial',
+        'minimalist': 'brutalist',
+        'forest': 'organic',
+        'dreamcore': 'liminal',
+        'gotico': 'gothic',
+        'cartoon': 'cartoon',
+        'retro': 'retro-80s',
+        'cyber-samurai': 'bushido',
+        'solarpunk': 'eco',
+        'deep-sea': 'abyssal'
+      };
+
+      const styleName = themesWithStyles[themeId];
+      if (styleName) {
+        root.setAttribute('data-theme-style', styleName);
+        const configs: Record<string, [string, string, string]> = {
+          'frutiger-aero': ['20px', '0.65', '24px'],
+          'y2k': ['4px', '0.35', '0px'],
+          'moderno': ['8px', '0.5', '12px'],
+          'minimalist': ['0px', '1', '0px'],
+          'forest': ['12px', '0.55', '20px'],
+          'dreamcore': ['30px', '0.5', '32px'],
+          'gotico': ['10px', '0.7', '8px'],
+          'cartoon': ['0px', '1', '16px'],
+          'retro': ['6px', '0.8', '0px'],
+          'cyber-samurai': ['8px', '0.6', '0px'],
+          'solarpunk': ['12px', '0.5', '20px'],
+          'deep-sea': ['24px', '0.4', '28px']
+        };
+        const config = configs[themeId];
+        root.style.setProperty('--glass-blur', config[0]);
+        root.style.setProperty('--glass-opacity', config[1]);
+        root.style.setProperty('--card-radius', config[2]);
       } else {
         root.removeAttribute('data-theme-style');
         root.style.setProperty('--glass-blur', '16px');

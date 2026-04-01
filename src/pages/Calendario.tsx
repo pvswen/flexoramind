@@ -6,8 +6,9 @@ import { useSoundContext } from '../context/SoundContext';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import React, { useState, useEffect } from 'react';
-import { Book, Dumbbell, CheckCircle2, Circle, Search, Calendar as CalendarIcon, CheckSquare, Wind, Heart, Clock, Plus, Trash2, Flame } from 'lucide-react';
+import { Book, Dumbbell, CheckCircle2, Circle, Search, Calendar as CalendarIcon, CheckSquare, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { SleepTracker } from '../components/SleepTracker';
 
 
 
@@ -23,6 +24,21 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
     const [selectedDay, setSelectedDay] = useState<number | null>(currentDay);
     const [showDiaryForm, setShowDiaryForm] = useState(false);
+    const [activeSubTab, setActiveSubTabLocal] = useState<'agenda' | 'sleep'>((initialSubTab as any) === 'sleep' ? 'sleep' : 'agenda');
+
+    useEffect(() => {
+        if (initialSubTab === 'sleep') {
+            setActiveSubTabLocal('sleep');
+        } else if (initialSubTab === 'agenda') {
+            setActiveSubTabLocal('agenda');
+        }
+    }, [initialSubTab]);
+
+    const handleSubTabChange = (tab: 'agenda' | 'sleep') => {
+        playSound('UI');
+        setActiveSubTabLocal(tab);
+        setActiveSubTab(tab);
+    };
 
     // Diary Form State
     const [text, setText] = useState('');
@@ -163,81 +179,129 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                 <div className="relative z-10">
                                     <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-1">✦ Visão Geral</div>
                                     <div className="text-lg font-bold text-dk dark:text-white mb-3.5">Hoje, {today.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</div>
+
+                                    {/* Tabs Selector */}
+                                <div className="grid grid-cols-2 bg-cd/50 p-1.5 rounded-2xl border border-gl/10 mb-8 max-w-md mx-auto">
+                                    <button
+                                        onClick={() => handleSubTabChange('agenda')}
+                                        className={cn(
+                                            "flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all relative",
+                                            activeSubTab === 'agenda' ? "bg-gd text-white shadow-lg" : "text-gr hover:bg-gp"
+                                        )}
+                                    >
+                                        <Activity size={14} className="shrink-0" />
+                                        <span>Minha Agenda</span>
+                                    </button>
+                                    <button
+                                        onClick={() => handleSubTabChange('sleep')}
+                                        className={cn(
+                                            "flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all relative",
+                                            activeSubTab === 'sleep' ? "bg-gd text-white shadow-lg" : "text-gr hover:bg-gp"
+                                        )}
+                                    >
+                                        <Moon size={14} className="shrink-0" />
+                                        <span>Rastreador de Sono</span>
+                                    </button>
                                 </div>
 
-                                <div className="grid grid-cols-7 gap-1 sm:gap-2">
-                                    {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
-                                        <div key={d} className="text-center text-[10px] sm:text-xs font-bold text-gr uppercase mb-1 sm:mb-2">{d}</div>
-                                    ))}
-                                    {Array.from({ length: daysInMonth }, (_, i) => {
-                                        const d = i + 1;
-                                        const date = new Date(today.getFullYear(), today.getMonth(), d);
-                                        const dayOfWeek = date.getDay();
-                                        const isToday = d === currentDay;
-                                        const weekStart = currentDay - today.getDay();
-                                        const weekEnd = weekStart + 6;
-                                        const isCurrentWeek = d >= weekStart && d <= weekEnd;
+                                <AnimatePresence mode="wait">
+                                    {activeSubTab === 'agenda' ? (
+                                        <motion.div
+                                            key="calendar-grid"
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -10 }}
+                                            transition={{ duration: 0.15 }}
+                                        >
+                                            <div className="space-y-6">
+                                                <div className="grid grid-cols-7 gap-1 sm:gap-2">
+                                                    {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
+                                                        <div key={d} className="text-center text-[10px] sm:text-xs font-bold text-gr uppercase mb-1 sm:mb-2">{d}</div>
+                                                    ))}
+                                                    {Array.from({ length: daysInMonth }, (_, i) => {
+                                                        const d = i + 1;
+                                                        const date = new Date(today.getFullYear(), today.getMonth(), d);
+                                                        const dayOfWeek = date.getDay();
+                                                        const isToday = d === currentDay;
+                                                        const weekStart = currentDay - today.getDay();
+                                                        const weekEnd = weekStart + 6;
+                                                        const isCurrentWeek = d >= weekStart && d <= weekEnd;
 
-                                        const status = getDayStatus(d);
-                                        const hasDiary = !!state.diary[String(d)];
-                                        const hasWorkout = (state.workouts[String(d)] || []).length > 0;
+                                                        const status = getDayStatus(d);
+                                                        const hasDiary = !!state.diary[String(d)];
+                                                        const hasWorkout = (state.workouts[String(d)] || []).length > 0;
+                                                        const dateStr = new Date(today.getFullYear(), today.getMonth(), d).toISOString().split('T')[0];
+                                                        const hasSleep = !!state.dailyCheckins?.[dateStr]?.sleepHours;
 
-                                        return (
-                                            <button
-                                                key={i}
-                                                onClick={() => {
-                                                    playSound('UI');
-                                                    setSelectedDay(d);
-                                                }}
-                                                className={cn(
-                                                    "aspect-square rounded-lg flex flex-col items-center justify-center text-[11px] sm:text-sm font-bold transition-all border-2 relative",
-                                                    status === 'completed' ? "bg-gp border-gl text-gd" :
-                                                        status === 'partial' ? "bg-amber-500/10 border-amber-500 text-amber-600 dark:text-amber-400" :
-                                                            isToday ? "bg-gd border-gl text-white shadow-md" :
-                                                                isCurrentWeek ? "bg-gd/10 border-gd/20 text-dk dark:text-white" :
-                                                                    d > currentDay ? "bg-cd border-transparent text-gr opacity-40" : "bg-cd border-transparent text-gr",
-                                                    selectedDay === d && "ring-2 ring-gl ring-offset-2 dark:ring-offset-[#1a2010]"
-                                                )}
-                                            >
-                                                <span className="text-[9px] sm:text-xs leading-tight">
-                                                    {d}
-                                                </span>
-                                                {status === 'completed' && <span className="absolute top-0.5 right-1 text-[7px] sm:text-[9px]">✓</span>}
-                                                <div className="absolute bottom-1 flex gap-0.5">
-                                                    {hasDiary && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-blue-400" />}
-                                                    {hasWorkout && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-orange-400" />}
+                                                        return (
+                                                            <button
+                                                                key={i}
+                                                                onClick={() => {
+                                                                    playSound('UI');
+                                                                    setSelectedDay(d);
+                                                                }}
+                                                                className={cn(
+                                                                    "aspect-square rounded-lg flex flex-col items-center justify-center text-[11px] sm:text-sm font-bold transition-all border-2 relative",
+                                                                    status === 'completed' ? "bg-gp border-gl text-gd" :
+                                                                        status === 'partial' ? "bg-amber-500/10 border-amber-500 text-amber-600 dark:text-amber-400" :
+                                                                            isToday ? "bg-gd border-gl text-white shadow-md" :
+                                                                                isCurrentWeek ? "bg-gd/10 border-gd/20 text-dk dark:text-white" :
+                                                                                    d > currentDay ? "bg-cd border-transparent text-gr opacity-40" : "bg-cd border-transparent text-gr",
+                                                                    selectedDay === d && "ring-2 ring-gl ring-offset-2 dark:ring-offset-[#1a2010]"
+                                                                )}
+                                                            >
+                                                                <span className="text-[9px] sm:text-xs leading-tight">
+                                                                    {d}
+                                                                </span>
+                                                                {status === 'completed' && <span className="absolute top-0.5 right-1 text-[7px] sm:text-[9px]">✓</span>}
+                                                                <div className="absolute bottom-1 flex gap-0.5">
+                                                                    {hasDiary && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-blue-400" />}
+                                                                    {hasWorkout && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-orange-400" />}
+                                                                    {hasSleep && <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-indigo-400" />}
+                                                                </div>
+                                                            </button>
+                                                        );
+                                                    })}
                                                 </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                <div className="flex flex-wrap gap-4 mt-4">
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-3 h-3 bg-gp border border-gl rounded-[3px]" /> Concluído
-                                    </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-3 h-3 bg-amber-500/10 border border-amber-500 rounded-[3px]" /> Parcial
-                                    </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-3 h-3 bg-gd rounded-[3px]" /> Hoje
-                                    </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-3 h-3 bg-cd rounded-[3px] opacity-40" /> Futuro
-                                    </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-1 h-1 bg-blue-400 rounded-full" /> Diário
-                                    </div>
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
-                                        <div className="w-1 h-1 bg-orange-400 rounded-full" /> Treino
-                                    </div>
+                                                <div className="flex flex-wrap gap-4 mt-4">
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-3 h-3 bg-gp border border-gl rounded-[3px]" /> Concluído
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-3 h-3 bg-amber-500/10 border border-amber-500 rounded-[3px]" /> Parcial
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-3 h-3 bg-gd rounded-[3px]" /> Hoje
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-3 h-3 bg-cd rounded-[3px] opacity-40" /> Futuro
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-1 h-1 bg-blue-400 rounded-full" /> Diário
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-1 h-1 bg-orange-400 rounded-full" /> Treino
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-gr">
+                                                        <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full" /> Sono
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </motion.div>
+                                    ) : (
+                                        <SleepTracker />
+                                    )}
+                                </AnimatePresence>
                                 </div>
                             </div>
+
 
                             {/* Check-in */}
                             <div id="checkin-card" className={cn(glassCardClass, "p-4")}>
                                 <CardGlow />
                                 <div className="relative z-10">
                                     <CheckinGrid
+                                        hideSleep={true}
                                         initialData={state.dailyCheckins?.[today.toISOString().split('T')[0]]}
                                         onSave={(data) => saveCheckin({ date: today.toISOString().split('T')[0], ...data })}
                                     />
@@ -596,8 +660,19 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     <p className="text-xs text-dk dark:text-white">Reflexão de humor: {state.diary[String(selectedDay)]?.text ? 'Registrado' : 'Pendente'}</p>
                                                     <p className="text-xs text-dk dark:text-white">Humor no momento: {state.diary[String(selectedDay)]?.mood || 'Pendente'}</p>
                                                     <p className="text-xs text-dk dark:text-white">Registro de gratidão: {state.diary[String(selectedDay)]?.tags?.length ? 'Registrado' : 'Pendente'}</p>
-                                                    <p className="text-xs text-dk dark:text-white">Rotina de bem-estar: {state.dailyCheckins[String(selectedDay)] ? 'Registrado' : 'Pendente'}</p>
-                                                    <p className="text-xs text-dk dark:text-white">Técnicas de respiração: {state.dailyCheckins[String(selectedDay)]?.notes ? 'Registrado' : 'Pendente'}</p>
+                                                    <p className="text-xs text-dk dark:text-white">Rotina de bem-estar: {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]] ? 'Registrado' : 'Pendente'}</p>
+                                                    <div className="flex items-center justify-between">
+                                                        <p className="text-xs text-dk dark:text-white">Qualidade do sono: {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.sleepHours ? `${state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].sleepHours}h` : 'Pendente'}</p>
+                                                        {!state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.sleepHours && (
+                                                            <button 
+                                                                onClick={() => { playSound('UI'); setActiveTab('sono'); }}
+                                                                className="text-[9px] font-bold text-indigo-500 hover:underline"
+                                                            >
+                                                                Registrar
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs text-dk dark:text-white">Técnicas de respiração: {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.notes ? 'Registrado' : 'Pendente'}</p>
                                                 </div>
 
                                                 {/* Mobile - Refined Layout Avoid horizontal scroll by wrapping and truncating or grid */}
@@ -606,8 +681,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                         { label: 'Reflexão de humor', done: !!state.diary[String(selectedDay)]?.text, val: state.diary[String(selectedDay)]?.text ? 'Concluído' : 'Pendente' },
                                                         { label: 'O Humor no momento', done: !!state.diary[String(selectedDay)]?.mood, val: state.diary[String(selectedDay)]?.mood ? MOOD_EMOJIS[state.diary[String(selectedDay)].mood] : 'Aguardando' },
                                                         { label: 'Registro de gratidão', done: !!state.diary[String(selectedDay)]?.tags?.length, val: state.diary[String(selectedDay)]?.tags?.length ? `${state.diary[String(selectedDay)].tags.length} registros` : 'Indisponível' },
-                                                        { label: 'Rotina de bem-estar', done: !!state.dailyCheckins[String(selectedDay)], val: state.dailyCheckins[String(selectedDay)] ? 'Sim' : 'Não' },
-                                                        { label: 'Técnicas de respiração', done: !!state.dailyCheckins[String(selectedDay)]?.notes, val: state.dailyCheckins[String(selectedDay)]?.notes ? 'Registrado' : 'Pendente' },
+                                                        { label: 'Rotina de bem-estar', done: !!state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]], val: state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]] ? 'Sim' : 'Não' },
+                                                        { label: 'Registro de Sono', done: !!state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.sleepHours, val: state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.sleepHours ? `${state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].sleepHours}h` : 'Pendente' },
+                                                        { label: 'Técnicas de respiração', done: !!state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.notes, val: state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]]?.notes ? 'Registrado' : 'Pendente' },
                                                     ].map((item, idx) => (
                                                         <div key={idx} className="flex items-center justify-between bg-white/50 dark:bg-black/10 p-2.5 rounded-xl border border-black/5 dark:border-white/5 break-normal shrink-0">
                                                             <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
@@ -630,10 +706,26 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     <Heart size={14} />
                                                     ✦ Saúde
                                                 </div>
-                                                {state.dailyCheckins[String(selectedDay)] ? (
-                                                    <div className="bg-gradient-to-br from-white to-cr dark:from-cd dark:to-black/20 p-5 rounded-2xl border border-gl/20 shadow-sm">
-                                                        <p className="text-sm text-dk dark:text-white">Peso: {state.dailyCheckins[String(selectedDay)].weight}kg</p>
-                                                        <p className="text-sm text-dk dark:text-white">Hidratação: {state.dailyCheckins[String(selectedDay)].hydration}ml</p>
+                                                {state.dailyCheckins?.[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]] ? (
+                                                    <div className="bg-gradient-to-br from-white to-cr dark:from-cd dark:to-black/20 p-5 rounded-2xl border border-gl/20 shadow-sm space-y-2">
+                                                        <p className="text-sm text-dk dark:text-white">Peso: {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].weight || '--'}kg</p>
+                                                        <p className="text-sm text-dk dark:text-white">Hidratação: {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].hydration || '--'}ml</p>
+                                                        {state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].sleepHours ? (
+                                                            <div className="pt-2 border-t border-gl/10 mt-2">
+                                                                <p className="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Moon size={12} /> Sono</p>
+                                                                <p className="text-sm text-dk dark:text-white">{state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].sleepHours}h ({state.dailyCheckins[new Date(today.getFullYear(), today.getMonth(), selectedDay).toISOString().split('T')[0]].sleepQuality}/5)</p>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="pt-2 border-t border-gl/10 mt-2 flex justify-between items-center">
+                                                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5"><Moon size={12} /> Sono Pendente</p>
+                                                                <button 
+                                                                    onClick={() => { playSound('UI'); setActiveTab('sono'); }}
+                                                                    className="px-3 py-1 bg-indigo-500/10 text-indigo-600 rounded-lg text-[10px] font-bold hover:bg-indigo-500 hover:text-white transition-all"
+                                                                >
+                                                                    Registrar
+                                                                </button>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 ) : (
                                                     <p className="text-xs text-grl italic">Nenhum check-in de saúde.</p>

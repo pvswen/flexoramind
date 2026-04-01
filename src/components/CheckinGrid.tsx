@@ -5,7 +5,7 @@ import { cn } from '../lib/utils';
 import { useSoundContext } from '../context/SoundContext';
 import { useAppContext } from '../context/AppContext';
 
-export const CheckinGrid = React.memo(({ onSave, initialData }: { onSave: (data: any) => void, initialData?: any }) => {
+export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false }: { onSave: (data: any) => void, initialData?: any, hideSleep?: boolean }) => {
   const { playSound } = useSoundContext();
   const { state } = useAppContext();
   const isMental = state.appMode === 'mental';
@@ -13,7 +13,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData }: { onSave: (data:
   const [data, setData] = useState(initialData || { 
     mood: 3, 
     energy: 3, 
-    sleep: 7, 
+    sleepHours: 7, 
     trainingIntensity: 3, 
     muscleSoreness: 2, 
     motivation: 3, 
@@ -26,7 +26,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData }: { onSave: (data:
   const steps = [
     { id: 'mood', title: 'Como foi o seu dia hoje?', icon: Smile, color: 'bg-gm' },
     { id: 'energy', title: 'Como está sua energia para o dia?', icon: Zap, color: 'bg-purple-500' },
-    { id: 'sleep', title: 'Quantas horas você dormiu?', icon: Moon, color: 'bg-gd' },
+    ...(hideSleep ? [] : [{ id: 'sleepHours', title: 'Quantas horas você dormiu?', icon: Moon, color: 'bg-gd' }]),
     ...(isMental ? [] : [
       { id: 'trainingIntensity', title: 'Qual a intensidade do seu treino hoje?', icon: Dumbbell, color: 'bg-orange-500' },
       { id: 'muscleSoreness', title: 'Como está seu nível de dor muscular?', icon: Activity, color: 'bg-red-500' }
@@ -145,9 +145,9 @@ export const CheckinGrid = React.memo(({ onSave, initialData }: { onSave: (data:
               </div>
             </div>
           )}
-          {steps[step].id === 'sleep' && (
+          {steps[step].id === 'sleepHours' && (
             <div className="flex flex-col items-center gap-4">
-              <input type="number" value={data.sleep} onChange={(e) => { playSound('UI'); setData({...data, sleep: Number(e.target.value)}); }} className="w-full text-center text-6xl font-bold bg-transparent text-dk dark:text-white" />
+              <input type="number" value={data.sleepHours} onChange={(e) => { playSound('UI'); setData({...data, sleepHours: Number(e.target.value)}); }} className="w-full text-center text-6xl font-bold bg-transparent text-dk dark:text-white" />
               <span className="text-gr font-bold uppercase text-xs tracking-widest">Horas</span>
             </div>
           )}

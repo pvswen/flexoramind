@@ -6,13 +6,13 @@ import { Moon, Sun, Monitor, Bell, Trash2, User, Save, AlertTriangle, Lock, Shie
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
-import { useSoundContext } from '../context/SoundContext';
+
 
 import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
   const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
-  const { playSound } = useSoundContext();
+
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
@@ -180,7 +180,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                   key={t}
                   onClick={() => {
                     triggerHaptic('light');
-                    playSound('UI');
                     updateSettings({ theme: t });
                     if (state.customization?.themeId !== 'default') {
                       updateCustomization({ themeId: 'default' });
@@ -208,7 +207,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               <button
                 onClick={() => {
                   triggerHaptic('light');
-                  playSound('UI');
                   setActiveTab('customizacao');
                 }}
                 className={cn(
@@ -230,7 +228,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
             <button
               onClick={() => {
                 triggerHaptic('medium');
-                playSound('UI');
                 setActiveTab('customizacao');
               }}
               className="mt-6 w-full flex items-center justify-between p-4 bg-gp rounded-2xl border-2 border-gd/20 hover:border-gd/50 transition-all group"
@@ -259,7 +256,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 <button
                   onClick={() => {
                     triggerHaptic('light');
-                    playSound('UI');
                     updateSettings({ modeTransitionOverlay: !state.settings.modeTransitionOverlay });
                   }}
                   className={cn(
@@ -282,7 +278,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 <button
                   onClick={() => {
                     triggerHaptic('light');
-                    playSound('UI');
                     updateSettings({ allAnimations: !state.settings.allAnimations });
                   }}
                   className={cn(
@@ -306,7 +301,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               {notifPermission === 'denied' && (
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     setActiveTab('notificacoes-ajuda');
                   }}
                   className="w-full flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-2xl text-left group transition-all hover:bg-amber-100 dark:hover:bg-amber-900/40"
@@ -330,7 +324,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 <button
                   onClick={() => {
                     triggerHaptic('light');
-                    playSound('UI');
                     handleToggleGeneralNotif();
                   }}
                   className={cn(
@@ -353,7 +346,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 <button
                   onClick={() => {
                     triggerHaptic('light');
-                    playSound('UI');
                     handleToggleHydrationNotif();
                   }}
                   className={cn(
@@ -371,59 +363,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
                   <div className="flex-1">
-                    <p className="text-sm font-bold text-dk">Sons</p>
-                    <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Alertas sonoros</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      triggerHaptic('light');
-                      playSound('UI');
-                      updateSettings({ notificationSound: !state.settings.notificationSound });
-                    }}
-                    className={cn(
-                      "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                      state.settings.notificationSound ? "bg-gd" : "bg-dk/10"
-                    )}
-                  >
-                    <div className={cn(
-                      "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                      state.settings.notificationSound ? "translate-x-7" : "translate-x-1"
-                    )} />
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-dk">Sons do Tema (SFX)</p>
-                    <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Efeitos sonoros do tema exclusivo</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      triggerHaptic('light');
-                      playSound('UI');
-                      updateCustomization({ useThemeSounds: !state.customization?.useThemeSounds });
-                    }}
-                    className={cn(
-                      "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                      state.customization?.useThemeSounds ? "bg-gd" : "bg-dk/10"
-                    )}
-                  >
-                    <div className={cn(
-                      "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                      state.customization?.useThemeSounds ? "translate-x-7" : "translate-x-1"
-                    )} />
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                  <div className="flex-1">
                     <p className="text-sm font-bold text-dk">Vibração</p>
                     <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Feedback tátil</p>
                   </div>
                   <button
                     onClick={() => {
                       triggerHaptic('light');
-                      playSound('UI');
                       updateSettings({ notificationVibration: !state.settings.notificationVibration });
                     }}
                     className={cn(
@@ -490,7 +435,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           {/* Ajuda e Privacidade Card */}
           <button 
             onClick={() => {
-              playSound('UI');
               setActiveTab('ajuda');
             }}
             className="w-full bg-cd rounded-3xl p-6 shadow-sh border border-gl/12 hover:border-gd transition-all group text-left"
@@ -521,7 +465,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
         <button 
           onClick={() => {
-            playSound('UI');
             logout();
           }}
           className="w-full flex items-center justify-center gap-2 bg-red-50 text-red-500 font-bold py-3.5 rounded-2xl hover:bg-red-500 hover:text-white transition-all border border-red-100"
@@ -534,7 +477,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
         <div className="grid sm:grid-cols-3 gap-4">
           <button 
             onClick={() => {
-              playSound('UI');
               setShowClearHistoryConfirm(true);
             }}
             className="flex flex-col items-center gap-2 p-4 bg-cr rounded-2xl border border-gl/5 hover:border-gd hover:bg-gp transition-all group"
@@ -544,7 +486,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           </button>
           <button 
             onClick={() => {
-              playSound('UI');
               setShowDeactivateConfirm(true);
             }}
             className="flex flex-col items-center gap-2 p-4 bg-cr rounded-2xl border border-gl/5 hover:border-gm hover:bg-gp transition-all group"
@@ -554,7 +495,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           </button>
           <button 
             onClick={() => {
-              playSound('UI');
               setShowDeleteConfirm(true);
             }}
             className="flex flex-col items-center gap-2 p-4 bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-100 dark:border-red-900/40 hover:bg-red-500 group transition-all"
@@ -585,7 +525,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               <div className="flex flex-col gap-3">
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     handleClearHistory();
                   }}
                   className="w-full bg-gd hover:bg-gm text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-gd/20"
@@ -594,7 +533,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 </button>
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     setShowClearHistoryConfirm(false);
                   }}
                   className="w-full bg-cr hover:bg-cd text-gr font-bold py-3.5 rounded-2xl transition-all"
@@ -624,7 +562,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               <div className="flex flex-col gap-3">
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     handleDeleteAccount();
                   }}
                   disabled={isDeleting}
@@ -634,7 +571,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 </button>
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     setShowDeleteConfirm(false);
                   }}
                   disabled={isDeleting}
@@ -665,7 +601,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               <div className="flex flex-col gap-3">
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     handleDeactivateAccount();
                   }}
                   disabled={isDeactivating}
@@ -675,7 +610,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
                 </button>
                 <button 
                   onClick={() => {
-                    playSound('UI');
                     setShowDeactivateConfirm(false);
                   }}
                   disabled={isDeactivating}

@@ -3,9 +3,9 @@ import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { auth, googleProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile as updateFirebaseProfile, getAdditionalUserInfo, sendPasswordResetEmail } from '../firebase';
-import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
-import { useSoundContext } from '../context/SoundContext';
+
 import Logo from '../assets/logo.svg?url';
 import LogoSplash from '../assets/logo-v.svg?url';
 import GoogleIcon from '../assets/google.svg?url';
@@ -75,7 +75,7 @@ const getLogoColors = (mode: string, index: number) => {
 
 export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const { updateState, user, state, isDataLoaded, setError: setGlobalError } = useAppContext();
-  const { playSound, isSoundEnabled, toggleSound } = useSoundContext();
+  
   const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot-password'>('welcome');
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -285,12 +285,12 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   const nextStep = () => {
     triggerHaptic('light');
-    playSound('UI');
+    
     setStep(prev => prev + 1);
   };
   const prevStep = () => {
     triggerHaptic('light');
-    playSound('UI');
+    
     setStep(prev => prev - 1);
   };
 
@@ -322,7 +322,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               <button
                 key={i}
                 onClick={() => {
-                  playSound('UI');
+                
                   setCurrentSlide(i);
                   setIsPaused(true);
                 }}
@@ -337,7 +337,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
           <div className="space-y-4 pt-4 lg:pt-8">
             <button
               onClick={() => {
-                playSound('UI');
+                
                 setMode('choice');
               }}
               className={cn(
@@ -349,7 +349,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             </button>
             <button
               onClick={() => {
-                playSound('UI');
+                
                 setMode('login');
               }}
               className="w-full bg-white/10 backdrop-blur-md text-white py-4 lg:py-5 rounded-full font-bold text-sm lg:text-base hover:bg-white/20 transition-all duration-500 active:scale-95 border border-white/10 hover:border-white/30"
@@ -833,19 +833,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-black font-sans dark">
-      {/* Sound Toggle */}
-      <div className="fixed top-6 right-6 z-50">
-        <button
-          onClick={() => {
-            toggleSound();
-            if (!isSoundEnabled) playSound('UI');
-          }}
-          className="p-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl text-white hover:bg-white/20 transition-all shadow-lg"
-          title={isSoundEnabled ? "Desativar sons" : "Ativar sons"}
-        >
-          {isSoundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-        </button>
-      </div>
+
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -961,7 +949,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   <button
                     key={i}
                     onClick={() => {
-                      playSound('UI');
+                    
                       setCurrentSlide(i);
                       setIsPaused(true);
                     }}
