@@ -9,6 +9,7 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.21.0", t: "Sincronização de Layout e Gerenciamento de Temas", d: "Inclusão do tema Padrão como primeira escolha na customização, ajuste de padding responsivo (p-6/sm:p-8) e padronização de largura total em todas as interfaces. Implementação de agrupamento por data no histórico de atualizações para melhor navegação. (Customizacao.tsx, Changelog.tsx, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
   { v: "v0.20.0", t: "Otimização Responsiva Universal", d: "Refinamento completo da interface: espaçamento quase nulo no mobile com Topbar compacta, grid 3+2 simétrico para tablets e layout vertical empilhado para iPad Pro para evitar cortes em botões. Layout desktop de duas colunas agora ativado apenas em 1280px+ (XL). (Dashboard.tsx, App.tsx, Topbar.tsx, HomeCarousel.tsx)", type: "ui", icon: Zap, color: "text-gd", bg: "bg-gp" },
   { v: "v0.19.0", t: "Navegação Inteligente e Refinamento de Acessibilidade", d: "Implementação de botão de voltar context-aware, expansão da Sidebar desktop com Ferramentas e proteção da Barra de Pesquisa contra distorções de temas. Refinamento visual dos backgrounds constantes em cards de customização e correção de contraste no carrossel. (App.tsx, Topbar.tsx, Sidebar.tsx, Customizacao.tsx, SearchBar.tsx, index.css)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
   { v: "v0.18.0", t: "Motor de Temas Imersivo e Sincronização Estética", d: "Introdução de temas exclusivos (Zen, Aero, Y2K, Minimalista, Floresta) com backgrounds dinâmicos, overlays de transição personalizados e botões que se adaptam à alma de cada tema. A funcionalidade de temas pode apresentar instabilidade, pois ainda não foi concluída. (App.tsx, ThemeController.tsx, index.css, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
@@ -186,49 +187,76 @@ export function Changelog({ onBack }: ChangelogProps) {
           `}
         </style>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
-          {ALL_COMMITS.map((item, idx) => (
-            <motion.div 
-              key={`${item.v}-${idx}`}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: "-20px" }}
-              transition={{ duration: 0.2, delay: (idx % 9) * 0.05 }}
-              className="bg-cd rounded-3xl p-5 border border-gl/8 hover:border-gd/30 hover:shadow-xl hover:shadow-gd/5 transition-all group relative overflow-hidden h-full flex flex-col"
-            >
-              {/* Background accent */}
-              <div className={cn("absolute -right-4 -top-4 w-16 h-16 opacity-[0.03] group-hover:scale-125 transition-transform rotate-12 flex items-center justify-center rounded-full", item.bg)}>
-                <item.icon size={40} />
+        <div className="space-y-12 pb-10">
+          {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
+            let date = "23 de Março de 2026";
+            if (idx <= 2) date = "31 de Março de 2026";
+            else if (idx <= 6) date = "30 de Março de 2026";
+            else if (idx <= 10) date = "29 de Março de 2026";
+            else if (idx <= 13) date = "28 de Março de 2026";
+            else if (idx <= 15) date = "25 de Março de 2026";
+            else if (idx === 16) date = "24 de Março de 2026";
+            
+            if (!acc[date]) acc[date] = [];
+            acc[date].push({ ...curr, originalIdx: idx });
+            return acc;
+          }, {} as Record<string, (typeof ALL_COMMITS[0] & { originalIdx: number })[]>)).map(([date, items]) => (
+            <div key={date} className="space-y-6">
+              <div className="flex items-center gap-4">
+                <div className="h-px flex-grow bg-gl/10" />
+                <div className="flex items-center gap-2 px-6 py-2 bg-cd rounded-2xl border border-gl/5 shadow-inner">
+                  <Calendar size={14} className="text-gd" />
+                  <span className="text-[11px] font-black text-dk uppercase tracking-[0.2em]">{date}</span>
+                </div>
+                <div className="h-px flex-grow bg-gl/10" />
               </div>
 
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="flex flex-col">
-                  <span className={cn(
-                    "text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full w-fit mb-2",
-                    item.v.includes('BETA') ? "bg-gp text-gd" : "bg-cr text-gr/50"
-                  )}>
-                    {item.v}
-                  </span>
-                  <h3 className="text-[15px] font-bold text-dk group-hover:text-gd transition-colors leading-tight">
-                    {item.t}
-                  </h3>
-                </div>
-                <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-inner", item.bg, item.color)}>
-                  <item.icon size={20} />
-                </div>
-              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {items.map((item) => (
+                  <motion.div 
+                    key={`${item.v}-${item.originalIdx}`}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, margin: "-20px" }}
+                    transition={{ duration: 0.2 }}
+                    className="bg-cd rounded-3xl p-5 border border-gl/8 hover:border-gd/30 hover:shadow-xl hover:shadow-gd/5 transition-all group relative overflow-hidden h-full flex flex-col"
+                  >
+                    {/* Background accent */}
+                    <div className={cn("absolute -right-4 -top-4 w-16 h-16 opacity-[0.03] group-hover:scale-125 transition-transform rotate-12 flex items-center justify-center rounded-full", item.bg)}>
+                      <item.icon size={40} />
+                    </div>
 
-              <p className="text-[12px] text-gr/80 font-medium mb-4 flex-grow italic">
-                "{item.d}"
-              </p>
+                    <div className="flex items-start justify-between gap-4 mb-4">
+                      <div className="flex flex-col">
+                        <span className={cn(
+                          "text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full w-fit mb-2",
+                          item.v.includes('BETA') ? "bg-gp text-gd" : "bg-cr text-gr/50"
+                        )}>
+                          {item.v}
+                        </span>
+                        <h3 className="text-[15px] font-bold text-dk group-hover:text-gd transition-colors leading-tight">
+                          {item.t}
+                        </h3>
+                      </div>
+                      <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-inner", item.bg, item.color)}>
+                        <item.icon size={20} />
+                      </div>
+                    </div>
 
-              <div className="flex items-center justify-between mt-auto pt-4 border-t border-gl/5">
-                <div className="flex gap-2">
-                  {getTypeBadge(item.type)}
-                </div>
-                <span className="text-[9px] font-bold text-gr/30 uppercase">ID #{106 - idx}</span>
+                    <p className="text-[12px] text-gr/80 font-medium mb-4 flex-grow italic">
+                      "{item.d}"
+                    </p>
+
+                    <div className="flex items-center justify-between mt-auto pt-4 border-t border-gl/5">
+                      <div className="flex gap-2">
+                        {getTypeBadge(item.type)}
+                      </div>
+                      <span className="text-[9px] font-bold text-gr/30 uppercase">ID #{ALL_COMMITS.length - item.originalIdx}</span>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

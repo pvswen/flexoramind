@@ -355,7 +355,7 @@ export const EXERCISE_MAPPING: Record<string, string> = {
 export const THEMES = {
   default: {
     id: 'default',
-    name: 'FitRoutine Padrão',
+    name: 'Padrão',
     light: {
       physical: {
         primary: '#d97706', secondary: '#f59e0b', accent: '#fcd34d', bg: '#f8f5f2', card: '#e0ddd0', text: '#171717'

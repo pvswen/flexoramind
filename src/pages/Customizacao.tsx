@@ -41,7 +41,7 @@ export default function Customizacao() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="max-w-5xl mx-auto space-y-8 pb-20 px-4"
+      className="w-full space-y-8 pb-20"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col gap-2">
@@ -55,7 +55,7 @@ export default function Customizacao() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Themes Selection */}
         <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
-          <div className={cn(glassCardClass, "p-8 space-y-8")}>
+          <div className={cn(glassCardClass, "p-6 sm:p-8 space-y-8")}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gp flex items-center justify-center text-gd">
@@ -72,10 +72,12 @@ export default function Customizacao() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {Object.values(THEMES).filter(t => t.id !== 'default').map((theme) => {
+              {Object.values(THEMES).map((theme) => {
                 const isActive = currentThemeId === theme.id;
                 // @ts-ignore
-                const modeColors = theme.colors?.[appMode] || THEMES.default.light.physical;
+                const modeColors = theme.id === 'default'
+                  ? (theme as any)[appearance][appMode]
+                  : (theme as any).colors?.[appMode] || THEMES.default.light.physical;
                 const bgImage = theme.bgImage;
 
                 return (
@@ -157,7 +159,7 @@ export default function Customizacao() {
             </div>
           </div>
 
-          <div className={cn(glassCardClass, "p-8 space-y-6 bg-gradient-to-br from-gp/30 to-transparent")}>
+          <div className={cn(glassCardClass, "p-6 sm:p-8 space-y-6 bg-gradient-to-br from-gp/30 to-transparent")}>
             <div className="flex items-center gap-3 border-b border-gl/20 pb-4">
               <Sparkles className="text-gd" size={24} />
               <div>
@@ -236,7 +238,7 @@ export default function Customizacao() {
 
         {/* Badges Section */}
         <motion.div variants={itemVariants} className="space-y-6">
-          <div className={cn(glassCardClass, "p-8 space-y-6")}>
+          <div className={cn(glassCardClass, "p-6 sm:p-8 space-y-6")}>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gp flex items-center justify-center text-gd">
                 <Award size={24} />
@@ -290,7 +292,7 @@ export default function Customizacao() {
             </div>
           </div>
 
-          <div className={cn(glassCardClass, "p-8 text-center space-y-4 border-dashed border-2 border-gd/30")}>
+          <div className={cn(glassCardClass, "p-6 sm:p-8 text-center space-y-4 border-dashed border-2 border-gd/30")}>
             <div className="mx-auto w-12 h-12 rounded-full bg-gp flex items-center justify-center text-gd">
               <Sparkles size={24} />
             </div>
