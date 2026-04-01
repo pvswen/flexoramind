@@ -20,6 +20,7 @@ export interface CustomizationState {
   unlockedBadges: string[];
   useThemeSounds: boolean;
   showThemeBackground: boolean;
+  themeModes?: Record<string, 'light' | 'dark'>;
 }
 
 export interface PomodoroState {
@@ -176,7 +177,7 @@ const defaultState: AppState = {
     theme: 'system',
     notifications: true,
     hydrationReminders: true,
-    notificationSound: true,
+    notificationSound: false,
     notificationVibration: true,
     modeTransitionOverlay: true,
     allAnimations: true,
@@ -200,8 +201,9 @@ const defaultState: AppState = {
     activeBadge: '',
     unlockedThemes: ['default', 'zen', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
     unlockedBadges: [],
-    useThemeSounds: true,
-    showThemeBackground: true
+    useThemeSounds: false,
+    showThemeBackground: true,
+    themeModes: {}
   }
 };
 

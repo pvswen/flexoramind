@@ -378,60 +378,198 @@ export const THEMES = {
   'frutiger-aero': {
     id: 'frutiger-aero',
     name: 'Frutiger Aero',
-    appearance: 'light',
-    colors: {
+    light: {
       physical: {
-        primary: '#8DC63F', secondary: '#00AEEF', accent: '#FFFFFF', bg: '#00AEEF', card: 'rgba(255, 255, 255, 0.7)', text: '#01579B'
+        primary: '#0077C8', secondary: '#00AEEF', accent: '#FFFFFF', bg: '#C8E8F8', card: 'rgba(255, 255, 255, 0.68)', text: '#013A63'
       },
       mental: {
-        primary: '#00AEEF', secondary: '#E1F5FE', accent: '#FFFFFF', bg: '#8DC63F', card: 'rgba(255, 255, 255, 0.7)', text: '#01579B'
+        primary: '#00AEEF', secondary: '#0077C8', accent: '#FFFFFF', bg: '#C8E8F8', card: 'rgba(255, 255, 255, 0.68)', text: '#013A63'
       }
     },
-    bgImage: '/themes/aero_bg.png'
+    dark: {
+      physical: {
+        primary: '#A8FF78', secondary: '#00D4FF', accent: '#E0F8FF', bg: '#010D1A', card: 'rgba(0, 40, 70, 0.78)', text: '#C8F0FF'
+      },
+      mental: {
+        primary: '#00D4FF', secondary: '#A8FF78', accent: '#E0F8FF', bg: '#010D1A', card: 'rgba(0, 40, 70, 0.78)', text: '#C8F0FF'
+      }
+    },
+    bgImage: '/themes/aero_bg.png',
+    bgImageLight: '/themes/aero_bg.png',
+    bgImageDark: '/themes/aero_dark_bg.png'
   },
   y2k: {
     id: 'y2k',
     name: 'Y2K Cyber',
-    appearance: 'dark',
-    colors: {
+    light: {
       physical: {
-        primary: '#FF00FF', secondary: '#C0C0C0', accent: '#00FFFF', bg: '#000000', card: '#111111', text: '#FFFFFF'
+        primary: '#E91E8C', secondary: '#00BCD4', accent: '#7C4DFF', bg: '#D8DCE0', card: '#EDEEF0', text: '#12002E'
       },
       mental: {
-        primary: '#00FFFF', secondary: '#FF00FF', accent: '#FFFFFF', bg: '#000000', card: '#111111', text: '#FFFFFF'
+        primary: '#00BCD4', secondary: '#E91E8C', accent: '#7C4DFF', bg: '#D8DCE0', card: '#EDEEF0', text: '#12002E'
       }
     },
-    bgImage: '/themes/y2k_bg.png'
+    dark: {
+      physical: {
+        primary: '#00FFC8', secondary: '#FF00FF', accent: '#00FFC8', bg: '#000000', card: 'rgba(0, 255, 200, 0.05)', text: '#E8FFF8'
+      },
+      mental: {
+        primary: '#FF00FF', secondary: '#00FFC8', accent: '#FF00FF', bg: '#000000', card: 'rgba(255, 0, 255, 0.05)', text: '#FFE8FF'
+      }
+    },
+    bgImage: '/themes/y2k_bg.png',
+    bgImageLight: '/themes/y2k_light_bg.png',
+    bgImageDark: '/themes/y2k_bg.png'
   },
   moderno: {
     id: 'moderno',
     name: 'Editorial Moderno',
-    appearance: 'light',
-    colors: {
-      physical: { primary: '#a8d55a', secondary: '#1a2010', accent: '#5a8f2a', bg: '#f0f0e8', card: '#ffffff', text: '#0a0d06' },
-      mental: { primary: '#5a8f2a', secondary: '#a8d55a', accent: '#1a2010', bg: '#f0f0e8', card: '#ffffff', text: '#0a0d06' }
+    light: {
+      physical: { primary: '#2C2C2C', secondary: '#7A8C5A', accent: '#C5A243', bg: '#EEEAE4', card: '#F7F5F0', text: '#1A1A1A' },
+      mental: { primary: '#7A8C5A', secondary: '#2C2C2C', accent: '#C5A243', bg: '#EEEAE4', card: '#F7F5F0', text: '#1A1A1A' }
     },
-    bgImage: '/themes/moderno_bg.png'
+    dark: {
+      physical: { primary: '#D4E157', secondary: '#8A9E6A', accent: '#F5F5F0', bg: '#111210', card: '#1A1C18', text: '#F0F0EC' },
+      mental: { primary: '#8A9E6A', secondary: '#D4E157', accent: '#F5F5F0', bg: '#111210', card: '#1A1C18', text: '#F0F0EC' }
+    },
+    bgImage: '/themes/moderno_bg.png',
+    bgImageLight: '/themes/moderno_bg.png',
+    bgImageDark: '/themes/moderno_dark_bg.png'
   },
   minimalist: {
     id: 'minimalist',
     name: 'Minimalist Editorial',
-    appearance: 'light',
-    colors: {
-      physical: { primary: '#3a6b1a', secondary: '#5a606a', accent: '#5a8f2a', bg: '#f0f0e8', card: '#e0ddd0', text: '#1a2010' },
-      mental: { primary: '#5a8f2a', secondary: '#3a6b1a', accent: '#5a606a', bg: '#f0f0e8', card: '#e0ddd0', text: '#1a2010' }
+    light: {
+      physical: { primary: '#1A1A1A', secondary: '#4A4A4A', accent: '#C8C8C8', bg: '#F2F0EB', card: '#E9E7E1', text: '#0A0A0A' },
+      mental: { primary: '#4A4A4A', secondary: '#1A1A1A', accent: '#C8C8C8', bg: '#F2F0EB', card: '#E9E7E1', text: '#0A0A0A' }
     },
-    bgImage: '/themes/minimalist_bg.png'
+    dark: {
+      physical: { primary: '#C8FF00', secondary: '#888888', accent: '#FFFFFF', bg: '#0A0A0A', card: '#111111', text: '#F5F5F5' },
+      mental: { primary: '#888888', secondary: '#C8FF00', accent: '#FFFFFF', bg: '#0A0A0A', card: '#111111', text: '#F5F5F5' }
+    },
+    bgImage: '/themes/minimalist_bg.png',
+    bgImageLight: '/themes/minimalist_bg.png',
+    bgImageDark: '/themes/minimalist_dark_bg.png'
   },
   forest: {
     id: 'forest',
     name: 'Orgânico Floresta',
-    appearance: 'dark',
-    colors: {
-      physical: { primary: '#a8d55a', secondary: '#1a3a10', accent: '#3a6b1a', bg: '#0c1a08', card: '#1a3a10', text: '#ffffff' },
-      mental: { primary: '#3a6b1a', secondary: '#a8d55a', accent: '#ffffff', bg: '#0c1a08', card: '#1a3a10', text: '#ffffff' }
+    light: {
+      physical: { primary: '#3A6B1A', secondary: '#5E9E30', accent: '#E6A817', bg: '#EBF0E4', card: '#DDE8D5', text: '#1A2E0A' },
+      mental: { primary: '#5E9E30', secondary: '#3A6B1A', accent: '#E6A817', bg: '#EBF0E4', card: '#DDE8D5', text: '#1A2E0A' }
     },
-    bgImage: '/themes/floresta_bg.png'
+    dark: {
+      physical: { primary: '#7EC850', secondary: '#4A8A28', accent: '#E6A817', bg: '#061408', card: '#0D2410', text: '#D8F0C0' },
+      mental: { primary: '#4A8A28', secondary: '#7EC850', accent: '#E6A817', bg: '#061408', card: '#0D2410', text: '#D8F0C0' }
+    },
+    bgImage: '/themes/floresta_bg.png',
+    bgImageLight: '/themes/floresta_light_bg.png',
+    bgImageDark: '/themes/floresta_bg.png'
+  },
+  dreamcore: {
+    id: 'dreamcore',
+    name: 'Dreamcore Liminal',
+    light: {
+      physical: { primary: '#B19CD9', secondary: '#FFB7B2', accent: '#E2F0CB', bg: '#F8F4FF', card: 'rgba(255, 255, 255, 0.7)', text: '#4A3B69' },
+      mental: { primary: '#FFB7B2', secondary: '#B19CD9', accent: '#E2F0CB', bg: '#F8F4FF', card: 'rgba(255, 255, 255, 0.7)', text: '#4A3B69' }
+    },
+    dark: {
+      physical: { primary: '#C8A2C8', secondary: '#FF69B4', accent: '#87CEFA', bg: '#1A0B2E', card: 'rgba(40, 20, 60, 0.6)', text: '#E6E6FA' },
+      mental: { primary: '#FF69B4', secondary: '#C8A2C8', accent: '#87CEFA', bg: '#1A0B2E', card: 'rgba(40, 20, 60, 0.6)', text: '#E6E6FA' }
+    },
+    bgImage: '/themes/dreamcore_bg.png',
+    bgImageLight: '/themes/dreamcore_light_bg.png',
+    bgImageDark: '/themes/dreamcore_bg.png'
+  },
+  gotico: {
+    id: 'gotico',
+    name: 'Gótico Sombrio',
+    light: {
+      physical: { primary: '#600000', secondary: '#333333', accent: '#800000', bg: '#E5E0E0', card: '#F2EDED', text: '#2B1A1A' },
+      mental: { primary: '#333333', secondary: '#600000', accent: '#800000', bg: '#E5E0E0', card: '#F2EDED', text: '#2B1A1A' }
+    },
+    dark: {
+      physical: { primary: '#8A0303', secondary: '#5C5C5C', accent: '#B30000', bg: '#0D0B0B', card: '#1A1414', text: '#D4C3C3' },
+      mental: { primary: '#5C5C5C', secondary: '#8A0303', accent: '#B30000', bg: '#0A0A0A', card: '#1A1414', text: '#D4C3C3' }
+    },
+    bgImage: '/themes/gotico_bg.png',
+    bgImageLight: '/themes/gotico_light_bg.png',
+    bgImageDark: '/themes/gotico_bg.png'
+  },
+  cartoon: {
+    id: 'cartoon',
+    name: 'Toon Cartoon',
+    light: {
+      physical: { primary: '#FF3366', secondary: '#33CCFF', accent: '#FFCC00', bg: '#FFFFFF', card: '#F0F8FF', text: '#000000' },
+      mental: { primary: '#33CCFF', secondary: '#FF3366', accent: '#FFCC00', bg: '#FFFFFF', card: '#F0F8FF', text: '#000000' }
+    },
+    dark: {
+      physical: { primary: '#FF0055', secondary: '#00AAFF', accent: '#FFEA00', bg: '#1A1A24', card: '#2B2B3C', text: '#FFFFFF' },
+      mental: { primary: '#00AAFF', secondary: '#FF0055', accent: '#FFEA00', bg: '#1A1A24', card: '#2B2B3C', text: '#FFFFFF' }
+    },
+    bgImage: '/themes/cartoon_bg.png',
+    bgImageLight: '/themes/cartoon_light_bg.png',
+    bgImageDark: '/themes/cartoon_bg.png'
+  },
+  retro: {
+    id: 'retro',
+    name: 'Retro 80s',
+    light: {
+      physical: { primary: '#FF007F', secondary: '#00E5FF', accent: '#FFD700', bg: '#FFEBFA', card: '#FFFFFF', text: '#2A0845' },
+      mental: { primary: '#00E5FF', secondary: '#FF007F', accent: '#FFD700', bg: '#FFEBFA', card: '#FFFFFF', text: '#2A0845' }
+    },
+    dark: {
+      physical: { primary: '#FF00AA', secondary: '#00FFFF', accent: '#FFFF00', bg: '#120428', card: '#240A4D', text: '#E0CCFF' },
+      mental: { primary: '#00FFFF', secondary: '#FF00AA', accent: '#FFFF00', bg: '#120428', card: '#240A4D', text: '#E0CCFF' }
+    },
+    bgImage: '/themes/retro_bg.png',
+    bgImageLight: '/themes/retro_light_bg.png',
+    bgImageDark: '/themes/retro_bg.png'
+  },
+  'cyber-samurai': {
+    id: 'cyber-samurai',
+    name: 'Cyber-Samurai',
+    light: {
+      physical: { primary: '#D32F2F', secondary: '#1976D2', accent: '#FFC107', bg: '#F5F5F5', card: '#FFFFFF', text: '#212121' },
+      mental: { primary: '#1976D2', secondary: '#D32F2F', accent: '#FFC107', bg: '#F5F5F5', card: '#FFFFFF', text: '#212121' }
+    },
+    dark: {
+      physical: { primary: '#FF1744', secondary: '#00E676', accent: '#FFD600', bg: '#0A0A0A', card: '#1A1A1A', text: '#F5F5F5' },
+      mental: { primary: '#00E676', secondary: '#FF1744', accent: '#FFD600', bg: '#0A0A0A', card: '#1A1A1A', text: '#F5F5F5' }
+    },
+    bgImage: '/themes/cybersamurai_bg.png',
+    bgImageLight: '/themes/cybersamurai_light_bg.png',
+    bgImageDark: '/themes/cybersamurai_bg.png'
+  },
+  solarpunk: {
+    id: 'solarpunk',
+    name: 'Eco Solarpunk',
+    light: {
+      physical: { primary: '#4CAF50', secondary: '#FF9800', accent: '#8BC34A', bg: '#F1F8E9', card: '#FFFFFF', text: '#33691E' },
+      mental: { primary: '#FF9800', secondary: '#4CAF50', accent: '#8BC34A', bg: '#F1F8E9', card: '#FFFFFF', text: '#33691E' }
+    },
+    dark: {
+      physical: { primary: '#69F0AE', secondary: '#FFAB40', accent: '#B2FF59', bg: '#1B5E20', card: '#2E7D32', text: '#F1F8E9' },
+      mental: { primary: '#FFAB40', secondary: '#69F0AE', accent: '#B2FF59', bg: '#1B5E20', card: '#2E7D32', text: '#F1F8E9' }
+    },
+    bgImage: '/themes/solarpunk_bg.png',
+    bgImageLight: '/themes/solarpunk_light_bg.png',
+    bgImageDark: '/themes/solarpunk_bg.png'
+  },
+  'deep-sea': {
+    id: 'deep-sea',
+    name: 'Abissal Deep Sea',
+    light: {
+      physical: { primary: '#0097A7', secondary: '#00BCD4', accent: '#4DD0E1', bg: '#E0F7FA', card: '#FFFFFF', text: '#006064' },
+      mental: { primary: '#00BCD4', secondary: '#0097A7', accent: '#4DD0E1', bg: '#E0F7FA', card: '#FFFFFF', text: '#006064' }
+    },
+    dark: {
+      physical: { primary: '#18FFFF', secondary: '#00E5FF', accent: '#84FFFF', bg: '#00162A', card: '#002642', text: '#E0F7FA' },
+      mental: { primary: '#00E5FF', secondary: '#18FFFF', accent: '#84FFFF', bg: '#00162A', card: '#002642', text: '#E0F7FA' }
+    },
+    bgImage: '/themes/deepsea_bg.png',
+    bgImageLight: '/themes/deepsea_light_bg.png',
+    bgImageDark: '/themes/deepsea_bg.png'
   }
 };
 
@@ -470,6 +608,43 @@ export const BADGES = [
       <path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10Z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
+  )},
+  { id: 'tita_forca', name: 'Titã da Força', desc: 'Sua marca de levantador de peso. Mostra sua incrível dedicação com pesos pesados.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6.5 10A3.5 3.5 0 1 0 10 6.5h4a3.5 3.5 0 1 0 3.5 3.5v7A3.5 3.5 0 1 0 14 20.5h-4a3.5 3.5 0 1 0-3.5-3.5v-7z"/>
+      <line x1="10" y1="10" x2="14" y2="10"/>
+      <line x1="12" y1="10" x2="12" y2="17"/>
+    </svg>
+  )},
+  { id: 'nomade_deserto', name: 'Nômade do Deserto', desc: 'Marcador de sua persistência caminhando passos diários ininterruptos no aplicativo.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 16v-2.5C4 11 6 9 8.5 9t4.5 2t4.5-2T20 13.5V16"/>
+      <path d="M8.5 17c-2.5 0-4.5-2-4.5-4.5"/>
+      <path d="M15.5 17c2.5 0 4.5-2 4.5-4.5"/>
+      <circle cx="12" cy="5" r="2"/>
+    </svg>
+  )},
+  { id: 'fenix_treino', name: 'Fênix de Treino', desc: 'Simboliza seu renascimento. Você voltou a treinar com tudo depois de uma longa pausa!', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+      <path d="M12 8v4"/>
+      <path d="M12 16h.01"/>
+      <path d="M10 11l4-4"/>
+      <path d="M14 11l-4-4"/>
+    </svg>
+  )},
+  { id: 'cerebro_ativo', name: 'Cérebro Ativo', desc: 'Recompensa por focar em saúde mental, meditações e rotinas de alívio do estresse.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.17C4.66 5.3 3 7.45 3 10c0 3.87 3.13 7 7 7h4c3.87 0 7-3.13 7-7 0-2.55-1.66-4.7-4-5.33V4.5A2.5 2.5 0 0 0 14.5 2h-5z"/>
+      <path d="M12 17v4"/>
+      <path d="M8 21h8"/>
+    </svg>
+  )},
+  { id: 'chef_fit', name: 'Chef Fit', desc: 'Para quem atingiu consistência máxima em seguir uma nutrição perfeitamente balanceada.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+      <line x1="6" y1="17" x2="18" y2="17"/>
+    </svg>
   )}
 ];
 
@@ -500,5 +675,40 @@ export const THEME_SFX = {
     UI: "https://cdn.pixabay.com/download/audio/2023/05/29/audio_697c02e935.mp3?filename=r0t0r-click-151673.mp3", 
     SUCCESS: SOUNDS.SUCCESS, 
     XP: SOUNDS.XP 
+  },
+  dreamcore: {
+    UI: "https://cdn.pixabay.com/download/audio/2026/03/02/audio_636f1beea9.mp3?filename=kauasilbershlachparodes-shutter-click-3-494029.mp3",
+    SUCCESS: "https://cdn.pixabay.com/download/audio/2025/12/14/audio_9d0b8995bc.mp3?filename=humordome-fairy-sparkle-451415.mp3",
+    XP: "https://cdn.pixabay.com/download/audio/2025/12/14/audio_9d0b8995bc.mp3?filename=humordome-fairy-sparkle-451415.mp3"
+  },
+  gotico: {
+    UI: "https://freesound.org/people/F.M.Audio/sounds/570526/download/570526__fmaudio__clicking-large-stones-together-1.wav",
+    SUCCESS: "https://freesound.org/people/Streetpoptunez/sounds/653752/download/653752__streetpoptunez__twin-bells.mp3",
+    XP: "https://freesound.org/people/Streetpoptunez/sounds/653752/download/653752__streetpoptunez__twin-bells.mp3"
+  },
+  cartoon: {
+    UI: "https://cdn.pixabay.com/download/audio/2021/08/09/audio_a5b8389250.mp3?filename=freesound_community-metal-hit-cartoon-7118.mp3",
+    SUCCESS: "https://cdn.pixabay.com/download/audio/2021/08/04/audio_473a42432c.mp3?filename=freesound_community-tada-fanfare-a-6313.mp3",
+    XP: "https://cdn.pixabay.com/download/audio/2021/08/04/audio_473a42432c.mp3?filename=freesound_community-tada-fanfare-a-6313.mp3"
+  },
+  retro: {
+    UI: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_35e85ca150.mp3?filename=freesound_community-one_beep-99630.mp3",
+    SUCCESS: "https://freesound.org/people/Beetlemuse/sounds/528958/download/528958__beetlemuse__level-up-mission-complete.wav",
+    XP: "https://freesound.org/people/Beetlemuse/sounds/528958/download/528958__beetlemuse__level-up-mission-complete.wav"
+  },
+  'cyber-samurai': {
+    UI: "https://freesound.org/people/nextmaking/sounds/86016/download/86016__nextmaking__swing-samurai-sword.aiff",
+    SUCCESS: "https://cdn.pixabay.com/download/audio/2024/10/08/audio_ca4437f6ae.mp3?filename=fxprosound-metal-plate-gong-4-248610.mp3",
+    XP: "https://cdn.pixabay.com/download/audio/2024/10/08/audio_ca4437f6ae.mp3?filename=fxprosound-metal-plate-gong-4-248610.mp3"
+  },
+  solarpunk: {
+    UI: "https://freesound.org/people/Robo9418/sounds/840321/download/840321__robo9418__wooden-short-click.wav",
+    SUCCESS: "https://freesound.org/people/spitefuloctopus/sounds/315706/download/315706__spitefuloctopus__acousticguitar-c-chord.wav",
+    XP: "https://freesound.org/people/spitefuloctopus/sounds/315706/download/315706__spitefuloctopus__acousticguitar-c-chord.wav"
+  },
+  'deep-sea': {
+    UI: "https://cdn.pixabay.com/download/audio/2025/08/07/audio_4e272dd7c8.mp3?filename=dragon-studio-submarine-sonar-386154.mp3",
+    SUCCESS: "https://freesound.org/people/kevp888/sounds/706246/download/706246__kevp888__cd_lumiere_006fx_whale_1.wav",
+    XP: "https://freesound.org/people/kevp888/sounds/706246/download/706246__kevp888__cd_lumiere_006fx_whale_1.wav"
   }
 };

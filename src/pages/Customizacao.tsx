@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../lib/utils';
 import { 
   Palette, Check, ChevronRight, Star, Award, ShieldCheck, Music, Sparkles, Wand2, Monitor
@@ -74,21 +74,26 @@ export default function Customizacao() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {Object.values(THEMES).map((theme) => {
                 const isActive = currentThemeId === theme.id;
+                
+                const specificMode = state.customization?.themeModes?.[theme.id];
+                const themeAppearance = specificMode || appearance;
+
                 // @ts-ignore
-                const modeColors = theme.id === 'default'
-                  ? (theme as any)[appearance][appMode]
-                  : (theme as any).colors?.[appMode] || THEMES.default.light.physical;
-                const bgImage = theme.bgImage;
+                const modeColors = (theme as any)[themeAppearance]?.[appMode] || THEMES.default.light.physical;
+                const bgImage = themeAppearance === 'dark' ? ((theme as any).bgImageDark || theme.bgImage) : ((theme as any).bgImageLight || theme.bgImage);
 
                 return (
-                  <button
-                    key={theme.id}
-                    onClick={() => {
-                      playSound('UI');
-                      updateCustomization({ themeId: theme.id as any });
-                    }}
-                    className={cn(
-                      "group relative p-5 rounded-[24px] border-2 transition-all duration-300 text-left overflow-hidden cursor-pointer",
+                  <div key={theme.id} className="relative h-full">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        playSound('UI');
+                        updateCustomization({ themeId: theme.id as any });
+                      }}
+                      className={cn(
+                        "group relative p-5 border-2 transition-all duration-300 text-left overflow-hidden cursor-pointer h-full block w-full",
+                        (theme.id === 'y2k' || theme.id === 'minimalist') ? "rounded-none" : "rounded-[24px]",
                       isActive 
                         ? "border-[var(--preview-primary)] shadow-xl scale-[1.03]" 
                         : "border-transparent hover:border-[var(--preview-primary)]/50 hover:scale-[1.015] hover:shadow-lg"
@@ -123,14 +128,6 @@ export default function Customizacao() {
                             {theme.name}
                           </span>
                         </div>
-                        <div className={cn(
-                          "w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm",
-                          isActive 
-                            ? "bg-[var(--preview-primary)] scale-100 opacity-100" 
-                            : "bg-gl/20 scale-75 opacity-0 group-hover:opacity-40"
-                        )}>
-                          <Check size={13} strokeWidth={4} className="text-white" />
-                        </div>
                       </div>
                       
                       {/* Color swatches */}
@@ -153,7 +150,75 @@ export default function Customizacao() {
                     {theme.id === 'frutiger-aero' && (
                       <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                     )}
-                  </button>
+                    
+                    {/* Light/Dark Toggle Button INSIDE the card */}
+                    {theme.id !== 'default' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          playSound('UI');
+                          const newMode = themeAppearance === 'dark' ? 'light' : 'dark';
+                          updateCustomization({
+                            themeModes: {
+                              ...(state.customization?.themeModes || {}),
+                              [theme.id]: newMode
+                            }
+                          });
+                        }}
+                        className={cn(
+                          "absolute top-3 right-3 w-7 h-7 flex items-center justify-center transition-all duration-200 z-20 border",
+                          themeAppearance === 'dark'
+                            ? "bg-white/10 border-white/15 text-white hover:bg-white/20 backdrop-blur-sm rounded-full"
+                            : "bg-black/8 border-black/10 text-black/70 hover:bg-black/15 backdrop-blur-sm rounded-full"
+                        )}
+                        title={`Mudar para modo ${themeAppearance === 'dark' ? 'Claro' : 'Escuro'}`}
+                      >
+                        <AnimatePresence mode="wait" initial={false}>
+                          {themeAppearance === 'dark' ? (
+                            <motion.svg
+                              key="moon"
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="13" height="13" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" strokeWidth="2"
+                              strokeLinecap="round" strokeLinejoin="round"
+                              initial={{ opacity: 0, rotate: -45, scale: 0.6 }}
+                              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                              exit={{ opacity: 0, rotate: 45, scale: 0.6 }}
+                              transition={{ duration: 0.18, ease: 'easeOut' }}
+                              style={{ display: 'block' }}
+                            >
+                              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </motion.svg>
+                          ) : (
+                            <motion.svg
+                              key="sun"
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="13" height="13" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" strokeWidth="2"
+                              strokeLinecap="round" strokeLinejoin="round"
+                              initial={{ opacity: 0, rotate: 45, scale: 0.6 }}
+                              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                              exit={{ opacity: 0, rotate: -45, scale: 0.6 }}
+                              transition={{ duration: 0.18, ease: 'easeOut' }}
+                              style={{ display: 'block' }}
+                            >
+                              <circle cx="12" cy="12" r="5" />
+                              <line x1="12" y1="1" x2="12" y2="3" />
+                              <line x1="12" y1="21" x2="12" y2="23" />
+                              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                              <line x1="1" y1="12" x2="3" y2="12" />
+                              <line x1="21" y1="12" x2="23" y2="12" />
+                              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                            </motion.svg>
+                          )}
+                        </AnimatePresence>
+                      </button>
+                    )}
+                  </div>
+                </div>
                 );
               })}
             </div>
@@ -263,18 +328,22 @@ export default function Customizacao() {
                       updateCustomization({ activeBadge: isActive ? '' : badge.id });
                     }}
                     className={cn(
-                      "aspect-square rounded-2xl flex items-center justify-center p-3 transition-all duration-300 relative group",
+                      "aspect-square flex flex-col items-center justify-center p-3 sm:p-4 transition-all duration-300 relative group overflow-hidden",
                       isActive 
-                        ? "bg-white dark:bg-dk shadow-xl scale-110 border-2 border-gd" 
-                        : "bg-gl/5 hover:bg-gl/10 grayscale hover:grayscale-0 hover:scale-105 border border-transparent"
+                        ? "bg-gp shadow-xl scale-[1.05] border-2 border-gd z-10" 
+                        : "bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 grayscale opacity-60 hover:opacity-100 hover:grayscale-0 hover:scale-[1.02] border border-transparent"
                     )}
+                    style={{ borderRadius: 'var(--card-radius, 16px)' }}
                   >
-                    <div className="w-full h-full transition-transform group-hover:scale-110">
+                    {isActive && (
+                      <div className="absolute inset-0 bg-gradient-to-tr from-gp to-transparent pointer-events-none opacity-50" />
+                    )}
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-110 relative z-10 flex items-center justify-center">
                       {badge.icon(isActive ? themeColor : '#8a919e')}
                     </div>
                     {isActive && (
-                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-gd text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white dark:border-dk">
-                        <Check size={10} strokeWidth={5} />
+                      <div className="absolute top-2 right-2 w-5 h-5 bg-gd text-white rounded-full flex items-center justify-center shadow-md animate-in zoom-in duration-200">
+                        <Check size={12} strokeWidth={4} />
                       </div>
                     )}
                   </button>

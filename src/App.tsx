@@ -66,7 +66,7 @@ function ModeTransitionOverlay({ mode }: { mode: string }) {
     if (mode !== lastMode.current) {
       lastMode.current = mode;
       setIsVisible(true);
-      const timer = setTimeout(() => setIsVisible(false), 1150); // 1150 + 300(in) + 300(out) = 1.75s total
+      const timer = setTimeout(() => setIsVisible(false), 400); // Overlay disappears faster
       return () => clearTimeout(timer);
     }
   }, [mode]);
@@ -79,7 +79,7 @@ function ModeTransitionOverlay({ mode }: { mode: string }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.15 }}
           className={cn(
             "fixed inset-0 z-[200] pointer-events-none flex items-center justify-center backdrop-blur-md",
             state.customization?.themeId === 'default' || !state.customization?.themeId
@@ -92,7 +92,7 @@ function ModeTransitionOverlay({ mode }: { mode: string }) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.15 }}
             className={cn(
               "mode-overlay-card p-8 rounded-[40px] shadow-2xl flex flex-col items-center gap-4 border border-white/20",
               (state.customization?.themeId === 'default' || !state.customization?.themeId)
@@ -306,7 +306,7 @@ function AppContent() {
               previousTab={previousTab}
             />
             <div className={cn(
-              "flex-1 p-0 sm:p-2 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
+              "flex-1 px-4 sm:px-6 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
               activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
             )}>
               <ThemeController />
@@ -316,7 +316,7 @@ function AppContent() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.15, ease: 'linear' }}
+                  transition={{ duration: 0.1, ease: 'linear' }}
                   className="w-full"
                   style={{ willChange: 'opacity, transform', transform: 'translateZ(0)' }}
                 >

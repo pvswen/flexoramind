@@ -394,6 +394,29 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
 
                 <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
                   <div className="flex-1">
+                    <p className="text-sm font-bold text-dk">Sons do Tema (SFX)</p>
+                    <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Efeitos sonoros do tema exclusivo</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      triggerHaptic('light');
+                      playSound('UI');
+                      updateCustomization({ useThemeSounds: !state.customization?.useThemeSounds });
+                    }}
+                    className={cn(
+                      "w-12 h-6 rounded-full transition-colors relative shrink-0",
+                      state.customization?.useThemeSounds ? "bg-gd" : "bg-dk/10"
+                    )}
+                  >
+                    <div className={cn(
+                      "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
+                      state.customization?.useThemeSounds ? "translate-x-7" : "translate-x-1"
+                    )} />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
+                  <div className="flex-1">
                     <p className="text-sm font-bold text-dk">Vibração</p>
                     <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Feedback tátil</p>
                   </div>

@@ -49,6 +49,7 @@ export const useSound = () => {
 
     const howl = audioRefs.current[soundKey];
     if (howl) {
+      howl.stop();
       howl.play();
     }
   }, [isSoundEnabled]);
