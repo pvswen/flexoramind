@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
-import { auth, googleProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile as updateFirebaseProfile, getAdditionalUserInfo, sendPasswordResetEmail } from '../firebase';
-import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2, Eye, EyeOff } from 'lucide-react';
+import { auth, googleProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile as updateFirebaseProfile, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from '../firebase';
+import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2, Eye, EyeOff, ShieldCheck, RefreshCcw } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 
 import Logo from '../assets/logo.svg?url';
@@ -14,7 +14,7 @@ import { triggerHaptic } from '../utils/haptic';
 
 const ONBOARDING_SLIDES = [
   {
-    title: "Descubra o ZenFit",
+    title: "O que é ZenFit?",
     subtitle: "O ecossistema definitivo que une Evolução Física, Saúde Mental e Nutrição em uma única plataforma inteligente.",
     image: "/onboarding/slide-1-ecosystem.png",
     mode: 'neutral'
@@ -64,7 +64,7 @@ const getLogoColors = (mode: string, index: number) => {
 export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const { updateState, user, state, isDataLoaded, setError: setGlobalError } = useAppContext();
   
-  const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot-password'>('welcome');
+  const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot-password' | 'verify-email'>('welcome');
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [step, setStep] = useState(1);
@@ -96,15 +96,26 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   useEffect(() => {
     // If user is already authenticated but onboarding is shown,
-    // it means they haven't completed their profile.
-    if (user && mode !== 'signup' && !state.name && isDataLoaded) {
-      setMode('signup');
-      // If user came from Google, skip step 1 (email/password)
-      setStep(user.providerData.some(p => p.providerId === 'google.com') ? 2 : 1);
-      if (user.displayName && !name) setName(user.displayName);
-      if (user.photoURL && !photoBase64) setPhotoBase64(user.photoURL);
+    // it means they haven't completed their profile or verified their email.
+    if (user && isDataLoaded) {
+      if (!user.emailVerified && !user.providerData.some(p => p.providerId === 'google.com')) {
+        setMode('verify-email');
+        return;
+      }
+      
+      if (mode !== 'signup' && !state.name) {
+        setMode('signup');
+        if (user.providerData.some(p => p.providerId === 'google.com')) {
+          setStep(1);
+        } else {
+          setStep(1);
+        }
+        if (user.displayName && !name) setName(user.displayName);
+        if (user.photoURL && !photoBase64) setPhotoBase64(user.photoURL);
+        if (user.email && !email) setEmail(user.email);
+      }
     }
-  }, [user, mode, name, photoBase64, state.name, isDataLoaded]);
+  }, [user, mode, name, photoBase64, state.name, isDataLoaded, email]);
 
   const handleSwipe = (direction: number) => {
     setIsPaused(true);
@@ -167,8 +178,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     try {
       triggerHaptic('medium');
       setIsLoading(true);
-      await signInWithPopup(auth, googleProvider);
-      if (onComplete) onComplete();
+      const result = await signInWithPopup(auth, googleProvider);
+      const googleUser = result.user;
+      // Pre-fill data from Google profile
+      if (googleUser.displayName) setName(googleUser.displayName);
+      if (googleUser.email) setEmail(googleUser.email);
+      if (googleUser.photoURL) setPhotoBase64(googleUser.photoURL);
+      setMode('signup');
+      setStep(1);
     } catch (err: any) {
       console.error('Google login error:', err);
       let friendlyMessage = 'Erro ao fazer login com Google. Tente novamente.';
@@ -178,6 +195,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         friendlyMessage = 'Erro de conexão. Verifique sua internet.';
       }
       setGlobalError(friendlyMessage);
+    } finally {
       setIsLoading(false);
     }
   };
@@ -227,9 +245,20 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     try {
       triggerHaptic('success');
       setIsLoading(true);
+
+      // Password Strength Validation
+      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!auth.currentUser && !passwordRegex.test(password)) {
+        setGlobalError('A senha deve ter pelo menos 8 caracteres, incluindo maiúsculas, minúsculas, números e símbolos.');
+        setIsLoading(false);
+        return;
+      }
       
       if (!auth.currentUser) {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // Send email verification
+        await sendEmailVerification(userCredential.user);
+        setMode('verify-email');
       }
       
       // Update profile
@@ -306,7 +335,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               className="text-center space-y-3 lg:hidden"
             >
               <h1 className="text-3xl sm:text-4xl font-serif font-black text-white leading-tight tracking-tight">
-                {ONBOARDING_SLIDES[currentSlide].title}
+                {currentSlide === 0 && user 
+                  ? (state.gender === 'female' ? 'Bem-vinda' : 'Bem-vindo')
+                  : ONBOARDING_SLIDES[currentSlide].title}
               </h1>
               <p className="text-sm sm:text-base text-white/70 font-medium leading-relaxed max-w-sm mx-auto">
                 {ONBOARDING_SLIDES[currentSlide].subtitle}
@@ -584,6 +615,64 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       );
     }
 
+    if (mode === 'verify-email') {
+      return (
+        <motion.div 
+          key="verify-email"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3 }}
+          className="space-y-6"
+        >
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-blue-500/20 backdrop-blur-xl rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-500/20">
+              <ShieldCheck className="text-[#3A86FF] w-8 h-8" />
+            </div>
+            <h2 className="text-3xl font-serif font-black text-white tracking-tight">Verifique seu E-mail</h2>
+            <p className="text-white/60 text-sm mt-2">
+              Enviamos um link de confirmação para <strong>{user?.email || email}</strong>. Verifique sua caixa de entrada e spam.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <button 
+              onClick={() => window.location.reload()}
+              className="w-full bg-gl text-dk py-4 rounded-full font-black text-sm uppercase tracking-widest hover:bg-gl/80 transition-all shadow-lg flex items-center justify-center gap-2"
+            >
+              <RefreshCcw size={16} /> Já verifiquei
+            </button>
+            <button 
+              onClick={async () => {
+                try {
+                  setIsLoading(true);
+                  if (auth.currentUser) await sendEmailVerification(auth.currentUser);
+                  setGlobalError('Email re-enviado com sucesso!');
+                } catch (err) {
+                  setGlobalError('Aguarde um pouco antes de tentar novamente.');
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              disabled={isLoading}
+              className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all border border-white/10"
+            >
+              {isLoading ? 'Enviando...' : 'Reenviar E-mail'}
+            </button>
+          </div>
+          <button 
+            onClick={() => {
+              signOut(auth);
+              setMode('welcome');
+            }}
+            className="w-full text-white/40 text-[10px] font-bold uppercase tracking-widest mt-4 hover:text-white transition-colors"
+          >
+            Sair e usar outro e-mail
+          </button>
+        </motion.div>
+      );
+    }
+
     // Signup Mode
     return (
       <motion.div 
@@ -595,7 +684,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         className="space-y-6 max-h-[75vh] md:max-h-[85vh] overflow-y-auto pr-2 custom-scrollbar"
       >
         <div className="text-center mb-6">
-          <h2 className="text-2xl font-serif font-black text-white tracking-tight">Criar Conta</h2>
+          <h2 className="text-2xl font-serif font-black text-white tracking-tight">
+            {user?.providerData.some(p => p.providerId === 'google.com') && step === 1
+              ? 'Complete seu Perfil'
+              : user
+              ? (state.gender === 'female' ? 'Bem-vinda' : 'Bem-vindo')
+              : 'Criar Conta'}
+          </h2>
+          {user?.providerData.some(p => p.providerId === 'google.com') && step === 1 && (
+            <p className="text-white/50 text-xs mt-1">Finalize seu cadastro para começar</p>
+          )}
           <div className="flex justify-center gap-1 mt-3">
             {[1, 2, 3, 4, 5].map(s => (
               <div key={s} className={cn("h-1 rounded-full transition-all duration-300", step === s ? "w-6 bg-gl" : "w-2 bg-white/20")} />
@@ -604,44 +702,104 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         </div>
 
         <form onSubmit={handleSignupSubmit} className="space-y-6">
-          {step === 1 && !user && (
+          {step === 1 && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
+
+              {/* Google Auth Banner */}
+              {user?.providerData.some(p => p.providerId === 'google.com') && (
+                <div className="flex items-center gap-3 px-5 py-3.5 bg-white/10 border border-white/20 rounded-2xl mb-2">
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5 shrink-0" />
+                  <div>
+                    <p className="text-[11px] font-bold text-white/90">Conta Google conectada</p>
+                    <p className="text-[10px] text-white/40">Email e senha gerenciados pelo Google</p>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-4">Email</label>
-                <input 
-                  type="email" 
-                  value={email} 
-                  onChange={e => setEmail(e.target.value)} 
-                  className="w-full bg-white/5 border border-white/10 text-white p-4 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
-                  required 
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-4">Senha</label>
                 <div className="relative">
                   <input 
-                    type={showPassword ? "text" : "password"}
-                    value={password} 
-                    onChange={e => setPassword(e.target.value)} 
-                    className="w-full bg-white/5 border border-white/10 text-white p-4 pr-12 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
+                    type="email" 
+                    value={email} 
+                    onChange={e => setEmail(e.target.value)} 
+                    className={cn(
+                      "w-full bg-white/5 border border-white/10 text-white p-4 rounded-full outline-none transition-all font-medium",
+                      user?.providerData.some(p => p.providerId === 'google.com')
+                        ? "opacity-60 cursor-not-allowed pr-12"
+                        : "focus:border-gl focus:bg-white/10"
+                    )}
+                    disabled={user?.providerData.some(p => p.providerId === 'google.com')}
                     required 
-                    minLength={6}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                  {user?.providerData.some(p => p.providerId === 'google.com') && (
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30">
+                      <Lock size={16} />
+                    </div>
+                  )}
                 </div>
               </div>
+              
+              {!user?.providerData.some(p => p.providerId === 'google.com') ? (
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-4">Senha</label>
+                  <div className="relative">
+                    <input 
+                      type={showPassword ? "text" : "password"}
+                      value={password} 
+                      onChange={e => setPassword(e.target.value)} 
+                      className="w-full bg-white/5 border border-white/10 text-white p-4 pr-12 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
+                      required 
+                      minLength={6}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="relative">
+                  <input
+                    type="password"
+                    value="placeholder"
+                    disabled
+                    className="w-full bg-white/5 border border-white/10 text-white/30 p-4 pr-12 rounded-full outline-none font-medium opacity-60 cursor-not-allowed"
+                    placeholder="••••••••••••"
+                  />
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30">
+                    <Lock size={16} />
+                  </div>
+                  <label className="absolute -top-2 left-4 text-[10px] font-bold text-white/30 uppercase tracking-widest bg-transparent">Senha</label>
+                </div>
+              )}
+              
               <div className="pt-4 flex gap-3">
-                <button type="button" onClick={() => setMode('choice')} className="flex-1 bg-white/10 text-white py-4 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-white/20 transition-all border border-white/10">
+                <button 
+                  type="button" 
+                  onClick={async () => {
+                    if (user) {
+                      await signOut(auth);
+                      setMode('welcome');
+                      setStep(1);
+                    } else {
+                      setMode('choice');
+                    }
+                  }} 
+                  className="flex-1 bg-white/10 text-white py-4 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-white/20 transition-all border border-white/10"
+                >
                   Voltar
                 </button>
-                <button type="button" onClick={nextStep} disabled={!email || password.length < 6} className={cn("flex-[2] text-dk py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all shadow-lg disabled:opacity-50", getModeColor('neutral', 1))}>
+                <button 
+                  type="button" 
+                  onClick={nextStep} 
+                  disabled={!email || (!user && password.length < 6)} 
+                  className={cn("flex-[2] text-dk py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all shadow-lg disabled:opacity-50", getModeColor('neutral', 1))}
+                >
                   Próximo
                 </button>
               </div>
@@ -657,7 +815,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {photoBase64 ? (
-                      <img src={photoBase64} alt="Profile" className="w-full h-full object-cover" />
+                      <img src={photoBase64} alt="Profile" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
                       <Camera className="text-white/40 group-hover:text-gl transition-colors" />
                     )}
@@ -731,6 +889,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   value={dob} 
                   onChange={setDob} 
                   placeholder="Selecione sua data de nascimento"
+                  className="bg-white/5 border border-white/10 text-white p-4 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
                 />
               </div>
               <div className="space-y-2">

@@ -52,42 +52,50 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function isValidAppState(data) {
-      return data.keys().hasAll(['name', 'email', 'role', 'dob', 'height', 'weight', 'gender', 'startDate', 'xp', 'days', 'diary', 'shopping', 'challenges', 'workouts', 'guiaPage', 'settings']) &&
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isValidPublicProfile(data) {
+      // Basic fields for UX and gamification
+      return data.keys().hasAll(['name', 'email', 'role', 'xp', 'days', 'diary', 'shopping', 'challenges', 'workouts', 'guiaPage', 'settings']) &&
              data.name is string && data.name.size() <= 100 &&
              data.email is string && data.email.size() <= 100 &&
              data.role == 'student' &&
-             data.dob is string && data.dob.size() <= 20 &&
-             data.height is number && data.height >= 0 &&
-             data.weight is number && data.weight >= 0 &&
-             data.gender in ['male', 'female', 'other'] &&
-             data.startDate is string && data.startDate.size() <= 30 &&
              data.xp is number && data.xp >= 0 &&
+             data.guiaPage is number && data.guiaPage >= 0 &&
              data.days is map &&
              data.diary is map &&
-             data.shopping is map &&
-             data.challenges is map &&
-             data.workouts is map &&
-             data.guiaPage is number && data.guiaPage >= 0 &&
              data.settings is map &&
              (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000000)) &&
-             (!('tutorialCompleted' in data) || data.tutorialCompleted is bool) &&
-             (!('lastLoginDate' in data) || (data.lastLoginDate is string && data.lastLoginDate.size() <= 30)) &&
+             (!('isDeveloper' in data) || data.isDeveloper is bool) &&
+             (!('calendarMigrationDone' in data) || data.calendarMigrationDone is bool);
+    }
+
+    function isValidPrivateData(data) {
+      // Sensitive health and personal data
+      return (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
+             (!('height' in data) || (data.height is number && data.height >= 0)) &&
+             (!('weight' in data) || (data.weight is number && data.weight >= 0)) &&
+             (!('gender' in data) || (data.gender in ['male', 'female', 'other'])) &&
+             (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 30)) &&
              (!('weightGoal' in data) || data.weightGoal is number) &&
+             (!('hydrationGoal' in data) || data.hydrationGoal is number) &&
              (!('weightHistory' in data) || data.weightHistory is list) &&
-             (!('reminders' in data) || data.reminders is list) &&
-             (!('evolutionPhase' in data) || data.evolutionPhase is number) &&
-             (!('experienceLevel' in data) || (data.experienceLevel is string && data.experienceLevel in ['beginner', 'intermediate', 'advanced'])) &&
-             (!('dailyCheckins' in data) || data.dailyCheckins is map) &&
-             (!('customWorkouts' in data) || data.customWorkouts is map) &&
-             (!('supplementLogs' in data) || data.supplementLogs is map);
+             (!('healthHistory' in data) || data.healthHistory is list);
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidAppState(request.resource.data);
-      allow update: if isOwner(userId) && isValidAppState(request.resource.data);
+      // Create/Update require email verification (unless it's the very first creation where we might need to send the email)
+      allow create: if isOwner(userId) && isValidPublicProfile(request.resource.data);
+      allow update: if isOwner(userId) && isEmailVerified() && isValidPublicProfile(request.resource.data);
       allow delete: if isOwner(userId);
+
+      match /private/data {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isEmailVerified() && isValidPrivateData(request.resource.data);
+      }
     }
   }
 }

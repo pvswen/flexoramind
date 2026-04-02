@@ -63,6 +63,7 @@ export interface AppState {
   tutorialCompleted?: boolean;
   lastLoginDate?: string;
   deactivatedUntil?: string;
+  scheduledDeletionDate?: string;
   weightGoal?: number;
   hydrationGoal?: number;
   weightHistory?: { date: string; weight: number }[];
@@ -90,9 +91,7 @@ export interface AppState {
   calendarMigrationDone?: boolean;
   pwaInstalled?: boolean;
   customization?: CustomizationState;
-  // pomodoro?: PomodoroState;
-  // selfCareTimer?: SelfCareTimerState;
-  // workoutTimer?: WorkoutTimerState;
+  isDeveloper?: boolean;
 }
 
 export interface HealthMetrics {
@@ -272,7 +271,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-import { auth, db, signOut, doc, setDoc, deleteDoc, onSnapshot, handleFirestoreError, OperationType } from '../firebase';
+import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, OperationType, deleteField } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -280,6 +279,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isDeletingAccount = React.useRef(false);
 
   useEffect(() => {
     if (error) {
@@ -298,7 +298,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
-  const isDeveloper = user?.email === 'pedroviniciuscaxias@gmail.com';
+  const [isDataLoadedPrivate, setIsDataLoadedPrivate] = useState(false);
+  const isDeveloper = !!state.isDeveloper;
+
+  const SENSITIVE_FIELDS = ['dob', 'height', 'weight', 'gender', 'startDate', 'weightHistory', 'healthHistory', 'weightGoal', 'hydrationGoal'];
 
   // Auth Listener
   useEffect(() => {
@@ -314,94 +317,63 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!isAuthReady) return;
 
     setIsDataLoaded(false);
+    setIsDataLoadedPrivate(false);
 
     if (user) {
-
       const docRef = doc(db, 'users', user.uid);
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
 
+      // Listen to Public Data
+      const unsubscribePublic = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data() as AppState;
-
           
-          // Migration: Ensure name is populated
-          if (!data.name && user.displayName) {
-            data.name = user.displayName;
-          }
-          
-          // Migration Logic
-          if (!data.calendarMigrationDone) {
-            const startDate = new Date(data.startDate + 'T00:00:00');
-            const newDays: Record<string, DayData> = {};
-            const newDiary: Record<string, DiaryEntry> = {};
-            const newWorkouts: Record<string, string[]> = {};
-
-            Object.entries(data.days).forEach(([oldDay, val]) => {
-              const date = new Date(startDate);
-              date.setDate(date.getDate() + parseInt(oldDay) - 1);
-              newDays[String(date.getDate())] = val;
-            });
-
-            Object.entries(data.diary).forEach(([oldDay, val]) => {
-              const date = new Date(startDate);
-              date.setDate(date.getDate() + parseInt(oldDay) - 1);
-              newDiary[String(date.getDate())] = val;
-            });
-
-            Object.entries(data.workouts).forEach(([oldDay, val]) => {
-              const date = new Date(startDate);
-              date.setDate(date.getDate() + parseInt(oldDay) - 1);
-              newWorkouts[String(date.getDate())] = val;
-            });
-
-            data.days = newDays;
-            data.diary = newDiary;
-            data.workouts = newWorkouts;
-            data.calendarMigrationDone = true;
-            
-            setDoc(docRef, data, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
-          }
-
-          // Check for deactivation
+          // Check for deactivation - Logging in reactivates the account
           if (data.deactivatedUntil) {
             const deactivationDate = new Date(data.deactivatedUntil);
             if (deactivationDate > new Date()) {
-              signOut(auth);
-              setError(`Sua conta está desativada até ${deactivationDate.toLocaleDateString('pt-BR')}.`);
-              setIsDataLoaded(true);
-              loadedUid.current = null;
-              return;
+              setTimeout(() => {
+                updateDoc(docRef, { 
+                  deactivatedUntil: deleteField(), 
+                  scheduledDeletionDate: deleteField() 
+                }).catch(err => console.error("Error reactivating:", err));
+                setError('Bem-vindo de volta! Sua conta foi reativada.');
+              }, 1000);
+              delete data.deactivatedUntil;
+              delete data.scheduledDeletionDate;
             }
           }
 
           const today = new Date().toISOString();
-          
-          // Update lastLoginDate if it's a new day
           if (!data.lastLoginDate || data.lastLoginDate.split('T')[0] !== today.split('T')[0]) {
             setDoc(docRef, { lastLoginDate: today }, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
             data.lastLoginDate = today;
           }
           
-          setState({ 
-            ...defaultState, 
+          setState(prev => ({ 
+            ...prev, 
             ...data,
-            settings: { ...defaultState.settings, ...(data.settings || {}) },
-            days: { ...defaultState.days, ...(data.days || {}) },
-            diary: { ...defaultState.diary, ...(data.diary || {}) },
-            shopping: { ...defaultState.shopping, ...(data.shopping || {}) },
-            challenges: { ...defaultState.challenges, ...(data.challenges || {}) },
-            workouts: { ...defaultState.workouts, ...(data.workouts || {}) },
-            customWorkouts: { ...defaultState.customWorkouts, ...(data.customWorkouts || {}) },
-            dailyCheckins: { ...defaultState.dailyCheckins, ...(data.dailyCheckins || {}) },
-            supplementLogs: { ...defaultState.supplementLogs, ...(data.supplementLogs || {}) },
-          });
+            settings: { ...prev.settings, ...(data.settings || {}) },
+            days: { ...prev.days, ...(data.days || {}) },
+            diary: { ...prev.diary, ...(data.diary || {}) },
+            shopping: { ...prev.shopping, ...(data.shopping || {}) },
+            challenges: { ...prev.challenges, ...(data.challenges || {}) },
+            workouts: { ...prev.workouts, ...(data.workouts || {}) },
+            customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) },
+            dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
+            supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
+          }));
           loadedUid.current = user.uid;
           setIsDataLoaded(true);
         } else {
-          // Initialize new user
+          if (isDeletingAccount.current) return;
           const sanitizedDefaultState = JSON.parse(JSON.stringify(defaultState));
-          setDoc(docRef, sanitizedDefaultState).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
-          setState(defaultState);
+          // Filter sensitivity out for new root doc
+          const publicOnly: any = { ...sanitizedDefaultState };
+          SENSITIVE_FIELDS.forEach(f => delete publicOnly[f]);
+          
+          setDoc(docRef, publicOnly).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
+          setState(prev => ({ ...prev, ...publicOnly }));
           loadedUid.current = user.uid;
           setIsDataLoaded(true);
         }
@@ -409,33 +381,67 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
         setIsDataLoaded(true);
       });
-      return () => unsubscribe();
+
+      // Listen to Private Data
+      const unsubscribePrivate = onSnapshot(privateDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setState(prev => ({ ...prev, ...data }));
+        }
+        setIsDataLoadedPrivate(true);
+      }, (error) => {
+        console.warn('Private data access restricted or not found');
+        setIsDataLoadedPrivate(true);
+      });
+
+      return () => {
+        unsubscribePublic();
+        unsubscribePrivate();
+      };
     } else {
-      // No user, reset to default state
       setState(defaultState);
       loadedUid.current = null;
       setIsDataLoaded(true);
+      setIsDataLoadedPrivate(true);
     }
   }, [user, isAuthReady]);
 
+  // Combined Loading State
+  const isFullyLoaded = isDataLoaded && isDataLoadedPrivate;
+
   // Save to Firestore with debounce
   useEffect(() => {
-    if (!isDataLoaded) return; // Prevent overwriting with default state before load
+    if (!isFullyLoaded) return; 
 
-    // Guard: Ensure we are saving data for the correct user context
     if (!user || loadedUid.current !== user.uid) {
       return;
     }
 
     const timeoutId = setTimeout(() => {
       const docRef = doc(db, 'users', user.uid);
-      // Remove undefined values which are not supported by Firestore
+      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
+      
       const sanitizedState = JSON.parse(JSON.stringify(state));
-      setDoc(docRef, sanitizedState, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
-    }, 2000); // 2 second debounce
+      
+      // Split public and private data
+      const privateData: any = {};
+      const publicData: any = { ...sanitizedState };
+      
+      SENSITIVE_FIELDS.forEach(field => {
+        if (field in publicData) {
+          privateData[field] = publicData[field];
+          delete publicData[field];
+        }
+      });
+
+      // Save both
+      setDoc(docRef, publicData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
+      setDoc(privateDocRef, privateData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data`));
+      
+    }, 2000); 
 
     return () => clearTimeout(timeoutId);
-  }, [state, user, isDataLoaded]);
+  }, [state, user, isFullyLoaded]);
 
   // No theme transition necessary anymore
 
@@ -595,18 +601,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         workouts: {},
         dailyCheckins: {},
         healthHistory: [],
-        supplementLogs: {},
         weightHistory: [],
+        supplementLogs: {},
         weight: 0,
+        height: prev.height, // Keep height for BMI consistency
         weightGoal: 0,
-        xp: 0,
-        startDate: new Date().toISOString().split('T')[0]
+        hydrationGoal: 2000,
+        xp: prev.xp,
+        xpPhysical: prev.xpPhysical,
+        xpMental: prev.xpMental,
       };
 
       return newState;
     });
-    // The save useEffect will handle persistence automatically
-  }, []);
+
+    if (user) {
+      const publicDocRef = doc(db, 'users', user.uid);
+      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
+      
+      await updateDoc(publicDocRef, {
+        days: {},
+        diary: {},
+        workouts: {},
+        dailyCheckins: {},
+        supplementLogs: {}
+      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}` ));
+
+      await updateDoc(privateDocRef, {
+        weight: 0,
+        weightGoal: 0,
+        hydrationGoal: 2000,
+        weightHistory: [],
+        healthHistory: []
+      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data` ));
+      
+      setTimeout(() => { window.location.href = '/'; }, 800);
+    }
+  }, [user]);
 
   const setGuiaPage = React.useCallback((page: number) => {
     setState((prev) => ({ ...prev, guiaPage: page }));
@@ -876,18 +907,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const deleteAccount = React.useCallback(async () => {
     if (user) {
       try {
+        isDeletingAccount.current = true;
         const uid = user.uid;
-        // Delete Firestore document
+        // Delete Firestore documents
+        await deleteDoc(doc(db, 'users', uid, 'private', 'data'));
         await deleteDoc(doc(db, 'users', uid));
         // Delete Auth user
         await user.delete();
         setUser(null);
-      } catch (error) {
+        setTimeout(() => { window.location.href = '/'; }, 800);
+      } catch (error: any) {
+        isDeletingAccount.current = false;
         console.error("Error deleting account:", error);
-        throw error;
+        if (error.code === 'auth/requires-recent-login') {
+          // If we fail here, the Firestore data is already wiped.
+          // Force logout so they go to Welcome screen as expected, practically resetting their account.
+          logout();
+          setTimeout(() => { window.location.href = '/'; }, 1500);
+          throw error; 
+        }
+        handleFirestoreError(error, OperationType.DELETE, `users/${user.uid}`);
       }
     }
-  }, [user]);
+  }, [user, logout]);
 
   const deactivateAccount = React.useCallback(async (days: number) => {
     if (user) {
@@ -900,15 +942,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         deletionDate.setDate(deletionDate.getDate() + 30);
         const deletionDateStr = deletionDate.toISOString();
 
-        // Update Firestore directly to ensure it's saved before logout
-        await setDoc(doc(db, 'users', user.uid), { 
+        // Use updateDoc to ensure we don't accidentally overwrite other fields
+        await updateDoc(doc(db, 'users', user.uid), { 
           deactivatedUntil: dateStr,
           scheduledDeletionDate: deletionDateStr 
-        }, { merge: true });
+        });
+        
         logout();
-      } catch (error) {
+        setTimeout(() => { window.location.href = '/'; }, 800);
+      } catch (error: any) {
         console.error("Error deactivating account:", error);
-        throw error;
+        handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
       }
     }
   }, [user, logout]);

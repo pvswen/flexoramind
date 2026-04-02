@@ -134,7 +134,7 @@ export function Perfil({ setActiveTab }: { setActiveTab?: (id: string) => void }
               onClick={() => fileInputRef.current?.click()}
             >
               {photoBase64 ? (
-                <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" />
+                <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
               ) : (
                 <div className="text-gd text-4xl font-black">
                   {name.charAt(0).toUpperCase()}

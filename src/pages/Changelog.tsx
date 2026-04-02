@@ -1,14 +1,20 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User } from 'lucide-react';
+import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User, ShieldCheck } from 'lucide-react';
 
 interface ChangelogProps {
   onBack: () => void;
 }
 
-// Full 113 Commits History
+// Full 115 Commits History
 const ALL_COMMITS = [
+  { v: "v0.33.2", t: "Harmonização de Inputs (Onboarding)", d: "Correção visual no gatilho do DatePicker dentro da tela de Onboarding. O botão de abrir o seletor agora condiz totalmente com os outros campos, possuindo efeito glassmorphism (bg-white/5), bordas suaves (border-white/10) e formato em pílula (rounded-full). (Onboarding.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.33.1", t: "Otimização de Velocidade (Zero Delay)", d: "Remoção dos delays artificiais de carregamento após login e registro. O tempo de transição da tela de carregamento para a Dashboard caiu de 1.5s/3.0s para apenas 50ms/100ms, proporcionando uma entrada instantânea na aplicação imediatamente após os dados estarem disponíveis na nuvem. (App.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
+  { v: "v0.33.0", t: "DatePicker Drum-Roll Premium", d: "Reescrita completa do seletor de data de nascimento: substituído o calendário de grade por colunas de scroll estilo iOS (drum-roll) com efeito glassmorphism idêntico ao Onboarding. Inclui fades seamless, barra de seleção destacada, cantos arredondados por coluna, preview da data e botões alinhados à paleta ZenFit (#2EC4B6 → #3A86FF). (DatePicker.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.33.0", t: "Glassmorphism Global — Tema Padrão", d: "Estética glassmorphism do Onboarding propagada para todas as páginas da aplicação via intensificação do token `.glass` no tema default: blur(28px) no light, blur(40px) no dark, fundos mais translúcidos, bordas mais sutis e sombras mais profundas. Nenhum dos 13 temas personalizados foi alterado. (index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.33.0", t: "Fix: Foto de Perfil Google no Onboarding", d: "Foto de perfil de contas Google não era exibida no Onboarding e na página de Perfil devido a bloqueio CORS/Referrer Policy dos servidores lh3.googleusercontent.com. Corrigido adicionando referrerPolicy='no-referrer' nas tags img relevantes. (Onboarding.tsx, Perfil.tsx)", type: "fix", icon: ShieldCheck, color: "text-blue-500", bg: "bg-blue-50" },
+  { v: "v0.32.0", t: "Reforço de Segurança & Privacidade", d: "Implementação de verificação de e-mail obrigatória, isolamento de dados sensíveis em subcoleção privada no Firestore e migração do acesso de desenvolvedor para o banco de dados. (AppContext.tsx, firestore.rules)", type: "feat", icon: ShieldCheck, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.31.0", t: "Migração de Repositório & Docs", d: "Atualização de todos os links de documentação e clones para o novo repositório oficial no GitHub: zenfit-app. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.31.0", t: "Otimização de Espaçamento Mobile", d: "Redução de margens entre o logotipo e o carrossel na Dashboard para melhorar a densidade de informação em telas pequenas. (App.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.30.0", t: "Redesign do Perfil & Centralização de Badges", d: "Remodelação da aba Perfil com Novo Card de Identidade Visual, migração do seletor de Badges para o Perfil e inclusão de feedbacks para edição de foto. (Perfil.tsx, Customizacao.tsx)", type: "feat", icon: User, color: "text-gd", bg: "bg-gp" },
@@ -209,14 +215,15 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 4) date = "02 de Abril de 2026";
-            else if (idx <= 10) date = "01 de Abril de 2026";
-            else if (idx <= 12) date = "31 de Março de 2026";
-            else if (idx <= 15) date = "30 de Março de 2026";
-            else if (idx <= 18) date = "29 de Março de 2026";
-            else if (idx <= 21) date = "28 de Março de 2026";
-            else if (idx <= 23) date = "25 de Março de 2026";
-            else if (idx === 24) date = "24 de Março de 2026";
+            if (idx <= 5) date = "02 de Abril de 2026";
+            else if (idx <= 9) date = "02 de Abril de 2026";
+            else if (idx <= 15) date = "01 de Abril de 2026";
+            else if (idx <= 17) date = "31 de Março de 2026";
+            else if (idx <= 20) date = "30 de Março de 2026";
+            else if (idx <= 23) date = "29 de Março de 2026";
+            else if (idx <= 26) date = "28 de Março de 2026";
+            else if (idx <= 28) date = "25 de Março de 2026";
+            else if (idx === 29) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

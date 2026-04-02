@@ -197,7 +197,7 @@ function AppContent() {
 
   useEffect(() => {
     if (isDataLoaded) {
-      const timer = setTimeout(() => setIsLoading(false), 500);
+      const timer = setTimeout(() => setIsLoading(false), 50); // Reduzido de 500ms para 50ms (otimização de percepção)
       return () => clearTimeout(timer);
     } else {
       setIsLoading(true);
@@ -283,10 +283,10 @@ function AppContent() {
   useEffect(() => {
     if (isPostSignupLoading) {
       if (state.name) {
-        const timer = setTimeout(() => setIsPostSignupLoading(false), 1500);
+        const timer = setTimeout(() => setIsPostSignupLoading(false), 100); // Reduzido de 1500ms para 100ms
         return () => clearTimeout(timer);
       } else {
-        const timer = setTimeout(() => setIsPostSignupLoading(false), 3000);
+        const timer = setTimeout(() => setIsPostSignupLoading(false), 300); // Reduzido de 3000ms para 300ms
         return () => clearTimeout(timer);
       }
     }
@@ -387,7 +387,6 @@ function AppContent() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.1, ease: 'linear' }}
                   className="w-full"
-                  style={{ willChange: 'opacity, transform', transform: 'translateZ(0)' }}
                 >
                   <Suspense fallback={<Loading />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
