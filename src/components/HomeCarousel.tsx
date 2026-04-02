@@ -103,7 +103,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
           onDragEnd={handleDragEnd}
           className={cn(
             "home-carousel-card bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-white/5",
-            "from-gd to-gm dark:from-black/40 dark:to-black/60",
+            "from-gd to-gm",
             "h-[220px] flex flex-col justify-between cursor-grab active:cursor-grabbing"
           )}
           style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
@@ -143,7 +143,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             onClick={() => setCurrentIndex(idx)}
             className={cn(
               "h-2 rounded-full transition-all duration-300",
-              currentIndex === idx ? "bg-gd w-6" : "bg-gray-300 w-2"
+              currentIndex === idx ? "bg-gd w-6" : "bg-cd dark:bg-white/20 w-2"
             )}
             aria-label={`Ir para o card ${idx + 1}`}
           />

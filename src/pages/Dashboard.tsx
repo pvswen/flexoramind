@@ -1,61 +1,27 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
-import { LEVELS, QUOTES, MODULES, TOTAL_TASKS, MEAL_PLAN } from '../constants';
+import { LEVELS, QUOTES, TOTAL_TASKS, AFFIRMATIONS, MOOD_EMOJIS, MODULES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import { motion, AnimatePresence } from 'motion/react';
-import { Calculator, Utensils, Calendar, Sparkles, CheckCircle2, Trophy, ArrowRight, BookOpen, Share2, Scale, Target, Plus, Bell, Heart, Dumbbell, ChevronRight, MessageSquare, X, Brain, Wind, User, AlertCircle, Edit3, Flame, Smile, Coffee, Apple, Moon, Zap, Soup } from 'lucide-react';
-import { StrengthXPIcon, SerenityXPIcon, TotalXPIcon, LevelIcon } from '../components/Icons';
-import Logo from '../assets/logo.svg?url';
+import { motion } from 'motion/react';
+import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity } from 'lucide-react';
+import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
-import { calculateWeeklySummary } from '../utils/summary';
-import { CheckinGrid } from '../components/CheckinGrid';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 
+// Recent changelog preview
+const RECENT_UPDATES = [
+  { v: 'v0.25.0', t: 'Refatoração da Interface Desktop', d: 'Sidebar unificada, topbar modernizada e navegação por seções reorganizada para todos os dispositivos.', type: 'ui' },
+  { v: 'v0.25.0', t: 'Motor de Temas — Paletas Refinadas', d: 'Todas as 13 paletas de temas foram reajustadas com cores mais harmoniosas e contrastadas.', type: 'feat' },
+  { v: 'v0.25.0', t: 'Logo e Nome Seguem o Tema', d: 'O gradiente do logo FitRoutine e o texto "Routine" agora usam as cores primárias do tema ativo.', type: 'feat' },
+];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
-  const { state, updateWeight, setWeightGoal, saveCheckin, setAppMode } = useAppContext();
+  const { state } = useAppContext();
   const { playSound } = useSoundContext();
-  const { appMode } = state;
-  const [showCalcs, setShowCalcs] = useState(false);
   const todayDate = new Date().toISOString().split('T')[0];
   const todayCheckin = state.dailyCheckins?.[todayDate];
-  const hasCheckinToday = !!todayCheckin && Object.keys(todayCheckin).length > 0;
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
-  const [showNotifCard, setShowNotifCard] = useState(true);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      setNotifPermission(Notification.permission);
-      
-      // Monitor permission changes if supported
-      if ('permissions' in navigator) {
-        navigator.permissions.query({ name: 'notifications' as PermissionName }).then((status) => {
-          status.onchange = () => {
-            setNotifPermission(Notification.permission);
-            if (Notification.permission === 'default') {
-              setShowNotifCard(true);
-            }
-          };
-        });
-      }
-    } else {
-      setNotifPermission('unsupported');
-    }
-  }, []);
-
-  const requestNotifPermission = React.useCallback(async () => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'denied') {
-        setActiveTab('notificacoes-ajuda');
-        return;
-      }
-      const permission = await Notification.requestPermission();
-      setNotifPermission(permission);
-    }
-  }, [setActiveTab]);
-
+  
   const today = useMemo(() => new Date(), []);
   const daysInMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), [today]);
   const startDate = useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
@@ -67,9 +33,6 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   const dayKey = useMemo(() => String(currentDay), [currentDay]);
   const dayData = useMemo(() => (state.days[dayKey] as DayData) || { tasks: new Array(24).fill(false), completed: false }, [state.days, dayKey]);
   const todayPct = useMemo(() => Math.round((dayData.tasks.filter(Boolean).length / TOTAL_TASKS) * 100), [dayData.tasks]);
-
-  const overallCompleted = useMemo(() => (Object.values(state.days) as DayData[]).filter(d => d.completed).length, [state.days]);
-  const overallPct = useMemo(() => Math.round((overallCompleted / daysInMonth) * 100), [overallCompleted, daysInMonth]);
 
   const lIdx = useMemo(() => {
     for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i;
@@ -90,1232 +53,470 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
     return s;
   }, [currentDay, state.days]);
 
-  const weeklySummary = useMemo(() => calculateWeeklySummary(state, currentDay), [state, currentDay]);
+  const hydrationGoal = state.hydrationGoal || 2000;
+  const todayHydration = todayCheckin?.hydration || 0;
+  const hydrationPct = Math.min(100, Math.round((todayHydration / hydrationGoal) * 100));
 
-  // BMI & TDEE Calculation
-  const h = useMemo(() => state.height > 3 ? state.height / 100 : state.height, [state.height]);
-  const bmi = useMemo(() => state.weight / Math.pow(h, 2), [state.weight, h]);
-  const bmiCategory = useMemo(() => bmi < 18.5 ? 'Abaixo do peso' : bmi < 25 ? 'Peso normal' : bmi < 30 ? 'Sobrepeso' : 'Obesidade', [bmi]);
+  const nextWorkout = useMemo(() => {
+    const workoutsA = state.customWorkouts?.['academia'] || [];
+    const workoutsC = state.customWorkouts?.['casa'] || [];
+    const all = [...workoutsA, ...workoutsC];
+    return all.length > 0 ? all[0] : null;
+  }, [state.customWorkouts]);
 
-  // Basal Metabolic Rate (Mifflin-St Jeor)
-  const bmr = useMemo(() => state.gender === 'male' 
-    ? (10 * state.weight) + (6.25 * (h * 100)) - (5 * state.age) + 5
-    : (10 * state.weight) + (6.25 * (h * 100)) - (5 * state.age) - 161, [state.gender, state.weight, h, state.age]);
-  
-  // TDEE (Sedentary factor 1.2)
-  const tdee = useMemo(() => isNaN(bmr) ? 0 : Math.round(bmr * 1.2), [bmr]);
+  const supplementsToday = useMemo(() => state.supplementLogs?.[todayDate] || [], [state.supplementLogs, todayDate]);
+  const suppsTaken = useMemo(() => supplementsToday.filter(s => s.taken).length, [supplementsToday]);
+  const suppsTotal = supplementsToday.length;
 
-  const currentMealPlan = useMemo(() => MEAL_PLAN[(currentDay - 1) % 7], [currentDay]);
+  const recentMoods = useMemo(() => {
+    const checkins = Object.values(state.dailyCheckins || {}) as any[];
+    checkins.sort((a,b) => b.date.localeCompare(a.date));
+    const recent = [];
+    for (let i = 0; i < checkins.length && recent.length < 7; i++) {
+        if (checkins[i].mood) recent.push({ date: checkins[i].date, mood: checkins[i].mood });
+    }
+    return recent.reverse();
+  }, [state.dailyCheckins]);
 
-  // Reactive media query — re-renders when the viewport crosses the 1024px breakpoint
-  // (e.g., tablet rotation or browser resize), unlike the static window.innerWidth check.
-  const isMobile = useMediaQuery('(max-width: 1023px)');
+  const randomAffirmation = useMemo(() => AFFIRMATIONS[currentDay % AFFIRMATIONS.length], [currentDay]);
+
+  // ── Premium Accent tokens ──────────────────────────────────────────────────────────
+  const accent = {
+    text: 'text-[#3A86FF]',
+    textGrad: 'text-transparent bg-clip-text bg-gradient-to-b from-[#3A86FF] to-[#2EC4B6]',
+    bgGrad: 'bg-gradient-to-b from-[#3A86FF] to-[#2EC4B6]',
+    gradH: 'bg-gradient-to-r from-[#3A86FF] to-[#2EC4B6]',
+    border: 'border-[#3A86FF]/30',
+    borderLight: 'border-[#3A86FF]/10',
+    glow: 'shadow-lg shadow-[#3A86FF]/25',
+    iconBg: 'bg-[#3A86FF]/10',
+  };
+
+  const SectionHeader = ({ icon: Icon, label }: { icon: any; label: string }) => (
+    <div className={`text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 ${accent.text}`}>
+      <Icon size={14} /> ✦ {label}
+    </div>
+  );
 
   return (
-    <div className="animate-fade-up w-full max-w-full overflow-x-hidden p-0.5 pb-28 md:pb-10">
-      <div className="xl:grid xl:grid-cols-[1fr_360px] xl:gap-8 xl:items-start">
-      {/* ===== LEFT COLUMN ===== */}
-      <div className="space-y-4 sm:space-y-6">
+    <div className="animate-fade-up w-full max-w-7xl mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
       
-      {/* Brand Header (Mobile Only) */}
-      <div className="flex md:hidden items-center gap-1 mb-2 px-1">
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-10 h-10">
-          <defs>
-            <linearGradient id="logo-grad-dash" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="var(--theme-gd)" />
-              <stop offset="100%" stopColor="var(--theme-gm)" />
-            </linearGradient>
-          </defs>
-          <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-dash)"/>
-          <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-dash)"/>
-          <path d="M20 10V30" stroke="url(#logo-grad-dash)" strokeWidth="2"/>
-        </svg>
-        <div className="flex flex-col items-start">
-          <span className="text-[8px] font-black uppercase tracking-widest text-gd">BETA</span>
-          <h1 className="text-2xl font-serif font-black text-dk dark:text-white tracking-tight">
-            Fit<span className="bg-gradient-to-r from-gd to-gm bg-clip-text text-transparent">Routine</span>
-          </h1>
-        </div>
-      </div>
+      {/* 1. Hero / Foco do Dia */}
+      <section className="flex flex-col gap-4">
+        <HomeCarousel setActiveTab={setActiveTab} />
+      </section>
 
-      {/* Notification Alert Card (Web Only) */}
-      <AnimatePresence>
-        {notifPermission !== 'granted' && notifPermission !== 'unsupported' && showNotifCard && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
-            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-            className={cn(
-              glassCardClass,
-              "p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-4 relative overflow-hidden group cursor-pointer",
-              notifPermission === 'denied' 
-                ? "bg-red-50/60 dark:bg-red-900/10 border-red-100 dark:border-red-800" 
-                : "bg-blue-50/60 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800"
-            )}
-            onClick={() => {
-              if (notifPermission === 'denied') {
-                setActiveTab('notificacoes-ajuda');
-              } else {
-                requestNotifPermission();
-              }
-            }}
+      {/* 2. Próximas Ações de Contexto */}
+      <section>
+        <SectionHeader icon={Target} label="O Que Fazer Agora" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+            onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
+            className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
           >
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className={cn(
-                "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0",
-                notifPermission === 'denied' ? "bg-red-500/10 text-red-500" : "bg-blue-500/10 text-blue-500"
-              )}>
-                <Bell size={16} className={notifPermission === 'default' ? "animate-bounce" : ""} />
+            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${accent.bgGrad}`} />
+            <CardGlow />
+            <div className="relative z-10 flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
+                <CheckCircle2 size={24} />
               </div>
-              <div className="flex-1">
-                <h4 className="text-xs sm:text-sm font-bold text-dk">
-                  {notifPermission === 'denied' ? 'Notificações Bloqueadas' : 'Ative as Notificações'}
-                </h4>
-                <p className="text-[10px] sm:text-xs text-gr leading-tight">
-                  {notifPermission === 'denied' 
-                    ? <><span className="sm:hidden">Notificações bloqueadas. Clique para ver instruções.</span><span className="hidden sm:inline">Notificações bloqueadas. Clique aqui para ver as instruções de como ativá-las.</span></>
-                    : <><span className="sm:hidden">Receba lembretes de treinos.</span><span className="hidden sm:inline">Receba lembretes de hidratação e treinos diretamente no seu navegador.</span></>}
-                </p>
+              <div>
+                <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Sua Rotina</h3>
+                <p className="text-sm text-gr dark:text-white/60">Você completou {todayPct}% da rotina.</p>
               </div>
-              <ChevronRight size={16} className={cn("shrink-0 transition-transform group-hover:translate-x-1", notifPermission === 'denied' ? "text-red-400" : "text-blue-400")} />
             </div>
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowNotifCard(false);
-              }}
-              className={cn(
-                "p-1 sm:p-2 rounded-full text-gr hover:text-dk transition-colors",
-                notifPermission === 'denied' ? "hover:bg-red-100 dark:hover:bg-red-800/40" : "hover:bg-blue-100 dark:hover:bg-blue-800/40"
-              )}
-            >
-              <X size={16} />
+            <div className="relative z-10 w-full md:w-40 xl:w-48 align-self-end mt-2 md:mt-0">
+              <div className={`flex justify-between text-[10px] font-bold mb-1.5 ${accent.text}`}>
+                <span>Progresso</span>
+                <span>{todayPct}%</span>
+              </div>
+              <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
+                <div className={`h-full ${accent.gradH} transition-all duration-1000`} style={{ width: `${todayPct}%` }} />
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+            onClick={() => { playSound('UI'); setActiveTab('diario'); }}
+            className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
+          >
+            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${accent.bgGrad} opacity-70`} />
+            <CardGlow />
+            <div className="relative z-10 flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
+                <BookOpen size={24} />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Momento de Descompressão</h3>
+                <p className="text-sm text-gr dark:text-white/60">Como você está se sentindo hoje?</p>
+              </div>
+            </div>
+            <button className={`relative z-10 w-full md:w-auto px-5 py-2.5 ${accent.bgGrad} text-white rounded-xl text-sm font-bold shadow-md hover:opacity-90 hover:scale-[1.02] transition-all flex justify-center items-center gap-2 mt-2 md:mt-0`}>
+              <Edit3 size={16} /> Registrar
             </button>
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Pending Profile Card */}
-      {(!state.dob || !state.height || !state.weight) && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.15 }}
-          className={cn(
-            glassCardClass,
-            "p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-4 relative overflow-hidden group cursor-pointer",
-            "bg-orange-50/60 dark:bg-orange-900/10 border-orange-100 dark:border-orange-800"
-          )}
-          onClick={() => {
-            playSound('UI');
-            setActiveTab('perfil');
-          }}
-        >
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 bg-orange-500/10 text-orange-500">
-              <AlertCircle size={16} className="animate-pulse" />
-            </div>
-            <div className="flex-1">
-              <h4 className="text-xs sm:text-sm font-bold text-dk">
-                Complete seu Cadastro
-              </h4>
-              <p className="text-[10px] sm:text-xs text-gr leading-tight">
-                Faltam algumas informações no seu perfil. Clique aqui para preencher e personalizar sua experiência.
-              </p>
-            </div>
-            <ChevronRight size={16} className="text-orange-500 shrink-0 transition-transform group-hover:translate-x-1" />
-          </div>
-        </motion.div>
-      )}
-
-      {/* Carousel */}
-      <HomeCarousel setActiveTab={setActiveTab} />
-
-      {/* Quote Card - mobile/tablet only; desktop shows in right sidebar */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.15, delay: 0.1 }}
-        className={cn(
-          glassCardClass,
-          "xl:hidden p-5 sm:p-6 border-l-4 border-gd dark:border-gl flex flex-col justify-center"
-        )}
-      >
-        <CardGlow />
-        <div className={cn("absolute font-serif text-[70px] sm:text-[90px] text-gl -top-2 sm:-top-3 left-2 sm:left-3.5 leading-none opacity-20 select-none")}>"“</div>
-        <div className="font-serif text-[13px] sm:text-[15px] italic text-dk leading-relaxed relative z-10">
-          {QUOTES[Math.min(currentDay - 1, 29)]}
         </div>
-        <div className="text-[9px] sm:text-[10px] font-bold text-gd mt-3 sm:mt-4 tracking-[1px] uppercase">
-          — Inspiração Diária
-        </div>
-      </motion.div>
+      </section>
 
-
-      {/* Main Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-5 gap-3 sm:gap-4">
-        {[
-          { 
-            label: 'Streak Atual', 
-            val: streak, 
-            sub: 'DIAS', 
-            icon: <Flame size={24} className="text-gd" />,
-            tab: 'calendario',
-            colSpan: 'md:col-span-2 xl:col-span-1'
-          },
-          ...(appMode === 'physical' ? [{ 
-            label: 'XP de Força', 
-            val: state.xpPhysical || 0, 
-            sub: 'XP', 
-            icon: <StrengthXPIcon />,
-            tab: 'xp',
-            colSpan: 'md:col-span-2 xl:col-span-1'
-          }] : [{ 
-            label: 'XP de Paz', 
-            val: state.xpMental || 0, 
-            sub: 'XP', 
-            icon: <SerenityXPIcon />,
-            tab: 'xp',
-            colSpan: 'md:col-span-2 xl:col-span-1'
-          }]),
-          { 
-            label: 'XP Total', 
-            val: state.xp || 0, 
-            sub: 'XP', 
-            icon: <TotalXPIcon />,
-            tab: 'xp',
-            colSpan: 'md:col-span-2 xl:col-span-1'
-          },
-          { 
-            label: 'Nível', 
-            val: lv.name, 
-            icon: lv.icon,
-            pct: xpPct, 
-            tab: 'xp',
-            isLevel: true,
-            colSpan: 'md:col-span-3 xl:col-span-1'
-          },
-          { 
-            label: 'Progresso Hoje', 
-            val: `${todayPct}%`, 
-            sub: 'CONCLUÍDO', 
-            icon: <CheckCircle2 size={24} className="text-gd" />,
-            tab: appMode === 'physical' ? 'checklist' : 'diario',
-            pct: todayPct,
-            colSpan: 'col-span-2 sm:col-span-1 md:col-span-3 xl:col-span-1'
-          }
-        ].map((s: any, i) => (
-          <motion.div 
-            key={i}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.15, delay: 0.05 + (i * 0.03), ease: 'easeOut' }}
-            style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab(s.tab);
-            }}
-            className={cn(
-              glassCardClass,
-              "p-4 sm:p-5 relative cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 group overflow-hidden",
-              s.colSpan
-            )}
-          >
-            <CardGlow />
-            <div className={cn("text-[8px] sm:text-[10px] font-bold tracking-[1px] sm:tracking-[2px] uppercase mb-2 leading-tight text-center transition-colors", s.isLevel ? "text-gd" : "text-gm")}>{s.label}</div>
-            <div className={cn("flex flex-col items-center justify-center gap-1 sm:gap-2 min-h-[60px]")}>
-              {s.icon ? (
-                <div className="flex flex-col items-center relative">
-                  <span className={cn("text-xl sm:text-2xl transition-transform group-hover:scale-110 duration-300", (s.isLevel || s.label.includes('XP')) && "text-gd")}>{s.icon}</span>
-                </div>
-              ) : (
-                <div className={cn("w-6 sm:w-8", (s.label === 'Progresso Hoje') && "hidden")} />
-              )}
-              <div className={cn(
-                "font-serif font-black text-dk leading-none break-words text-center transition-all",
-                (s.label === 'Nível' || s.label.includes('XP')) ? "text-lg sm:text-xl text-gd" : (s.label === 'Streak Atual' || s.label === 'Sono' ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")
-              )}>
-                {s.val}
-              </div>
-              {s.sub && <div className="text-[10px] sm:text-[12px] text-gr font-bold uppercase">{s.sub}</div>}
-              {s.isLevel && (
-                <div className="text-[8px] text-gr font-bold mt-1">
-                  {xpNeed - xpIn} XP para {lN.name}
-                </div>
-              )}
-            </div>
-            {s.pct !== undefined && (
-              <div className="h-1 sm:h-1.5 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden mt-2.5 sm:mt-3">
-                <div className={cn("h-full rounded-full transition-all duration-1000", (s.isLevel || s.label === 'Progresso Hoje') ? "bg-gd" : "bg-gradient-to-r from-gd to-gm")} style={{ width: `${s.pct}%` }} />
-              </div>
-            )}
-            <div
-              className={cn("absolute right-2 top-2 w-8 h-8 flex items-center justify-center rounded-full transition-all text-gr group-hover:text-gd group-hover:translate-x-0.5")}
+      {/* 3. Meus Números */}
+      <section>
+        <SectionHeader icon={Trophy} label="Seus Números" />
+        <div className="flex overflow-x-auto pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4 snap-x snap-mandatory scrollbar-hide">
+          
+          <div className="min-w-[160px] md:min-w-0 md:col-span-2 snap-center">
+            <motion.div 
+              onClick={() => { playSound('UI'); setActiveTab('xp'); }}
+              className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group")}
             >
-              <ChevronRight size={18} />
+              <div className={`absolute top-0 left-0 right-0 h-1 ${accent.gradH}`} />
+              <CardGlow />
+              <div className={`text-[10px] font-bold ${accent.text} tracking-[2px] uppercase mb-4 relative z-10`}>{lv.name}</div>
+              <div className="flex flex-col gap-2 relative z-10">
+                <div className="flex items-center gap-4">
+                  <div className={`text-4xl ${accent.textGrad} drop-shadow-sm`}>{lv.icon}</div>
+                  <div>
+                    <div className="text-2xl font-serif font-black text-dk dark:text-white">{state.xp} <span className="text-sm text-gr font-sans">XP</span></div>
+                    <div className="text-[10px] text-gr/70 font-bold uppercase">{xpNeed - xpIn} XP pro Nível {lIdx+2}</div>
+                  </div>
+                </div>
+                <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden mt-1">
+                  <div className={`h-full ${accent.gradH}`} style={{ width: `${xpPct}%` }} />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          {[
+            { id: 'calendario', title: 'Constância', icon: <Flame size={32} />, val: streak, sub: 'Dias Seguidos' },
+            { id: 'xp', title: 'Força', icon: <StrengthXPIcon />, val: state.xpPhysical, sub: 'XP Físico' },
+            { id: 'xp', title: 'Paz', icon: <SerenityXPIcon />, val: state.xpMental, sub: 'XP Mental' }
+          ].map((item, i) => (
+            <div key={i} className="min-w-[140px] md:min-w-0 md:col-span-1 snap-center">
+              <motion.div 
+                onClick={() => { playSound('UI'); setActiveTab(item.id); }}
+                className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-center items-center text-center group")}
+              >
+                <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-70`} />
+                <CardGlow />
+                <div className={`text-[10px] font-bold ${accent.text} tracking-[2px] uppercase mb-2 relative z-10`}>{item.title}</div>
+                <div className={`text-3xl ${accent.text} mb-1 group-hover:scale-110 transition-transform relative z-10`}>{item.icon}</div>
+                <div className="text-2xl font-serif font-black text-dk dark:text-white relative z-10">{item.val}</div>
+                <div className="text-[10px] text-gr/70 font-bold uppercase relative z-10">{item.sub}</div>
+              </motion.div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Métricas Adicionais */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[
+          {
+            id: 'hidro', nav: ['saude', 'metrics'], icon: Droplets, title: 'Hidratação',
+            sub: `${todayHydration} / ${hydrationGoal} ml`,
+            content: (
+              <div className="w-full relative z-10">
+                <div className={`flex justify-between text-[10px] font-bold mb-1.5 ${accent.text}`}>
+                  <span>Progresso</span><span>{hydrationPct}%</span>
+                </div>
+                <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
+                  <div className={`h-full ${accent.gradH} transition-all duration-1000`} style={{ width: `${hydrationPct}%` }} />
+                </div>
+              </div>
+            )
+          },
+          {
+            id: 'treino', nav: ['treinos', null], icon: Dumbbell, title: 'Meu Treino',
+            sub: 'Próxima sessão',
+            content: (
+              <div className={`mt-2 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-xl p-3 flex items-center justify-between relative z-10 group-hover:${accent.borderLight} transition-all`}>
+                <span className="text-xs font-bold dark:text-white">{nextWorkout ? nextWorkout.title : 'Nenhum treino montado'}</span>
+                <ChevronRight size={14} className="text-gr group-hover:text-[#3A86FF] transition-transform group-hover:translate-x-1" />
+              </div>
+            )
+          },
+          {
+            id: 'supps', nav: ['saude', 'metrics'], icon: Pill, title: 'Suplementação',
+            sub: `${suppsTaken} de ${suppsTotal} tomados hoje`,
+            content: suppsTotal > 0 ? (
+              <div className="flex gap-1 overflow-hidden mt-1 relative z-10">
+                {supplementsToday.map((s: any, i: number) => (
+                  <div key={i} className={cn("h-1.5 flex-1 rounded-full", s.taken ? accent.bgGrad : "bg-black/5 dark:bg-white/8")} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-[10px] text-gr/50 font-bold uppercase mt-2 relative z-10">Nenhum suplemento adicionado</div>
+            )
+          }
+        ].map(card => (
+          <motion.div 
+            key={card.id}
+            onClick={() => { playSound('UI'); setActiveTab(card.nav[0] as string); if (card.nav[1]) setSubTab(card.nav[1] as string); }}
+            className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
+          >
+            <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
+            <CardGlow />
+            <div className="flex items-start justify-between mb-4 relative z-10">
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                  <card.icon size={24} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-dk dark:text-white">{card.title}</h3>
+                  <p className="text-xs text-gr dark:text-white/60">{card.sub}</p>
+                </div>
+              </div>
+            </div>
+            {card.content}
           </motion.div>
         ))}
-      </div>
 
-      {/* Feature Cards Grid (Desktop Optimized) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6">
-        {/* Dynamic Card: Onboarding vs Progresso Geral */}
-        {currentDay <= 7 ? (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.15, delay: 0.1 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('sobre');
-            }}
-            className={cn(
-              glassCardClass,
-              "p-6 sm:p-7 flex flex-col xl:flex-row items-center xl:justify-between gap-6 bg-gradient-to-r from-gd/10 to-gm/10 border-gd/20 cursor-pointer hover:bg-gd/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10",
-              "md:min-h-[220px] xl:min-h-[160px]"
-            )}
-          >
-            <CardGlow />
-            <div className="flex flex-col items-center xl:flex-row xl:items-center gap-4 w-full text-center xl:text-left">
-              <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 bg-gd text-white shadow-lg mb-2 xl:mb-0")}>
-                <Sparkles size={28} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg sm:text-xl font-bold text-dk mb-1">O que é FitRoutine?</h3>
-                <p className="text-sm text-gr max-w-[300px] xl:max-w-none">Seu guia completo para uma vida mais saudável, equilibrando corpo e mente.</p>
-              </div>
-            </div>
-            <button 
-              className={cn("w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm", "bg-gd hover:bg-gm")}
-            >
-              <BookOpen size={16} /> Saiba Mais
-            </button>
-          </motion.div>
-        ) : (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.15, delay: 0.1 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('xp');
-            }}
-            className={cn(
-              glassCardClass,
-              "p-6 sm:p-7 flex flex-col xl:flex-row items-center xl:justify-between gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10",
-              "md:min-h-[220px] xl:min-h-[160px]"
-            )}
-          >
-            <CardGlow />
-            <div className="flex flex-col items-center xl:flex-row xl:items-center gap-4 w-full text-center xl:text-left">
-              <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0", "bg-gp text-gd shadow-sm mb-2 xl:mb-0")}>
-                <Trophy size={28} />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg sm:text-xl font-bold text-dk mb-1">{appMode === 'physical' ? 'Acompanhe seu Progresso' : 'Sua Jornada de Paz'}</h3>
-                <p className="text-sm text-gr max-w-[300px] xl:max-w-none">{appMode === 'physical' ? 'Veja sua evolução completa ao longo do tempo.' : 'Visualize seu crescimento mental e emocional.'}</p>
-              </div>
-            </div>
-            <button 
-              className={cn("w-full sm:w-auto px-4 py-2 sm:px-5 sm:py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-xs sm:text-sm", "bg-gd hover:bg-gm")}
-            >
-              <Trophy size={16} /> Ver Progresso
-            </button>
-          </motion.div>
-        )}
-
-        {/* Share Progress Card */}
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 20 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          onClick={() => {
-            playSound('UI');
-            setActiveTab('compartilhar');
-          }}
-          className={cn(
-            glassCardClass,
-            "p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 w-full h-full",
-            "md:min-h-[100px]"
-          )}
-        >
+        <motion.div className={cn(glassCardClass, "relative overflow-hidden p-5 flex flex-col justify-between group md:col-span-2 lg:col-span-1")}>
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <CardGlow />
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-              <Share2 size={20} className="sm:hidden" />
-              <Share2 size={24} className="hidden sm:block" />
+          <div className="flex items-center gap-3 mb-3 relative z-10">
+            <div className={`w-8 h-8 rounded-full ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
+              <Quote size={14} />
             </div>
-            <div className="flex-1">
-              <h3 className="text-sm sm:text-base font-bold text-dk">{appMode === 'physical' ? 'Compartilhe sua Evolução' : 'Espalhe Positividade'}</h3>
-              <p className="text-[10px] sm:text-xs text-gr">{appMode === 'physical' ? 'Mostre seu progresso e inspire outras pessoas!' : 'Compartilhe sua jornada de autoconhecimento.'}</p>
-            </div>
-            <ChevronRight size={20} className="text-gd sm:hidden" />
+            <h3 className={`text-[10px] font-bold tracking-widest uppercase ${accent.text}`}>Inspiração Diária</h3>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Weight Goal & Progress Widget - mobile/tablet only */}
-      <div className="xl:hidden">
-      {appMode === 'physical' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('saude');
-              setSubTab('metrics');
-            }}
-            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
-          >
-            <CardGlow />
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-2">
-                <Scale size={18} className="text-gd" />
-                <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Meta de Peso</h3>
-              </div>
-              <button 
-                onClick={() => { playSound('UI'); setActiveTab('saude'); setSubTab('metrics'); }}
-                className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"
-              >
-                <Target size={12} /> Definir Meta
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex-1">
-                <div className="text-[10px] font-bold text-gr uppercase mb-1">Peso Atual</div>
-                <div className="text-3xl font-serif font-black text-dk">{state.weight} <span className="text-sm font-normal text-gr">kg</span></div>
-              </div>
-              <div className="w-px h-10 bg-gl/10" />
-              <div className="flex-1 text-right">
-                <div className="text-[10px] font-bold text-gr uppercase mb-1">Meta</div>
-                <div className="text-3xl font-serif font-black text-gd">{state.weightGoal || '--'} <span className="text-sm font-normal text-gr">kg</span></div>
-              </div>
-            </div>
-
-            {state.weightGoal ? (
-              <div className="mt-6">
-                <div className="flex justify-between text-[10px] font-bold mb-2">
-                  <span className="text-gr uppercase">Progresso</span>
-                  <span className="text-gd">{Math.abs(state.weight - state.weightGoal).toFixed(1)} kg para o objetivo</span>
-                </div>
-                <div className="h-2 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-gd to-gm transition-all duration-1000" 
-                    style={{ 
-                      width: `${Math.max(5, Math.min(100, 100 - (Math.abs(state.weight - state.weightGoal) / 10) * 100))}%` 
-                    }} 
-                  />
-                </div>
-              </div>
-            ) : (
-              <p className="mt-4 text-[10px] text-gr text-center italic">Defina uma meta para acompanhar seu progresso.</p>
-            )}
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('calendario');
-              setTimeout(() => {
-                const element = document.getElementById('checkin-card');
-                if (element) {
-                  element.scrollIntoView({ behavior: 'smooth' });
-                }
-              }, 100);
-            }}
-            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
-          >
-            <CardGlow />
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={18} className="text-gd" />
-                <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Check-in Diário</h3>
-              </div>
-              <div className="text-[10px] font-bold text-gr uppercase">{new Date().toLocaleDateString('pt-BR')}</div>
-            </div>
-
-            <div className="flex flex-col items-center justify-center py-4 space-y-4">
-              <p className="text-xs text-gr text-center">
-                {hasCheckinToday 
-                  ? "Seu check-in de hoje já foi realizado. Deseja revisar ou alterar algo?" 
-                  : "Registre seu progresso de hoje para manter a constância!"}
-              </p>
-              <button 
-                className="px-6 py-2.5 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"
-              >
-                {hasCheckinToday ? <Edit3 size={16} /> : <Plus size={16} />}
-                {hasCheckinToday ? 'Editar Check-in' : 'Fazer Check-in'}
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      ) : (
-        /* Mental Widgets */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('diario');
-            }}
-            className={cn(glassCardClass, "p-5 md:p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[180px] flex flex-col justify-between")}
-          >
-            <CardGlow />
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-2">
-                <Brain size={18} className="text-gd" />
-                <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Estado Mental</h3>
-              </div>
-              <button 
-                className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"
-              >
-                <Plus size={12} /> Novo Registro
-              </button>
-            </div>
-
-            <div className="flex flex-col items-center justify-center py-4 space-y-4">
-              <p className="text-xs text-gr text-center">Como foi seu dia hoje? Registre seus pensamentos.</p>
-              <button 
-                className="px-6 py-2.5 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"
-              >
-                <BookOpen size={16} /> Escrever no Diário
-              </button>
-            </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={() => {
-              playSound('UI');
-              setActiveTab('meditacao');
-            }}
-            className={cn(glassCardClass, "p-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all")}
-          >
-            <CardGlow />
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-2">
-                <Sparkles size={18} className="text-gd" />
-                <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Meditação</h3>
-              </div>
-              <div className="text-[10px] font-bold text-gr uppercase">Sessão Sugerida</div>
-            </div>
-
-            <div className="flex flex-col items-center justify-center py-4 space-y-4">
-              <p className="text-xs text-gr text-center">Reserve 5 minutos para respirar e se reconectar.</p>
-              <button 
-                className="px-6 py-2.5 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"
-              >
-                <Sparkles size={16} /> Iniciar Meditação
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
-      
-      {/* Sleep Tracker Card - Mobile/Tablet */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        onClick={() => {
-          playSound('UI');
-          setActiveTab('sono');
-        }}
-        className={cn(glassCardClass, "p-5 md:p-6 mt-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all flex flex-col justify-between")}
-      >
-        <CardGlow />
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-2">
-            <Moon size={18} className="text-gd" />
-            <h3 className="text-xs font-bold tracking-[2px] uppercase text-gm">Rastreador de Sono</h3>
-          </div>
-          <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1">
-            <Plus size={12} /> {todayCheckin?.sleepHours ? 'Editar' : 'Registrar'}
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between gap-4">
-            {todayCheckin?.sleepHours ? (
-              <>
-                  <div className="flex-1">
-                    <div className="text-[10px] font-bold text-gr uppercase mb-1">Horas Dormidas</div>
-                    <div className="text-3xl font-serif font-black text-dk">{todayCheckin.sleepHours} <span className="text-sm font-normal text-gr">h</span></div>
-                  </div>
-                  <div className="w-px h-10 bg-gl/10" />
-                  <div className="flex-1 text-right">
-                    <div className="text-[10px] font-bold text-gr uppercase mb-1">Qualidade</div>
-                    <div className="text-3xl font-serif font-black text-gd">{['💤', '🥱', '😐', '🙂', '🤩'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}</div>
-                  </div>
-              </>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-2 w-full space-y-4">
-                <p className="text-xs text-gr text-center">Como foi sua noite? Registre suas horas de sono.</p>
-                <button className="px-6 py-2.5 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2">
-                  <Moon size={16} /> Registrar Sono
-                </button>
-              </div>
-            )}
-        </div>
-      </motion.div>
-
-      </div> {/* end lg:hidden weight/mental */}
-
-      {/* Desafios & Timeline - mobile/tablet only */}
-      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {/* Desafios Card */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          onClick={() => {
-            if (appMode === 'physical') {
-              setActiveTab('treinos');
-              setSubTab(null);
-              setTimeout(() => {
-                const element = document.getElementById('desafios-section');
-                if (element) {
-                  element.scrollIntoView({ behavior: 'smooth' });
-                }
-              }, 100);
-            } else {
-              setActiveTab('mental');
-            }
-          }}
-          className={cn(
-            glassCardClass,
-            "p-6 sm:p-8 flex flex-col items-center justify-between gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all md:min-h-[220px]"
-          )}
-        >
-          <CardGlow />
-          <div className="flex flex-col items-center text-center gap-4 w-full">
-            <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shrink-0", "bg-gp text-gd shadow-sm")}>
-              <Target size={28} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="text-lg sm:text-xl font-bold text-dk">{appMode === 'physical' ? 'Participe de Desafios' : 'Desafios de Mindfulness'}</h3>
-              <p className="text-sm text-gr max-w-[340px]">{appMode === 'physical' ? 'Complete desafios e evolua mais rápido.' : 'Pratique a presença plena diariamente.'}</p>
-            </div>
-          </div>
-          <button 
-            className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm", "bg-gd hover:bg-gm")}
-          >
-            <Target size={16} /> {appMode === 'physical' ? 'Ver Desafios' : 'Começar Agora'}
-          </button>
+          <p className="font-serif italic text-dk dark:text-white leading-relaxed text-sm relative z-10">"{randomAffirmation}"</p>
         </motion.div>
 
-        {/* Timeline Card */}
+        {/* Gráfico de Humor */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          onClick={() => {
-            playSound('UI');
-            setActiveTab('calendario');
-          }}
-          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[220px] flex flex-col justify-center")}
+          onClick={() => { playSound('UI'); setActiveTab('mental'); }}
+          className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
         >
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <CardGlow />
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center gap-2">
-              <Calendar size={18} className="text-gd" />
-              <h3 className={cn("text-xs font-bold tracking-[2px] uppercase", "text-gm")}>Timeline & Dicas</h3>
-            </div>
-            <ChevronRight size={18} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
-          </div>
-          <div className={cn("space-y-6 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5", "before:bg-gl/20")}>
-            <div className="relative pl-8">
-              <div className={cn("absolute left-0 top-1 w-6 h-6 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10", "bg-gd")}>
-                <CheckCircle2 size={12} className="text-white" />
-              </div>
-              <div className={cn("text-xs font-bold mb-1", "text-gd")}>MANHÃ</div>
-              <p className="text-sm text-dk font-medium break-words">{appMode === 'physical' ? 'Comece o dia com 500ml de água morna com limão para despertar o metabolismo.' : 'Comece o dia com 3 respirações profundas.'}</p>
-            </div>
-            <div className="relative pl-8">
-              <div className={cn("absolute left-0 top-1 w-6 h-6 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10", "bg-gm")}>
-                <Utensils size={12} className="text-white" />
-              </div>
-              <div className={cn("text-xs font-bold mb-1", "text-gm")}>{appMode === 'physical' ? 'TREINO' : 'DIÁRIO'}</div>
-              <p className="text-sm text-dk font-medium break-words">{appMode === 'physical' ? `Sugestão: ${currentMealPlan.meals[2].name} no almoço.` : 'Dedique 5 minutos para observar seus pensamentos sem julgamento.'}</p>
-            </div>
-            <div className="relative pl-8">
-              <div className={cn("absolute left-0 top-1 w-6 h-6 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10", "bg-gl")}>
-                <Sparkles size={12} className={appMode === 'physical' ? "text-dk" : "text-white"} />
-              </div>
-              <div className={cn("text-xs font-bold mb-1", "text-gl")}>NOITE</div>
-              <p className="text-sm text-dk font-medium break-words">{appMode === 'physical' ? 'Prepare seu ambiente para um sono de qualidade.' : 'Escreva 3 coisas pelas quais você é grato hoje.'}</p>
-            </div>
-          </div>
-        </motion.div>
-      </div> {/* end lg:hidden desafios+timeline */}
-
-      {/* Desafios Card - Desktop Only (left col) */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.15, delay: 0.1 }}
-        onClick={() => {
-          if (appMode === 'physical') {
-            setActiveTab('treinos');
-            setSubTab(null);
-            setTimeout(() => {
-              const element = document.getElementById('desafios-section');
-              if (element) element.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
-          } else {
-            setActiveTab('mental');
-          }
-        }}
-        className={cn(
-          glassCardClass,
-          "hidden xl:flex p-5 sm:p-6 flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10"
-        )}
-      >
-        <CardGlow />
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-            <Target size={20} className="sm:hidden" />
-            <Target size={24} className="hidden sm:block" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-base sm:text-lg font-bold text-dk">{appMode === 'physical' ? 'Participe de Desafios' : 'Desafios de Mindfulness'}</h3>
-            <p className="text-xs sm:text-sm text-gr">{appMode === 'physical' ? 'Complete desafios e evolua mais rápido.' : 'Pratique a presença plena diariamente.'}</p>
-          </div>
-          <ChevronRight size={20} className="text-gd sm:hidden" />
-        </div>
-        <button className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm", "bg-gd hover:bg-gm")}>
-          <Target size={16} /> {appMode === 'physical' ? 'Ver Desafios' : 'Começar Agora'}
-        </button>
-      </motion.div>
-
-      {/* Calculator & Diet - mobile/tablet only */}
-      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 20 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          onClick={(e) => {
-            // Only redirect if not clicking the toggle button
-            if (!(e.target as HTMLElement).closest('button')) {
-              playSound('UI');
-              setActiveTab(appMode === 'physical' ? 'saude' : 'calendario');
-            }
-          }}
-          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[380px] flex flex-col justify-between")}
-        >
-          <CardGlow />
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center gap-2">
-              <Calculator size={18} className="text-gd" />
-              <h3 className={cn("text-xs font-bold tracking-[2px] uppercase", "text-gm")}>{appMode === 'physical' ? 'Calculadora de Calorias' : 'Monitor de Saúde'}</h3>
-            </div>
+          <div className="flex items-start justify-between mb-4 relative z-10">
             <div className="flex items-center gap-3">
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  playSound('UI');
-                  setShowCalcs(!showCalcs);
-                }}
-                className={cn("text-[10px] font-bold hover:underline", "text-gd")}
-              >
-                {showCalcs ? 'Ver Resumo' : 'Ver Detalhes'}
-              </button>
-              <ChevronRight size={16} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
+              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                <Smile size={24} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-dk dark:text-white">Tendência de Humor</h3>
+                <p className="text-xs text-gr dark:text-white/60">Últimos {recentMoods.length > 0 ? recentMoods.length : 7} dias</p>
+              </div>
             </div>
           </div>
-
-          <div className="space-y-4 flex-1 flex flex-col justify-center">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className={cn("p-4 rounded-xl border", "bg-cr border-gl/5")}>
-                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'IMC' : 'HUMOR MÉDIO'}</div>
-                <div className="text-2xl font-serif font-black text-dk">{appMode === 'physical' ? bmi.toFixed(1) : <Smile size={28} className="text-gd" />}</div>
-                <div className={cn("text-[10px] font-bold mt-0.5 truncate", "text-gd")}>{appMode === 'physical' ? bmiCategory : 'Estável'}</div>
+          <div className="flex justify-between items-end h-8 relative z-10">
+            {recentMoods.length > 0 ? recentMoods.map((m, i) => (
+              <div key={i} className="flex flex-col items-center gap-1">
+                <span className="text-lg opacity-80 hover:scale-125 transition-transform cursor-default">{MOOD_EMOJIS[m.mood] || '😐'}</span>
               </div>
-              <div className={cn("p-4 rounded-xl border", "bg-cr border-gl/5")}>
-                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'Gasto (TDEE)' : 'STRESS'}</div>
-                <div className="text-2xl font-serif font-black text-dk">{appMode === 'physical' ? tdee : 'Baixo'}</div>
-                <div className={cn("text-[10px] font-bold mt-0.5", "text-gm")}>{appMode === 'physical' ? 'kcal/dia' : 'Nível 2/5'}</div>
-              </div>
-            </div>
-            <div className="text-[11px] sm:text-xs text-gr leading-relaxed">
-              {appMode === 'physical' 
-                ? 'O IMC avalia seu peso em relação à altura. O TDEE estima seu gasto calórico diário total.' 
-                : 'Acompanhe como seu humor e níveis de stress variam ao longo da semana.'}
-            </div>
-
-            {showCalcs && (
-              <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className={cn("pt-4 border-t space-y-3", "border-gl/10")}
-              >
-                {appMode === 'physical' ? (
-                  <>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gr">Taxa Metabólica Basal (TMB):</span>
-                      <span className="font-bold text-dk">{isNaN(bmr) ? 'Nada' : `${Math.round(bmr)} kcal`}</span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gr">Meta para Perda de Peso:</span>
-                      <span className="font-bold text-gd">{tdee - 500} kcal</span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gr">Meta para Ganho de Massa:</span>
-                      <span className="font-bold text-gm">{tdee + 300} kcal</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gr">Qualidade do Sono:</span>
-                      <span className="font-bold text-dk">85%</span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gr">Foco Médio:</span>
-                      <span className="font-bold text-gd">Alto</span>
-                    </div>
-                  </>
-                )}
-              </motion.div>
-            )}
+            )) : <div className="text-[10px] text-gr/70 font-medium w-full text-center">Nenhum registro recente</div>}
           </div>
         </motion.div>
 
+        {/* Rastreador de Sono */}
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          onClick={(e) => {
-            if (!(e.target as HTMLElement).closest('button')) {
-              playSound('UI');
-              setActiveTab(appMode === 'physical' ? 'refeicoes' : 'meditacao');
-            }
-          }}
-          className={cn(glassCardClass, "p-6 sm:p-8 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all group md:min-h-[380px] flex flex-col justify-between")}
-        >
-          <CardGlow />
-          {appMode === 'physical' ? (
-            <>
-              <div className="flex justify-between items-center mb-6">
-                <div className="flex items-center gap-2">
-                  <Utensils size={18} className="text-gd" />
-                  <h3 className={cn("text-xs font-bold tracking-[2px] uppercase", "text-gm")}>Sugestões de Dieta</h3>
-                </div>
-                <ChevronRight size={18} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
-              </div>
-              <div className="space-y-4">
-                <div className={cn("flex items-center gap-4 p-3 rounded-xl border", "bg-cr border-gl/5")}>
-                  <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", "bg-gd/10 text-gd")}>
-                    <Sparkles size={20} />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-gr uppercase">Foco de Hoje</div>
-                    <div className="text-sm font-bold text-dk">{currentMealPlan.day}: {currentMealPlan.meals[0].name}</div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {currentMealPlan.meals.slice(0, 3).map((meal, i) => {
-                    const icons: Record<string, React.ReactNode> = {
-                      'Café da Manhã': <Coffee size={18} />,
-                      'Almoço': <Soup size={18} />,
-                      'Lanche': <Apple size={18} />,
-                      'Jantar': <Moon size={18} />,
-                      'Pós-Treino': <Dumbbell size={18} />,
-                      'Pré-Treino': <Zap size={18} />
-                    };
-                    return (
-                      <div key={i} className={cn("flex flex-col justify-between p-3 rounded-xl border transition-all group h-full", "bg-cr border-gl/5 hover:border-gd/20")}>
-                        <div className="flex items-center gap-3 mb-2">
-                          <div className="w-8 h-8 rounded-lg bg-white dark:bg-white/10 flex items-center justify-center text-gd shadow-sm">
-                            {icons[meal.type] || <Utensils size={18} />}
-                          </div>
-                          <div>
-                            <div className="text-[10px] font-bold text-gr uppercase">{meal.type}</div>
-                            <div className={cn("text-sm font-bold text-dk transition-colors line-clamp-1", "group-hover:text-gd")}>{meal.name}</div>
-                          </div>
-                        </div>
-                        <div className={cn("flex justify-between items-end border-t pt-2", "border-gl/5")}>
-                          <div className="text-[9px] font-bold text-gr uppercase">XP Paz</div>
-                          <div className="text-right">
-                            <span className={cn("text-xs font-bold", "text-gm")}>{meal.kcal}</span>
-                            <span className="text-[8px] font-bold text-gr uppercase ml-0.5">kcal</span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <button 
-                  onClick={() => {
-                    playSound('UI');
-                    setActiveTab('refeicoes');
-                  }}
-                  className={cn("w-full py-3 text-xs font-bold rounded-xl border transition-all flex items-center justify-center gap-2", "bg-cr text-gd border-gd/20 hover:bg-gd hover:text-white")}
-                >
-                  Ver Cardápio Completo <ArrowRight size={14} />
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2 mb-6">
-                <Sparkles size={18} className="text-gd" />
-                <h3 className={cn("text-xs font-bold tracking-[2px] uppercase", "text-gm")}>Sabedoria do Dia</h3>
-              </div>
-              <div className="space-y-4">
-                <div className={cn("flex items-center gap-4 p-3 rounded-xl border", "bg-cr border-gl/5")}>
-                  <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", "bg-gd/10 text-gd")}>
-                    <Brain size={20} />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-gr uppercase">Insight Sugerido</div>
-                    <div className="text-sm font-bold text-dk">Pensamentos Positivos</div>
-                  </div>
-                </div>
-                <div className="p-4 bg-gp rounded-2xl border border-gl/20 italic text-xs text-gd leading-relaxed">
-                  "A paz vem de dentro. Não a procure à sua volta. Explore seus Pensamentos Positivos para mais reflexões hoje."
-                </div>
-                <button 
-                  onClick={() => {
-                    playSound('UI');
-                    setActiveTab('mental');
-                  }}
-                  className={cn("w-full py-3 text-xs font-bold rounded-xl border transition-all flex items-center justify-center gap-2", "bg-cr text-gd border-gd/20 hover:bg-gd hover:text-white")}
-                >
-                  Abrir Panorama Mental <ArrowRight size={14} />
-                </button>
-              </div>
-            </>
-          )}
-        </motion.div>
-      </div>
-
-      {/* Refeições Card - Physical Only */}
-      {appMode === 'physical' && (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          className={cn(
-            glassCardClass,
-            "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6"
-          )}
-        >
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-              <Utensils size={20} className="sm:hidden" />
-              <Utensils size={24} className="hidden sm:block" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-dk">Plano de Refeições</h3>
-              <p className="text-xs sm:text-sm text-gr">Organize e acompanhe sua alimentação.</p>
-            </div>
-          </div>
-          <button 
-            onClick={() => setActiveTab('refeicoes')}
-            className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm", "bg-gd hover:bg-gm")}
-          >
-            <Utensils size={16} /> Ver Refeições
-          </button>
-        </motion.div>
-      )}
-
-
-      {/* Changelog Card */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.15, delay: 0.1 }}
-        className={cn(
-          glassCardClass,
-          "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6 mb-4"
-        )}
-      >
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd shadow-inner")}>
-            <Sparkles size={20} className="sm:hidden" />
-            <Sparkles size={24} className="hidden sm:block" />
-          </div>
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-dk font-serif tracking-tight">Notas de Atualização</h3>
-            <p className="text-xs sm:text-sm text-gr">Confira o que há de novo na versão v0.20.0.</p>
-          </div>
-        </div>
-        <button 
-          onClick={() => {
-            playSound('UI');
-            setActiveTab('changelog');
-          }}
-          className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-sh transition-all flex items-center justify-center gap-2 text-sm", "bg-gd hover:bg-gm scale-100 hover:scale-105 active:scale-95")}
-        >
-          <Zap size={16} /> Ver Novidades
-        </button>
-      </motion.div>
-
-      {/* Report Bug/Suggestion Card */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.15, delay: 0.1 }}
-        className={cn(
-          glassCardClass,
-          "p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-6"
-        )}
-      >
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          <div className={cn("w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0", "bg-gp text-gd")}>
-            <MessageSquare size={20} className="sm:hidden" />
-            <MessageSquare size={24} className="hidden sm:block" />
-          </div>
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-dk">Reportar Bug ou Sugestão</h3>
-            <p className="text-xs sm:text-sm text-gr">Encontrou um erro ou tem uma ideia? Nos conte!</p>
-          </div>
-        </div>
-        <a 
-          onClick={() => {
-            setActiveTab('config');
-            setSubTab('report');
-          }}
-          className={cn("w-full sm:w-auto px-5 py-3 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm cursor-pointer", "bg-gd hover:bg-gm")}
-        >
-          <MessageSquare size={16} /> Reportar
-        </a>
-      </motion.div>
-      </div> {/* end left column */}
-
-      {/* ===== RIGHT SIDEBAR (desktop only) ===== */}
-      {/*
-        STICKY SIDEBAR FIX: On 13"/14" laptops the combined height of all right-column
-        widgets exceeds the viewport, causing the bottom cards to be scrolled off-screen
-        permanently. overflow-y-auto + max-height limits the column to the visible area
-        so the user can scroll within the sidebar independently.
-      */}
-      <div className="hidden xl:flex xl:flex-col xl:gap-6 xl:sticky xl:top-[100px] xl:max-h-[calc(100vh-120px)] xl:overflow-y-auto xl:pb-4 scrollbar-hide">
-
-        {/* Quote Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.15, delay: 0.1 }}
-          className={cn(glassCardClass, "p-5 border-l-4 border-gd dark:border-gl flex flex-col justify-center")}
-        >
-          <CardGlow />
-          <div className="absolute font-serif text-[80px] text-gl -top-2 left-3 leading-none opacity-20 select-none">“</div>
-          <div className="font-serif text-[14px] italic text-dk leading-relaxed relative z-10">
-            {QUOTES[Math.min(currentDay - 1, 29)]}
-          </div>
-          <div className="text-[9px] font-bold text-gd mt-3 tracking-[1px] uppercase">— Inspiração Diária</div>
-        </motion.div>
-
-        {/* Weight / Mental Widgets */}
-        {appMode === 'physical' ? (
-          <div className="flex flex-col gap-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              onClick={() => { playSound('UI'); setActiveTab('saude'); setSubTab('metrics'); }}
-              className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
-            >
-              <CardGlow />
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <Scale size={16} className="text-gd" />
-                  <h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Meta de Peso</h3>
-                </div>
-                <button 
-                  onClick={() => { playSound('UI'); setActiveTab('saude'); setSubTab('metrics'); }}
-                  className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"
-                >
-                  <Target size={12} /> Definir Meta
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1">
-                  <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Peso Atual</div>
-                  <div className="text-2xl font-serif font-black text-dk">{state.weight} <span className="text-xs font-normal text-gr">kg</span></div>
-                </div>
-                <div className="w-px h-8 bg-gl/10" />
-                <div className="flex-1 text-right">
-                  <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Meta</div>
-                  <div className="text-2xl font-serif font-black text-gd">{state.weightGoal || '--'} <span className="text-xs font-normal text-gr">kg</span></div>
-                </div>
-              </div>
-              {state.weightGoal ? (
-                <div className="mt-4">
-                  <div className="flex justify-between text-[10px] font-bold mb-1.5">
-                    <span className="text-gr uppercase">Progresso</span>
-                    <span className="text-gd">{Math.abs(state.weight - state.weightGoal).toFixed(1)} kg para o objetivo</span>
-                  </div>
-                  <div className="h-1.5 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-gd to-gm" style={{ width: `${Math.max(5, Math.min(100, 100 - (Math.abs(state.weight - state.weightGoal) / 10) * 100))}%` }} />
-                  </div>
-                </div>
-              ) : <p className="mt-3 text-[10px] text-gr text-center italic">Defina uma meta para acompanhar seu progresso.</p>}
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              onClick={() => { playSound('UI'); setActiveTab('calendario'); }}
-              className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
-            >
-              <CardGlow />
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-gd" />
-                  <h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Check-in Diário</h3>
-                </div>
-                <div className="text-[10px] font-bold text-gr uppercase">{new Date().toLocaleDateString('pt-BR')}</div>
-              </div>
-              <div className="flex flex-col items-center justify-center py-3 space-y-3">
-                <p className="text-xs text-gr text-center">{hasCheckinToday ? 'Check-in já realizado hoje!' : 'Registre seu progresso de hoje!'}</p>
-                <button className="px-5 py-2 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2">
-                  {hasCheckinToday ? <Edit3 size={14} /> : <Plus size={14} />}
-                  {hasCheckinToday ? 'Editar Check-in' : 'Fazer Check-in'}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              onClick={() => { playSound('UI'); setActiveTab('diario'); }}
-              className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
-            >
-              <CardGlow />
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2"><Brain size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Estado Mental</h3></div>
-                <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"><Plus size={12} /> Novo Registro</button>
-              </div>
-              <div className="flex flex-col items-center justify-center py-3 space-y-3">
-                <p className="text-xs text-gr text-center">Como foi seu dia hoje? Registre seus pensamentos.</p>
-                <button className="px-5 py-2 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"><BookOpen size={14} /> Escrever no Diário</button>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              onClick={() => { playSound('UI'); setActiveTab('meditacao'); }}
-              className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
-            >
-              <CardGlow />
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2"><Sparkles size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Meditação</h3></div>
-                <div className="text-[10px] font-bold text-gr uppercase">Sessão Sugerida</div>
-              </div>
-              <div className="flex flex-col items-center justify-center py-3 space-y-3">
-                <p className="text-xs text-gr text-center">Reserve 5 minutos para respirar e se reconectar.</p>
-                <button className="px-5 py-2 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"><Sparkles size={14} /> Iniciar Meditação</button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-
-        {/* Sleep Tracker Card - Desktop */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
           onClick={() => { playSound('UI'); setActiveTab('sono'); }}
-          className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1")}
+          className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
         >
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <CardGlow />
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-2"><Moon size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Rastreador de Sono</h3></div>
-            <button className="text-[10px] font-bold text-gd hover:underline flex items-center gap-1"><Plus size={12} /> {todayCheckin?.sleepHours ? 'Editar' : 'Registrar'}</button>
+          <div className="flex items-start justify-between mb-2 relative z-10">
+            <div className="flex items-center gap-3">
+              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                <Moon size={24} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-dk dark:text-white">Sono Recente</h3>
+                <p className="text-xs text-gr dark:text-white/60">Noite Anterior</p>
+              </div>
+            </div>
           </div>
           {todayCheckin?.sleepHours ? (
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex-1">
-                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Horas</div>
-                <div className="text-2xl font-serif font-black text-dk">{todayCheckin.sleepHours} <span className="text-xs font-normal text-gr">h</span></div>
-              </div>
-              <div className="w-px h-8 bg-gl/10" />
-              <div className="flex-1 text-right">
-                <div className="text-[10px] font-bold text-gr uppercase mb-0.5">Qualidade</div>
-                <div className="text-2xl font-serif font-black text-gd">{['💤', '🥱', '😐', '🙂', '🤩'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}</div>
+            <div className={`mt-2 flex items-center justify-between p-3 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-xl relative z-10 group-hover:${accent.borderLight} transition-all`}>
+              <div className="text-lg font-black text-dk dark:text-white">{todayCheckin.sleepHours}h</div>
+              <div className={`text-xs font-bold uppercase ${accent.text}`}>
+                {['Péssima', 'Ruim', 'Regular', 'Boa', 'Ótima'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-2 space-y-3">
-              <p className="text-xs text-gr text-center">Como foi sua noite de descanso?</p>
-              <button className="px-5 py-2 bg-gd text-white text-xs font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center gap-2"><Moon size={14} /> Registrar Sono</button>
+            <div className="mt-2 flex items-center justify-between p-3 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-xl opacity-80 relative z-10">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-gr">Pendente</span>
+              <ChevronRight size={14} className="text-gr" />
             </div>
           )}
         </motion.div>
+      </section>
 
-        {/* Timeline Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          onClick={() => { playSound('UI'); setActiveTab('calendario'); }}
-          className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 group")}
-        >
-          <CardGlow />
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-2"><Calendar size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">Timeline & Dicas</h3></div>
-            <ChevronRight size={16} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
-          </div>
-          <div className="space-y-4 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-gl/20">
-            <div className="relative pl-8">
-              <div className="absolute left-0 top-1 w-5 h-5 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10 bg-gd"><CheckCircle2 size={10} className="text-white" /></div>
-              <div className="text-[10px] font-bold mb-0.5 text-gd">MANHÃ</div>
-              <p className="text-xs text-dk font-medium">{appMode === 'physical' ? 'Comece com 500ml de água morna com limão.' : 'Comece com 3 respirações profundas.'}</p>
+      {/* 5. Atalhos Diretos */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[
+          { id: 'saude', subId: 'metrics', icon: Scale, title: 'Meu Peso', sub: `${state.weight} kg ${state.weightGoal ? `(Meta: ${state.weightGoal} kg)` : ''}` },
+          { id: 'calendario', subId: null, icon: CalendarDays, title: 'Minha Agenda', sub: 'Acompanhe seu registro' },
+          { id: 'compartilhar', subId: null, icon: Share2, title: 'Compartilhar', sub: 'Gere um card visual' }
+        ].map((card, idx) => (
+          <motion.div 
+            key={idx}
+            onClick={() => { playSound('UI'); setActiveTab(card.id); if (card.subId) setSubTab(card.subId); }}
+            className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between group min-h-[100px]")}
+          >
+            <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-40`} />
+            <CardGlow />
+            <div className="flex items-center gap-4 relative z-10">
+              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                <card.icon size={20} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-dk dark:text-white">{card.title}</h3>
+                <p className="text-xs text-gr dark:text-white/60">{card.sub}</p>
+              </div>
             </div>
-            <div className="relative pl-8">
-              <div className="absolute left-0 top-1 w-5 h-5 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10 bg-gm"><Utensils size={10} className="text-white" /></div>
-              <div className="text-[10px] font-bold mb-0.5 text-gm">{appMode === 'physical' ? 'TREINO' : 'DIÁRIO'}</div>
-              <p className="text-xs text-dk font-medium">{appMode === 'physical' ? `Sugestão: ${currentMealPlan.meals[2].name} no almoço.` : 'Dedique 5 minutos sem julgamento.'}</p>
-            </div>
-            <div className="relative pl-8">
-              <div className="absolute left-0 top-1 w-5 h-5 rounded-full flex items-center justify-center border-4 border-white dark:border-cd z-10 bg-gl"><Sparkles size={10} className={appMode === 'physical' ? 'text-dk' : 'text-white'} /></div>
-              <div className="text-[10px] font-bold mb-0.5 text-gl">NOITE</div>
-              <p className="text-xs text-dk font-medium">{appMode === 'physical' ? 'Prepare seu ambiente para um sono de qualidade.' : 'Escreva 3 coisas pelas quais você é grato.'}</p>
-            </div>
-          </div>
-        </motion.div>
+            <ChevronRight size={18} className="text-gr group-hover:text-[#3A86FF] transition-transform group-hover:translate-x-1 relative z-10" />
+          </motion.div>
+        ))}
+      </section>
 
-        {/* Calculator Card */}
+      {/* 8. Timeline do Dia + Dicas */}
+      <section>
+        <SectionHeader icon={Star} label="Timeline do Dia e Dicas" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
+            className={cn(glassCardClass, 'relative overflow-hidden p-5 cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group')}
+          >
+            <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
+            <CardGlow />
+            <div className="flex items-center justify-between mb-4 relative z-10">
+              <h3 className="text-sm font-bold text-dk dark:text-white flex items-center gap-2">
+                <CheckCircle2 size={16} className="text-[#3A86FF]" /> Timeline de Hábitos
+              </h3>
+              <span className={`text-[10px] font-black ${accent.text}`}>{todayPct}% feito</span>
+            </div>
+            <div className="space-y-2 relative z-10">
+              {MODULES.slice(0, 4).map((mod, i) => {
+                const modTasksDone = mod.tasks.filter((_, ti) => {
+                  const base = MODULES.slice(0, i).reduce((a, m) => a + m.tasks.length, 0);
+                  return dayData.tasks[base + ti];
+                }).length;
+                const modPct = Math.round((modTasksDone / mod.tasks.length) * 100);
+                return (
+                  <div key={mod.id} className="flex items-center gap-3">
+                    <div className={cn('w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px]', modPct === 100 ? `${accent.bgGrad} text-white` : 'bg-black/5 dark:bg-white/8 text-gr')}>
+                      {modPct === 100 ? '✓' : mod.icon}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between mb-0.5">
+                        <span className="text-[11px] font-bold text-dk dark:text-white">{mod.title}</span>
+                        <span className={`text-[9px] font-bold ${accent.text}`}>{modTasksDone}/{mod.tasks.length}</span>
+                      </div>
+                      <div className="h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                        <div className={`h-full ${accent.gradH} rounded-full transition-all duration-700`} style={{ width: `${modPct}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between relative z-10">
+              <span className="text-[10px] text-gr font-medium">Ver rotina completa</span>
+              <ChevronRight size={14} className="text-gr group-hover:text-[#3A86FF] group-hover:translate-x-1 transition-all" />
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            className={cn(glassCardClass, 'relative overflow-hidden p-5')}
+          >
+            <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
+            <div className="flex items-center gap-3 mb-4 relative z-10">
+              <div className={`w-10 h-10 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                <Lightbulb size={20} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-dk dark:text-white">Dica do Dia</h3>
+                <p className="text-xs text-gr">Sabedoria prática para hoje</p>
+              </div>
+            </div>
+            <div className="space-y-3 relative z-10">
+              {[
+                { icon: <Droplets size={14} />, text: 'Beba água antes de cada refeição — hidratação melhora digestão e saciedade.', color: 'text-blue-500 bg-blue-500/10' },
+                { icon: <Moon size={14} />, text: 'Durma no mesmo horário todos os dias para estabilizar seu ritmo circadiano.', color: 'text-[#2EC4B6] bg-[#2EC4B6]/10' },
+                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda reduzem o cortisol em até 40%.', color: 'text-[#3A86FF] bg-[#3A86FF]/10' },
+              ][currentDay % 3] && [
+                { icon: <Droplets size={14} />, text: 'Beba água antes de cada refeição — hidratação melhora digestão e saciedade.', color: 'text-blue-500 bg-blue-500/10' },
+                { icon: <Moon size={14} />, text: 'Durma no mesmo horário todos os dias para estabilizar seu ritmo circadiano.', color: 'text-[#2EC4B6] bg-[#2EC4B6]/10' },
+                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda reduzem o cortisol em até 40%.', color: 'text-[#3A86FF] bg-[#3A86FF]/10' },
+              ].map((tip, i) => (
+                <div key={i} className={cn('flex gap-3 p-3 rounded-2xl border border-black/3 dark:border-white/5', tip.color.split(' ')[1])}>
+                  <div className={cn('shrink-0 mt-0.5', tip.color.split(' ')[0])}>{tip.icon}</div>
+                  <p className="text-[12px] text-dk dark:text-white leading-relaxed font-medium">{tip.text}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 9. Notas de Atualização */}
+      <section>
+        <SectionHeader icon={RefreshCw} label="Notas de Atualização" />
         <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) { playSound('UI'); setActiveTab(appMode === 'physical' ? 'saude' : 'calendario'); } }}
-          className={cn(glassCardClass, "p-5 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 group")}
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+          className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}
         >
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <CardGlow />
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center gap-2"><Calculator size={16} className="text-gd" /><h3 className="text-[10px] font-bold tracking-[2px] uppercase text-gm">{appMode === 'physical' ? 'Calculadora de Calorias' : 'Monitor de Saúde'}</h3></div>
+          <div className="flex items-center justify-between mb-5 relative z-10">
             <div className="flex items-center gap-2">
-              <button onClick={(e) => { e.stopPropagation(); playSound('UI'); setShowCalcs(!showCalcs); }} className="text-[10px] font-bold hover:underline text-gd">{showCalcs ? 'Ver Resumo' : 'Detalhes'}</button>
-              <ChevronRight size={14} className="text-gr group-hover:text-gd transition-all" />
+              <Zap size={14} className={accent.text} />
+              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas mudanças — v0.25.0</span>
             </div>
+            <button
+              onClick={() => { playSound('UI'); setActiveTab('ajuda'); }}
+              className={`text-[10px] font-bold ${accent.text} flex items-center gap-1 hover:opacity-70 transition-opacity`}
+            >
+              Ver tudo <ChevronRight size={12} />
+            </button>
           </div>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl border bg-cr border-gl/5">
-                <div className="text-[9px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'IMC' : 'HUMOR'}</div>
-                <div className="text-lg font-serif font-black text-dk">{appMode === 'physical' ? bmi.toFixed(1) : <Smile size={20} className="text-gd" />}</div>
-                <div className="text-[9px] font-bold text-gd truncate">{appMode === 'physical' ? bmiCategory : 'Estável'}</div>
-              </div>
-              <div className="p-2.5 rounded-xl border bg-cr border-gl/5">
-                <div className="text-[9px] font-bold text-gr uppercase mb-0.5">{appMode === 'physical' ? 'TDEE' : 'STRESS'}</div>
-                <div className="text-lg font-serif font-black text-dk">{appMode === 'physical' ? tdee : 'Baixo'}</div>
-                <div className="text-[9px] font-bold text-gm">{appMode === 'physical' ? 'kcal/dia' : 'Nível 2/5'}</div>
-              </div>
-            </div>
-            <div className="text-[10px] text-gr leading-relaxed">
-              {appMode === 'physical' ? 'IMC e gasto calórico diário estimado (TDEE).' : 'Acompanhe humor e stress ao longo da semana.'}
-            </div>
+          <div className="space-y-3 relative z-10">
+            {RECENT_UPDATES.map((u, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
+                className={`flex gap-3 p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/8 hover:${accent.borderLight} transition-all`}
+              >
+                <div className={cn(
+                  'w-8 h-8 rounded-xl flex items-center justify-center shrink-0',
+                  u.type === 'feat' ? `${accent.iconBg} ${accent.text}` : u.type === 'fix' ? 'bg-red-50 text-red-500' : 'bg-purple-50 text-purple-500'
+                )}>
+                  {u.type === 'feat' ? <Sparkles size={14} /> : u.type === 'fix' ? <Zap size={14} /> : <RefreshCw size={14} />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 bg-cr dark:bg-white/5 text-gr rounded-full">{u.v}</span>
+                    <span className={cn(
+                      'text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full',
+                      u.type === 'feat' ? `${accent.bgGrad} text-white` : u.type === 'fix' ? 'bg-red-500 text-white' : 'bg-purple-500 text-white'
+                    )}>{u.type === 'feat' ? 'Novo' : u.type === 'fix' ? 'Fix' : 'Visual'}</span>
+                  </div>
+                  <div className="text-[12px] font-bold text-dk dark:text-white">{u.t}</div>
+                  <div className="text-[11px] text-gr leading-tight mt-0.5">{u.d}</div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </motion.div>
+      </section>
 
-      </div> {/* end right sidebar */}
-      </div> {/* end lg:grid */}
+      <motion.div
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
+        className="w-full text-center mt-4 border-t border-black/5 dark:border-white/5 pt-8 max-w-lg mx-auto"
+      >
+        <Sparkles size={16} className={`${accent.text} mx-auto mb-2 opacity-30`} />
+        <p className="font-serif text-[13px] italic text-gr flex-1 dark:text-white/40 leading-relaxed font-medium px-4">
+           "{QUOTES[Math.min(currentDay - 1, 29)]}"
+        </p>
+      </motion.div>
+
     </div>
   );
 });

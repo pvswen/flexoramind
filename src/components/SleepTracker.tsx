@@ -132,12 +132,12 @@ export const SleepTracker = React.memo(() => {
             <div className="flex items-center justify-between bg-white/40 dark:bg-black/20 p-4 rounded-3xl border border-gd/10">
               <button 
                 onClick={() => { playSound('UI'); setSleepHours(Math.max(0, sleepHours - 0.5)); }}
-                className="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
+                className="w-12 h-12 rounded-2xl bg-sb dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
               >-</button>
               <div className="text-5xl font-serif font-black text-gd">{sleepHours.toFixed(1)} <span className="text-base text-gr">h</span></div>
               <button 
                 onClick={() => { playSound('UI'); setSleepHours(Math.min(24, sleepHours + 0.5)); }}
-                className="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
+                className="w-12 h-12 rounded-2xl bg-sb dark:bg-white/5 border border-black/5 dark:border-white/5 shadow-sm flex items-center justify-center hover:bg-gd hover:text-white hover:border-transparent transition-all text-xl text-dk dark:text-white"
               >+</button>
             </div>
           </div>
@@ -159,7 +159,7 @@ export const SleepTracker = React.memo(() => {
                     "flex-1 flex flex-col items-center justify-center p-4 rounded-2xl transition-all border duration-300",
                     sleepQuality === q.val 
                       ? "bg-gd text-white border-gd shadow-xl scale-105" 
-                      : "bg-white dark:bg-white/5 border-black/5 dark:border-white/5 hover:bg-gd/5 hover:border-gd/30"
+                      : "bg-sb dark:bg-white/5 border-black/5 dark:border-white/5 hover:bg-gd/5 hover:border-gd/30"
                   )}
                 >
                   <q.icon size={22} className={cn("mb-2", sleepQuality === q.val ? "text-white" : q.color)} />
@@ -216,7 +216,7 @@ export const SleepTracker = React.memo(() => {
               { id: 4, icon: VolumeX, color: 'text-red-500', text: "Garanta que o ambiente esteja totalmente escuro e silencioso.", title: "Ambiente" }
             ].map((item) => (
               <div key={item.id} className="flex gap-4 p-5 bg-white/30 dark:bg-white/5 rounded-[22px] border border-white/40 dark:border-white/10 backdrop-blur-md group hover:border-gd/30 transition-all duration-500 hover:translate-y-[-2px]">
-                <div className={cn("w-12 h-12 rounded-2xl bg-white dark:bg-black/20 flex items-center justify-center shrink-0 shadow-sm border border-black/5 dark:border-white/5 transition-transform group-hover:rotate-6", item.color)}>
+                <div className={cn("w-12 h-12 rounded-2xl bg-sb dark:bg-black/20 flex items-center justify-center shrink-0 shadow-sm border border-black/5 dark:border-white/5 transition-transform group-hover:rotate-6", item.color)}>
                   <item.icon size={20} />
                 </div>
                 <div className="space-y-1">

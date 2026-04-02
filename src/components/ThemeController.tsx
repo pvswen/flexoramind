@@ -30,7 +30,7 @@ export const ThemeController = () => {
     const isDefault = themeId === 'default';
 
     // @ts-ignore
-    const modeColors = theme[appearance]?.[appMode] || THEMES.default.light.physical;
+    const modeColors = theme[appearance] || THEMES.default.light;
 
     // Resolve the correct background image for this appearance
     // @ts-ignore
@@ -41,7 +41,7 @@ export const ThemeController = () => {
       : ((theme as any).bgImageLight || bgImageFallback);
 
     return { theme, appearance, isDefault, modeColors, bgImage };
-  }, [themeId, appMode, settingsTheme, themeMode]);
+  }, [themeId, settingsTheme, themeMode]);
 
   const lastRequestIdRef = useRef<number>(0);
 
@@ -119,14 +119,6 @@ export const ThemeController = () => {
       } else {
         root.classList.remove('dark');
         root.classList.add('light');
-      }
-
-      if (appMode === 'mental') {
-        root.classList.add('theme-mental');
-        root.classList.remove('theme-physical');
-      } else {
-        root.classList.add('theme-physical');
-        root.classList.remove('theme-mental');
       }
 
       const hasBg = !!(showBg && bgImage);

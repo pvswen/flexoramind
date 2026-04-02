@@ -2,10 +2,11 @@ import { useAppContext } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { CHALLENGES } from '../constants';
 import { cn } from '../lib/utils';
-import { Lock, Target, Zap, CheckCircle2 } from 'lucide-react';
+import { Lock, Target, Zap, CheckCircle2, ChevronRight } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export function Desafios() {
-  const { state, toggleChallenge, awardXP } = useAppContext();
+  const { state, toggleChallenge, awardXP, isDeveloper } = useAppContext();
   const { playSound } = useSoundContext();
 
   const today = new Date();
@@ -21,53 +22,111 @@ export function Desafios() {
   };
 
   return (
-    <div id="desafios-section" className="space-y-6">
+    <div id="desafios-section" className="space-y-3">
+      {Object.entries(CHALLENGES).map(([cDay, c], index) => {
+        const cd = Number(cDay);
+        const isDone = state.challenges[cDay];
+        const isLocked = cd > currentDay && !isDeveloper;
 
-      <div className="space-y-4">
-        {Object.entries(CHALLENGES).map(([cDay, c]) => {
-          const cd = Number(cDay);
-          const isDone = state.challenges[cDay];
-          const { isDeveloper } = useAppContext();
-          const isLocked = cd > currentDay && !isDeveloper;
-          
-          return (
-            <div 
-              key={cDay}
-              className={cn(
-                "rounded-r p-6 relative overflow-hidden transition-all",
-                isLocked ? "bg-cd text-gr" : isDone ? "bg-gradient-to-br from-gd to-gm text-white" : "bg-gradient-to-br from-gd to-gm text-white shadow-shl"
-              )}
-            >
-              {!isLocked && !isDone && (
-                <div className="absolute top-4 right-4 bg-white/15 text-white text-[10.5px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                  <Zap size={12} /> {c.xp} XP
+        return (
+          <motion.div
+            key={cDay}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.04 }}
+            className={cn(
+              'relative rounded-2xl overflow-hidden border transition-all duration-300',
+              isLocked
+                ? 'bg-black/3 dark:bg-white/3 border-black/5 dark:border-white/5 opacity-60'
+                : isDone
+                ? 'bg-gd/8 dark:bg-gd/10 border-gd/20'
+                : 'bg-dk dark:bg-white/5 border-white/10 hover:border-gd/30 hover:shadow-lg hover:shadow-gd/5 group'
+            )}
+          >
+            {/* Top accent line for available */}
+            {!isLocked && !isDone && (
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gd to-gm" />
+            )}
+            {/* Done check bar */}
+            {isDone && (
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd/60" />
+            )}
+
+            <div className="p-5 sm:p-6">
+              {/* Header row */}
+              <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex items-center gap-2">
+                  <div className={cn(
+                    'w-7 h-7 rounded-xl flex items-center justify-center shrink-0',
+                    isLocked
+                      ? 'bg-black/5 dark:bg-white/5 text-gr'
+                      : isDone
+                      ? 'bg-gd/15 text-gd'
+                      : 'bg-gd/15 text-gd'
+                  )}>
+                    {isLocked ? <Lock size={13} /> : isDone ? <CheckCircle2 size={13} /> : <Target size={13} />}
+                  </div>
+                  <span className={cn(
+                    'text-[9px] font-black uppercase tracking-[2.5px]',
+                    isLocked ? 'text-gr/60' : isDone ? 'text-gd/70' : 'text-gd'
+                  )}>
+                    Dia {cDay} — {isLocked ? 'Bloqueado' : isDone ? 'Concluído' : 'Disponível'}
+                  </span>
                 </div>
-              )}
-              <div className={cn("text-[9px] font-bold tracking-[2px] uppercase mb-2 flex items-center gap-1", isLocked ? "text-grl" : "text-gl/90")}>
-                {isLocked ? <Lock size={12} /> : <Target size={12} />} DIA {cDay} {isLocked ? '— BLOQUEADO' : isDone ? '— CONCLUÍDO' : '— DISPONÍVEL'}
+
+                {!isLocked && !isDone && (
+                  <div className="flex items-center gap-1 bg-gm/15 border border-gm/20 px-2.5 py-1 rounded-full shrink-0">
+                    <Zap size={10} className="text-gm" />
+                    <span className="text-[10px] font-black text-gm">{c.xp} XP</span>
+                  </div>
+                )}
+                {isDone && (
+                  <div className="flex items-center gap-1 bg-gd/10 border border-gd/20 px-2.5 py-1 rounded-full shrink-0">
+                    <CheckCircle2 size={10} className="text-gd" />
+                    <span className="text-[10px] font-black text-gd">{c.xp} XP</span>
+                  </div>
+                )}
               </div>
-              <h2 className={cn("font-serif text-xl font-bold mb-2 leading-tight", isLocked ? "text-gr" : "text-white")}>
+
+              {/* Title */}
+              <h2 className={cn(
+                'font-serif text-lg font-black mb-1.5 leading-tight',
+                isLocked ? 'text-gr/50' : isDone ? 'text-dk dark:text-white/70' : 'text-white'
+              )}>
                 {isLocked ? 'Desafio bloqueado' : c.title}
               </h2>
-              <p className={cn("text-[13px] leading-relaxed mb-4", isLocked ? "text-grl" : "text-white/80")}>
+
+              {/* Description */}
+              <p className={cn(
+                'text-[12px] leading-relaxed',
+                isLocked ? 'text-gr/40' : isDone ? 'text-gr dark:text-white/40' : 'text-white/60'
+              )}>
                 {isLocked ? `Disponível a partir do dia ${cDay}. Continue sua jornada!` : c.desc}
               </p>
+
+              {/* Action */}
               {!isLocked && (
-                <button 
-                  disabled={isDone}
-                  onClick={() => handleComplete(cDay, c.xp)}
-                  className={cn(
-                    "px-4.5 py-2.5 rounded-lg font-bold text-[12.5px] transition-all border-2 flex items-center gap-2",
-                    isDone ? "bg-white/10 border-white/20 text-white/70 cursor-default" : "bg-white/15 border-white/30 text-white hover:bg-white/25"
-                  )}
-                >
-                  {isDone ? <><CheckCircle2 size={16} /> Concluído</> : c.action}
-                </button>
+                <div className="mt-4">
+                  <button
+                    disabled={isDone}
+                    onClick={() => handleComplete(cDay, c.xp)}
+                    className={cn(
+                      'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-[12px] transition-all border',
+                      isDone
+                        ? 'bg-gd/10 border-gd/20 text-gd/60 cursor-default'
+                        : 'bg-gd/15 border-gd/30 text-gd hover:bg-gd/25 hover:border-gd/50 hover:scale-[1.02] active:scale-95 group-hover:shadow-sm'
+                    )}
+                  >
+                    {isDone
+                      ? <><CheckCircle2 size={14} /> Concluído</>
+                      : <>{c.action} <ChevronRight size={13} /></>}
+                  </button>
+                </div>
               )}
             </div>
-          );
-        })}
-      </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

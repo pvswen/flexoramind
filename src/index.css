@@ -41,6 +41,15 @@
   .dark .custom-scrollbar::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.1);
   }
+
+  .text-routine-gradient {
+    background: linear-gradient(to right, var(--theme-gm, #2EC4B6), var(--theme-gd, #3A86FF));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+  }
 }
 
 @variant dark (&:where(.dark, .dark *));
@@ -55,6 +64,7 @@
   --color-gl: var(--theme-gl);
   --color-gp: var(--theme-gp);
   --color-gxp: var(--theme-gxp);
+  --color-phys: var(--color-phys);
   --color-cr: #f0f0e8;
   --color-cd: #e0ddd0;
   --color-sb: #ffffff;
@@ -78,6 +88,9 @@
   --theme-gl: #fcd34d; /* Amber 300 */
   --theme-gp: #fffbeb; /* Amber 50 */
   --theme-gxp: #fef3c7; /* Amber 100 */
+
+  /* Physical section color — teal base, varies per theme */
+  --color-phys: #2EC4B6;
 }
 
 .theme-mental {
@@ -351,30 +364,30 @@
 
 /* --- THEME SPECIFIC SIDEBARS --- */
 
-[data-theme-id="frutiger-aero"] { --color-sb: #bde0f5; }
-[data-theme-id="frutiger-aero"].dark { --color-sb: #020f20; }
-[data-theme-id="y2k"] { --color-sb: #EDEEF0; }
-[data-theme-id="y2k"].dark { --color-sb: #000000; }
-[data-theme-id="moderno"] { --color-sb: #E8E4DD; }
-[data-theme-id="moderno"].dark { --color-sb: #0D0E0C; }
-[data-theme-id="minimalist"] { --color-sb: #ECE9E3; }
-[data-theme-id="minimalist"].dark { --color-sb: #050505; }
-[data-theme-id="forest"] { --color-sb: #D5E5C8; }
-[data-theme-id="forest"].dark { --color-sb: #040C03; }
-[data-theme-id="dreamcore"] { --color-sb: #EADFFB; }
-[data-theme-id="dreamcore"].dark { --color-sb: #100620; }
-[data-theme-id="gotico"] { --color-sb: #D6CACA; }
-[data-theme-id="gotico"].dark { --color-sb: #070707; }
-[data-theme-id="cartoon"] { --color-sb: #E6F3FF; }
-[data-theme-id="cartoon"].dark { --color-sb: #12121A; }
-[data-theme-id="retro"] { --color-sb: #FFDAF6; }
-[data-theme-id="retro"].dark { --color-sb: #0A0216; }
-[data-theme-id="cyber-samurai"] { --color-sb: #EDEDED; }
-[data-theme-id="cyber-samurai"].dark { --color-sb: #050505; }
-[data-theme-id="solarpunk"] { --color-sb: #E5F3D8; }
-[data-theme-id="solarpunk"].dark { --color-sb: #0E3512; }
-[data-theme-id="deep-sea"] { --color-sb: #CFF3F8; }
-[data-theme-id="deep-sea"].dark { --color-sb: #000B1A; }
+[data-theme-id="frutiger-aero"] { --color-sb: #bde0f5; --color-phys: #00A896; }
+[data-theme-id="frutiger-aero"].dark { --color-sb: #020f20; --color-phys: #00D4B8; }
+[data-theme-id="y2k"] { --color-sb: #EDEEF0; --color-phys: #00C9A7; }
+[data-theme-id="y2k"].dark { --color-sb: #000000; --color-phys: #00FFD1; }
+[data-theme-id="moderno"] { --color-sb: #E8E4DD; --color-phys: #3A7D74; }
+[data-theme-id="moderno"].dark { --color-sb: #0D0E0C; --color-phys: #4FC4B7; }
+[data-theme-id="minimalist"] { --color-sb: #ECE9E3; --color-phys: #2EC4B6; }
+[data-theme-id="minimalist"].dark { --color-sb: #050505; --color-phys: #1DE9B6; }
+[data-theme-id="forest"] { --color-sb: #D5E5C8; --color-phys: #2D9E74; }
+[data-theme-id="forest"].dark { --color-sb: #040C03; --color-phys: #52C78A; }
+[data-theme-id="dreamcore"] { --color-sb: #EADFFB; --color-phys: #5EBACE; }
+[data-theme-id="dreamcore"].dark { --color-sb: #100620; --color-phys: #70D8E8; }
+[data-theme-id="gotico"] { --color-sb: #D6CACA; --color-phys: #6A8E7F; }
+[data-theme-id="gotico"].dark { --color-sb: #070707; --color-phys: #98C4B4; }
+[data-theme-id="cartoon"] { --color-sb: #E6F3FF; --color-phys: #00B8D9; }
+[data-theme-id="cartoon"].dark { --color-sb: #12121A; --color-phys: #18CCFF; }
+[data-theme-id="retro"] { --color-sb: #FFDAF6; --color-phys: #009EB5; }
+[data-theme-id="retro"].dark { --color-sb: #0A0216; --color-phys: #00EEFF; }
+[data-theme-id="cyber-samurai"] { --color-sb: #EDEDED; --color-phys: #0D47A1; }
+[data-theme-id="cyber-samurai"].dark { --color-sb: #050505; --color-phys: #00E676; }
+[data-theme-id="solarpunk"] { --color-sb: #E5F3D8; --color-phys: #2E8B57; }
+[data-theme-id="solarpunk"].dark { --color-sb: #0E3512; --color-phys: #57E87A; }
+[data-theme-id="deep-sea"] { --color-sb: #CFF3F8; --color-phys: #005F73; }
+[data-theme-id="deep-sea"].dark { --color-sb: #000B1A; --color-phys: #00D4FF; }
 
 /* --- THEME SPECIFIC OVERLAY CARDS --- */
 
@@ -528,6 +541,24 @@
   border-color: rgba(24,255,255,0.4);
   box-shadow: 0 0 50px rgba(0,229,255,0.15);
   color: #E0F7FA;
+}
+
+/* --- PHYSICAL SECTION PAGES: teal color override --- */
+/* Apply .phys-page to any page that belongs to Saúde Física.
+   Overrides both --theme-* and --color-* chains so all Tailwind
+   utilities (text-gd, bg-gd, border-gd, from-gd, shadow-gd, etc.)
+   resolve to the physical teal color (#2EC4B6 by default). */
+.phys-page {
+  --theme-gd: var(--color-phys);
+  --theme-gm: var(--color-phys);
+  --color-gd: var(--color-phys);
+  --color-gm: var(--color-phys);
+  --color-gp: color-mix(in srgb, var(--color-phys) 12%, transparent);
+  --color-gxp: color-mix(in srgb, var(--color-phys) 20%, transparent);
+  --color-gl: color-mix(in srgb, var(--color-phys) 50%, white);
+  --theme-gp: color-mix(in srgb, var(--color-phys) 12%, transparent);
+  --theme-gxp: color-mix(in srgb, var(--color-phys) 20%, transparent);
+  --theme-gl: color-mix(in srgb, var(--color-phys) 50%, white);
 }
 
 /* --- THEME TRANSITION (targeted, non-blocking) --- */

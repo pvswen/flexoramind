@@ -33,6 +33,7 @@ const Ajuda = lazy(() => import('./pages/Ajuda').then(m => ({ default: m.Ajuda }
 const NotificacoesAjuda = lazy(() => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda })));
 const Changelog = lazy(() => import('./pages/Changelog').then(m => ({ default: m.Changelog })));
 const Customizacao = lazy(() => import('./pages/Customizacao'));
+const SleepTrackerPage = lazy(() => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker })));
 
 
 // ──────────────────────────────────────────────────────────────
@@ -154,15 +155,15 @@ function LevelUpModal() {
 
 const PTITLES: Record<string, string> = {
   dashboard: 'Início',
-  checklist: 'Checklist Diário',
-  xp: 'Progresso',
-  saude: 'Saúde',
-  mental: 'Mente',
-  diario: 'Diário de Reflexão',
+  checklist: 'Rotina',
+  xp: 'Progresso (XP)',
+  saude: 'Métricas Corporais',
+  mental: 'Estatísticas Mentais',
+  diario: 'Diário de Humor',
   meditacao: 'Meditação',
   treinos: 'Treinos',
-  refeicoes: 'Plano de Refeições',
-  calendario: 'Agenda',
+  refeicoes: 'Refeições',
+  calendario: 'Agenda Geral',
   compartilhar: 'Compartilhar',
   config: 'Configurações',
   perfil: 'Meu Perfil',
@@ -170,78 +171,13 @@ const PTITLES: Record<string, string> = {
   ajuda: 'Ajuda e Privacidade',
   'notificacoes-ajuda': 'Ativar Notificações',
   changelog: 'Notas de Atualização',
-  customizacao: 'Customização',
-  sono: 'Rastreador de Sono',
+  customizacao: 'Temas',
+  sono: 'Balanço de Sono',
 };
 
-const PHYSICAL_TABS = ['dashboard', 'xp', 'saude', 'treinos', 'refeicoes', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'checklist', 'changelog', 'customizacao', 'sono'];
-const MENTAL_TABS = ['dashboard', 'xp', 'mental', 'diario', 'meditacao', 'calendario', 'compartilhar', 'perfil', 'config', 'sobre', 'ajuda', 'notificacoes-ajuda', 'saude', 'changelog', 'customizacao', 'sono'];
 
-function ModeTransitionOverlay({ mode }: { mode: string }) {
-  const { state } = useAppContext();
-  const [isVisible, setIsVisible] = useState(false);
-  const lastMode = useRef(mode);
 
-  useEffect(() => {
-    if (mode !== lastMode.current) {
-      lastMode.current = mode;
-      setIsVisible(true);
-      const timer = setTimeout(() => setIsVisible(false), 400); // Overlay disappears faster
-      return () => clearTimeout(timer);
-    }
-  }, [mode]);
-
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          key={mode}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className={cn(
-            "fixed inset-0 z-[200] pointer-events-none flex items-center justify-center backdrop-blur-md",
-            state.customization?.themeId === 'default' || !state.customization?.themeId
-              ? (mode === 'physical' ? "bg-amber-500/10" : "bg-blue-600/10")
-              : "bg-black/20"
-          )}
-          style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.15 }}
-            className={cn(
-              "mode-overlay-card p-8 rounded-[40px] shadow-2xl flex flex-col items-center gap-4 border border-white/20",
-              (state.customization?.themeId === 'default' || !state.customization?.themeId)
-                ? (mode === 'physical' 
-                    ? "bg-amber-500 text-white shadow-amber-500/40" 
-                    : "bg-blue-600 text-white shadow-blue-600/40")
-                : "bg-cd text-dk shadow-shl"
-            )}
-            style={{ 
-              willChange: 'opacity', 
-              transform: 'translateZ(0)',
-              borderColor: 'var(--theme-gl)'
-            }}
-          >
-            <div className="p-4 bg-white/20 rounded-2xl">
-              {mode === 'physical' ? <BicepsFlexed size={48} /> : <MessageCircle size={48} />}
-            </div>
-            <div className="text-center">
-              <h2 className="text-2xl font-serif font-black uppercase tracking-widest mb-1">
-                {mode === 'physical' ? 'Modo Físico' : 'Modo Mental'}
-              </h2>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
+// Mode mode transition removed.
 function AppContent() {
   const { state, isDataLoaded, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
@@ -258,14 +194,6 @@ function AppContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isPostSignupLoading, setIsPostSignupLoading] = useState(false);
 
-  // Route Guard
-  useEffect(() => {
-    if (state.appMode === 'physical' && !PHYSICAL_TABS.includes(activeTab)) {
-      handleSetActiveTab('dashboard');
-    } else if (state.appMode === 'mental' && !MENTAL_TABS.includes(activeTab)) {
-      handleSetActiveTab('dashboard');
-    }
-  }, [state.appMode, activeTab]);
 
   useEffect(() => {
     if (isDataLoaded) {
@@ -403,10 +331,7 @@ function AppContent() {
             "flex min-h-screen text-dk font-sans transition-colors duration-700 bg-transparent relative z-0",
           )}
         >
-          {/* Mode Transition Animation */}
-          {state.settings.modeTransitionOverlay && (
-            <ModeTransitionOverlay mode={state.appMode} />
-          )}
+          {/* Mode transition removed */}
 
           <Sidebar 
             activeTab={activeTab} 
@@ -416,7 +341,7 @@ function AppContent() {
           />
           <main className={cn(
             "flex-1 pb-20 md:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
-            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[180px] lg:ml-[260px] md:w-[calc(100%-180px)] lg:w-[calc(100%-260px)] w-full"
+            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[210px] lg:ml-[260px] md:w-[calc(100%-210px)] lg:w-[calc(100%-260px)] w-full"
           )}>
             <Topbar 
               title={PTITLES[activeTab] || activeTab} 
@@ -427,9 +352,29 @@ function AppContent() {
               previousTab={previousTab}
             />
             <div className={cn(
-              "flex-1 px-4 sm:px-6 md:p-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
-              activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-28"
+              "flex-1 px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
+              activeTab === 'treinos' ? "pt-0 md:pt-0" : "pt-20 md:pt-32"
             )}>
+              {/* Mobile Brand Header */}
+              {activeTab === 'dashboard' && (
+                <div className="md:hidden flex items-center justify-start gap-0 mb-8 transition-all duration-500 animate-fade-down">
+                  <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
+                    <defs>
+                      <linearGradient id="logo-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style={{ stopColor: 'var(--theme-gm, #2EC4B6)', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: 'var(--theme-gd, #3A86FF)', stopOpacity: 1 }} />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-mobile)"/>
+                    <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-mobile)"/>
+                    <path d="M20 10V30" stroke="url(#logo-grad-mobile)" strokeWidth="2"/>
+                  </svg>
+                  <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px]">
+                    Fit<span className="text-routine-gradient">Routine</span>
+                  </div>
+                </div>
+              )}
+
               <ThemeController />
               <AnimatePresence mode="wait">
                 <motion.div
@@ -449,7 +394,7 @@ function AppContent() {
                     {activeTab === 'mental' && <MentalPage activeTab="mental" />}
                     {activeTab === 'diario' && <MentalPage activeTab="diario" />}
                     {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}
-                    {activeTab === 'sono' && <Calendario initialSubTab="sleep" setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'sono' && <SleepTrackerPage />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}
                     {activeTab === 'calendario' && <Calendario initialSubTab={activeSubTab} setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}

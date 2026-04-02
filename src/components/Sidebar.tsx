@@ -1,10 +1,9 @@
-import React from 'react';
-import { Home, CheckSquare, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, MessageCircle, Sparkles, Wind, Brain, Palette, HelpCircle, Moon } from 'lucide-react';
+import React, { useState } from 'react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Menu as MenuIcon, X, LogOut } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { motion } from 'motion/react';
-import Logo from '../assets/logo.svg?url';
+import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
-import { THEMES, BADGES } from '../constants';
+import { BADGES } from '../constants';
 
 export const Sidebar = React.memo(({ 
   activeTab, 
@@ -17,172 +16,293 @@ export const Sidebar = React.memo(({
   isCollapsed: boolean;
   toggleSidebar: () => void;
 }) => {
-  const { state, setAppMode } = useAppContext();
-  const { appMode } = state;
+  const { state, logout } = useAppContext();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const commonItems = React.useMemo(() => [
-    { id: 'dashboard', icon: Home, label: 'Início' },
-    { id: 'xp', icon: Trophy, label: 'Progresso' },
-    { id: 'calendario', icon: Calendar, label: 'Agenda' },
-    { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
-    { id: 'perfil', icon: User, label: 'Meu Perfil' },
-  ], [state.role]);
+  // Desktop Groupings (Unified navigation, no more mode separation)
+  const desktopGroups = [
+    {
+      title: 'Visão Geral',
+      color: 'gd',
+      items: [
+        { id: 'dashboard', icon: Home, label: 'Início' },
+        { id: 'calendario', icon: Calendar, label: 'Agenda Geral' },
+      ]
+    },
+    {
+      title: 'Saúde Física',
+      color: 'phys',
+      items: [
+        { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
+        { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
+        { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
+        { id: 'saude', icon: Heart, label: 'Métricas Corporais' },
+      ]
+    },
+    {
+      title: 'Saúde Mental',
+      color: 'gd',
+      items: [
+        { id: 'diario', icon: Book, label: 'Diário de Humor' },
+        { id: 'meditacao', icon: Wind, label: 'Meditação' },
+        { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
+        { id: 'mental', icon: Brain, label: 'Estatísticas Mentais' },
+      ]
+    },
+    {
+      title: 'Desempenho Geral',
+      color: 'gd',
+      items: [
+        { id: 'xp', icon: Trophy, label: 'Progresso (XP)' },
+      ]
+    },
+    {
+      title: 'Ferramentas Gerais',
+      color: 'gd',
+      items: [
+        { id: 'perfil', icon: User, label: 'Meu Perfil' },
+        { id: 'config', icon: Settings, label: 'Configurações' },
+        { id: 'customizacao', icon: Palette, label: 'Temas' },
+        { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
+        { id: 'ajuda', icon: HelpCircle, label: 'Ajuda e Privacidade' },
+      ]
+    }
+  ];
 
-  const physicalItems = React.useMemo(() => [
-    { id: 'saude', icon: Heart, label: 'Saúde' },
-    { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
-    { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-  ], []);
+  // IDs that belong to the physical health section
+  const physicalIds = new Set(['treinos', 'refeicoes', 'checklist', 'saude']);
 
-  const mentalItems = React.useMemo(() => [
-    { id: 'mental', icon: Brain, label: 'Mente' },
-    { id: 'diario', icon: Book, label: 'Diário de Humor' },
-    { id: 'meditacao', icon: Wind, label: 'Meditação' },
-    { id: 'sono', icon: Moon, label: 'Sono' },
-  ], []);
-
-  // For mobile, we want 6 key items based on mode
-  const mobileItems = React.useMemo(() => appMode === 'physical' ? [
-    { id: 'dashboard', icon: Home, label: 'Início' },
-    { id: 'saude', icon: Heart, label: 'Saúde' },
-    { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
-    { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-    { id: 'calendario', icon: Calendar, label: 'Agenda' },
-    { id: 'xp', icon: Trophy, label: 'Progresso' },
-  ] : [
-    { id: 'dashboard', icon: Home, label: 'Início' },
-    { id: 'mental', icon: Brain, label: 'Mente' },
-    { id: 'diario', icon: Book, label: 'Diário' },
-    { id: 'meditacao', icon: Wind, label: 'Meditação' },
-    { id: 'calendario', icon: Calendar, label: 'Agenda' },
-    { id: 'xp', icon: Trophy, label: 'Progresso' },
-  ], [appMode]);
-
-  const renderNavItem = React.useCallback((item: any) => (
-    <button
-      key={item.id}
-      onClick={() => setActiveTab(item.id)}
-      className={cn(
-        "flex items-center gap-3 px-3 py-2 lg:px-4 lg:py-3 rounded-[18px] cursor-pointer transition-colors duration-300 group relative overflow-hidden",
-        activeTab === item.id 
-          ? "bg-gd text-white shadow-shl"
-          : "text-gr hover:bg-gray-100 hover:text-dk dark:text-white/30 dark:hover:bg-white/5 dark:hover:text-white/70"
-      )}
-    >
-      <item.icon size={18} className={cn("shrink-0 transition-transform duration-300", activeTab === item.id ? "text-white dark:text-gl scale-110" : "group-hover:text-gd dark:group-hover:text-gl/50")} />
-      <span className="text-[13px] lg:text-[14px] font-bold tracking-tight">{item.label}</span>
-      {activeTab === item.id && (
-        <motion.div layoutId="active-pill" className={cn("absolute left-0 w-1 h-6 rounded-r-full shadow-sh", "bg-white dark:bg-gl")} />
-      )}
-    </button>
-  ), [activeTab, setActiveTab]);
+  const renderNavItem = React.useCallback((item: any, groupColor: string = 'gd') => {
+    const isActive = activeTab === item.id;
+    const isPhys = groupColor === 'phys';
+    return (
+      <button
+        key={item.id}
+        onClick={() => {
+          setActiveTab(item.id);
+          setIsMobileMenuOpen(false);
+        }}
+        className={cn(
+          "w-full flex items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-2.5 rounded-xl cursor-pointer transition-all duration-200 group relative overflow-hidden text-left",
+          isActive
+            ? isPhys
+              ? "bg-[color:var(--color-phys)]/10 text-[color:var(--color-phys)] shadow-md font-bold"
+              : "bg-gd text-white shadow-md font-bold"
+            : "text-gr hover:bg-black/5 hover:text-dk dark:text-white/40 dark:hover:bg-white/5 dark:hover:text-white/80 font-medium"
+        )}
+      >
+        <item.icon size={17} className={cn("shrink-0 transition-transform duration-200",
+          isActive
+            ? isPhys ? "text-[color:var(--color-phys)]" : "text-white"
+            : isPhys ? "group-hover:text-[color:var(--color-phys)]" : "group-hover:text-gd"
+        )} />
+        <span className="text-[13px] lg:text-[13.5px] tracking-tight leading-tight">{item.label}</span>
+      </button>
+    );
+  }, [activeTab, setActiveTab]);
 
   return (
     <>
       {/* Desktop Sidebar */}
       <aside className={cn(
-        "hidden md:flex flex-col w-[180px] lg:w-[260px] bg-sb fixed h-full py-8 z-[60] overflow-y-auto scrollbar-hide border-r border-gray-200 dark:border-white/5 shadow-2xl transition-transform duration-500",
+        "hidden md:flex flex-col w-[210px] lg:w-[260px] bg-sb fixed h-full z-[60] border-r border-black/5 dark:border-white/5 shadow-xl transition-transform duration-500",
         isCollapsed ? "-translate-x-full" : "translate-x-0"
       )}>
-        <div className="px-6 mb-8 flex items-center gap-3">
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-9 h-9">
+
+        {/* Header: Logo + Brand */}
+        <div className="px-5 lg:px-6 pt-6 pb-5 flex items-center gap-2 border-b border-black/5 dark:border-white/5 shrink-0">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0 w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-cr/50 p-1 shadow-sm">
             <defs>
               <linearGradient id="logo-grad-side" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="var(--theme-gd)" />
-                <stop offset="100%" stopColor="var(--theme-gm)" />
+                <stop offset="0%" style={{ stopColor: 'var(--theme-gm, #2EC4B6)', stopOpacity: 1 }} />
+                <stop offset="100%" style={{ stopColor: 'var(--theme-gd, #3A86FF)', stopOpacity: 1 }} />
               </linearGradient>
             </defs>
             <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-side)"/>
             <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-side)"/>
             <path d="M20 10V30" stroke="url(#logo-grad-side)" strokeWidth="2"/>
           </svg>
-          <div className="flex flex-col items-start">
-            <span className="text-[8px] font-black uppercase tracking-widest text-gd">BETA</span>
-            <div className="font-serif text-dk dark:text-white font-black text-lg leading-tight tracking-tighter">
-              Fit<span className={cn("transition-colors duration-500", "text-gd")}>Routine</span>
-            </div>
+          <div className="font-serif text-dk dark:text-white font-black text-lg lg:text-xl tracking-tighter leading-none">
+            Fit<span className="text-routine-gradient">Routine</span>
           </div>
         </div>
-        
-        <nav className="flex flex-col px-3 gap-1">
-          <p className="text-[9px] font-bold text-gr dark:text-white/20 uppercase tracking-[2px] px-4 mb-1 mt-2">Geral</p>
-          {commonItems.map(renderNavItem)}
 
-          {appMode === 'physical' ? (
-            <>
-              <p className="text-[9px] font-bold text-gr dark:text-white/20 uppercase tracking-[2px] px-4 mb-1 mt-4">Corpo</p>
-              {physicalItems.map(renderNavItem)}
-            </>
-          ) : (
-            <>
-              <p className="text-[9px] font-bold text-gr dark:text-white/20 uppercase tracking-[2px] px-4 mb-1 mt-4">Mente</p>
-              {mentalItems.map(renderNavItem)}
-            </>
-          )}
+        {/* Nav Groups — scrollable area */}
+        <nav className="flex-1 overflow-y-auto scrollbar-hide px-3 lg:px-4 py-5 space-y-5">
+          {desktopGroups.map((group, i) => (
+            <div key={i}>
+              <p className={cn(
+                "text-[9.5px] font-extrabold uppercase tracking-[0.15em] px-3 mb-1.5",
+                group.color === 'phys'
+                  ? "text-[color:var(--color-phys)]/70"
+                  : "text-gr/40 dark:text-white/20"
+              )}>
+                {group.title}
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map(item => renderNavItem(item, group.color))}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        {/* Desktop-only Ferramentas section */}
-        <nav className="flex flex-col px-3 gap-1 mt-2">
-          <p className="text-[9px] font-bold text-gr dark:text-white/20 uppercase tracking-[2px] px-4 mb-1 mt-2">Ferramentas</p>
-          {appMode === 'physical' && renderNavItem({ id: 'checklist', icon: CheckSquare, label: 'Checklist' })}
-          {renderNavItem({ id: 'config', icon: Settings, label: 'Config.' })}
-          {renderNavItem({ id: 'customizacao', icon: Palette, label: 'Temas' })}
-          {renderNavItem({ id: 'ajuda', icon: HelpCircle, label: 'Ajuda' })}
-        </nav>
+        {/* Footer: User Profile + Logout */}
+        <div className="shrink-0 border-t border-black/5 dark:border-white/5 p-3 lg:p-4 space-y-1">
+          <button
+            onClick={() => setActiveTab('perfil')}
+            className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-all group"
+          >
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-black/10 dark:border-white/10 shrink-0 shadow-sm">
+              {state.photoURL ? (
+                <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
+                  {state.name?.charAt(0)?.toUpperCase() || '?'}
+                </div>
+              )}
+            </div>
+            <div className="flex-1 min-w-0 text-left">
+              <p className="text-[13px] font-bold text-dk dark:text-white truncate leading-tight">{state.name}</p>
+              {state.customization?.activeBadge && (
+                <p className="text-[10px] text-gr dark:text-white/40 truncate leading-tight">
+                  {BADGES.find(b => b.id === state.customization?.activeBadge)?.name || ''}
+                </p>
+              )}
+            </div>
+          </button>
 
-        <div className="mt-auto px-4 lg:px-6 pt-6 pb-4 border-t border-gray-200 dark:border-white/5 space-y-4">
-
-          <div className="bg-gp/30 dark:bg-gd/5 rounded-[20px] p-4 border border-gd/10 dark:border-gl/10 shadow-inner">
-            <p className={cn("text-[9px] font-bold uppercase tracking-[3px] mb-2", "text-gd dark:text-gl")}>Status Atual</p>
-            <p className="text-[11px] text-dk/70 dark:text-white/60 leading-relaxed italic font-medium">
-              {appMode === 'physical' 
-                ? "\"A consistência é o que transforma o comum em extraordinário.\""
-                : "\"A paz interior é o novo sucesso.\""}
-            </p>
-          </div>
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-500/70 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-all group"
+          >
+            <LogOut size={15} className="shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            <span className="text-[12.5px] font-bold">Sair da conta</span>
+          </button>
         </div>
       </aside>
 
-      {/* Mobile Nav */}
+      {/* Mobile Nav (4 Tabs Fixed) — UNCHANGED */}
       <nav className={cn(
-        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-[40px] border-t border-t-white/40 dark:border-t-white/10 flex justify-between items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-20px_40px_rgba(0,0,0,0.08)] transition-colors duration-700 overflow-x-auto scrollbar-hide",
-        "bg-white/60 dark:bg-black/50"
+        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-2xl border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] transition-colors duration-700",
+        "bg-sb/80"
       )}>
-        {mobileItems.map((item) => {
-          const isActive = activeTab === item.id;
+        {/* Tab 1: Início */}
+        <button
+          onClick={() => {
+            setActiveTab('dashboard');
+            setIsMobileMenuOpen(false);
+          }}
+          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'dashboard' ? "text-gd" : "text-gr/60 dark:text-white/40")}
+        >
+          <Home size={22} className={cn("transition-transform", activeTab === 'dashboard' && "-translate-y-1")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide">Início</span>
+        </button>
 
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={cn(
-                "flex flex-col items-center justify-center transition-all duration-300 relative group h-16 min-w-[16%] flex-1",
-                isActive 
-                  ? "text-gd dark:text-gl" 
-                  : "text-gr dark:text-white/40 hover:text-dk dark:hover:text-white"
-              )}
-            >
-              <div className={cn(
-                "flex items-center justify-center transition-transform duration-500 z-10",
-                isActive ? "-translate-y-1 scale-110" : "translate-y-0"
-              )}>
-                <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className="transition-transform duration-500" />
-              </div>
-              <span className={cn(
-                "text-[7px] sm:text-[9.5px] font-black tracking-wider uppercase transition-all duration-500 mt-1.5 whitespace-nowrap opacity-100",
-              )}>
-                {item.label}
-              </span>
-              {isActive && (
-                <motion.div 
-                  layoutId="mobile-active-dot"
-                  className="absolute bottom-1 w-1 h-1 rounded-full bg-gd dark:bg-gl shadow-sm" 
-                />
-              )}
-            </button>
-          );
-        })}
+        {/* Tab 2: Treinos */}
+        <button
+          onClick={() => {
+            setActiveTab('treinos');
+            setIsMobileMenuOpen(false);
+          }}
+          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'treinos' ? "text-gd" : "text-gr/60 dark:text-white/40")}
+        >
+          <BicepsFlexed size={22} className={cn("transition-transform", activeTab === 'treinos' && "-translate-y-1")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide">Treinos</span>
+        </button>
+
+        {/* Tab 3: Mente */}
+        <button
+          onClick={() => {
+            setActiveTab('mental');
+            setIsMobileMenuOpen(false);
+          }}
+          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'mental' ? "text-gd" : "text-gr/60 dark:text-white/40")}
+        >
+          <Brain size={22} className={cn("transition-transform", activeTab === 'mental' && "-translate-y-1")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide">Mente</span>
+        </button>
+
+        {/* Tab 4: Menu */}
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", isMobileMenuOpen ? "text-gd" : "text-gr/60 dark:text-white/40")}
+        >
+          <MenuIcon size={22} className={cn("transition-transform", isMobileMenuOpen && "-translate-y-1")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide">Menu</span>
+        </button>
       </nav>
+
+      {/* Mobile Drawer Menu — UNCHANGED */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[115] md:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] md:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10"
+            >
+              <div className="flex items-center justify-between p-6 pb-2">
+                <h3 className="text-xl font-serif font-black text-dk dark:text-white">Navegação</h3>
+                <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 bg-black/5 dark:bg-white/10 rounded-full text-dk dark:text-white">
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 pb-12">
+                {desktopGroups.map((group, i) => {
+                  return (
+                    <div key={i}>
+                      <p className={cn(
+                          "text-[11px] font-bold uppercase tracking-widest px-2 mb-3",
+                          group.color === 'phys'
+                            ? "text-[color:var(--color-phys)]"
+                            : "text-gd"
+                        )}>
+                        {group.title}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {group.items.map(item => {
+                          const isActive = activeTab === item.id;
+                          const isPhys = group.color === 'phys';
+                          return (
+                            <button
+                              key={item.id}
+                              onClick={() => {
+                                setActiveTab(item.id);
+                                setIsMobileMenuOpen(false);
+                              }}
+                              className={cn(
+                                "flex flex-col items-center justify-center p-4 rounded-2xl border transition-all",
+                                isActive
+                                  ? isPhys
+                                    ? "bg-[color:var(--color-phys)]/10 border-[color:var(--color-phys)] text-[color:var(--color-phys)] shadow-sm"
+                                    : "bg-gd/10 border-gd text-gd shadow-sm"
+                                  : "bg-black/5 dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/10"
+                              )}
+                            >
+                              <item.icon size={24} className="mb-2" />
+                              <span className="text-xs font-bold text-center">{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 });

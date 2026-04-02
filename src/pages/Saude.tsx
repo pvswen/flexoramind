@@ -533,14 +533,13 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
     return recs;
   }, [state.weight, age]);
 
-  const glassStyle = "bg-white/70 dark:bg-black/40 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-xl rounded-[32px]";
 
   return (
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
-      className="space-y-6 h-full overflow-hidden"
+      className="phys-page space-y-6 h-full overflow-hidden"
     >
       {/* Header Tabs */}
       <div className="grid grid-cols-4 bg-cd/50 p-1 rounded-2xl border border-gl/10">
@@ -796,7 +795,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
 
             {/* Main Chart Section */}
-            <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
+            <div className={cn(glassCardClass, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
               <div className="flex justify-between items-center mb-6">
                 <h3 className="font-serif text-lg font-bold text-dk flex items-center gap-2">
                   <TrendingUp size={20} className="text-gd" />
@@ -832,7 +831,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
 
             {/* Analysis & Alerts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
+              <div className={cn(glassCardClass, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                 <h4 className="font-bold text-dk mb-4 flex items-center gap-2">
                   <Info size={18} className="text-gm" />
                   Interpretação do IMC
@@ -851,7 +850,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                 </div>
               </div>
 
-              <div className={cn(glassStyle, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
+              <div className={cn(glassCardClass, "p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                 <h4 className="font-bold text-dk mb-4 flex items-center gap-2">
                   <AlertCircle size={18} className="text-gd" />
                   Alertas e Metas
@@ -914,7 +913,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                 <div 
                   key={i} 
                   onClick={() => setExpandedMetric(expandedMetric === m.date ? null : m.date)}
-                  className={cn(glassStyle, "p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 group")}
+                  className={cn(glassCardClass, "p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 group")}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -1042,7 +1041,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {dailyLogs.map((s) => (
-                <div key={s.id} className={cn(glassStyle, "p-5 flex items-center justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
+                <div key={s.id} className={cn(glassCardClass, "p-5 flex items-center justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}>
                   <div className="flex items-center gap-4">
                     <button 
                       onClick={() => {
@@ -1111,7 +1110,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
 
             {/* Recomendações Inteligentes */}
-            <div className={cn(glassStyle, "p-8")}>
+            <div className={cn(glassCardClass, "p-8")}>
               <h4 className="font-serif text-lg font-bold text-dk mb-6 flex items-center gap-2">
                 <Sparkles size={20} className="text-gd" />
                 Recomendações Inteligentes
@@ -1144,7 +1143,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                 <History size={20} className="text-gd" />
                 Histórico de Suplementação
               </h4>
-              <div className={cn(glassStyle, "p-6")}>
+              <div className={cn(glassCardClass, "p-6")}>
                 <div className="flex items-center justify-between mb-6 overflow-x-auto pb-2">
                   <div className="flex gap-2 min-w-max">
                     {[...Array(7)].map((_, i) => {
@@ -1212,7 +1211,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                   { title: 'Alimentação', text: 'Verifique se deve ser tomado com comida ou em jejum.', icon: Utensils },
                   { title: 'Profissional', text: 'Consulte sempre um nutricionista ou médico.', icon: Activity }
                 ].map((tip, i) => (
-                  <div key={i} className={cn(glassStyle, "p-4 flex gap-3")}>
+                  <div key={i} className={cn(glassCardClass, "p-4 flex gap-3")}>
                     <div className="w-8 h-8 rounded-lg bg-gp flex items-center justify-center text-gd shrink-0">
                       <tip.icon size={16} />
                     </div>
@@ -1246,7 +1245,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-sb rounded-[32px] p-8 shadow-2xl"
+              className="relative w-full max-w-md bg-sb rounded-[32px] p-8 shadow-2xl"
             >
               <h3 className="font-serif text-xl font-bold text-dk mb-6">{editingMetric ? 'Editar Medição' : 'Nova Medição'}</h3>
               <div className="space-y-4">
@@ -1310,7 +1309,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-sb rounded-[32px] p-8 shadow-2xl"
+              className="relative w-full max-w-md bg-sb rounded-[32px] p-8 shadow-2xl"
             >
               <h3 className="font-serif text-xl font-bold text-dk mb-6">{editingSupplement ? 'Editar Suplemento' : 'Adicionar Suplemento'}</h3>
               <div className="space-y-4">
@@ -1412,7 +1411,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-sm bg-white dark:bg-sb rounded-[32px] p-8 shadow-2xl"
+              className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl"
             >
               <h3 className="font-serif text-xl font-bold text-dk mb-6">Atualizar Peso & Meta</h3>
               <div className="space-y-4">
@@ -1482,7 +1481,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-sm bg-white dark:bg-sb rounded-[32px] p-8 shadow-2xl"
+              className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl"
             >
               <h3 className="font-serif text-xl font-bold text-dk mb-6">{promptModal.title}</h3>
               <div className="space-y-4">
@@ -1556,13 +1555,13 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-sb rounded-3xl p-6 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center"
+              className="bg-sb rounded-3xl p-6 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center"
             >
               <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <X className="text-red-500" size={32} />
               </div>
               <h3 className="text-xl font-black text-dk dark:text-white mb-2">Excluir Suplemento?</h3>
-              <p className="text-gr dark:text-gray-400 text-sm mb-6">
+              <p className="text-gr text-sm mb-6">
                 Tem certeza que deseja excluir "{showDeleteConfirm.name}"? Esta ação não pode ser desfeita.
               </p>
               <div className="space-y-3">

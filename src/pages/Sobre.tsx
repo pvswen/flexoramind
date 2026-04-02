@@ -122,10 +122,10 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <Info size={14} /> Documentação Funcional
           </div>
           <h2 className="text-4xl font-serif font-black text-dk dark:text-white leading-tight">Monitoramento<br />360º de Dados.</h2>
-          <p className="text-gr dark:text-gray-400 leading-relaxed text-lg">
+          <p className="text-gr leading-relaxed text-lg">
             "A eficácia da saúde moderna depende da coleta e análise precisa de indicadores biológicos e comportamentais."
           </p>
-          <p className="text-gr dark:text-gray-400 leading-relaxed">
+          <p className="text-gr leading-relaxed">
             O FitRoutine integra os pilares da saúde física e mental em um único ecossistema digital. Oferecemos ferramentas de diagnóstico (Saúde) e execução (Treinos/Mente) que se sincronizam em tempo real.
           </p>
           <div className="grid grid-cols-2 gap-4 pt-4">
@@ -150,7 +150,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                   <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Criptografia Local e Nuvem</p>
                 </div>
               </div>
-              <p className="text-sm text-gr dark:text-gray-400">
+              <p className="text-sm text-gr">
                 Seu histórico de massa corporal, ingestão calórica e registros de saúde mental são armazenados de forma persistente e protegidos, garantindo total privacidade sobre seu progresso.
               </p>
               <div className="bg-cr dark:bg-black/20 p-4 rounded-2xl border border-gl/5">
@@ -166,7 +166,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <div className="space-y-10">
         <div className="text-center space-y-4">
           <h2 className="text-3xl sm:text-5xl font-serif font-black text-dk dark:text-white tracking-tighter leading-tight">Interfaces Adaptativas</h2>
-          <p className="text-gr dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-gr max-w-2xl mx-auto">
             Selecione a camada de interface mais adequada aos seus objetivos do dia. A aplicação alterna dinamicamente o tema e os recursos prioritários.
           </p>
         </div>
@@ -178,7 +178,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               "p-10 rounded-[40px] border-2 transition-all cursor-pointer group relative overflow-hidden",
               appMode === 'physical' 
                 ? "bg-amber-500/10 border-amber-500 shadow-2xl shadow-amber-500/10" 
-                : "bg-white dark:bg-sb border-transparent hover:border-amber-500/30"
+                : "bg-sb border-transparent hover:border-amber-500/30"
             )}
             onClick={() => { setAppMode('physical'); }}
           >
@@ -191,7 +191,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 <Dumbbell size={40} />
               </div>
               <h3 className="text-3xl font-black text-dk dark:text-white mb-4">Modo Físico</h3>
-              <p className="text-gr dark:text-gray-400 leading-relaxed mb-8">
+              <p className="text-gr leading-relaxed mb-8">
                 Desenvolve performance muscular, resistência aeróbica e controle nutricional avançado. Foco no monitoramento de cargas e metas calóricas.
               </p>
               <ul className="text-left space-y-3 mb-8">
@@ -211,7 +211,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               "p-10 rounded-[40px] border-2 transition-all cursor-pointer group relative overflow-hidden",
               appMode === 'mental' 
                 ? "bg-blue-500/10 border-blue-500 shadow-2xl shadow-blue-500/10" 
-                : "bg-white dark:bg-sb border-transparent hover:border-blue-500/30"
+                : "bg-sb border-transparent hover:border-blue-500/30"
             )}
             onClick={() => { setAppMode('mental'); }}
           >
@@ -224,7 +224,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 <MessageCircle size={40} />
               </div>
               <h3 className="text-3xl font-black text-dk dark:text-white mb-4">Modo Mental</h3>
-              <p className="text-gr dark:text-gray-400 leading-relaxed mb-8">
+              <p className="text-gr leading-relaxed mb-8">
                 Prioriza rotinas de autocuidado, regulação emocional e clareza mental através de meditação, diários reflexivos e controle de humor.
               </p>
               <ul className="text-left space-y-3 mb-8">
@@ -244,7 +244,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <div className={cn(glassCardClass, "p-8 sm:p-16 text-center space-y-12")}>
         <div className="space-y-4">
           <h2 className="text-3xl sm:text-5xl font-serif font-black text-dk dark:text-white tracking-tighter">Gamificação e Progressão</h2>
-          <p className="text-gr dark:text-gray-400 max-w-2xl mx-auto">Mecânicas de RPG aplicadas ao gerenciamento de saúde para estimular a consistência habitual.</p>
+          <p className="text-gr max-w-2xl mx-auto">Mecânicas de RPG aplicadas ao gerenciamento de saúde para estimular a consistência habitual.</p>
         </div>
         
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -252,7 +252,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             { label: 'Monitoramento', val: '+10 XP', icon: <Activity className="text-gd"/> },
             { label: 'Execução de Treino', val: '+50 XP', icon: <Dumbbell className="text-gd"/> },
             { label: 'Check-in Mental', val: '+20 XP', icon: <MessageCircle className="text-gd"/> },
-            { label: 'Checklist Diário', val: '+100 XP', icon: <Zap className="text-gd"/> }
+            { label: 'Rotina', val: '+100 XP', icon: <Zap className="text-gd"/> }
           ].map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-cr dark:bg-white/5 flex items-center justify-center shadow-inner">
@@ -273,7 +273,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <div className="space-y-12">
         <div className="text-center">
           <h2 className="text-3xl font-serif font-black text-dk dark:text-white mb-4">Arquitetura Funcional</h2>
-          <p className="text-gr dark:text-gray-400 max-w-xl mx-auto">Módulos especializados para cobertura total de indicadores de performance e bem-estar.</p>
+          <p className="text-gr max-w-xl mx-auto">Módulos especializados para cobertura total de indicadores de performance e bem-estar.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -284,13 +284,13 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.1 }}
               onClick={() => setActiveTab(feat.tab)}
-              className="flex flex-col items-start p-10 rounded-[40px] bg-white dark:bg-sb border border-transparent hover:border-gd/30 dark:hover:border-white/20 transition-all text-left group shadow-lg hover:shadow-2xl"
+              className="flex flex-col items-start p-10 rounded-[40px] bg-sb border border-transparent hover:border-gd/30 dark:hover:border-white/20 transition-all text-left group shadow-lg hover:shadow-2xl"
             >
               <div className={cn("p-5 rounded-2xl mb-8 transition-transform group-hover:scale-110 shadow-lg", feat.bg, feat.color)}>
                 <feat.icon size={32} />
               </div>
               <h4 className="font-black text-dk dark:text-white text-2xl mb-3 group-hover:text-gd transition-colors leading-tight">{feat.title}</h4>
-              <p className="text-sm text-gr dark:text-gray-400 leading-relaxed mb-6">{feat.desc}</p>
+              <p className="text-sm text-gr leading-relaxed mb-6">{feat.desc}</p>
               <div className="mt-auto flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gd">
                 Acessar Módulo <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
               </div>
@@ -309,7 +309,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           {faqs.map((faq, i) => (
             <div key={i} className={cn(glassCardClass, "p-6 sm:p-8")}>
               <h4 className="font-black text-dk dark:text-white text-lg mb-3">Q: {faq.q}</h4>
-              <p className="text-gr dark:text-gray-400 text-sm leading-relaxed">{faq.a}</p>
+              <p className="text-gr text-sm leading-relaxed">{faq.a}</p>
             </div>
           ))}
         </div>

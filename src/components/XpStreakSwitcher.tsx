@@ -44,10 +44,10 @@ export function XpStreakSwitcher() {
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         className="absolute flex"
       >
-        <div ref={xpRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-gp dark:bg-gray-800 text-gd dark:text-gray-300 text-[10px] font-semibold whitespace-nowrap w-[108px]">
+        <div ref={xpRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-gp dark:bg-gxp text-gd text-[10px] font-semibold whitespace-nowrap w-[108px]">
           <Zap size={10} className="inline" /> <span>{state.xp}</span> XP
         </div>
-        <div ref={streakRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-cd dark:bg-gray-800 text-dk dark:text-gray-300 text-[10px] font-semibold whitespace-nowrap w-[108px]">
+        <div ref={streakRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-cd dark:bg-gxp text-dk dark:text-white text-[10px] font-semibold whitespace-nowrap w-[108px]">
           <Flame size={10} className="inline" /> <span>{streak} </span>
         </div>
       </motion.div>

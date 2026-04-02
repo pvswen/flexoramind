@@ -1,4 +1,4 @@
-import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Save, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2 } from 'lucide-react';
+import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Save, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -614,7 +614,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
       className={cn(
-        "space-y-6 sm:space-y-8 min-h-screen",
+        "phys-page space-y-6 sm:space-y-8 min-h-screen",
         activeSession ? "pt-[64px] md:pt-[80px]" : "pt-20 md:pt-28"
       )}
     >
@@ -659,7 +659,24 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         </div>
       )}
       {!activeSession && (
-        <div className="grid grid-cols-2 bg-white/40 dark:bg-black/20 p-1.5 rounded-2xl border border-white/20 backdrop-blur-md shadow-inner">
+        <div className="relative grid grid-cols-2 bg-cd/40 dark:bg-black/20 p-1.5 rounded-2xl border border-white/20 dark:border-white/5 shadow-inner gap-1 overflow-hidden">
+          {/* Sliding animated pill */}
+          {workoutType === 'casa' && (
+            <motion.div
+              layoutId="workout-type-pill"
+              className="absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] bg-gd rounded-[14px] shadow-lg"
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            />
+          )}
+          {workoutType === 'academia' && (
+            <motion.div
+              layoutId="workout-type-pill"
+              className="absolute top-1.5 bottom-1.5 right-1.5 w-[calc(50%-6px)] bg-gd rounded-[14px] shadow-lg"
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            />
+          )}
+
+          {/* Casa button */}
           <button
             onClick={() => {
               playSound('UI');
@@ -667,18 +684,33 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               setActiveWorkout('intermediate');
               updateWorkoutTimer({ time: 0, running: false, isCountdown: false });
             }}
-            className={cn(
-              "flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 sm:py-4 rounded-xl text-[12px] sm:text-sm font-black transition-all duration-300",
-              workoutType === 'casa'
-                ? "bg-gd text-white shadow-[0_4px_12px_rgba(194,65,12,0.3)] scale-[1.02]"
-                : "text-gr hover:bg-white/50 dark:hover:bg-white/5"
-            )}
+            className="relative z-10 flex items-center justify-center gap-2.5 sm:gap-3 py-3.5 sm:py-4 px-3 rounded-[14px] transition-colors duration-300"
           >
-            <div className={cn("p-1.5 rounded-lg transition-colors", workoutType === 'casa' ? "bg-white/20" : "bg-black/5 dark:bg-white/10")}>
-              <Activity size={18} className="sm:w-5 sm:h-5" />
+            <div className={cn(
+              "flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-all duration-300",
+              workoutType === 'casa'
+                ? "bg-white/20 text-white"
+                : "bg-black/5 dark:bg-white/8 text-gr"
+            )}>
+              <Activity size={20} />
             </div>
-            <span className="text-center leading-tight uppercase tracking-wide">Treinos em Casa</span>
+            <div className="flex flex-col items-start min-w-0">
+              <span className={cn(
+                "text-[13px] sm:text-sm font-black leading-tight transition-colors duration-300",
+                workoutType === 'casa' ? "text-white" : "text-dk dark:text-white/60"
+              )}>
+                Em Casa
+              </span>
+              <span className={cn(
+                "text-[10px] font-medium leading-tight hidden sm:block transition-colors duration-300",
+                workoutType === 'casa' ? "text-white/70" : "text-gr"
+              )}>
+                Sem equipamentos
+              </span>
+            </div>
           </button>
+
+          {/* Academia button */}
           <button
             onClick={() => {
               playSound('UI');
@@ -686,17 +718,30 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               setActiveWorkout('beginner');
               updateWorkoutTimer({ time: 0, running: false, isCountdown: false });
             }}
-            className={cn(
-              "flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3 sm:py-4 rounded-xl text-[12px] sm:text-sm font-black transition-all duration-300",
-              workoutType === 'academia'
-                ? "bg-gd text-white shadow-[0_4px_12px_rgba(194,65,12,0.3)] scale-[1.02]"
-                : "text-gr hover:bg-white/50 dark:hover:bg-white/5"
-            )}
+            className="relative z-10 flex items-center justify-center gap-2.5 sm:gap-3 py-3.5 sm:py-4 px-3 rounded-[14px] transition-colors duration-300"
           >
-            <div className={cn("p-1.5 rounded-lg transition-colors", workoutType === 'academia' ? "bg-white/20" : "bg-black/5 dark:bg-white/10")}>
-              <Dumbbell size={18} className="sm:w-5 sm:h-5" />
+            <div className={cn(
+              "flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-all duration-300",
+              workoutType === 'academia'
+                ? "bg-white/20 text-white"
+                : "bg-black/5 dark:bg-white/8 text-gr"
+            )}>
+              <Dumbbell size={20} />
             </div>
-            <span className="text-center leading-tight uppercase tracking-wide">Treinos na Academia</span>
+            <div className="flex flex-col items-start min-w-0">
+              <span className={cn(
+                "text-[13px] sm:text-sm font-black leading-tight transition-colors duration-300",
+                workoutType === 'academia' ? "text-white" : "text-dk dark:text-white/60"
+              )}>
+                Academia
+              </span>
+              <span className={cn(
+                "text-[10px] font-medium leading-tight hidden sm:block transition-colors duration-300",
+                workoutType === 'academia' ? "text-white/70" : "text-gr"
+              )}>
+                Com equipamentos
+              </span>
+            </div>
           </button>
         </div>
       )}
@@ -706,140 +751,164 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* New: Quick Link to Desafios & Reminder */}
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a href="#desafios-section" className="bg-gradient-to-r from-gd to-gm rounded-2xl p-5 sm:p-6 shadow-sm border border-gd/20 flex items-center justify-between group hover:shadow-md transition-all">
-              <div>
-                <h3 className="text-lg sm:text-xl font-black text-white">Desafios Diários</h3>
-                <p className="text-xs sm:text-sm text-white/80">Complete seus desafios e ganhe XP!</p>
+            <a href="#desafios-section" className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border border-gm/30 flex items-center justify-between overflow-hidden hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 bg-dk dark:bg-white/5">
+              {/* Glows */}
+              <div className="absolute inset-0 bg-gradient-to-br from-gm/20 via-transparent to-gd/10 pointer-events-none" />
+              <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-gm/10 blur-2xl pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="bg-gm/20 p-1.5 rounded-lg border border-gm/30">
+                    <Target size={12} className="text-gm" />
+                  </div>
+                  <span className="text-[10px] font-black text-gm uppercase tracking-[3px]">Missões</span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Desafios Diários</h3>
+                <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
+                  <Zap size={10} className="text-gm" />
+                  Complete e ganhe XP extra
+                </p>
               </div>
-              <div className="bg-white/20 p-3 rounded-full group-hover:bg-white/30 transition-all">
-                <Target size={24} className="text-white" />
+              <div className="relative z-10">
+                <div className="bg-gm/20 border border-gm/30 p-3 rounded-2xl group-hover:bg-gm/30 group-hover:border-gm/50 transition-all group-hover:scale-110 duration-300">
+                  <ChevronRight size={22} className="text-gm" />
+                </div>
               </div>
             </a>
 
-            <button onClick={() => { playSound('UI'); setActiveSubTab('treinos-personalizados'); setActiveTab('calendario'); }} className="bg-white dark:bg-sb rounded-2xl p-5 sm:p-6 shadow-sm border border-gd/20 dark:border-white/10 flex items-center justify-between group hover:shadow-md transition-all text-left">
-              <div>
-                <h3 className="text-lg sm:text-xl font-black text-dk dark:text-white">Lembrete de Treino</h3>
-                <p className="text-xs sm:text-sm text-gr dark:text-gray-400">Configure alertas para não esquecer</p>
+            <button
+              onClick={() => { playSound('UI'); setActiveSubTab('treinos-personalizados'); setActiveTab('calendario'); }}
+              className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border flex items-center justify-between overflow-hidden hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 text-left bg-dk dark:bg-white/5 border-white/10 dark:border-white/10"
+            >
+              {/* Subtle radial glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-gd/20 via-transparent to-gm/10 pointer-events-none" />
+              <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-gd/10 blur-2xl pointer-events-none" />
+              <div className="absolute -left-4 -top-4 w-20 h-20 rounded-full bg-gm/10 blur-xl pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="bg-gd/20 p-1.5 rounded-lg border border-gd/30">
+                    <ClipboardList size={12} className="text-gd" />
+                  </div>
+                  <span className="text-[10px] font-black text-gd uppercase tracking-[3px]">Rastreio</span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Meus Treinos</h3>
+                <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
+                  <Activity size={10} className="text-gd" />
+                  Histórico e agenda de sessões
+                </p>
               </div>
-              <div className="bg-gd/10 p-3 rounded-full group-hover:bg-gd/20 transition-all text-gd">
-                <Bell size={24} />
+              <div className="relative z-10 flex flex-col items-center gap-1.5">
+                <div className="bg-gd/20 border border-gd/30 p-3 rounded-2xl group-hover:bg-gd/30 group-hover:border-gd/50 transition-all group-hover:scale-110 duration-300">
+                  <ArrowRight size={22} className="text-gd" />
+                </div>
               </div>
             </button>
           </div>
 
           {/* Left: Evolution Phase */}
-          <div className={cn(glassCardClass, "p-5 sm:p-6 h-fit")}>
+          <div className={cn(glassCardClass, "p-5 sm:p-6 h-fit relative overflow-hidden")}>
+            {/* Decorative top stripe */}
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${currentPhaseInfo.color} opacity-80`} />
             <CardGlow />
             <div className="relative z-10">
-              <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-5 sm:mb-6 flex items-center gap-2 text-gd")}>
+              <div className="text-[10px] font-bold tracking-[2.5px] uppercase mb-5 sm:mb-6 flex items-center gap-2 text-gd">
                 <Activity size={14} /> ✦ {workoutType === 'academia' ? 'Jornada de Força' : 'Jornada de Bem-Estar'}
               </div>
 
-              <div className="space-y-5 sm:space-y-6">
+              <div className="space-y-4">
+                {/* Phase header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className={cn(
-                      "w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-black text-lg sm:text-xl shadow-lg bg-gradient-to-br text-white",
+                      "w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl shadow-lg bg-gradient-to-br text-white shrink-0",
                       currentPhaseInfo.color
                     )}>
                       {phase}
                     </div>
                     <div>
-                      <p className="text-lg sm:text-xl font-black text-dk dark:text-white">{currentPhaseInfo.name}</p>
-                      <p className="text-[10px] sm:text-xs font-bold uppercase tracking-tighter text-gd">Foco: {currentPhaseInfo.focus}</p>
+                      <p className="text-xl font-black text-dk dark:text-white leading-tight">{currentPhaseInfo.name}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-gd mt-0.5">Foco: {currentPhaseInfo.focus}</p>
                     </div>
                   </div>
-                  <div className="flex gap-1.5 sm:gap-2">
+                  <div className="flex gap-2">
                     <button
-                      onClick={() => {
-                        playSound('UI');
-                        setEvolutionPhase(Math.max(1, phase - 1));
-                      }}
-                      className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center border rounded-lg sm:rounded-xl transition-all font-bold bg-white/50 dark:bg-white/5 border-white/20 text-dk dark:text-white hover:bg-white dark:hover:bg-white/10"
-                    >
-                      -
-                    </button>
+                      onClick={() => { playSound('UI'); setEvolutionPhase(Math.max(1, phase - 1)); }}
+                      className="w-9 h-9 flex items-center justify-center border rounded-xl transition-all font-bold text-sm bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-dk dark:text-white hover:bg-black/10 dark:hover:bg-white/10"
+                    >−</button>
                     <button
-                      onClick={() => {
-                        playSound('UI');
-                        setEvolutionPhase(Math.min(12, phase + 1));
-                      }}
-                      className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg sm:rounded-xl transition-all font-bold shadow-sm text-white bg-gd hover:bg-gm"
-                    >
-                      +
-                    </button>
+                      onClick={() => { playSound('UI'); setEvolutionPhase(Math.min(12, phase + 1)); }}
+                      className="w-9 h-9 flex items-center justify-center rounded-xl transition-all font-bold text-sm shadow-sm text-white bg-gd hover:opacity-80"
+                    >+</button>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 sm:space-y-2">
-                  <div className="flex justify-between text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-gr dark:text-gray-400">
+                {/* Progress bar */}
+                <div>
+                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-gr mb-2">
                     <span>Caminho Percorrido</span>
-                    <span>{Math.round((phase / 12) * 100)}%</span>
+                    <span className="text-gd">{Math.round((phase / 12) * 100)}%</span>
                   </div>
-                  <div className="h-4 sm:h-5 rounded-full overflow-hidden border p-1 bg-white/40 dark:bg-white/5 border-white/20">
+                  <div className="h-2.5 rounded-full overflow-hidden bg-black/5 dark:bg-white/8">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(phase / 12) * 100}%` }}
-                      className={`h-full rounded-full transition-all duration-500 shadow-sm bg-gradient-to-r ${currentPhaseInfo.color}`}
+                      className={`h-full rounded-full bg-gradient-to-r ${currentPhaseInfo.color}`}
                     />
                   </div>
+                  <div className="flex justify-between mt-1.5">
+                    <span className="text-[9px] text-gr">Fase 1</span>
+                    <span className="text-[9px] text-gr">Fase 12</span>
+                  </div>
                 </div>
 
-                <div className="rounded-xl p-3 sm:p-4 border bg-white/40 dark:bg-white/5 border-white/20">
-                  <div className="flex items-center gap-3 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-gd/20 text-gd">
+                {/* Tip */}
+                <div className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3">
+                  <div className="flex items-center gap-2.5 mb-2.5">
+                    <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
                       <Heart size={14} />
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-dk dark:text-white">
-                      Dica para o Coração & Mente
-                    </h4>
+                    <h4 className="text-xs font-black text-dk dark:text-white">Dica para o Coração & Mente</h4>
                   </div>
-                  <p className="text-[11px] sm:text-xs leading-relaxed text-gr dark:text-gray-400">
-                    {currentPhaseInfo.tip}
-                  </p>
+                  <p className="text-[11px] leading-relaxed text-gr dark:text-white/60">{currentPhaseInfo.tip}</p>
                 </div>
 
-                <div className="rounded-xl p-3 sm:p-4 border bg-white/40 dark:bg-white/5 border-white/20">
-                  <div className="flex items-center gap-3 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-gd/20 text-gd">
+                {/* Warmup */}
+                <div className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
                       <RotateCcw size={14} />
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-dk dark:text-white">
-                      Para Começar Bem
-                    </h4>
+                    <h4 className="text-xs font-black text-dk dark:text-white">Para Começar Bem</h4>
                   </div>
-                  <ul className="space-y-1.5 sm:space-y-2">
+                  <ul className="space-y-2">
                     {currentWarmup.map((item, i) => (
-                      <li key={i} className="flex items-center gap-2 text-[11px] sm:text-xs text-gr dark:text-gray-400">
-                        <div className="w-1 h-1 rounded-full bg-gd" />
+                      <li key={i} className="flex items-center gap-2.5 text-[11px] text-gr dark:text-white/60">
+                        <div className="w-1.5 h-1.5 rounded-full bg-gd shrink-0" />
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Coach's Tip Card */}
+                {/* Coach Tip */}
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={cn("rounded-2xl p-4 sm:p-5 shadow-sm border transition-all duration-500", coachTip.bg, "border-white/10")}
+                  className={cn("rounded-2xl p-4 border transition-all duration-500", coachTip.bg, "border-white/10")}
                 >
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={cn("p-2 rounded-xl bg-white/50 dark:bg-black/20", coachTip.color)}>
-                      <Target size={18} />
+                  <div className="flex items-center gap-3 mb-2.5">
+                    <div className={cn("p-2 rounded-xl bg-white/40 dark:bg-black/20", coachTip.color)}>
+                      <Target size={16} />
                     </div>
                     <div>
-                      <h4 className={cn("text-xs font-black uppercase tracking-wider", coachTip.color)}>Dica do Treinador</h4>
-                      <p className="text-[10px] font-bold opacity-70">Foco: {coachTip.focus}</p>
+                      <h4 className={cn("text-[10px] font-black uppercase tracking-widest", coachTip.color)}>Dica do Treinador</h4>
+                      <p className="text-[9px] font-bold opacity-60 uppercase tracking-wider">{coachTip.focus}</p>
                     </div>
                   </div>
-                  <p className="text-[11px] sm:text-xs leading-relaxed text-dk dark:text-white/80 italic">
-                    "{coachTip.tip}"
-                  </p>
+                  <p className="text-[11px] leading-relaxed text-dk dark:text-white/75 italic">"{coachTip.tip}"</p>
                 </motion.div>
               </div>
 
-              <p className="text-[9px] sm:text-[10px] text-[#6b7280] dark:text-gray-400 mt-4 italic text-center">
+              <p className="text-[9px] text-gr/60 mt-5 italic text-center">
                 Respeite o seu tempo. O bem-estar é uma jornada, não uma corrida.
               </p>
             </div>
@@ -850,11 +919,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             <div className={cn(glassCardClass, "p-5 sm:p-6")}>
               <CardGlow />
               <div className="relative z-10">
-                <div className={cn("text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 text-gd")}>
+                <div className="text-[10px] font-bold tracking-[2.5px] uppercase mb-5 flex items-center gap-2 text-gd">
                   <Dumbbell size={14} /> ✦ Série de Treinos
                 </div>
-                <div className="flex flex-col gap-2 sm:gap-3">
-                  {(Object.keys(workoutType === 'casa' ? WORKOUTS : GYM_WORKOUTS) as Array<keyof typeof WORKOUTS>).map((key) => {
+                <div className="flex flex-col gap-3">
+                  {(Object.keys(workoutType === 'casa' ? WORKOUTS : GYM_WORKOUTS) as Array<keyof typeof WORKOUTS>).map((key, idx) => {
                     const w = workoutType === 'casa' ? WORKOUTS[key] : GYM_WORKOUTS[key];
                     const WIcon = w.icon;
                     const isActive = activeWorkout === key;
@@ -867,22 +936,52 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           setActiveWorkout(key);
                         }}
                         className={cn(
-                          "flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 rounded-xl font-bold transition-all border-2 text-left",
+                          "relative flex items-center gap-4 px-4 py-4 rounded-2xl font-bold transition-all duration-300 text-left border overflow-hidden group",
                           isActive
-                            ? `${w.bg} ${w.border} ${w.color} shadow-sm`
-                            : "bg-white/40 dark:bg-white/5 border-transparent text-gr dark:text-gray-400 hover:border-white/20"
+                            ? `${w.bg} ${w.border} shadow-lg scale-[1.01]`
+                            : "bg-black/3 dark:bg-white/3 border-white/10 hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5"
                         )}
                       >
-                        <div className="flex items-center gap-3">
-                          <div className={cn("p-1.5 sm:p-2 rounded-lg", isActive ? "bg-white/50 dark:bg-black/20" : "bg-gray-100 dark:bg-white/5")}>
-                            <WIcon size={18} />
+                        {/* Active shimmer overlay */}
+                        {isActive && (
+                          <div className="absolute inset-0 bg-gradient-to-r from-white/15 via-white/5 to-transparent pointer-events-none" />
+                        )}
+                        {/* Left: Numbered badge */}
+                        <div className={cn(
+                          "relative z-10 flex items-center justify-center w-8 h-8 rounded-xl text-sm font-black shrink-0 transition-all duration-300 border",
+                          isActive
+                            ? "text-white border-white/30 bg-white/20"
+                            : "bg-black/5 dark:bg-white/8 border-black/5 dark:border-white/10 text-gr"
+                        )}>
+                          {idx + 1}
+                        </div>
+                        {/* Middle: Icon + Text */}
+                        <div className="relative z-10 flex items-center gap-3 flex-1 min-w-0">
+                          <div className={cn(
+                            "flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 transition-all duration-300 shadow-sm",
+                            isActive ? "bg-white/25 shadow-md" : "bg-black/5 dark:bg-white/5"
+                          )}>
+                            <WIcon size={22} className={isActive ? w.color : "text-gr"} />
                           </div>
-                          <div>
-                            <div className="text-xs sm:text-sm">{w.title}</div>
-                            <div className="text-[9px] sm:text-[10px] font-normal opacity-70">{w.desc}</div>
+                          <div className="flex-1 min-w-0">
+                            <div className={cn(
+                              "text-sm font-black leading-tight transition-colors duration-300",
+                              isActive ? w.color : "text-dk dark:text-white/80"
+                            )}>{w.title}</div>
+                            <div className={cn(
+                              "text-[10px] font-semibold mt-0.5 leading-tight truncate transition-colors duration-300",
+                              isActive ? w.color + " opacity-60" : "text-gr"
+                            )}>{w.rounds}</div>
                           </div>
                         </div>
-                        {isActive && <CheckCircle2 size={16} />}
+                        {/* Right: check or arrow */}
+                        <div className="relative z-10 shrink-0">
+                          {isActive ? (
+                            <CheckCircle2 size={20} className={cn(w.color, "drop-shadow-sm")} />
+                          ) : (
+                            <ChevronRight size={16} className="text-gr/40 group-hover:text-gr transition-colors" />
+                          )}
+                        </div>
                       </button>
                     );
                   })}
@@ -891,29 +990,33 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   {(state.customWorkouts?.[workoutType] || []).map((w) => {
                     const isActive = activeWorkout === w.id;
                     return (
-                      <div key={w.id} className="relative group">
+                      <div key={w.id} className="relative group/custom">
                         <button
                           onClick={() => {
                             playSound('UI');
                             setActiveWorkout(w.id);
                           }}
                           className={cn(
-                            "w-full flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 rounded-xl font-bold transition-all border-2 text-left",
+                            "w-full relative flex items-center gap-4 px-4 py-4 rounded-2xl font-bold transition-all duration-300 text-left border overflow-hidden",
                             isActive
-                              ? "bg-indigo-100 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                              : "bg-white/40 dark:bg-white/5 border-transparent text-gr dark:text-gray-400 hover:border-white/20"
+                              ? "bg-gd/10 border-gd/30 shadow-lg scale-[1.01]"
+                              : "bg-black/3 dark:bg-white/3 border-white/10 hover:border-white/20"
                           )}
                         >
-                          <div className="flex items-center gap-3">
-                            <div className={cn("p-1.5 sm:p-2 rounded-lg", isActive ? "bg-white/50 dark:bg-black/20" : "bg-gray-100 dark:bg-white/5")}>
-                              <Dumbbell size={18} />
-                            </div>
-                            <div>
-                              <div className="text-xs sm:text-sm">{w.title}</div>
-                              <div className="text-[9px] sm:text-[10px] font-normal opacity-70">Série Personalizada</div>
-                            </div>
+                          {isActive && <div className="absolute inset-0 bg-gradient-to-r from-gd/10 to-transparent pointer-events-none" />}
+                          <div className={cn(
+                            "flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 transition-all duration-300 shadow-sm",
+                            isActive ? "bg-gd/20 shadow-md" : "bg-black/5 dark:bg-white/5"
+                          )}>
+                            <Dumbbell size={22} className={isActive ? "text-gd" : "text-gr"} />
                           </div>
-                          {isActive && <CheckCircle2 size={16} />}
+                          <div className="relative z-10 flex-1 min-w-0">
+                            <div className={cn("text-sm font-black leading-tight transition-colors", isActive ? "text-gd" : "text-dk dark:text-white/80")}>{w.title}</div>
+                            <div className="text-[10px] text-gr font-semibold mt-0.5">Série Personalizada</div>
+                          </div>
+                          {isActive
+                            ? <CheckCircle2 size={20} className="relative z-10 text-gd shrink-0 drop-shadow-sm" />
+                            : <ChevronRight size={16} className="text-gr/40" />}
                         </button>
                         <button
                           onClick={(e) => {
@@ -922,7 +1025,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             deleteCustomWorkout(workoutType, w.id);
                             if (activeWorkout === w.id) setActiveWorkout('intermediate');
                           }}
-                          className="absolute right-10 top-1/2 -translate-y-1/2 p-2 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-red-500 opacity-0 group-hover/custom:opacity-100 transition-opacity z-20"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -935,10 +1038,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       playSound('UI');
                       setShowCustomModal(true);
                     }}
-                    className="flex items-center justify-center gap-2 px-4 py-4 rounded-xl font-black border-2 border-dashed border-gd/30 text-gd hover:bg-gd/5 transition-all"
+                    className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl font-black border-2 border-dashed border-gd/30 text-gd hover:bg-gd/5 hover:border-gd/50 transition-all duration-200 mt-1"
                   >
                     <Plus size={18} />
-                    <span>Criar Série Personalizada</span>
+                    <span className="text-sm">Criar Série Personalizada</span>
                   </button>
                 </div>
               </div>
@@ -991,7 +1094,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             {/* Stats Row */}
             <div className="flex items-center justify-between bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 rounded-[20px] p-4 sm:p-5">
               <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
                   <Timer size={14} className="text-gd" />
                   <span>Duração</span>
                 </div>
@@ -1003,7 +1106,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               <div className="w-px h-10 bg-black/10 dark:bg-white/10 mx-2"></div>
 
               <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
                   <Weight size={14} className="text-gm" />
                   <span>Volume</span>
                 </div>
@@ -1015,7 +1118,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               <div className="w-px h-10 bg-black/10 dark:bg-white/10 mx-2"></div>
 
               <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr dark:text-gray-400 uppercase tracking-widest mb-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
                   <ListChecks size={14} className="text-gl font-black" />
                   <span>Séries</span>
                 </div>
@@ -1026,7 +1129,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             </div>
 
             {/* Timer Control */}
-            <div className="bg-white dark:bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-white/20 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-black/5 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gd/10 flex items-center justify-center text-gd shrink-0">
                   <Timer size={20} className={isResting ? "animate-pulse" : ""} />
@@ -1092,7 +1195,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     opacity: ex.sets.every(s => s.completed) ? 0.8 : 1,
                     scale: ex.sets.every(s => s.completed) ? 0.98 : 1
                   }}
-                  className="bg-white dark:bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-white/20 dark:border-white/10 space-y-6"
+                  className={cn(glassCardClass, "p-4 sm:p-6 space-y-6 relative overflow-hidden")}
                 >
                   {/* Exercise Header */}
                   <div className="flex items-start gap-4">
@@ -1118,7 +1221,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="flex flex-col items-center justify-center w-full h-full bg-gray-200 text-gray-500 text-[10px] p-1 text-center">
+                        <div className="flex flex-col items-center justify-center w-full h-full bg-cd text-grl text-[10px] p-1 text-center">
                           <ImageOff size={20} />
                           <span>Sem imagem</span>
                         </div>
@@ -1215,7 +1318,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all border",
                               set.completed
                                 ? "bg-gd border-gd text-white shadow-lg shadow-gd/30 scale-105"
-                                : "bg-white dark:bg-black/40 border-black/10 dark:border-white/10 text-gr dark:text-gray-400 hover:border-gd/50 hover:text-gd"
+                                : "bg-sb dark:bg-black/40 border-black/10 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd"
                             )}
                           >
                             <motion.div
@@ -1268,25 +1371,33 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.15 }}
-                className={cn("rounded-[32px] p-5 sm:p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-orange-500/10", workoutType === 'casa' ? "bg-white dark:bg-sb border border-gd/10 dark:border-white/5" : "bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800")}
+                className={cn(glassCardClass, "relative overflow-hidden shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10")}
               >
-                <div className="flex justify-between items-start mb-5 sm:mb-6">
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-dk dark:text-white">
-                      Série {workout.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm mt-1 text-gr dark:text-gray-400">{workout.desc}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <span className={cn("text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 rounded-full", workout.bg, workout.color)}>
-                      {workout.rounds}
-                    </span>
+                {/* Top accent stripe */}
+                <div className={cn("absolute top-0 left-0 right-0 h-1", workout.bg || "bg-gd/30")} />
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center shrink-0", workout.bg || "bg-gd/10")}>
+                          <Dumbbell size={14} className={workout.color || "text-gd"} />
+                        </div>
+                        <span className={cn("text-[9px] font-black uppercase tracking-[2px]", workout.color || "text-gd")}>Série Ativa</span>
+                      </div>
+                      <h3 className="text-xl font-black text-dk dark:text-white leading-tight">
+                        {workout.title}
+                      </h3>
+                      <p className="text-[11px] mt-1 text-gr dark:text-white/50 leading-relaxed">{workout.desc}</p>
+                      <span className={cn("inline-flex mt-2.5 text-[10px] font-bold px-2.5 py-1 rounded-full", workout.bg, workout.color)}>
+                        {workout.rounds}
+                      </span>
+                    </div>
                     <button
                       onClick={() => startWorkout(workout)}
-                      className="bg-gd hover:bg-gm text-white px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider shadow-lg shadow-gd/20 transition-all flex items-center gap-2"
+                      className="shrink-0 flex flex-col items-center gap-1.5 bg-gd hover:opacity-90 text-white px-5 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-wider shadow-lg shadow-gd/25 transition-all hover:scale-105 active:scale-95"
                     >
-                      <Play size={14} fill="currentColor" />
-                      Iniciar Treino
+                      <Play size={18} fill="currentColor" />
+                      Iniciar
                     </button>
                   </div>
                 </div>
@@ -1298,7 +1409,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white/40 dark:bg-white/5 backdrop-blur-md rounded-[32px] p-5 sm:p-6 shadow-xl border border-gd/20 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden"
+                className={cn(glassCardClass, "p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden")}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-gd/5 to-transparent pointer-events-none" />
                 <div className="relative z-10 text-center sm:text-left">
@@ -1354,7 +1465,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-sb rounded-[32px] overflow-hidden w-full max-w-lg shadow-2xl border border-white/10"
+              className={cn(glassCardClass, "overflow-hidden w-full max-w-lg shadow-2xl")}
             >
               <div className="relative h-64 sm:h-80 w-full bg-black/5 dark:bg-white/5 flex items-center justify-center">
                 {getExerciseImageFromDb(selectedExercise.name) ? (
@@ -1365,7 +1476,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center w-full h-full bg-gray-200 text-gray-500 text-sm p-4 text-center">
+                  <div className="flex flex-col items-center justify-center w-full h-full bg-cd text-grl text-sm p-4 text-center">
                     <ImageOff size={48} />
                     <span>Sem imagem</span>
                   </div>
@@ -1408,7 +1519,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       className={cn(
                         "w-full py-4 rounded-2xl font-black transition-all shadow-lg flex items-center justify-center gap-3 text-base",
                         completedExercises.includes(selectedExercise.id)
-                          ? "bg-gray-100 dark:bg-white/10 text-gr dark:text-gray-400"
+                           ? "bg-gp dark:bg-white/10 text-grl dark:text-white/50"
                           : "bg-gd hover:bg-gm text-white"
                       )}
                     >
@@ -1460,7 +1571,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 initial={{ scale: 0.9, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                className="bg-white dark:bg-sb rounded-3xl p-6 w-full max-w-2xl shadow-2xl border border-gd/20 dark:border-white/10 max-h-[90vh] overflow-y-auto relative z-[3000]"
+                className={cn(glassCardClass, "p-6 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto relative z-[3000]")}
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-center mb-6">
@@ -1499,7 +1610,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               placeholder="Nome do exercício"
                               value={ex.name}
                               onChange={(e) => handleExerciseNameChange(idx, e.target.value)}
-                              className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold w-full"
+                              className="bg-sb dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold w-full"
                             />
                           </div>
                           <input
@@ -1511,7 +1622,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               newExs[idx].reps = e.target.value;
                               setCustomExercises(newExs);
                             }}
-                            className="bg-white dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold"
+                            className="bg-sb dark:bg-black/20 border border-cd dark:border-white/10 rounded-lg p-2 text-xs font-bold"
                           />
                         </div>
                         <div className="flex gap-2">
@@ -1598,7 +1709,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="bg-white dark:bg-sb rounded-3xl p-8 w-full max-w-sm shadow-2xl border border-gd/20 dark:border-white/10 text-center"
+              className={cn(glassCardClass, "p-8 w-full max-w-sm shadow-2xl text-center relative overflow-hidden")}
             >
               <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CheckCircle2 size={40} />
@@ -1640,7 +1751,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   initial={{ scale: 0.9, opacity: 0, y: 20 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
                   exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                  className="bg-white dark:bg-[#1a1c18] rounded-[32px] p-8 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center relative z-[3000]"
+                  className={cn(glassCardClass, "p-8 w-full max-sm:max-w-xs max-w-sm shadow-2xl text-center relative z-[3000] overflow-hidden")}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="w-20 h-20 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -1669,7 +1780,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         playSound('UI');
                         setShowCancelModal(false);
                       }}
-                      className="w-full py-4 bg-cr dark:bg-white/5 text-dk dark:text-white rounded-2xl font-bold text-sm transition-all active:scale-95 hover:bg-gray-100 dark:hover:bg-white/10"
+                      className="w-full py-4 bg-cr dark:bg-white/5 text-dk dark:text-white rounded-2xl font-bold text-sm transition-all active:scale-95 hover:bg-gp dark:hover:bg-white/10"
                     >
                       Continuar Treinando
                     </button>

@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { cn, glassCardClass } from '../lib/utils';
-import { CardGlow } from '../components/CardGlow';
-import { Moon, Sun, Monitor, Bell, Trash2, User, Save, AlertTriangle, Lock, ShieldOff, LogOut, Plus, X, Clock, HelpCircle, ChevronRight, Settings, Bug, Mail, Palette } from 'lucide-react';
+import { Moon, Sun, Monitor, Bell, Trash2, Save, AlertTriangle, Lock, ShieldOff, LogOut, ChevronRight, Bug, Palette, BellOff } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
-
-
 import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
@@ -64,8 +61,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     }
     updateSettings({ hydrationReminders: newState });
   };
-  
-  // Password state
+
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
@@ -92,7 +88,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       setPasswordMessage({ text: 'A senha deve ter pelo menos 6 caracteres', type: 'error' });
       return;
     }
-
     setIsChangingPassword(true);
     try {
       if (auth.currentUser) {
@@ -137,7 +132,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     setIsDeactivating(true);
     try {
       triggerHaptic('medium');
-      // Deactivate for 30 days as a default "temporary" measure
       await deactivateAccount(30);
       setShowDeactivateConfirm(false);
       setActiveTab('onboarding');
@@ -148,475 +142,251 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     }
   };
 
-  const SectionHeader = ({ icon: Icon, title, subtitle }: { icon: any, title: string, subtitle?: string }) => (
-    <div className="flex items-center gap-3 mb-6">
-      <div className="w-10 h-10 bg-gp rounded-xl flex items-center justify-center text-gd">
-        <Icon size={20} />
+  const Toggle = ({ value, onToggle }: { value: boolean; onToggle: () => void }) => (
+    <button
+      onClick={() => { triggerHaptic('light'); onToggle(); }}
+      className={cn("w-11 h-6 rounded-full transition-colors relative shrink-0", value ? "bg-gd" : "bg-dk/10 dark:bg-white/10")}
+    >
+      <div className={cn("w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm", value ? "translate-x-6" : "translate-x-1")} />
+    </button>
+  );
+
+  const SettingRow = ({ label, description, children }: { label: string; description?: string; children: React.ReactNode }) => (
+    <div className="flex items-center justify-between py-3.5 border-b border-black/5 dark:border-white/5 last:border-0 gap-4">
+      <div className="flex-1 min-w-0">
+        <p className="text-[13.5px] font-semibold text-dk dark:text-white leading-tight">{label}</p>
+        {description && <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5 leading-snug">{description}</p>}
       </div>
-      <div>
-        <h2 className="text-lg font-bold text-dk">{title}</h2>
-        {subtitle && <p className="text-[10px] text-gr uppercase font-bold tracking-wider">{subtitle}</p>}
-      </div>
+      {children}
     </div>
   );
 
+  const SectionLabel = ({ children }: { children: React.ReactNode }) => (
+    <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em] mb-3">{children}</p>
+  );
+
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="space-y-8 pb-20"
+      className="space-y-6 pb-20 max-w-3xl"
     >
-      <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-8">
-        {/* Left Column: Preferences & Security */}
-        <div className="space-y-8">
-          {/* Aparência */}
-          <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
-            <SectionHeader icon={Sun} title="Aparência" subtitle="Tema do aplicativo" />
-            <div className="grid grid-cols-4 gap-2 sm:gap-3">
-              {(['light', 'dark', 'system'] as const).map(t => (
-                <button
-                  key={t}
-                  onClick={() => {
-                    triggerHaptic('light');
-                    updateSettings({ theme: t });
-                    if (state.customization?.themeId !== 'default') {
-                      updateCustomization({ themeId: 'default' });
-                    }
-                  }}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-2xl border-2 transition-all group",
-                    state.settings.theme === t && state.customization?.themeId === 'default'
-                      ? "border-gd bg-gp text-gd shadow-sm" 
-                      : "border-transparent bg-cr text-gr hover:bg-cd"
-                  )}
-                >
-                  <div className="transition-transform group-hover:scale-110">
-                    {t === 'light' && <Sun size={20} />}
-                    {t === 'dark' && <Moon size={20} />}
-                    {t === 'system' && <Monitor size={20} />}
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-center">
-                    {t === 'light' ? 'Solar' : t === 'dark' ? 'Lunar' : 'Sistema'}
-                  </span>
-                </button>
-              ))}
-
-              {/* Tema Personalizado */}
-              <button
-                onClick={() => {
-                  triggerHaptic('light');
-                  setActiveTab('customizacao');
-                }}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-2xl border-2 transition-all group",
-                  state.customization?.themeId && state.customization.themeId !== 'default'
-                    ? "border-gd bg-gp text-gd shadow-sm" 
-                    : "border-transparent bg-cr text-gr hover:bg-cd"
-                )}
-              >
-                <div className="transition-transform group-hover:scale-110">
-                  <Palette size={20} />
-                </div>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-center truncate w-full">
-                  Exclusivo
-                </span>
-              </button>
-            </div>
-
+      {/* ── Aparência ────────────────────────────────────── */}
+      <div className={cn(glassCardClass, "p-5")}>
+        <SectionLabel>Aparência</SectionLabel>
+        <div className="grid grid-cols-4 gap-2 mb-4">
+          {(['light', 'dark', 'system'] as const).map(t => (
             <button
+              key={t}
               onClick={() => {
-                triggerHaptic('medium');
-                setActiveTab('customizacao');
+                triggerHaptic('light');
+                updateSettings({ theme: t });
+                if (state.customization?.themeId !== 'default') updateCustomization({ themeId: 'default' });
               }}
-              className="mt-6 w-full flex items-center justify-between p-4 bg-gp rounded-2xl border-2 border-gd/20 hover:border-gd/50 transition-all group"
+              className={cn(
+                "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all",
+                state.settings.theme === t && state.customization?.themeId === 'default'
+                  ? "border-gd bg-gp text-gd"
+                  : "border-transparent bg-cr dark:bg-white/5 text-gr hover:bg-cd dark:hover:bg-white/10"
+              )}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-gd shadow-sm transition-transform group-hover:rotate-12">
-                  <Palette size={16} />
-                </div>
-                <div className="text-left">
-                  <p className="text-xs font-black text-gd uppercase mt-0.5">Editar Temas</p>
-                  <p className="text-[10px] text-gr font-bold">Personalize cores e badges</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-gd group-hover:translate-x-1 transition-transform" />
+              {t === 'light' && <Sun size={18} />}
+              {t === 'dark' && <Moon size={18} />}
+              {t === 'system' && <Monitor size={18} />}
+              <span className="text-[9px] font-bold uppercase tracking-wide">
+                {t === 'light' ? 'Solar' : t === 'dark' ? 'Lunar' : 'Sistema'}
+              </span>
             </button>
-
-            {/* Preferências de Animação */}
-            <div className="mt-8 pt-6 border-t border-gl/5 space-y-4">
-              <p className="text-[10px] font-bold text-gr uppercase tracking-widest mb-2 ml-1">Animações</p>
-              
-              <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-dk">Transição de Modo</p>
-                  <p className="text-[11px] text-gr text-balance">Exibir overlay ao alternar entre Físico e Mental</p>
-                </div>
-                <button
-                  onClick={() => {
-                    triggerHaptic('light');
-                    updateSettings({ modeTransitionOverlay: !state.settings.modeTransitionOverlay });
-                  }}
-                  className={cn(
-                    "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                    state.settings.modeTransitionOverlay ? "bg-gd" : "bg-dk/10"
-                  )}
-                >
-                  <div className={cn(
-                    "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                    state.settings.modeTransitionOverlay ? "translate-x-7" : "translate-x-1"
-                  )} />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-dk">Animações Globais</p>
-                  <p className="text-[11px] text-gr text-balance">Habilitar efeitos visuais e transições em todo o app</p>
-                </div>
-                <button
-                  onClick={() => {
-                    triggerHaptic('light');
-                    updateSettings({ allAnimations: !state.settings.allAnimations });
-                  }}
-                  className={cn(
-                    "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                    state.settings.allAnimations ? "bg-gd" : "bg-dk/10"
-                  )}
-                >
-                  <div className={cn(
-                    "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                    state.settings.allAnimations ? "translate-x-7" : "translate-x-1"
-                  )} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Notificações */}
-          <div id="notifications-section" className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
-            <SectionHeader icon={Bell} title="Notificações" subtitle="Alertas e lembretes" />
-            <div className="space-y-3">
-              {notifPermission === 'denied' && (
-                <button 
-                  onClick={() => {
-                    setActiveTab('notificacoes-ajuda');
-                  }}
-                  className="w-full flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-2xl text-left group transition-all hover:bg-amber-100 dark:hover:bg-amber-900/40"
-                >
-                  <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/40 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                    <AlertTriangle size={20} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-amber-900 dark:text-amber-100">Notificações Bloqueadas</p>
-                    <p className="text-[11px] text-amber-800/80 dark:text-amber-200/60">Toque aqui para aprender como ativar</p>
-                  </div>
-                  <ChevronRight size={18} className="text-amber-400 group-hover:translate-x-1 transition-transform" />
-                </button>
-              )}
-
-              <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-dk">Lembrete diário</p>
-                  <p className="text-[11px] text-gr">Notificação para não esquecer de marcar as tarefas</p>
-                </div>
-                <button
-                  onClick={() => {
-                    triggerHaptic('light');
-                    handleToggleGeneralNotif();
-                  }}
-                  className={cn(
-                    "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                    state.settings.notifications ? "bg-gd" : "bg-dk/10"
-                  )}
-                >
-                  <div className={cn(
-                    "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                    state.settings.notifications ? "translate-x-7" : "translate-x-1"
-                  )} />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-dk">Lembrete de Hidratação</p>
-                  <p className="text-[11px] text-gr">Alertas periódicos para beber água</p>
-                </div>
-                <button
-                  onClick={() => {
-                    triggerHaptic('light');
-                    handleToggleHydrationNotif();
-                  }}
-                  className={cn(
-                    "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                    state.settings.hydrationReminders ? "bg-gd" : "bg-dk/10"
-                  )}
-                >
-                  <div className={cn(
-                    "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                    state.settings.hydrationReminders ? "translate-x-7" : "translate-x-1"
-                  )} />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5 gap-4">
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-dk">Vibração</p>
-                    <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Feedback tátil</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      triggerHaptic('light');
-                      updateSettings({ notificationVibration: !state.settings.notificationVibration });
-                    }}
-                    className={cn(
-                      "w-12 h-6 rounded-full transition-colors relative shrink-0",
-                      state.settings.notificationVibration ? "bg-gd" : "bg-dk/10"
-                    )}
-                  >
-                    <div className={cn(
-                      "w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm",
-                      state.settings.notificationVibration ? "translate-x-7" : "translate-x-1"
-                    )} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Alterar Senha */}
-          <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
-            <SectionHeader icon={Lock} title="Segurança" subtitle="Proteja sua conta" />
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Nova Senha</label>
-                <input 
-                  type="password"
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                  className="w-full p-3.5 bg-cr border-2 border-transparent focus:border-gd rounded-2xl outline-none text-sm font-bold transition-all"
-                  placeholder="Mínimo 6 caracteres"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Confirmar Senha</label>
-                <input 
-                  type="password"
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full p-3.5 bg-cr border-2 border-transparent focus:border-gd rounded-2xl outline-none text-sm font-bold transition-all"
-                  placeholder="Repita a nova senha"
-                />
-              </div>
-              {passwordMessage.text && (
-                <p className={cn(
-                  "text-xs font-bold text-center p-2 rounded-lg",
-                  passwordMessage.type === 'success' ? "bg-gp text-gd" : "bg-red-50 text-red-500"
-                )}>
-                  {passwordMessage.text}
-                </p>
-              )}
-              <button 
-                type="submit"
-                disabled={isChangingPassword}
-                onClick={() => triggerHaptic('medium')}
-                className="w-full bg-gd hover:bg-gm disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm"
-              >
-                <Save size={18} /> {isChangingPassword ? 'Alterando...' : 'Atualizar Senha'}
-              </button>
-            </form>
-          </div>
-        </div>
-
-        {/* Right Column: Legal & Feedback */}
-        <div className="space-y-8">
-          {/* Ajuda e Privacidade Card */}
-          <button 
-            onClick={() => {
-              setActiveTab('ajuda');
-            }}
-            className="w-full bg-cd rounded-3xl p-6 shadow-sh border border-gl/12 hover:border-gd transition-all group text-left"
+          ))}
+          <button
+            onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
+            className={cn(
+              "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all",
+              state.customization?.themeId && state.customization.themeId !== 'default'
+                ? "border-gd bg-gp text-gd"
+                : "border-transparent bg-cr dark:bg-white/5 text-gr hover:bg-cd dark:hover:bg-white/10"
+            )}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gp rounded-2xl flex items-center justify-center text-gd group-hover:scale-110 transition-transform">
-                  <HelpCircle size={24} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-dk">Ajuda e Privacidade</h3>
-                  <p className="text-xs text-gr">FAQ e Política de Privacidade</p>
-                </div>
-              </div>
-              <ChevronRight size={20} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
-            </div>
+            <Palette size={18} />
+            <span className="text-[9px] font-bold uppercase tracking-wide">Exclusivo</span>
           </button>
-
-          {/* Reportar Bug ou Sugestão */}
-          <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
-            <SectionHeader icon={Bug} title="Feedback" subtitle="Bugs ou Sugestões" />
-            <SupportSections initialSection="bugs" hideOtherSections={true} />
-          </div>
         </div>
-      </div>
 
-      {/* Logout Button */}
-      <div className="bg-cd rounded-3xl p-6 shadow-sh border border-gl/12">
-        <button 
-          onClick={() => {
-            logout();
-          }}
-          className="w-full flex items-center justify-center gap-2 bg-red-50 text-red-500 font-bold py-3.5 rounded-2xl hover:bg-red-500 hover:text-white transition-all border border-red-100"
+        <button
+          onClick={() => { triggerHaptic('medium'); setActiveTab('customizacao'); }}
+          className="w-full flex items-center justify-between p-3.5 bg-gp/50 hover:bg-gp rounded-xl border border-gd/10 hover:border-gd/30 transition-all group"
         >
-          <LogOut size={20} /> Sair da conta
+          <div className="flex items-center gap-3">
+            <Palette size={16} className="text-gd" />
+            <span className="text-sm font-bold text-gd">Editar Temas e Badges</span>
+          </div>
+          <ChevronRight size={16} className="text-gd/40 group-hover:translate-x-0.5 transition-transform" />
         </button>
+
+        <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5">
+          <SectionLabel>Animações</SectionLabel>
+          <SettingRow label="Animações Globais" description="Ativa efeitos visuais e transições em todo o app">
+            <Toggle value={!!state.settings.allAnimations} onToggle={() => updateSettings({ allAnimations: !state.settings.allAnimations })} />
+          </SettingRow>
+          <SettingRow label="Overlay de Modo" description="Exibe sobreposição ao alternar entre Físico e Mental">
+            <Toggle value={!!state.settings.modeTransitionOverlay} onToggle={() => updateSettings({ modeTransitionOverlay: !state.settings.modeTransitionOverlay })} />
+          </SettingRow>
+        </div>
       </div>
 
-      <div className="bg-cd rounded-3xl p-6 shadow-sh border border-red-100 dark:border-red-900/20">
-        <div className="grid sm:grid-cols-3 gap-4">
-          <button 
-            onClick={() => {
-              setShowClearHistoryConfirm(true);
-            }}
-            className="flex flex-col items-center gap-2 p-4 bg-cr rounded-2xl border border-gl/5 hover:border-gd hover:bg-gp transition-all group"
+      {/* ── Notificações ─────────────────────────────────── */}
+      <div id="notifications-section" className={cn(glassCardClass, "p-5")}>
+        <SectionLabel>Notificações</SectionLabel>
+
+        {notifPermission === 'denied' && (
+          <button
+            onClick={() => setActiveTab('notificacoes-ajuda')}
+            className="w-full flex items-center gap-3 p-3.5 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-xl text-left group hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all"
           >
-            <Trash2 size={20} className="text-gd group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-dk">Apagar Histórico</span>
+            <BellOff size={18} className="text-amber-500 shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm font-bold text-amber-900 dark:text-amber-100">Notificações bloqueadas</p>
+              <p className="text-[11px] text-amber-700 dark:text-amber-300/70">Toque aqui para ver como ativar</p>
+            </div>
+            <ChevronRight size={16} className="text-amber-400 group-hover:translate-x-0.5 transition-transform" />
           </button>
-          <button 
-            onClick={() => {
-              setShowDeactivateConfirm(true);
-            }}
-            className="flex flex-col items-center gap-2 p-4 bg-cr rounded-2xl border border-gl/5 hover:border-gm hover:bg-gp transition-all group"
+        )}
+
+        <SettingRow label="Lembrete diário" description="Notificação para registrar tarefas do dia">
+          <Toggle value={!!state.settings.notifications} onToggle={handleToggleGeneralNotif} />
+        </SettingRow>
+        <SettingRow label="Lembrete de Hidratação" description="Alertas periódicos para beber água">
+          <Toggle value={!!state.settings.hydrationReminders} onToggle={handleToggleHydrationNotif} />
+        </SettingRow>
+        <SettingRow label="Vibração" description="Feedback tátil nas notificações">
+          <Toggle value={!!state.settings.notificationVibration} onToggle={() => updateSettings({ notificationVibration: !state.settings.notificationVibration })} />
+        </SettingRow>
+      </div>
+
+      {/* ── Segurança ────────────────────────────────────── */}
+      <div className={cn(glassCardClass, "p-5")}>
+        <SectionLabel>Segurança — Alterar Senha</SectionLabel>
+        <form onSubmit={handleChangePassword} className="space-y-3">
+          <input
+            type="password"
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            className="w-full p-3 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40"
+            placeholder="Nova senha (mínimo 6 caracteres)"
+          />
+          <input
+            type="password"
+            value={confirmPassword}
+            onChange={e => setConfirmPassword(e.target.value)}
+            className="w-full p-3 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40"
+            placeholder="Confirmar nova senha"
+          />
+          {passwordMessage.text && (
+            <p className={cn("text-xs font-bold text-center p-2.5 rounded-xl", passwordMessage.type === 'success' ? "bg-gp text-gd" : "bg-red-50 dark:bg-red-900/20 text-red-500")}>
+              {passwordMessage.text}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={isChangingPassword}
+            onClick={() => triggerHaptic('medium')}
+            className="w-full bg-gd disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
           >
-            <ShieldOff size={20} className="text-gm group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-dk">Desativar Conta</span>
+            <Save size={16} /> {isChangingPassword ? 'Alterando...' : 'Atualizar Senha'}
           </button>
-          <button 
-            onClick={() => {
-              setShowDeleteConfirm(true);
-            }}
-            className="flex flex-col items-center gap-2 p-4 bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-100 dark:border-red-900/40 hover:bg-red-500 group transition-all"
+        </form>
+      </div>
+
+      {/* ── Ajuda, Feedback e Suporte ─────────────────────── */}
+      <div className={cn(glassCardClass, "p-5")}>
+        <SectionLabel>Suporte</SectionLabel>
+        <button
+          onClick={() => setActiveTab('ajuda')}
+          className="w-full flex items-center justify-between p-3.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-all group"
+        >
+          <span className="text-[13.5px] font-semibold text-dk dark:text-white">Ajuda e Privacidade</span>
+          <ChevronRight size={16} className="text-gr group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
+        </button>
+        <div className="border-t border-black/5 dark:border-white/5 pt-4 mt-1">
+          <SupportSections initialSection="bugs" hideOtherSections={true} />
+        </div>
+      </div>
+
+      {/* ── Conta ────────────────────────────────────────── */}
+      <div className={cn(glassCardClass, "p-5")}>
+        <SectionLabel>Conta</SectionLabel>
+        <div className="space-y-2">
+          <button
+            onClick={() => logout()}
+            className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
           >
-            <Trash2 size={20} className="text-red-500 group-hover:text-white group-hover:scale-110 transition-transform" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-red-500 group-hover:text-white">Excluir Conta</span>
+            <LogOut size={16} className="shrink-0" />
+            <span className="text-[13.5px] font-semibold">Sair da conta</span>
+          </button>
+          <button
+            onClick={() => setShowClearHistoryConfirm(true)}
+            className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
+          >
+            <Trash2 size={16} className="shrink-0" />
+            <span className="text-[13.5px] font-semibold">Apagar histórico de dados</span>
+          </button>
+          <button
+            onClick={() => setShowDeactivateConfirm(true)}
+            className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
+          >
+            <ShieldOff size={16} className="shrink-0" />
+            <span className="text-[13.5px] font-semibold">Desativar conta temporariamente</span>
+          </button>
+          <button
+            onClick={() => setShowDeleteConfirm(true)}
+            className="w-full flex items-center gap-3 p-3.5 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all text-left"
+          >
+            <Trash2 size={16} className="shrink-0" />
+            <span className="text-[13.5px] font-bold">Excluir conta permanentemente</span>
           </button>
         </div>
       </div>
 
-      {/* Modals */}
+      {/* ── Modals de Confirmação ────────────────────────── */}
       <AnimatePresence>
         {showClearHistoryConfirm && (
-          <div className="fixed inset-0 bg-sb/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-gl/20"
-            >
-              <div className="w-16 h-16 bg-gp rounded-full flex items-center justify-center text-gd mb-6 mx-auto">
-                <Trash2 size={32} />
-              </div>
-              <h2 className="text-xl font-bold text-center mb-2">Apagar histórico?</h2>
-              <p className="text-sm text-gr text-center mb-8">
-                Tem certeza que deseja apagar todo o seu histórico de dados? Esta ação não pode ser desfeita.
-              </p>
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-gl/20">
+              <div className="w-14 h-14 bg-gp rounded-full flex items-center justify-center text-gd mb-5 mx-auto"><Trash2 size={28} /></div>
+              <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Apagar histórico?</h2>
+              <p className="text-sm text-gr text-center mb-7">Todos os seus dados serão apagados. Esta ação não pode ser desfeita.</p>
               <div className="flex flex-col gap-3">
-                <button 
-                  onClick={() => {
-                    handleClearHistory();
-                  }}
-                  className="w-full bg-gd hover:bg-gm text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-gd/20"
-                >
-                  Sim, apagar tudo
-                </button>
-                <button 
-                  onClick={() => {
-                    setShowClearHistoryConfirm(false);
-                  }}
-                  className="w-full bg-cr hover:bg-cd text-gr font-bold py-3.5 rounded-2xl transition-all"
-                >
-                  Cancelar
-                </button>
+                <button onClick={handleClearHistory} className="w-full bg-gd text-white font-bold py-3.5 rounded-2xl hover:opacity-90 transition-all">Sim, apagar tudo</button>
+                <button onClick={() => setShowClearHistoryConfirm(false)} className="w-full bg-cr text-gr font-bold py-3.5 rounded-2xl hover:bg-cd transition-all">Cancelar</button>
               </div>
             </motion.div>
           </div>
         )}
 
         {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-sb/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-red-100 dark:border-red-900/30"
-            >
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center text-red-600 dark:text-red-400 mb-6 mx-auto">
-                <AlertTriangle size={32} />
-              </div>
-              <h2 className="text-xl font-bold text-center mb-2">Excluir Conta?</h2>
-              <p className="text-sm text-gr text-center mb-8">
-                Isso apagará permanentemente todo o seu progresso e dados. Esta ação não pode ser desfeita.
-              </p>
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-red-200 dark:border-red-900/30">
+              <div className="w-14 h-14 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center text-red-500 mb-5 mx-auto"><AlertTriangle size={28} /></div>
+              <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Excluir Conta?</h2>
+              <p className="text-sm text-gr text-center mb-7">Isso apagará permanentemente todo o seu progresso. Esta ação não pode ser desfeita.</p>
               <div className="flex flex-col gap-3">
-                <button 
-                  onClick={() => {
-                    handleDeleteAccount();
-                  }}
-                  disabled={isDeleting}
-                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-red-600/20"
-                >
-                  {isDeleting ? 'Excluindo...' : 'Sim, excluir permanentemente'}
-                </button>
-                <button 
-                  onClick={() => {
-                    setShowDeleteConfirm(false);
-                  }}
-                  disabled={isDeleting}
-                  className="w-full bg-cr hover:bg-cd text-gr font-bold py-3.5 rounded-2xl transition-all"
-                >
-                  Cancelar
-                </button>
+                <button onClick={handleDeleteAccount} disabled={isDeleting} className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl transition-all">{isDeleting ? 'Excluindo...' : 'Sim, excluir permanentemente'}</button>
+                <button onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting} className="w-full bg-cr text-gr font-bold py-3.5 rounded-2xl hover:bg-cd transition-all">Cancelar</button>
               </div>
             </motion.div>
           </div>
         )}
 
         {showDeactivateConfirm && (
-          <div className="fixed inset-0 bg-sb/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-gl/20"
-            >
-              <div className="w-16 h-16 bg-gp rounded-full flex items-center justify-center text-gd mb-6 mx-auto">
-                <ShieldOff size={32} />
-              </div>
-              <h2 className="text-xl font-bold text-center mb-2">Desativar conta?</h2>
-              <p className="text-sm text-gr text-center mb-8">
-                Sua conta será desativada temporariamente. Você poderá voltar a qualquer momento fazendo login novamente.
-              </p>
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-cd rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-gl/20">
+              <div className="w-14 h-14 bg-gp rounded-full flex items-center justify-center text-gd mb-5 mx-auto"><ShieldOff size={28} /></div>
+              <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Desativar conta?</h2>
+              <p className="text-sm text-gr text-center mb-7">Sua conta ficará inativa por 30 dias. Você pode reativá-la fazendo login novamente.</p>
               <div className="flex flex-col gap-3">
-                <button 
-                  onClick={() => {
-                    handleDeactivateAccount();
-                  }}
-                  disabled={isDeactivating}
-                  className="w-full bg-gd hover:bg-gm disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-gd/20"
-                >
-                  {isDeactivating ? 'Desativando...' : 'Sim, desativar agora'}
-                </button>
-                <button 
-                  onClick={() => {
-                    setShowDeactivateConfirm(false);
-                  }}
-                  disabled={isDeactivating}
-                  className="w-full bg-cr hover:bg-cd text-gr font-bold py-3.5 rounded-2xl transition-all"
-                >
-                  Cancelar
-                </button>
+                <button onClick={handleDeactivateAccount} disabled={isDeactivating} className="w-full bg-gd disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl hover:opacity-90 transition-all">{isDeactivating ? 'Desativando...' : 'Sim, desativar agora'}</button>
+                <button onClick={() => setShowDeactivateConfirm(false)} disabled={isDeactivating} className="w-full bg-cr text-gr font-bold py-3.5 rounded-2xl hover:bg-cd transition-all">Cancelar</button>
               </div>
             </motion.div>
           </div>

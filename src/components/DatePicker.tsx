@@ -69,7 +69,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
             else if (view === 'months') setCurrentDate(subYears(currentDate, 1));
             else setYearPage(yearPage - 20);
           }}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors text-gray-500 dark:text-white/70 hover:text-dk dark:hover:text-white"
+          className="p-1.5 hover:bg-gp dark:hover:bg-white/10 rounded-lg transition-colors text-grl dark:text-white/70 hover:text-dk dark:hover:text-white"
         >
           <ChevronLeft size={18} />
         </motion.button>
@@ -101,7 +101,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
             else if (view === 'months') setCurrentDate(addYears(currentDate, 1));
             else setYearPage(yearPage + 20);
           }}
-          className="p-1.5 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors text-gray-500 dark:text-white/70 hover:text-dk dark:hover:text-white"
+          className="p-1.5 hover:bg-gp dark:hover:bg-white/10 rounded-lg transition-colors text-grl dark:text-white/70 hover:text-dk dark:hover:text-white"
         >
           <ChevronRight size={18} />
         </motion.button>
@@ -142,8 +142,8 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
             disabled={isFutureDate}
             className={cn(
               "aspect-square flex items-center justify-center text-xs font-medium rounded-full transition-all",
-              !isCurrentMonth ? "text-gray-300 dark:text-white/20" : "text-gray-700 dark:text-white/80",
-              !isFutureDate && !isSelected && "hover:bg-gray-100 dark:hover:bg-white/10",
+              !isCurrentMonth ? "text-grl/40 dark:text-white/20" : "text-gr dark:text-white/80",
+              !isFutureDate && !isSelected && "hover:bg-gp dark:hover:bg-white/10",
               isSelected && "bg-gl text-dk font-bold hover:bg-gl",
               isToday && !isSelected && "border border-gl text-gl",
               isFutureDate && "opacity-30 cursor-not-allowed"
@@ -166,7 +166,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
       <div>
         <div className="grid grid-cols-7 gap-1 mb-2">
           {weekDays.map((d, i) => (
-            <div key={i} className="text-center text-[10px] font-bold text-gray-400 dark:text-white/40 uppercase">
+            <div key={i} className="text-center text-[10px] font-bold text-grl dark:text-white/40 uppercase">
               {d}
             </div>
           ))}

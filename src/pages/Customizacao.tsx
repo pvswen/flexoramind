@@ -79,7 +79,7 @@ export default function Customizacao() {
                 const themeAppearance = specificMode || appearance;
 
                 // @ts-ignore
-                const modeColors = (theme as any)[themeAppearance]?.[appMode] || THEMES.default.light.physical;
+                const modeColors = (theme as any)[themeAppearance] || THEMES.default.light;
                 const bgImage = themeAppearance === 'dark' ? ((theme as any).bgImageDark || theme.bgImage) : ((theme as any).bgImageLight || theme.bgImage);
 
                 return (
@@ -234,38 +234,6 @@ export default function Customizacao() {
             </div>
 
             <div className="flex flex-col gap-6 pt-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-white dark:bg-dk flex items-center justify-center shadow-sm">
-                    <Music className="text-gd" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-dk dark:text-white">Sons do Tema</h4>
-                    <p className="text-[10px] text-gr font-medium uppercase tracking-tighter">
-                      {state.customization?.useThemeSounds !== false ? 'Imersão Ativada' : 'Usando sons padrão'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    const newValue = state.customization?.useThemeSounds === false;
-                    playSound('UI');
-                    updateCustomization({ useThemeSounds: newValue });
-                  }}
-                  className={cn(
-                    "relative w-12 h-6 rounded-full transition-colors duration-300",
-                    state.customization?.useThemeSounds !== false ? "bg-gd" : "bg-gray-300 dark:bg-gray-600"
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow-md transition-transform duration-300",
-                      state.customization?.useThemeSounds !== false ? "translate-x-6" : "translate-x-0"
-                    )}
-                  />
-                </button>
-              </div>
-
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-full bg-white dark:bg-dk flex items-center justify-center shadow-sm">

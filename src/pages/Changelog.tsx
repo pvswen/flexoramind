@@ -9,6 +9,8 @@ interface ChangelogProps {
 
 // Full 111 Commits History
 const ALL_COMMITS = [
+  { v: "v0.26.0", t: "Redesign Premium Glass & Identidade Visual", d: "Interface convertida para o padrão dark premium (vidro fosco estendido), adoção unificada da paleta gradiente #2EC4B6 a #3A86FF na Dashboard e Páginas Mentais, e renomeação definitiva e orgânica do módulo 'Checklist Diário' para 'Rotina' em toda a aplicação. (Dashboard.tsx, MentalPage.tsx, Sidebar.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.26.0", t: "Topbar Dinâmica & Responsividade", d: "Barra superior reestruturada: Campo de busca expansivo ancorado no centro para Desktop, e botão condensado milimetricamente ao avatar no Mobile (<400px). Ocultação inteligente de miniatura de perfil em tablets/PCs para focar a visão na Sidebar sem duplicidade de informações. (Topbar.tsx, SearchBar.tsx)", type: "ui", icon: Smartphone, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.25.0", t: "Jejum Intermitente — Fasting Tracker", d: "Nova seção premium de Jejum Intermitente em Refeições com tracker circular SVG animado em tempo real, 3 protocolos (16:8, 18:6, Oscilante), contador hh:mm ao vivo e indicadores de janela alimentar. (Refeicoes.tsx)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
   { v: "v0.25.0", t: "Modal Level-Up com Confetes", d: "Componente global LevelUpModal que detecta automaticamente quando o XP cruza um threshold de nível e dispara 3 bursts de confetes coloridos via canvas-confetti, exibindo a nova patente com animação spring. (App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
   { v: "v0.25.0", t: "Gráficos de Histórico Semanal", d: "Dois AreaCharts interativos (recharts) na página de Progresso mostrando Humor e Sono dos últimos 7 dias com gradientes temáticos, tooltips customizados e fallback informativo quando não há dados. (XPPage.tsx)", type: "feat", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
@@ -199,13 +201,14 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 5) date = "01 de Abril de 2026";
-            else if (idx <= 7) date = "31 de Março de 2026";
-            else if (idx <= 11) date = "30 de Março de 2026";
-            else if (idx <= 14) date = "29 de Março de 2026";
-            else if (idx <= 17) date = "28 de Março de 2026";
-            else if (idx <= 19) date = "25 de Março de 2026";
-            else if (idx === 20) date = "24 de Março de 2026";
+            if (idx <= 1) date = "02 de Abril de 2026";
+            else if (idx <= 7) date = "01 de Abril de 2026";
+            else if (idx <= 9) date = "31 de Março de 2026";
+            else if (idx <= 13) date = "30 de Março de 2026";
+            else if (idx <= 16) date = "29 de Março de 2026";
+            else if (idx <= 19) date = "28 de Março de 2026";
+            else if (idx <= 21) date = "25 de Março de 2026";
+            else if (idx === 22) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

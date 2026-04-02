@@ -192,7 +192,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="bg-white dark:bg-[#0e1208] rounded-[40px] shadow-2xl overflow-hidden flex flex-col lg:flex-row max-w-5xl w-full max-h-[90vh] relative"
+            className="bg-sb rounded-[40px] shadow-2xl overflow-hidden flex flex-col lg:flex-row max-w-5xl w-full max-h-[90vh] relative"
           >
             {/* Close Button */}
             <button 
@@ -220,7 +220,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
             </div>
 
             {/* Right Side: Controls */}
-            <div className="w-full lg:w-[420px] p-8 sm:p-10 flex flex-col bg-white dark:bg-[#0e1208] overflow-y-auto">
+            <div className="w-full lg:w-[420px] p-8 sm:p-10 flex flex-col bg-sb overflow-y-auto">
               <div className="mb-8">
                 <h3 className="text-2xl font-serif font-bold text-dk dark:text-white">Compartilhar</h3>
                 <p className="text-sm text-gr mt-1">Gere um card personalizado para seus Stories</p>
@@ -236,8 +236,8 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                     <textarea 
                       rows={3}
                       className={cn(
-                        "w-full p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-cr dark:bg-gray-900 focus:border-gd outline-none transition-all resize-none",
-                        msgError ? "border-red-500" : "border-cd dark:border-gray-800"
+                        "w-full p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-cr dark:bg-cd focus:border-gd outline-none transition-all resize-none",
+                        msgError ? "border-red-500" : "border-cd dark:border-white/10"
                       )}
                       value={msg}
                       onChange={e => {
@@ -270,14 +270,14 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                           "flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all",
                           style === s 
                             ? "bg-gp/30 dark:bg-gd/10 border-gd shadow-sm" 
-                            : "bg-cr dark:bg-gray-900 border-transparent hover:border-gp"
+                            : "bg-cr dark:bg-cd border-transparent hover:border-gp"
                         )}
                       >
                         <div className={cn(
                           "w-full aspect-square rounded-lg shadow-inner",
                           s === 'dark' ? "bg-[#0a0d06]" : s === 'light' ? "bg-[#f9f7f2]" : "bg-[#0c1a08]"
                         )} />
-                        <span className="text-[10px] font-bold uppercase tracking-tighter dark:text-gray-300">
+                        <span className="text-[10px] font-bold uppercase tracking-tighter text-gr dark:text-white/70">
                           {s === 'dark' ? 'Moderno' : s === 'light' ? 'Minimal' : 'Organic'}
                         </span>
                       </button>
@@ -303,7 +303,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
               <div className="mt-10 grid grid-cols-2 gap-4">
                 <button 
                   onClick={download}
-                  className="flex-1 py-4 bg-cd dark:bg-gray-800 text-dk dark:text-white rounded-2xl font-bold hover:bg-gray-200 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2 text-sm shadow-sm"
+                  className="flex-1 py-4 bg-cd dark:bg-gxp text-dk dark:text-white rounded-2xl font-bold hover:bg-cd/80 dark:hover:bg-white/10 transition-all flex items-center justify-center gap-2 text-sm shadow-sm"
                 >
                   <Download size={18} /> Baixar
                 </button>

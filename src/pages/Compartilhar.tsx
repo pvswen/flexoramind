@@ -245,7 +245,7 @@ export function Compartilhar() {
 
         {/* Painel de Configurações */}
         <div className="col-span-1 lg:col-span-7 w-full order-2 lg:order-none space-y-6 md:space-y-8">
-          <div className="bg-cd rounded-[2.5rem] p-6 md:p-10 shadow-xl border border-gl/10 relative overflow-hidden">
+          <div className={cn(glassCardClass, "p-6 md:p-10 relative overflow-hidden")}>
              {/* Efeitos de fundo do cartão */}
              <div className="absolute top-0 right-0 w-64 h-64 bg-gd/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
              
@@ -335,7 +335,7 @@ export function Compartilhar() {
           </div>
           
           {/* Banner de Dica Dinâmico */}
-          <div className="bg-gradient-to-r from-gd/10 via-gm/10 to-transparent rounded-[2rem] p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 border border-gd/20 relative overflow-hidden group shadow-lg shadow-gd/5">
+          <div className={cn(glassCardClass, "bg-gradient-to-r from-gd/10 via-gm/10 to-transparent p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 relative overflow-hidden group")}>
              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white shrink-0 shadow-lg shadow-gd/30 transform transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
                <Zap size={26} className="text-white fill-white/20" />
              </div>

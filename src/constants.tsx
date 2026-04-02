@@ -105,7 +105,7 @@ export const MISSIONS = [
 
 export const NAV_ITEMS = [
   { id: 'dashboard', icon: 'Home', label: 'Início' },
-  { id: 'checklist', icon: 'CheckSquare', label: 'Checklist' },
+  { id: 'checklist', icon: 'CheckSquare', label: 'Rotina' },
   { id: 'xp', icon: 'Trophy', label: 'Saúde Geral' },
   { id: 'saude', icon: 'Calendar', label: 'Agenda' },
   { id: 'mental', icon: 'Book', label: 'Mental' },
@@ -175,7 +175,7 @@ export const DAILY_CARDS = [
   ],
   // Segunda
   [
-    { id: 'func1', title: 'Checklist Diário', desc: 'Construa uma rotina inabalável marcando os seus principais hábitos saudáveis.', icon: CheckSquare, actionTab: 'checklist', actionText: 'Iniciar Rotina' },
+    { id: 'func1', title: 'Rotina Diária', desc: 'Construa uma rotina inabalável marcando os seus principais hábitos saudáveis.', icon: CheckSquare, actionTab: 'checklist', actionText: 'Iniciar Rotina' },
     { id: 'func2', title: 'Biblioteca de Treinos', desc: 'Acesse os guias práticos, marque como favorito e comece a suar agora mesmo.', icon: Dumbbell, actionTab: 'treinos', actionText: 'Ir aos Treinos' },
     { id: 'func3', title: 'Cardápio Semanal', desc: 'Inspire-se no menu do dia para não fugir da dieta com facilidade.', icon: Utensils, actionTab: 'refeicoes', actionText: 'Ver Cardápio' }
   ],
@@ -194,7 +194,7 @@ export const DAILY_CARDS = [
   // Quinta
   [
     { id: 'func1', title: 'Modo Foco Inteligente', desc: 'Quebre suas tarefas em partes de 25 minutos para combater a procrastinação.', icon: Clock, actionTab: 'mental', actionText: 'Testar Pomodoro' },
-    { id: 'func2', title: 'Checklist Rápido', desc: 'Marque como feita aquela atividade crucial que você se prometeu ao acordar.', icon: CheckSquare, actionTab: 'checklist', actionText: 'Cumprir Metas' },
+    { id: 'func2', title: 'Rotina Rápida', desc: 'Marque como feita aquela atividade crucial que você se prometeu ao acordar.', icon: CheckSquare, actionTab: 'checklist', actionText: 'Cumprir Metas' },
     { id: 'func3', title: 'Compartilhe Evolução', desc: 'Exporte uma linda imagem da sua conta com todo o XP e Nível que angariou.', icon: Share2, actionTab: 'compartilhar', actionText: 'Exportar Avatar' }
   ],
   // Sexta
@@ -355,45 +355,16 @@ export const EXERCISE_MAPPING: Record<string, string> = {
 export const THEMES = {
   default: {
     id: 'default',
-    name: 'Padrão',
-    light: {
-      physical: {
-        primary: '#d97706', secondary: '#f59e0b', accent: '#fcd34d', bg: '#f8f5f2', card: '#e0ddd0', text: '#171717'
-      },
-      mental: {
-        primary: '#2563eb', secondary: '#3b82f6', accent: '#93c5fd', bg: '#f8f5f2', card: '#e0ddd0', text: '#171717'
-      }
-    },
-    dark: {
-      physical: {
-        primary: '#d97706', secondary: '#92400e', accent: '#fbbf24', bg: '#0a0a0a', card: '#121212', text: '#f5f5f5'
-      },
-      mental: {
-        primary: '#2563eb', secondary: '#1e40af', accent: '#60a5fa', bg: '#0a0a0a', card: '#121212', text: '#f5f5f5'
-      }
-    },
+    name: 'Equilíbrio',
+    light: { primary: '#3A86FF', secondary: '#2EC4B6', accent: '#FFB703', bg: '#F8F9FA', card: '#FFFFFF', text: '#343A40' },
+    dark: { primary: '#4D94FF', secondary: '#38D9CC', accent: '#FFCC1A', bg: '#0F1117', card: '#1C1E26', text: '#EEF0F4' },
     bgImage: ''
   },
-
   'frutiger-aero': {
     id: 'frutiger-aero',
     name: 'Frutiger Aero',
-    light: {
-      physical: {
-        primary: '#0077C8', secondary: '#00AEEF', accent: '#FFFFFF', bg: '#C8E8F8', card: 'rgba(255, 255, 255, 0.68)', text: '#013A63'
-      },
-      mental: {
-        primary: '#00AEEF', secondary: '#0077C8', accent: '#FFFFFF', bg: '#C8E8F8', card: 'rgba(255, 255, 255, 0.68)', text: '#013A63'
-      }
-    },
-    dark: {
-      physical: {
-        primary: '#A8FF78', secondary: '#00D4FF', accent: '#E0F8FF', bg: '#010D1A', card: 'rgba(0, 40, 70, 0.78)', text: '#C8F0FF'
-      },
-      mental: {
-        primary: '#00D4FF', secondary: '#A8FF78', accent: '#E0F8FF', bg: '#010D1A', card: 'rgba(0, 40, 70, 0.78)', text: '#C8F0FF'
-      }
-    },
+    light: { primary: '#0077C8', secondary: '#00C1E8', accent: '#77DD77', bg: '#CBE8F5', card: 'rgba(255,255,255,0.72)', text: '#012E52' },
+    dark: { primary: '#78E08F', secondary: '#38BDF8', accent: '#D4F5FF', bg: '#010E1B', card: 'rgba(0,38,68,0.80)', text: '#C8F0FF' },
     bgImage: '/themes/aero_bg.png',
     bgImageLight: '/themes/aero_bg.png',
     bgImageDark: '/themes/aero_dark_bg.png'
@@ -401,22 +372,8 @@ export const THEMES = {
   y2k: {
     id: 'y2k',
     name: 'Y2K Cyber',
-    light: {
-      physical: {
-        primary: '#E91E8C', secondary: '#00BCD4', accent: '#7C4DFF', bg: '#D8DCE0', card: '#EDEEF0', text: '#12002E'
-      },
-      mental: {
-        primary: '#00BCD4', secondary: '#E91E8C', accent: '#7C4DFF', bg: '#D8DCE0', card: '#EDEEF0', text: '#12002E'
-      }
-    },
-    dark: {
-      physical: {
-        primary: '#00FFC8', secondary: '#FF00FF', accent: '#00FFC8', bg: '#000000', card: 'rgba(0, 255, 200, 0.05)', text: '#E8FFF8'
-      },
-      mental: {
-        primary: '#FF00FF', secondary: '#00FFC8', accent: '#FF00FF', bg: '#000000', card: 'rgba(255, 0, 255, 0.05)', text: '#FFE8FF'
-      }
-    },
+    light: { primary: '#D9006C', secondary: '#009FC2', accent: '#7B2FFF', bg: '#DDE1E8', card: '#F0F1F5', text: '#0E0025' },
+    dark: { primary: '#00FFB2', secondary: '#FF00E5', accent: '#FFFB00', bg: '#020008', card: 'rgba(0,255,180,0.06)', text: '#EAFFFA' },
     bgImage: '/themes/y2k_bg.png',
     bgImageLight: '/themes/y2k_light_bg.png',
     bgImageDark: '/themes/y2k_bg.png'
@@ -424,14 +381,8 @@ export const THEMES = {
   moderno: {
     id: 'moderno',
     name: 'Editorial Moderno',
-    light: {
-      physical: { primary: '#2C2C2C', secondary: '#7A8C5A', accent: '#C5A243', bg: '#EEEAE4', card: '#F7F5F0', text: '#1A1A1A' },
-      mental: { primary: '#7A8C5A', secondary: '#2C2C2C', accent: '#C5A243', bg: '#EEEAE4', card: '#F7F5F0', text: '#1A1A1A' }
-    },
-    dark: {
-      physical: { primary: '#D4E157', secondary: '#8A9E6A', accent: '#F5F5F0', bg: '#111210', card: '#1A1C18', text: '#F0F0EC' },
-      mental: { primary: '#8A9E6A', secondary: '#D4E157', accent: '#F5F5F0', bg: '#111210', card: '#1A1C18', text: '#F0F0EC' }
-    },
+    light: { primary: '#1F1F1F', secondary: '#6B7C47', accent: '#B8922E', bg: '#EDEAE3', card: '#F8F6F1', text: '#141414' },
+    dark: { primary: '#C9D63C', secondary: '#7A9060', accent: '#E8E0C8', bg: '#0F100D', card: '#181A14', text: '#EDEDE8' },
     bgImage: '/themes/moderno_bg.png',
     bgImageLight: '/themes/moderno_bg.png',
     bgImageDark: '/themes/moderno_dark_bg.png'
@@ -439,14 +390,8 @@ export const THEMES = {
   minimalist: {
     id: 'minimalist',
     name: 'Minimalist Editorial',
-    light: {
-      physical: { primary: '#1A1A1A', secondary: '#4A4A4A', accent: '#C8C8C8', bg: '#F2F0EB', card: '#E9E7E1', text: '#0A0A0A' },
-      mental: { primary: '#4A4A4A', secondary: '#1A1A1A', accent: '#C8C8C8', bg: '#F2F0EB', card: '#E9E7E1', text: '#0A0A0A' }
-    },
-    dark: {
-      physical: { primary: '#C8FF00', secondary: '#888888', accent: '#FFFFFF', bg: '#0A0A0A', card: '#111111', text: '#F5F5F5' },
-      mental: { primary: '#888888', secondary: '#C8FF00', accent: '#FFFFFF', bg: '#0A0A0A', card: '#111111', text: '#F5F5F5' }
-    },
+    light: { primary: '#111111', secondary: '#555555', accent: '#BBBBBB', bg: '#F0EDE6', card: '#E6E3DC', text: '#080808' },
+    dark: { primary: '#D4FF00', secondary: '#777777', accent: '#F0F0F0', bg: '#080808', card: '#101010', text: '#F2F2F2' },
     bgImage: '/themes/minimalist_bg.png',
     bgImageLight: '/themes/minimalist_bg.png',
     bgImageDark: '/themes/minimalist_dark_bg.png'
@@ -454,14 +399,8 @@ export const THEMES = {
   forest: {
     id: 'forest',
     name: 'Orgânico Floresta',
-    light: {
-      physical: { primary: '#3A6B1A', secondary: '#5E9E30', accent: '#E6A817', bg: '#EBF0E4', card: '#DDE8D5', text: '#1A2E0A' },
-      mental: { primary: '#5E9E30', secondary: '#3A6B1A', accent: '#E6A817', bg: '#EBF0E4', card: '#DDE8D5', text: '#1A2E0A' }
-    },
-    dark: {
-      physical: { primary: '#7EC850', secondary: '#4A8A28', accent: '#E6A817', bg: '#061408', card: '#0D2410', text: '#D8F0C0' },
-      mental: { primary: '#4A8A28', secondary: '#7EC850', accent: '#E6A817', bg: '#061408', card: '#0D2410', text: '#D8F0C0' }
-    },
+    light: { primary: '#2E6B10', secondary: '#52921E', accent: '#D4920E', bg: '#E8EFE0', card: '#D8E6CC', text: '#162808' },
+    dark: { primary: '#7DD44A', secondary: '#3E7E22', accent: '#D4920E', bg: '#040C02', card: '#081A04', text: '#CCEAB0' },
     bgImage: '/themes/floresta_bg.png',
     bgImageLight: '/themes/floresta_light_bg.png',
     bgImageDark: '/themes/floresta_bg.png'
@@ -469,14 +408,8 @@ export const THEMES = {
   dreamcore: {
     id: 'dreamcore',
     name: 'Dreamcore Liminal',
-    light: {
-      physical: { primary: '#B19CD9', secondary: '#FFB7B2', accent: '#E2F0CB', bg: '#F8F4FF', card: 'rgba(255, 255, 255, 0.7)', text: '#4A3B69' },
-      mental: { primary: '#FFB7B2', secondary: '#B19CD9', accent: '#E2F0CB', bg: '#F8F4FF', card: 'rgba(255, 255, 255, 0.7)', text: '#4A3B69' }
-    },
-    dark: {
-      physical: { primary: '#C8A2C8', secondary: '#FF69B4', accent: '#87CEFA', bg: '#1A0B2E', card: 'rgba(40, 20, 60, 0.6)', text: '#E6E6FA' },
-      mental: { primary: '#FF69B4', secondary: '#C8A2C8', accent: '#87CEFA', bg: '#1A0B2E', card: 'rgba(40, 20, 60, 0.6)', text: '#E6E6FA' }
-    },
+    light: { primary: '#7C3AED', secondary: '#DB2777', accent: '#6EE7B7', bg: '#F5F0FF', card: 'rgba(255,255,255,0.78)', text: '#2E1065' },
+    dark: { primary: '#A78BFA', secondary: '#F472B6', accent: '#34D399', bg: '#0D0520', card: 'rgba(40,10,70,0.68)', text: '#EDE9FE' },
     bgImage: '/themes/dreamcore_bg.png',
     bgImageLight: '/themes/dreamcore_light_bg.png',
     bgImageDark: '/themes/dreamcore_bg.png'
@@ -484,14 +417,8 @@ export const THEMES = {
   gotico: {
     id: 'gotico',
     name: 'Gótico Sombrio',
-    light: {
-      physical: { primary: '#600000', secondary: '#333333', accent: '#800000', bg: '#E5E0E0', card: '#F2EDED', text: '#2B1A1A' },
-      mental: { primary: '#333333', secondary: '#600000', accent: '#800000', bg: '#E5E0E0', card: '#F2EDED', text: '#2B1A1A' }
-    },
-    dark: {
-      physical: { primary: '#8A0303', secondary: '#5C5C5C', accent: '#B30000', bg: '#0D0B0B', card: '#1A1414', text: '#D4C3C3' },
-      mental: { primary: '#5C5C5C', secondary: '#8A0303', accent: '#B30000', bg: '#0A0A0A', card: '#1A1414', text: '#D4C3C3' }
-    },
+    light: { primary: '#6B0000', secondary: '#3D1040', accent: '#A02020', bg: '#EAE4E4', card: '#F2ECEC', text: '#1A0808' },
+    dark: { primary: '#CC1111', secondary: '#801A80', accent: '#FF3333', bg: '#060304', card: '#110A0A', text: '#E8CECE' },
     bgImage: '/themes/gotico_bg.png',
     bgImageLight: '/themes/gotico_light_bg.png',
     bgImageDark: '/themes/gotico_bg.png'
@@ -499,14 +426,8 @@ export const THEMES = {
   cartoon: {
     id: 'cartoon',
     name: 'Toon Cartoon',
-    light: {
-      physical: { primary: '#FF3366', secondary: '#33CCFF', accent: '#FFCC00', bg: '#FFFFFF', card: '#F0F8FF', text: '#000000' },
-      mental: { primary: '#33CCFF', secondary: '#FF3366', accent: '#FFCC00', bg: '#FFFFFF', card: '#F0F8FF', text: '#000000' }
-    },
-    dark: {
-      physical: { primary: '#FF0055', secondary: '#00AAFF', accent: '#FFEA00', bg: '#1A1A24', card: '#2B2B3C', text: '#FFFFFF' },
-      mental: { primary: '#00AAFF', secondary: '#FF0055', accent: '#FFEA00', bg: '#1A1A24', card: '#2B2B3C', text: '#FFFFFF' }
-    },
+    light: { primary: '#FF1744', secondary: '#00B8D9', accent: '#FFD600', bg: '#FFFFFF', card: '#F0F9FF', text: '#0A0A0A' },
+    dark: { primary: '#FF4081', secondary: '#18CCFF', accent: '#FFE500', bg: '#141420', card: '#22223A', text: '#FFFFFF' },
     bgImage: '/themes/cartoon_bg.png',
     bgImageLight: '/themes/cartoon_light_bg.png',
     bgImageDark: '/themes/cartoon_bg.png'
@@ -514,14 +435,8 @@ export const THEMES = {
   retro: {
     id: 'retro',
     name: 'Retro 80s',
-    light: {
-      physical: { primary: '#FF007F', secondary: '#00E5FF', accent: '#FFD700', bg: '#FFEBFA', card: '#FFFFFF', text: '#2A0845' },
-      mental: { primary: '#00E5FF', secondary: '#FF007F', accent: '#FFD700', bg: '#FFEBFA', card: '#FFFFFF', text: '#2A0845' }
-    },
-    dark: {
-      physical: { primary: '#FF00AA', secondary: '#00FFFF', accent: '#FFFF00', bg: '#120428', card: '#240A4D', text: '#E0CCFF' },
-      mental: { primary: '#00FFFF', secondary: '#FF00AA', accent: '#FFFF00', bg: '#120428', card: '#240A4D', text: '#E0CCFF' }
-    },
+    light: { primary: '#C2006A', secondary: '#009EB5', accent: '#FFB800', bg: '#FFF0F8', card: '#FFFFFF', text: '#20043A' },
+    dark: { primary: '#FF29A8', secondary: '#00EEFF', accent: '#FFE600', bg: '#090010', card: '#180030', text: '#F5D6FF' },
     bgImage: '/themes/retro_bg.png',
     bgImageLight: '/themes/retro_light_bg.png',
     bgImageDark: '/themes/retro_bg.png'
@@ -529,14 +444,8 @@ export const THEMES = {
   'cyber-samurai': {
     id: 'cyber-samurai',
     name: 'Cyber-Samurai',
-    light: {
-      physical: { primary: '#D32F2F', secondary: '#1976D2', accent: '#FFC107', bg: '#F5F5F5', card: '#FFFFFF', text: '#212121' },
-      mental: { primary: '#1976D2', secondary: '#D32F2F', accent: '#FFC107', bg: '#F5F5F5', card: '#FFFFFF', text: '#212121' }
-    },
-    dark: {
-      physical: { primary: '#FF1744', secondary: '#00E676', accent: '#FFD600', bg: '#0A0A0A', card: '#1A1A1A', text: '#F5F5F5' },
-      mental: { primary: '#00E676', secondary: '#FF1744', accent: '#FFD600', bg: '#0A0A0A', card: '#1A1A1A', text: '#F5F5F5' }
-    },
+    light: { primary: '#B71C1C', secondary: '#0D47A1', accent: '#FF8F00', bg: '#F5F5F5', card: '#FFFFFF', text: '#111111' },
+    dark: { primary: '#FF1744', secondary: '#00E676', accent: '#FFD600', bg: '#050505', card: '#111111', text: '#F5F5F5' },
     bgImage: '/themes/cybersamurai_bg.png',
     bgImageLight: '/themes/cybersamurai_light_bg.png',
     bgImageDark: '/themes/cybersamurai_bg.png'
@@ -544,14 +453,8 @@ export const THEMES = {
   solarpunk: {
     id: 'solarpunk',
     name: 'Eco Solarpunk',
-    light: {
-      physical: { primary: '#4CAF50', secondary: '#FF9800', accent: '#8BC34A', bg: '#F1F8E9', card: '#FFFFFF', text: '#33691E' },
-      mental: { primary: '#FF9800', secondary: '#4CAF50', accent: '#8BC34A', bg: '#F1F8E9', card: '#FFFFFF', text: '#33691E' }
-    },
-    dark: {
-      physical: { primary: '#69F0AE', secondary: '#FFAB40', accent: '#B2FF59', bg: '#1B5E20', card: '#2E7D32', text: '#F1F8E9' },
-      mental: { primary: '#FFAB40', secondary: '#69F0AE', accent: '#B2FF59', bg: '#1B5E20', card: '#2E7D32', text: '#F1F8E9' }
-    },
+    light: { primary: '#276221', secondary: '#E07B00', accent: '#7DB83B', bg: '#EEF7E6', card: '#FFFFFF', text: '#132E0C' },
+    dark: { primary: '#57E87A', secondary: '#FFA629', accent: '#B8F07A', bg: '#051409', card: '#0A2A10', text: '#E2F5E8' },
     bgImage: '/themes/solarpunk_bg.png',
     bgImageLight: '/themes/solarpunk_light_bg.png',
     bgImageDark: '/themes/solarpunk_bg.png'
@@ -559,14 +462,8 @@ export const THEMES = {
   'deep-sea': {
     id: 'deep-sea',
     name: 'Abissal Deep Sea',
-    light: {
-      physical: { primary: '#0097A7', secondary: '#00BCD4', accent: '#4DD0E1', bg: '#E0F7FA', card: '#FFFFFF', text: '#006064' },
-      mental: { primary: '#00BCD4', secondary: '#0097A7', accent: '#4DD0E1', bg: '#E0F7FA', card: '#FFFFFF', text: '#006064' }
-    },
-    dark: {
-      physical: { primary: '#18FFFF', secondary: '#00E5FF', accent: '#84FFFF', bg: '#00162A', card: '#002642', text: '#E0F7FA' },
-      mental: { primary: '#00E5FF', secondary: '#18FFFF', accent: '#84FFFF', bg: '#00162A', card: '#002642', text: '#E0F7FA' }
-    },
+    light: { primary: '#005F73', secondary: '#0094A8', accent: '#009FB5', bg: '#DDF3F7', card: '#FFFFFF', text: '#003340' },
+    dark: { primary: '#00D4FF', secondary: '#0090CC', accent: '#60E8FF', bg: '#00060F', card: '#001424', text: '#A0E8F8' },
     bgImage: '/themes/deepsea_bg.png',
     bgImageLight: '/themes/deepsea_light_bg.png',
     bgImageDark: '/themes/deepsea_bg.png'
