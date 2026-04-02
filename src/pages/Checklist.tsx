@@ -47,9 +47,9 @@ export const Checklist = React.memo(function Checklist({
     toggleTask(currentDay, idx);
     if (!wasDone) {
       playSound('SUCCESS');
-      awardXP(10, 'Tarefa concluída', state.appMode);
+      awardXP(10, 'Tarefa concluída');
     } else {
-      awardXP(-10, 'Tarefa desmarcada', state.appMode);
+      awardXP(-10, 'Tarefa desmarcada');
     }
   };
 
@@ -66,7 +66,7 @@ export const Checklist = React.memo(function Checklist({
   const statusLabel = pct === 100
     ? <span className="flex items-center gap-1">Dia completo! <Trophy size={10} className="inline text-gd" /></span>
     : pct > 50
-      ? <span className="flex items-center gap-1">Metade do caminho! <Flame size={10} className="inline text-orange-400" /></span>
+      ? <span className="flex items-center gap-1">Metade do caminho! <Flame size={10} className="inline text-[#3A86FF]" /></span>
       : <span className="flex items-center gap-1">Vamos começar! <BicepsFlexed size={10} className="inline text-gd" /></span>;
 
   return (
@@ -92,43 +92,44 @@ export const Checklist = React.memo(function Checklist({
       )}
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
       {!isEmbedded && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="pr-10 sm:pr-0">
-            <h1 className={cn('text-[clamp(20px,3vw,26px)] font-black leading-tight tracking-tight flex items-center gap-2.5', isImmersive ? 'text-white' : 'text-dk dark:text-white')}>
-              <div className="w-8 h-8 rounded-xl bg-gd/15 flex items-center justify-center shrink-0">
-                <Target size={16} className="text-gd" />
-              </div>
-              Rotina
-            </h1>
-            <p className="text-[11px] text-gr dark:text-white/50 font-medium mt-1 ml-10 sm:ml-0">
-              Concentre-se no processo diário de sua evolução.
-            </p>
-          </div>
+        <div className="flex flex-col gap-4 sm:gap-6 pt-2 sm:pt-4 mb-4">
 
-          {/* Progress pill */}
+          {/* Progress pill - NOW FULL WIDTH FOR BETTER VISUAL HIERARCHY */}
           {!isImmersive && (
-            <div className={cn(glassCardClass, 'relative overflow-hidden flex flex-col gap-2 p-4 rounded-2xl w-full sm:w-auto sm:min-w-[260px]')}>
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gd to-gl" />
+            <div className={cn(glassCardClass, 'relative overflow-hidden flex flex-col gap-3 p-5 rounded-3xl w-full border-gd/10')}>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
               <CardGlow />
               <div className="relative z-10 flex flex-col w-full">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-[10px] font-bold text-gr uppercase tracking-[2px] flex items-center gap-1.5">
-                    <Sparkles size={11} className="text-gd" /> Progresso do Dia
-                  </span>
-                  <span className="text-[11px] font-black text-gd">{pct}%</span>
+                <div className="flex justify-between items-end mb-2.5">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[10px] font-black text-gd uppercase tracking-[3px] flex items-center gap-1.5">
+                      Dashboard Diário
+                    </span>
+                    <h4 className="text-sm font-black text-dk dark:text-white leading-none mt-1">Sua Consistência</h4>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-2xl font-serif font-black text-gd leading-none">{pct}%</span>
+                    <span className="text-[9px] font-bold text-gr dark:text-white/40 uppercase">Concluído</span>
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-black/8 dark:bg-white/8 rounded-full overflow-hidden">
+                
+                <div className="w-full h-3 bg-black/8 dark:bg-white/8 rounded-full overflow-hidden mb-2 shadow-inner">
                   <div
                     className="h-full rounded-full transition-all duration-1000 bg-gradient-to-r from-gd to-gl relative overflow-hidden"
                     style={{ width: `${pct}%` }}
                   >
-                    <div className="absolute top-0 right-0 bottom-0 w-4 bg-white/30 blur-[2px] -skew-x-12 animate-[shimmer_2s_infinite]" />
+                    <div className="absolute top-0 right-0 bottom-0 w-8 bg-white/30 blur-[4px] -skew-x-12 animate-[shimmer_2s_infinite]" />
                   </div>
                 </div>
-                <div className="flex justify-between items-center mt-1.5">
-                  <span className="text-[9px] text-gr/70 dark:text-white/40 font-medium">{statusLabel}</span>
-                  <span className="text-[10px] font-black text-dk dark:text-white">{doneCount} / {TOTAL_TASKS}</span>
+                
+                <div className="flex justify-between items-center px-1">
+                  <span className="text-[10px] text-gr dark:text-white/50 font-semibold">{statusLabel}</span>
+                  <div className="flex items-center gap-1.5 px-3 py-1 bg-black/5 dark:bg-white/5 rounded-full border border-black/5 dark:border-white/10">
+                    <CheckCircle2 size={10} className="text-gd" />
+                    <span className="text-[10px] font-black text-dk dark:text-white">{doneCount} de {TOTAL_TASKS}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -137,34 +138,39 @@ export const Checklist = React.memo(function Checklist({
       )}
 
       {/* ── Module Tabs ─────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-3 sm:flex sm:flex-nowrap items-center gap-2 w-full pt-1 mt-4 sm:mt-0">
-        {MODULES.map((m, i) => (
-          <button
-            key={m.id}
-            onClick={() => { playSound('UI'); setActiveModuleIdx(i); }}
-            className={cn(
-              'relative px-2 py-2.5 rounded-2xl text-[10px] sm:text-xs font-black whitespace-nowrap transition-all border flex items-center justify-center sm:justify-start gap-1.5 shrink-0 overflow-hidden',
-              activeModuleIdx === i
-                ? 'bg-gd text-white border-gd shadow-lg shadow-gd/25 scale-[1.02]'
-                : isImmersive
-                  ? 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
-                  : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/50 hover:border-gd/30 hover:text-dk dark:hover:text-white'
-            )}
-          >
-            {activeModuleIdx === i && (
-              <div className="absolute inset-0 bg-gradient-to-r from-white/15 to-transparent pointer-events-none" />
-            )}
-            <span className="text-sm sm:text-base relative z-10">{m.icon}</span>
-            <span className="truncate relative z-10 hidden sm:inline">{m.title}</span>
-          </button>
-        ))}
+      {/* ── Module Tabs ─────────────────────────────────────────────────────── */}
+      <div className="relative mb-6 sm:mb-8 mt-2 -mx-4 px-4 sm:-mx-0 sm:px-0">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-4 pt-1 no-scrollbar sm:flex-wrap lg:flex-nowrap">
+          {MODULES.map((m, i) => (
+            <button
+              key={m.id}
+              onClick={() => { playSound('UI'); setActiveModuleIdx(i); }}
+              className={cn(
+                'relative px-5 sm:px-4 py-3 rounded-2xl text-[10px] sm:text-xs font-black whitespace-nowrap transition-all border flex items-center justify-center gap-2 shrink-0 group',
+                activeModuleIdx === i
+                  ? 'bg-gd text-white border-white/30 shadow-xl shadow-gd/30 -translate-y-0.5 scale-[1.03] ring-1 ring-white/10'
+                  : isImmersive
+                    ? 'bg-white/5 border-white/25 text-white/50 hover:bg-white/10 hover:border-white/40'
+                    : 'bg-white/5 dark:bg-white/3 border-white/15 text-gr dark:text-white/50 hover:border-gd/40 hover:bg-white/10 shadow-sm'
+              )}
+            >
+              {activeModuleIdx === i && (
+                <div className="absolute inset-0 bg-gradient-to-r from-white/15 to-transparent pointer-events-none" />
+              )}
+              <span className={cn('text-base sm:text-lg transition-transform group-hover:scale-110 duration-300', activeModuleIdx === i ? 'scale-110' : '')}>{m.icon}</span>
+              <span className="relative z-10">{m.title}</span>
+            </button>
+          ))}
+        </div>
+        {/* Edge fade gradient for horizontal scroll visibility */}
+        <div className="absolute right-0 top-0 bottom-4 w-12 bg-gradient-to-l from-sb/20 to-transparent pointer-events-none hidden sm:hidden" />
       </div>
 
       {/* ── Main Grid ───────────────────────────────────────────────────────── */}
       <div className={cn(
         'w-full max-w-full overflow-hidden',
-        !isImmersive && 'flex-1 grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4',
-        isImmersive && 'grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 sm:gap-6'
+        !isImmersive && 'flex-1 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 sm:gap-8',
+        isImmersive && 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 sm:gap-8 pb-10'
       )}>
 
         {/* ── Task List ─────────────────────────────────────────────────── */}
@@ -219,10 +225,10 @@ export const Checklist = React.memo(function Checklist({
                   <div
                     key={ti}
                     className={cn(
-                      'flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer transition-all border group',
+                      'flex items-center gap-3 p-3 sm:p-4 rounded-3xl cursor-pointer transition-all border group relative overflow-hidden',
                       isDone
                         ? isImmersive ? 'bg-gd/20 border-gd/30' : 'bg-gd/8 dark:bg-gd/15 border-gd/25'
-                        : isImmersive ? 'bg-white/5 border-white/8 hover:bg-white/10' : 'bg-black/3 dark:bg-white/3 border-white/8 hover:border-gd/20 hover:bg-black/5 dark:hover:bg-white/5'
+                        : isImmersive ? 'bg-white/5 border-white/20 hover:bg-white/10' : 'bg-black/3 dark:bg-white/3 border-white/15 hover:border-gd/20 hover:bg-white'
                     )}
                     onClick={() => {
                       playSound('UI');
@@ -385,7 +391,7 @@ export const Checklist = React.memo(function Checklist({
                         <Trophy size={13} className="text-gd" />
                       </div>
                       <span className="text-[10px] font-black text-dk dark:text-white/80 uppercase tracking-wide">
-                        {state.appMode === 'physical' ? 'XP de Força' : 'XP de Paz'}
+                        XP de Força
                       </span>
                     </div>
                     <span className="text-sm font-black text-gd flex items-center gap-1">

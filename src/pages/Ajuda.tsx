@@ -94,7 +94,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
           <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Política de Privacidade</p>
         </div>
         <p className="text-[13px] text-gr dark:text-white/50 mb-4 leading-relaxed">
-          O <strong className="text-dk dark:text-white">FitRoutine</strong> valoriza sua privacidade. Seus dados são armazenados de forma segura no Firebase da Google.
+          O <strong className="text-dk dark:text-white">ZenFit</strong> valoriza sua privacidade. Seus dados são armazenados de forma segura no Firebase da Google.
         </p>
         <div className="space-y-2">
           {privacyItems.map((item, i) => (
@@ -112,7 +112,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
         <div className="mt-4 p-3.5 bg-gp/20 rounded-xl border border-gd/10 flex items-start gap-3">
           <Info size={15} className="text-gd shrink-0 mt-0.5" />
           <p className="text-[12px] text-dk/60 dark:text-white/40 leading-relaxed">
-            Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o FitRoutine, você concorda com o processamento seguro de seus dados.
+            Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o ZenFit, você concorda com o processamento seguro de seus dados.
           </p>
         </div>
         <div className="mt-4 flex items-center justify-between pt-4 border-t border-black/5 dark:border-white/5">

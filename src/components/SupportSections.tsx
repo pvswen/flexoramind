@@ -28,7 +28,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
 
   const sections = [
     { id: 'privacy' as Section, title: 'Política de Privacidade', icon: Shield, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-    { id: 'bugs' as Section, title: 'Reportar Bug ou Sugestão', icon: Bug, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
+    { id: 'bugs' as Section, title: 'Reportar Bug ou Sugestão', icon: Bug, color: 'text-[#3A86FF]', bg: 'bg-blue-50 dark:bg-blue-900/20' },
     { id: 'faq' as Section, title: 'Perguntas Frequentes (FAQ)', icon: HelpCircle, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/20' },
   ];
 
@@ -85,7 +85,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                         <Shield size={16} className="text-gd" /> Privacidade e Dados
                       </h3>
                       <p>
-                        O <strong>FitRoutine</strong> valoriza sua privacidade. Seus dados de saúde, treinos e progresso são armazenados de forma segura utilizando o Firebase da Google.
+                        O <strong>ZenFit</strong> valoriza sua privacidade. Seus dados de saúde, treinos e progresso são armazenados de forma segura utilizando o Firebase da Google.
                       </p>
                       <ul className="list-disc pl-5 space-y-2">
                         <li><strong>Coleta de Dados:</strong> Coletamos apenas as informações necessárias para o funcionamento do app (peso, altura, idade, treinos).</li>

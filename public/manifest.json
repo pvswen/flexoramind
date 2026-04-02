@@ -1,6 +1,6 @@
 {
-  "name": "FitRoutine",
-  "short_name": "FitRoutine",
+  "name": "ZenFit",
+  "short_name": "ZenFit",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

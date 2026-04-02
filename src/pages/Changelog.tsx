@@ -7,8 +7,13 @@ interface ChangelogProps {
   onBack: () => void;
 }
 
-// Full 111 Commits History
+// Full 113 Commits History
 const ALL_COMMITS = [
+  { v: "v0.29.0", t: "Redesign da Rotina & Dash Diário", d: "Refatoração completa da página de Checklist com a nova seção 'Dashboard Diário' em largura total, navegação por categorias em scroll horizontal no mobile e bordas em glassmorphism refinadas. (Checklist.tsx, index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.29.0", t: "Topbar Inteligente & Descrições Dinâmicas", d: "Implementação de descrições contextuais na barra superior que substituem a data em páginas internas. Ajuste de alinhamento vertical milimétrico e correção de responsivade na busca para telas intermediárias. (Topbar.tsx, SearchBar.tsx, App.tsx)", type: "ui", icon: Sparkles, color: "text-blue-500", bg: "bg-blue-50" },
+  { v: "v0.28.0", t: "Evolução da Agenda e Histórico de Diário", d: "Correção definitiva do bug de sobreposição de meses no Diário através de chaves temporais únicas. Implementação de exclusão de registros com modal de confirmação in-app e navegação inteligente no calendário ao clicar em entradas do histórico. (Calendario.tsx, MentalPage.tsx, AppContext.tsx)", type: "feat", icon: Calendar, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.27.0", t: "ZenFit Rebranding & Tutorial Interativo", d: "Redesign completo da página 'Sobre' para um tutorial interativo passo a passo. Implementação de redirecionamento automático pós-cadastro para o tutorial e padronização da nomenclatura: 'Mente' e 'Saúde'. (Sobre.tsx, App.tsx, Sidebar.tsx)", type: "feat", icon: Rocket, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
+  { v: "v0.27.0", t: "Premium Blue Migration (#3A86FF)", d: "Migração total da paleta de cores dos módulos Mental e Sono para o azul premium #3A86FF, eliminando tons residuais de índigo e violeta para uma experiência visual unificada. (MentalPage.tsx, SleepTracker.tsx, index.css)", type: "ui", icon: Sparkles, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
   { v: "v0.26.0", t: "Redesign Premium Glass & Identidade Visual", d: "Interface convertida para o padrão dark premium (vidro fosco estendido), adoção unificada da paleta gradiente #2EC4B6 a #3A86FF na Dashboard e Páginas Mentais, e renomeação definitiva e orgânica do módulo 'Checklist Diário' para 'Rotina' em toda a aplicação. (Dashboard.tsx, MentalPage.tsx, Sidebar.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
   { v: "v0.26.0", t: "Topbar Dinâmica & Responsividade", d: "Barra superior reestruturada: Campo de busca expansivo ancorado no centro para Desktop, e botão condensado milimetricamente ao avatar no Mobile (<400px). Ocultação inteligente de miniatura de perfil em tablets/PCs para focar a visão na Sidebar sem duplicidade de informações. (Topbar.tsx, SearchBar.tsx)", type: "ui", icon: Smartphone, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.25.0", t: "Jejum Intermitente — Fasting Tracker", d: "Nova seção premium de Jejum Intermitente em Refeições com tracker circular SVG animado em tempo real, 3 protocolos (16:8, 18:6, Oscilante), contador hh:mm ao vivo e indicadores de janela alimentar. (Refeicoes.tsx)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
@@ -33,7 +38,7 @@ const ALL_COMMITS = [
   { v: "v0.13.0", t: "Padronização de Documentação", d: "Refatoração completa do README.md para um formato profissional, detalhando stack, funcionalidades e fluxo de execução. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.12.0", t: "Otimização do Modo Mental e Contrastes", d: "Ajuste de padding p-5/sm:p-6 em todos os cards, melhoria de contraste em inputs e botões no modo escuro, e seletor de humor responsivo. (MentalPage.tsx)", type: "ui", icon: Brain, color: "text-pink-500", bg: "bg-pink-50" },
   { v: "v0.11.5", t: "Navbar Mobile: Visibilidade e Glassmorphism", d: "Refatoração da barra de navegação inferior com ícones maiores, labels fixos e efeito de vidro aprimorado. (Sidebar.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.11.0", t: "Ecossistema PWA e Gamificação FitRoutine", d: "Implementação de lógica PWA (instalação detectável), recompensa de 100 XP por instalação e prioridade de cards no carrossel. (Checklist.tsx, HomeCarousel.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.11.0", t: "Ecossistema PWA e Gamificação ZenFit", d: "Implementação de lógica PWA (instalação detectável), recompensa de 100 XP por instalação e prioridade de cards no carrossel. (Checklist.tsx, HomeCarousel.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
   { v: "v0.10.9", t: "Checklist Inteligente e Modo Mente", d: "Adição de suporte ao isEmbedded para o Checklist, permitindo integração limpa no Diário sem duplicação de cabeçalhos. (Checklist.tsx, MentalPage.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.10.8", t: "Expansão do Carrossel e Home", d: "Carrossel expandido para 6 slides com conteúdo dinâmico diário e card de troca de modo intuitivo na Dashboard. (HomeCarousel.tsx, Dashboard.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
   { v: "v0.10.7", t: "Lançamento do Changelog", d: "Criada aba de histórico descrevendo evoluções. (Changelog.tsx)", type: "feat", icon: RefreshCw, color: "text-purple-500", bg: "bg-purple-50" },
@@ -183,7 +188,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
         <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
           <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 01 de Abril de 2026</span>
+          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 02 de Abril de 2026</span>
         </div>
       </div>
 
@@ -201,14 +206,14 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 1) date = "02 de Abril de 2026";
-            else if (idx <= 7) date = "01 de Abril de 2026";
-            else if (idx <= 9) date = "31 de Março de 2026";
-            else if (idx <= 13) date = "30 de Março de 2026";
-            else if (idx <= 16) date = "29 de Março de 2026";
-            else if (idx <= 19) date = "28 de Março de 2026";
-            else if (idx <= 21) date = "25 de Março de 2026";
-            else if (idx === 22) date = "24 de Março de 2026";
+            if (idx <= 4) date = "02 de Abril de 2026";
+            else if (idx <= 10) date = "01 de Abril de 2026";
+            else if (idx <= 12) date = "31 de Março de 2026";
+            else if (idx <= 15) date = "30 de Março de 2026";
+            else if (idx <= 18) date = "29 de Março de 2026";
+            else if (idx <= 21) date = "28 de Março de 2026";
+            else if (idx <= 23) date = "25 de Março de 2026";
+            else if (idx === 24) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

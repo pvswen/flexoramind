@@ -9,24 +9,23 @@ import { useAppContext } from '../context/AppContext';
 import { DAILY_CARDS, DESTAQUE_PHRASES } from '../constants';
 
 export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: string) => void }) => {
-  const { state, setAppMode, awardXP, updateState } = useAppContext();
+  const { state, awardXP, updateState } = useAppContext();
   const { isInstallable, promptInstall } = usePWAInstall();
-  const { appMode, tutorialCompleted, startDate } = state;
+  const { tutorialCompleted, startDate } = state;
   const day = React.useMemo(() => new Date().getDay(), []);
 
   const cards = React.useMemo(() => {
     const destaqueCard = {
-      id: 'destaque',
-      title: appMode === 'physical' ? 'Mantenha o Foco!' : 'Cultive a Paz',
+      title: 'Mente e Corpo Sãos',
       desc: DESTAQUE_PHRASES[day],
-      icon: appMode === 'physical' ? Sparkles : Brain,
-      action: () => setAppMode(appMode === 'physical' ? 'mental' : 'physical'),
-      actionText: 'Alternar Modo'
+      icon: Sparkles,
+      action: () => setActiveTab('diario'),
+      actionText: 'Escrever Agora'
     };
 
     const pwaCard = {
       id: 'pwa',
-      title: 'Instale o FitRoutine',
+      title: 'Instale o ZenFit',
       desc: 'Coloque o app na tela inicial para a experiência completa e off-line.',
       icon: Smartphone,
       action: async () => {
@@ -38,7 +37,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
 
     const sobreCard = {
       id: 'sobre',
-      title: 'O que é o FitRoutine?',
+      title: 'O que é o ZenFit?',
       desc: 'Descubra como aproveitar ao máximo o seu novo companheiro diário de bem-estar.',
       icon: Sparkles,
       action: () => setActiveTab('sobre'),
@@ -48,35 +47,28 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
     // Slot 1: PWA (Sempre que não estiver instalado)
     const card1 = !state.pwaInstalled ? pwaCard : destaqueCard;
     
-    // Slot 2: Sobre FitRoutine (Fixo)
+    // Slot 2: Sobre ZenFit (Fixo)
     const card2 = sobreCard;
 
     // Slots 3-5: 3 Cards Únicos filtrados pelo Modo Atual
     const allUniqueCards = DAILY_CARDS.flat().filter((card, index, self) => 
       index === self.findIndex((t) => t.title === card.title)
     );
-    const modeCards = allUniqueCards.filter(c => {
-      const isMental = ['mental', 'diario', 'meditacao'].includes(c.actionTab);
-      return appMode === 'mental' ? isMental : !isMental;
-    });
-
-    const startIndex = (day * 3) % modeCards.length;
-    let selectedCards = modeCards.slice(startIndex, startIndex + 3);
+    const startIndex = (day * 3) % allUniqueCards.length;
+    let selectedCards = allUniqueCards.slice(startIndex, startIndex + 3);
     if (selectedCards.length < 3) {
-      selectedCards = [...selectedCards, ...modeCards.slice(0, 3 - selectedCards.length)];
+      selectedCards = [...selectedCards, ...allUniqueCards.slice(0, 3 - selectedCards.length)];
     }
 
     const dailyOnes = selectedCards.map(card => ({
       ...card,
       action: () => {
-        if (['mental', 'diario', 'meditacao'].includes(card.actionTab)) setAppMode('mental');
-        if (['saude', 'treinos', 'refeicoes', 'checklist'].includes(card.actionTab)) setAppMode('physical');
         setActiveTab(card.actionTab);
       }
     }));
 
     return [card1, card2, ...dailyOnes];
-  }, [appMode, day, setActiveTab, setAppMode, isInstallable, state.pwaInstalled, promptInstall, awardXP, updateState]);
+  }, [day, setActiveTab, isInstallable, state.pwaInstalled, promptInstall, awardXP, updateState]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
 

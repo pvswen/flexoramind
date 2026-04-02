@@ -8,7 +8,7 @@ import { useAppContext } from '../context/AppContext';
 export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false }: { onSave: (data: any) => void, initialData?: any, hideSleep?: boolean }) => {
   const { playSound } = useSoundContext();
   const { state } = useAppContext();
-  const isMental = state.appMode === 'mental';
+
   
   const [data, setData] = useState(initialData || { 
     mood: 3, 
@@ -27,10 +27,8 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
     { id: 'mood', title: 'Como foi o seu dia hoje?', icon: Smile, color: 'bg-gm' },
     { id: 'energy', title: 'Como está sua energia para o dia?', icon: Zap, color: 'bg-purple-500' },
     ...(hideSleep ? [] : [{ id: 'sleepHours', title: 'Quantas horas você dormiu?', icon: Moon, color: 'bg-gd' }]),
-    ...(isMental ? [] : [
-      { id: 'trainingIntensity', title: 'Qual a intensidade do seu treino hoje?', icon: Dumbbell, color: 'bg-orange-500' },
-      { id: 'muscleSoreness', title: 'Como está seu nível de dor muscular?', icon: Activity, color: 'bg-red-500' }
-    ]),
+    { id: 'trainingIntensity', title: 'Qual a intensidade do seu treino hoje?', icon: Dumbbell, color: 'bg-[#3A86FF]' },
+    { id: 'muscleSoreness', title: 'Como está seu nível de dor muscular?', icon: Activity, color: 'bg-red-500' },
     { id: 'motivation', title: 'Qual sua motivação hoje?', icon: Target, color: 'bg-blue-500' },
     { id: 'stressLevel', title: 'Qual o seu nível de estresse hoje?', icon: Cloud, color: 'bg-gray-500' },
     { id: 'anxietyLevel', title: 'Qual o seu nível de ansiedade hoje?', icon: Brain, color: 'bg-indigo-500' },
@@ -38,7 +36,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
 
   const MOOD_ICONS = [
     { icon: Frown, color: 'text-red-500' },
-    { icon: Meh, color: 'text-orange-500' },
+    { icon: Meh, color: 'text-[#3A86FF]' },
     { icon: Smile, color: 'text-yellow-500' },
     { icon: SmilePlus, color: 'text-green-500' },
     { icon: Laugh, color: 'text-emerald-500' }
@@ -154,7 +152,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'trainingIntensity' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, trainingIntensity: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.trainingIntensity === m ? "bg-orange-500 text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, trainingIntensity: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.trainingIntensity === m ? "bg-[#3A86FF] text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}

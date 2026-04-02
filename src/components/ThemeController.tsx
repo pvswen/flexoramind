@@ -11,13 +11,13 @@ export const ThemeController = () => {
 
   // Memoize the key inputs to avoid re-running expensive logic
   const themeId = state.customization?.themeId || 'default';
-  const appMode = state.appMode || 'physical';
+
   const settingsTheme = state.settings?.theme || 'light';
   const showBg = state.customization?.showThemeBackground !== false;
   const themeMode = state.customization?.themeModes?.[themeId] || '';
 
   // Build a stable key to detect actual changes and skip no-op DOM writes
-  const propsKey = `${themeId}|${appMode}|${settingsTheme}|${showBg}|${themeMode}`;
+  const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}`;
 
   const themeData = useMemo(() => {
     const systemAppearance = (settingsTheme === 'system'
@@ -196,7 +196,7 @@ export const ThemeController = () => {
       }
 
       root.setAttribute('data-theme-id', themeId);
-      root.setAttribute('data-app-mode', appMode);
+
       root.setAttribute('data-theme-appearance', appearance);
 
       // Remove the transitioning class after the animation completes

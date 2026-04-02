@@ -46,11 +46,11 @@ export function Compartilhar() {
     canvas.width = W; canvas.height = H;
 
     const ST = {
-      dark: { bg1: '#0a0a0a', bg2: '#1a1a1a', ac: '#f97316', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(249,115,22,0.15)', accent2: '#c2410c' },
-      light: { bg1: '#f5f5f5', bg2: '#e5e5e5', ac: '#c2410c', tx: '#171717', sub: '#737373', bd: 'rgba(194,65,12,0.08)', accent2: '#f97316' },
+      dark: { bg1: '#0a0a0a', bg2: '#1a1a1a', ac: '#3a86ff', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(58,134,255,0.15)', accent2: '#2563eb' },
+      light: { bg1: '#f5f5f5', bg2: '#e5e5e5', ac: '#3a86ff', tx: '#171717', sub: '#737373', bd: 'rgba(58,134,255,0.08)', accent2: '#2563eb' },
       forest: { bg1: '#0c1a08', bg2: '#1a3a10', ac: '#a8d55a', tx: '#ffffff', sub: 'rgba(255,255,255,0.55)', bd: 'rgba(168,213,90,0.12)', accent2: '#3a6b1a' },
       pink: { bg1: '#2d0a1a', bg2: '#500a2a', ac: '#ff69b4', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(255,105,180,0.15)', accent2: '#ff1493' },
-      physical: { bg1: '#431407', bg2: '#451a03', ac: '#f97316', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(249,115,22,0.15)', accent2: '#fb923c' },
+      physical: { bg1: '#0a1a2d', bg2: '#0a2a50', ac: '#3a86ff', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(58,134,255,0.15)', accent2: '#4d94ff' },
       mental: { bg1: '#1e1b4b', bg2: '#2e1065', ac: '#3b82f6', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(59,130,246,0.15)', accent2: '#60a5fa' },
       blue: { bg1: '#0a1a2d', bg2: '#0a2a50', ac: '#3b82f6', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(59,130,246,0.15)', accent2: '#1d4ed8' },
       frutiger: { bg1: '#0077be', bg2: '#00d2ff', ac: '#ffffff', tx: '#ffffff', sub: 'rgba(255,255,255,0.8)', bd: 'rgba(255,255,255,0.3)', accent2: '#70e1f5' }
@@ -79,7 +79,7 @@ export function Compartilhar() {
     // Header
     ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.ac; ctx.textAlign = 'center';
     ctx.letterSpacing = '10px';
-    ctx.fillText('FITROUTINE', W / 2, 140);
+    ctx.fillText('ZENFIT', W / 2, 140);
     ctx.letterSpacing = '0px';
 
     // Day Badge
@@ -152,12 +152,12 @@ export function Compartilhar() {
     // Footer
     ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
     ctx.letterSpacing = '2px';
-    ctx.fillText('GERADO EM FITROUTINE.APP', W / 2, 1840);
+    ctx.fillText('GERADO EM ZENFIT.APP', W / 2, 1840);
   };
 
   const download = () => {
     const link = document.createElement('a');
-    link.download = `fitroutine-dia${currentDay}.png`;
+    link.download = `zenfit-dia${currentDay}.png`;
     link.href = canvasRef.current?.toDataURL('image/png') || '';
     link.click();
   };
@@ -171,7 +171,7 @@ export function Compartilhar() {
       if (navigator.share) {
         await navigator.share({
           files: [file],
-          title: 'Meu Progresso - FitRoutine',
+          title: 'Meu Progresso - ZenFit',
           text: msg
         });
       } else {
@@ -268,7 +268,7 @@ export function Compartilhar() {
                    <button 
                      onClick={() => {
                        playSound('UI');
-                       setMsg('A disciplina me trouxe até aqui. O foco me levará adiante! 🚀 #FitRoutine');
+                       setMsg('A disciplina me trouxe até aqui. O foco me levará adiante! 🚀 #ZenFit');
                      }}
                      className="absolute bottom-5 right-5 text-[10px] md:text-xs bg-cd text-gd font-black px-4 py-2.5 rounded-xl hover:bg-gd hover:text-white transition-all shadow-sm flex items-center gap-1.5 border border-gl/10 active:scale-95"
                    >
@@ -303,7 +303,7 @@ export function Compartilhar() {
                           s === 'light' ? "bg-gradient-to-br from-[#f9f9f9] via-[#f1f1f1] to-[#e5e5e5]" : 
                           s === 'forest' ? "bg-gradient-to-br from-[#1a3a10] via-[#15250c] to-[#0c1a08]" :
                           s === 'pink' ? "bg-gradient-to-br from-[#500a2a] via-[#3d0a1d] to-[#2d0a1a]" :
-                          s === 'physical' ? "bg-gradient-to-br from-[#451a03] via-[#401605] to-[#431407]" :
+                          s === 'physical' ? "bg-gradient-to-br from-[#0a2a50] via-[#092240] to-[#0a1a2d]" :
                           s === 'mental' ? "bg-gradient-to-br from-[#2e1065] via-[#241550] to-[#1e1b4b]" : 
                           s === 'blue' ? "bg-gradient-to-br from-[#0a2a50] via-[#092240] to-[#0a1a2d]" : "bg-gradient-to-br from-[#00d2ff] via-[#00a8e8] to-[#0077be]"
                         )}>
@@ -345,7 +345,7 @@ export function Compartilhar() {
                </h4>
                <p className="text-xs md:text-sm font-medium text-gr leading-relaxed">
                  Compartilhar seus resultados aumenta suas métricas em até 65%. 
-                 Use a hashtag <span className="inline-block bg-gd text-white px-2 py-0.5 rounded-lg font-bold text-xs shadow-sm mx-1">#FitRoutine</span> nas redes para entrar na nossa parede de inspirações!
+                 Use a hashtag <span className="inline-block bg-gd text-white px-2 py-0.5 rounded-lg font-bold text-xs shadow-sm mx-1">#ZenFit</span> nas redes para entrar na nossa parede de inspirações!
                </p>
              </div>
              <div className="absolute top-0 right-0 w-[200%] h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out skew-x-12" />

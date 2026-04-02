@@ -3,7 +3,7 @@ import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { auth, googleProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile as updateFirebaseProfile, getAdditionalUserInfo, sendPasswordResetEmail } from '../firebase';
-import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2 } from 'lucide-react';
+import { Camera, Mail, Lock, User, Calendar, Ruler, Weight, CheckCircle2, Chrome, UserCircle2, ChevronRight, ChevronLeft, ArrowLeft, Trash2, Eye, EyeOff } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 
 import Logo from '../assets/logo.svg?url';
@@ -14,52 +14,46 @@ import { triggerHaptic } from '../utils/haptic';
 
 const ONBOARDING_SLIDES = [
   {
-    title: "Bem-vindo ao FitRoutine!",
-    subtitle: "Sua jornada completa de saúde física e mental em um só lugar.",
-    image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1920&auto=format&fit=crop",
+    title: "Descubra o ZenFit",
+    subtitle: "O ecossistema definitivo que une Evolução Física, Saúde Mental e Nutrição em uma única plataforma inteligente.",
+    image: "/onboarding/slide-1-ecosystem.png",
     mode: 'neutral'
   },
   {
-    title: "Corpo Forte",
-    subtitle: "Treinos adaptáveis para fazer em casa ou na academia, acompanhando sua evolução.",
-    image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop",
+    title: "Diário de Força",
+    subtitle: "Crie treinos altamente personalizados, registre seu histórico de cargas e analise sua hipertrofia em gráficos de progressão.",
+    image: "/onboarding/slide-2-strength.png",
     mode: 'physical'
   },
   {
-    title: "Mente Clara",
-    subtitle: "Acesse meditações, diário de gratidão e técnicas de respiração para paz interior.",
-    image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=1920&auto=format&fit=crop",
-    mode: 'mental'
-  },
-  {
-    title: "Nutrição e Água",
-    subtitle: "Registre suas refeições e não esqueça de se hidratar com lembretes inteligentes.",
-    image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=1920&auto=format&fit=crop",
+    title: "Nutrição e Jejum",
+    subtitle: "Acompanhe dietas em painéis de vidro e utilize nosso Tracker Circular para monitorar seu ciclo de Jejum Intermitente ao vivo.",
+    image: "/onboarding/slide-3-nutrition.png",
     mode: 'physical'
   },
   {
-    title: "Sono Profundo",
-    subtitle: "Monitore a qualidade do seu Descanso e otimize sua energia vital diária.",
-    image: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?q=80&w=1920&auto=format&fit=crop",
+    title: "Recuperação Plena",
+    subtitle: "Desacelere o ritmo. Avalie a qualidade do seu Sono semanal, rastreie suas emoções e traga máxima clareza para a sua mente.",
+    image: "/onboarding/slide-4-recovery.png",
     mode: 'mental'
   },
   {
-    title: "Sua Atmosfera",
-    subtitle: "Personalize sua interface com Temas exclusivos que acompanham o seu Mood.",
-    image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1920&auto=format&fit=crop",
+    title: "Análise de Desempenho",
+    subtitle: "Consulte relatórios matemáticos automáticos sobre seu progresso. Visualize seus recordes totais e fortaleça sua consistência.",
+    image: "/onboarding/slide-5-analytics.png",
     mode: 'neutral'
   },
   {
-    title: "Evolua e Inspire",
-    subtitle: "Ganhe XP, complete missões e compartilhe suas conquistas com quem te apoia.",
-    image: "https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?q=80&w=1920&auto=format&fit=crop",
+    title: "Gamifique sua Rotina",
+    subtitle: "Transforme disciplina num jogo atrativo. Ganhe experiência (XP) diária, complete Missões e suba de Patente.",
+    image: "/onboarding/slide-6-gamification.png",
     mode: 'neutral'
   }
 ];
 
 // Helper to get unified color based on new Equilíbrio palette
 const getModeColor = (mode: string, index: number) => {
-  return 'bg-gradient-to-r from-[#3A86FF] to-[#2EC4B6]';
+  return 'bg-gradient-to-b from-[#2EC4B6] to-[#3A86FF]';
 };
 
 // Helper to get SVG colors based on new Equilíbrio palette
@@ -76,6 +70,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
@@ -291,23 +286,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const renderContent = () => {
     if (mode === 'welcome') {
       return (
-        <div className="space-y-6 md:space-y-8 flex flex-col w-full">
-          <div className="flex justify-center mb-2 md:mb-6 mt-[-1rem]">
-            <div className="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20 shadow-xl relative">
-              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="grad-logo" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color1} />
-                    <stop offset="100%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color2} />
-                  </linearGradient>
-                </defs>
-                <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#grad-logo)"/>
-                <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#grad-logo)"/>
-                <path d="M20 10V30" stroke="url(#grad-logo)" strokeWidth="2"/>
-              </svg>
-              <div className="absolute -bottom-2 opacity-80 bg-white text-black px-1.5 rounded text-[8px] font-black tracking-widest uppercase">Beta</div>
-            </div>
-          </div>
+        <motion.div 
+          key="welcome"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3 }}
+          className="space-y-6 md:space-y-8 flex flex-col w-full h-full justify-center"
+        >
+
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -316,7 +303,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.3 }}
-              className="text-center space-y-3"
+              className="text-center space-y-3 lg:hidden"
             >
               <h1 className="text-3xl sm:text-4xl font-serif font-black text-white leading-tight tracking-tight">
                 {ONBOARDING_SLIDES[currentSlide].title}
@@ -327,7 +314,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             </motion.div>
           </AnimatePresence>
 
-          <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="flex items-center justify-between gap-4 pt-2 lg:hidden">
             <button onClick={() => handleSwipe(-1)} className="p-2 text-white/50 hover:text-white transition-colors">
               <ChevronLeft size={24} />
             </button>
@@ -348,7 +335,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             </button>
           </div>
 
-          <div className="space-y-4 pt-4">
+          <div className="space-y-4 lg:space-y-6 pt-4 lg:pt-0 w-full lg:max-w-sm mx-auto">
             <button
               onClick={() => setMode('choice')}
               className={cn(
@@ -365,15 +352,18 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               Já tenho uma conta
             </button>
           </div>
-        </div>
+        </motion.div>
       );
     }
 
     if (mode === 'choice') {
       return (
         <motion.div 
+          key="choice"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3 }}
           className="space-y-6"
         >
           <div className="text-center mb-8">
@@ -430,8 +420,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     if (mode === 'login') {
       return (
         <motion.div 
+          key="login"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3 }}
           className="space-y-6"
         >
           <div className="text-center mb-8">
@@ -479,14 +472,24 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   Esqueceu a senha?
                 </button>
               </div>
-              <input 
-                type="password" 
-                value={password} 
-                onChange={e => setPassword(e.target.value)} 
-                className="w-full bg-white/5 border border-white/10 text-white p-4 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
-                placeholder="••••••••"
-                required 
-              />
+              <div className="relative">
+                <input 
+                  type={showPassword ? "text" : "password"}
+                  value={password} 
+                  onChange={e => setPassword(e.target.value)} 
+                  className="w-full bg-white/5 border border-white/10 text-white p-4 pr-12 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
+                  placeholder="••••••••"
+                  required 
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             
             <div className="pt-4 space-y-4">
@@ -513,8 +516,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     if (mode === 'forgot-password') {
       return (
         <motion.div 
+          key="forgot-password"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3 }}
           className="space-y-6"
         >
           <div className="text-center mb-8">
@@ -581,8 +587,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     // Signup Mode
     return (
       <motion.div 
+        key="signup"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        transition={{ duration: 0.3 }}
         className="space-y-6 max-h-[75vh] md:max-h-[85vh] overflow-y-auto pr-2 custom-scrollbar"
       >
         <div className="text-center mb-6">
@@ -609,14 +618,24 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest ml-4">Senha</label>
-                <input 
-                  type="password" 
-                  value={password} 
-                  onChange={e => setPassword(e.target.value)} 
-                  className="w-full bg-white/5 border border-white/10 text-white p-4 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
-                  required 
-                  minLength={6}
-                />
+                <div className="relative">
+                  <input 
+                    type={showPassword ? "text" : "password"}
+                    value={password} 
+                    onChange={e => setPassword(e.target.value)} 
+                    className="w-full bg-white/5 border border-white/10 text-white p-4 pr-12 rounded-full focus:border-gl focus:bg-white/10 outline-none transition-all font-medium"
+                    required 
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
               <div className="pt-4 flex gap-3">
                 <button type="button" onClick={() => setMode('choice')} className="flex-1 bg-white/10 text-white py-4 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-white/20 transition-all border border-white/10">
@@ -844,12 +863,12 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={currentSlide}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className={cn("absolute inset-0 transition-all duration-700", (mode === 'login' || mode === 'signup' || mode === 'forgot-password' || mode === 'choice') && "blur-xl scale-110")}
+           key={currentSlide}
+           initial={{ opacity: 0 }}
+           animate={{ opacity: 1 }}
+           exit={{ opacity: 0 }}
+           transition={{ duration: 0.15 }}
+           className={cn("absolute inset-0 transition-all duration-700", (mode === 'login' || mode === 'signup' || mode === 'forgot-password' || mode === 'choice') && "blur-md scale-110")}
         >
           <div 
             className="absolute inset-0 bg-cover bg-center bg-no-nowrap transition-transform duration-[10000ms] scale-110"
@@ -863,24 +882,118 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       </AnimatePresence>
 
       <div className={cn(
-        "relative z-10 w-full px-4 pb-6 md:p-8 flex flex-col items-center",
-        "transition-all duration-700 max-w-[100%] sm:max-w-md md:max-w-lg mx-auto"
+        "relative z-10 w-full p-0 md:p-8 flex flex-col items-center justify-center",
+        "transition-all duration-700 max-w-[100%] sm:max-w-md md:max-w-2xl lg:max-w-5xl mx-auto"
       )}>
+        <AnimatePresence>
+          {mode === 'welcome' && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3 }}
+              className="flex justify-center mb-6 lg:hidden"
+            >
+              <div className="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20 shadow-xl relative">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="grad-logo-mobile" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color1} />
+                      <stop offset="100%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color2} />
+                    </linearGradient>
+                  </defs>
+                  <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#grad-logo-mobile)"/>
+                  <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#grad-logo-mobile)"/>
+                  <path d="M20 10V30" stroke="url(#grad-logo-mobile)" strokeWidth="2"/>
+                </svg>
+                <div className="absolute -bottom-2 opacity-80 bg-white text-black px-1.5 rounded text-[8px] font-black tracking-widest uppercase">Beta</div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           className={cn(
-            "w-full transition-all duration-500 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden",
-            "bg-black/50 backdrop-blur-[32px] border border-white/10",
-            "rounded-[2.5rem] md:rounded-[3.5rem]",
-            mode === 'welcome' ? "p-6 md:p-10" : "p-6 md:p-10"
+            "w-full transition-all duration-500 shadow-2xl relative overflow-hidden",
+            "bg-black/30 backdrop-blur-[40px] border border-white/10 md:border-white/10 border-b-0",
+            "rounded-t-[2.5rem] rounded-b-none md:rounded-[3rem]",
+            "flex flex-col lg:flex-row"
           )}
         >
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          {/* Lado Esquerdo Exclusivo PC */}
+          <div className="hidden lg:flex w-1/2 p-12 lg:p-16 flex-col justify-center border-r border-white/10 space-y-10 relative">
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+            </div>
+            <div className="relative z-10 flex justify-start">
+              <div className="w-20 h-20 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center border border-white/20 shadow-xl relative">
+                <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="grad-logo-pc" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color1} />
+                      <stop offset="100%" stopColor={getLogoColors(ONBOARDING_SLIDES[currentSlide].mode, currentSlide).color2} />
+                    </linearGradient>
+                  </defs>
+                  <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#grad-logo-pc)"/>
+                  <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#grad-logo-pc)"/>
+                  <path d="M20 10V30" stroke="url(#grad-logo-pc)" strokeWidth="2"/>
+                </svg>
+                <div className="absolute -bottom-2 opacity-80 bg-white text-black px-2 py-0.5 rounded text-[10px] font-black tracking-widest uppercase">Beta</div>
+              </div>
+            </div>
+            
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlide}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.4 }}
+                className="space-y-4 relative z-10"
+              >
+                <h1 className="text-4xl xl:text-5xl font-serif font-black text-white leading-tight tracking-tight">
+                  {ONBOARDING_SLIDES[currentSlide].title}
+                </h1>
+                <p className="text-lg text-white/70 font-medium leading-relaxed max-w-sm">
+                  {ONBOARDING_SLIDES[currentSlide].subtitle}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="flex items-center gap-4 pt-4 relative z-10">
+              <button onClick={() => handleSwipe(-1)} className="p-2 text-white/50 hover:text-white transition-colors">
+                <ChevronLeft size={28} />
+              </button>
+              <div className="flex gap-2">
+                {ONBOARDING_SLIDES.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setCurrentSlide(i); setIsPaused(true); }}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all duration-500",
+                      currentSlide === i ? cn("w-10", getModeColor(ONBOARDING_SLIDES[i].mode, i)) : "w-2 bg-white/20"
+                    )}
+                  />
+                ))}
+              </div>
+              <button onClick={() => handleSwipe(1)} className="p-2 text-white/50 hover:text-white transition-colors">
+                <ChevronRight size={28} />
+              </button>
+            </div>
           </div>
-          <div className="relative z-10">
-            {renderContent()}
+
+          {/* Lado Direito (Formulário Universal) */}
+          <div className="w-full lg:w-1/2 p-6 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-center min-h-[400px] relative">
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            </div>
+            <div className="relative z-10 w-full h-full">
+              <AnimatePresence mode="wait">
+                {renderContent()}
+              </AnimatePresence>
+            </div>
           </div>
         </motion.div>
       </div>

@@ -19,7 +19,7 @@ export function NotificacoesAjuda({ onBack }: { onBack: () => void }) {
       icon: Smartphone,
       items: [
         "Abra as 'Configurações' do seu celular.",
-        "Vá em 'Aplicativos' e procure por 'FitRoutine'.",
+        "Vá em 'Aplicativos' e procure por 'ZenFit'.",
         "Toque em 'Notificações'.",
         "Certifique-se de que 'Exibir notificações' esteja ativado."
       ]
@@ -29,7 +29,7 @@ export function NotificacoesAjuda({ onBack }: { onBack: () => void }) {
       icon: Apple,
       items: [
         "Abra os 'Ajustes' do dispositivo.",
-        "Role até encontrar o 'FitRoutine' ou o navegador que está usando.",
+        "Role até encontrar o 'ZenFit' ou o navegador que está usando.",
         "Toque em 'Notificações'.",
         "Ative a opção 'Permitir Notificações'."
       ]

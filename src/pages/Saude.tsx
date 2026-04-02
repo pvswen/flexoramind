@@ -107,7 +107,7 @@ const HEALTH_TIPS: HealthTip[] = [
     title: 'Exposição Solar Matinal',
     category: 'Saúde',
     icon: Sun,
-    color: 'text-orange-500',
+    color: 'text-[#3A86FF]',
     description: 'A luz do sol pela manhã é o principal regulador do seu relógio biológico.',
     benefits: [
       'Ajusta o ritmo circadiano para melhor sono à noite.',

@@ -62,8 +62,8 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     canvas.width = W; canvas.height = H;
 
     const ST = {
-      dark: { bg1: '#0a0d06', bg2: '#1a2010', ac: '#a8d55a', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(168,213,90,0.15)', accent2: '#5a8f2a' },
-      light: { bg1: '#f0f0e8', bg2: '#e0ddd0', ac: '#3a6b1a', tx: '#1a2010', sub: '#5a606a', bd: 'rgba(58,107,26,0.08)', accent2: '#5a8f2a' },
+      dark: { bg1: '#0a1a2d', bg2: '#0a2a50', ac: '#3a86ff', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(58,134,255,0.15)', accent2: '#2563eb' },
+      light: { bg1: '#f5f5f5', bg2: '#e5e5e5', ac: '#3a86ff', tx: '#171717', sub: '#737373', bd: 'rgba(58,134,255,0.08)', accent2: '#2563eb' },
       forest: { bg1: '#0c1a08', bg2: '#1a3a10', ac: '#a8d55a', tx: '#ffffff', sub: 'rgba(255,255,255,0.55)', bd: 'rgba(168,213,90,0.12)', accent2: '#3a6b1a' }
     };
     const st = ST[style];
@@ -81,7 +81,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     // Header
     ctx.font = 'bold 36px "DM Sans", sans-serif'; ctx.fillStyle = st.ac; ctx.textAlign = 'center';
     ctx.letterSpacing = '12px';
-    ctx.fillText('FITROUTINE', W / 2, 140);
+    ctx.fillText('ZENFIT', W / 2, 140);
     ctx.letterSpacing = '0px';
 
     // Day Badge
@@ -154,12 +154,12 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     // Footer
     ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
     ctx.letterSpacing = '2px';
-    ctx.fillText('GERADO EM FITROUTINE.APP', W / 2, 1840);
+    ctx.fillText('GERADO EM ZENFIT.APP', W / 2, 1840);
   };
 
   const download = () => {
     const link = document.createElement('a');
-    link.download = `fit-routine-dia${currentDay}.png`;
+    link.download = `zenfit-dia${currentDay}.png`;
     link.href = canvasRef.current?.toDataURL('image/png') || '';
     link.click();
   };
@@ -173,7 +173,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
       if (navigator.share) {
         await navigator.share({
           files: [file],
-          title: 'Meu Progresso - FitRoutine',
+          title: 'Meu Progresso - ZenFit',
           text: msg
         });
       } else {
@@ -293,7 +293,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                   <div>
                     <h4 className="text-xs font-bold text-gd uppercase tracking-wide mb-1">Dica de Sucesso</h4>
                     <p className="text-[11px] text-gd/80 leading-relaxed">
-                      Marque a hashtag <span className="font-bold">#FitRoutine</span> para que possamos ver sua evolução!
+                      Marque a hashtag <span className="font-bold">#ZenFit</span> para que possamos ver sua evolução!
                     </p>
                   </div>
                 </div>

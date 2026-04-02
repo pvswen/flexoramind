@@ -7,7 +7,6 @@ export interface AppSettings {
   hydrationReminders?: boolean;
   notificationSound?: boolean;
   notificationVibration?: boolean;
-  modeTransitionOverlay: boolean;
   allAnimations: boolean;
 }
 
@@ -52,7 +51,6 @@ export interface AppState {
   xp: number;
   xpPhysical: number;
   xpMental: number;
-  appMode: 'physical' | 'mental';
   days: Record<string, DayData>;
   diary: Record<string, DiaryEntry>;
   shopping: Record<string, boolean>;
@@ -179,7 +177,6 @@ const defaultState: AppState = {
   xp: 0,
   xpPhysical: 0,
   xpMental: 0,
-  appMode: 'physical',
   days: {},
   diary: {},
   shopping: {},
@@ -192,7 +189,6 @@ const defaultState: AppState = {
     hydrationReminders: true,
     notificationSound: false,
     notificationVibration: true,
-    modeTransitionOverlay: true,
     allAnimations: true,
   },
   photoURL: '',
@@ -229,14 +225,14 @@ interface AppContextType {
   updateCustomization: (updates: Partial<CustomizationState>) => void;
   toggleTask: (day: number, taskIdx: number) => void;
   toggleChallenge: (challengeId: string) => void;
-  saveDiary: (day: number, entry: DiaryEntry) => void;
+  saveDiary: (day: string | number, entry: DiaryEntry) => void;
+  deleteDiary: (dayKey: string) => void;
   toggleWorkout: (day: number, exerciseId: string) => void;
   toggleShopping: (item: string) => void;
   addShoppingItem: (item: string) => void;
   clearShopping: () => void;
   clearHistory: () => void;
   awardXP: (amt: number, reason: string, type?: 'physical' | 'mental') => void;
-  setAppMode: (mode: 'physical' | 'mental') => void;
   setGuiaPage: (page: number) => void;
   updateWeight: (weight: number) => void;
   setWeightGoal: (goal: number) => void;
@@ -441,15 +437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timeoutId);
   }, [state, user, isDataLoaded]);
 
-  // Apply theme
-  useEffect(() => {
-    const root = window.document.documentElement;
-
-    root.classList.remove('theme-physical', 'theme-mental');
-    root.classList.add(`theme-${state.appMode}`);
-
-    // Note: Dark/Light mode appearance is strictly handled by ThemeController
-  }, [state.appMode]);
+  // No theme transition necessary anymore
 
   const updateState = React.useCallback((updates: Partial<AppState>) => {
     setState((prev) => ({ ...prev, ...updates }));
@@ -463,10 +451,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => {
       const newSettings = { ...prev.settings, ...updates };
       
-      // Dependency: If Global Animations are disabled, Mode Transition is also forced to disabled
-      if (updates.allAnimations === false) {
-        newSettings.modeTransitionOverlay = false;
-      }
       
       return {
         ...prev,
@@ -512,11 +496,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const setAppMode = React.useCallback((mode: 'physical' | 'mental') => {
-    React.startTransition(() => {
-      setState((prev) => ({ ...prev, appMode: mode }));
-    });
-  }, []);
 
   const toggleTask = React.useCallback((day: number, taskIdx: number) => {
     setState((prev) => {
@@ -545,7 +524,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const saveDiary = React.useCallback((day: number, entry: DiaryEntry) => {
+  const saveDiary = React.useCallback((day: string | number, entry: DiaryEntry) => {
     const dayKey = String(day);
     setState((prev) => ({
       ...prev,
@@ -555,6 +534,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         [dayKey]: { ...(prev.days[dayKey] || { tasks: new Array(TOTAL_TASKS).fill(false), completed: false }), mood: entry.mood, energy: entry.energy },
       },
     }));
+  }, []);
+
+  const deleteDiary = React.useCallback((dayKey: string) => {
+    setState((prev) => {
+      const newDiary = { ...prev.diary };
+      delete newDiary[dayKey];
+      return { ...prev, diary: newDiary };
+    });
   }, []);
 
   const toggleWorkout = React.useCallback((day: number, exerciseId: string) => {
@@ -928,14 +915,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const contextValue = React.useMemo(() => ({ 
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
-    saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
+    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
-    saveDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setAppMode, setGuiaPage, 
+    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,

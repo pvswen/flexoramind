@@ -49,7 +49,7 @@ export function Perfil({ onGoToSettings, setActiveTab }: { onGoToSettings?: () =
 
     if (bmi < 18.5) { bmiCategory = 'Abaixo do peso'; bmiColor = 'text-blue-500'; }
     else if (bmi < 25) { bmiCategory = 'Peso normal'; bmiColor = 'text-gd'; }
-    else if (bmi < 30) { bmiCategory = 'Sobrepeso'; bmiColor = 'text-orange-500'; }
+    else if (bmi < 30) { bmiCategory = 'Sobrepeso'; bmiColor = 'text-[#3A86FF]'; }
     else { bmiCategory = 'Obesidade'; bmiColor = 'text-red-500'; }
 
     // Age calculation
@@ -395,7 +395,6 @@ export function Perfil({ onGoToSettings, setActiveTab }: { onGoToSettings?: () =
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className={cn("text-[10px] font-bold uppercase tracking-[2px] ml-1 text-gm")}>Nível de Experiência</label>
-                  <span className="text-[9px] font-bold text-gr italic">* Aplica-se apenas ao Modo Físico</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {(['beginner', 'intermediate', 'advanced'] as const).map(level => (

@@ -125,7 +125,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
           <Trophy className="text-gd" size={32} />
           Progresso
         </h1>
-        <p className="text-gr font-medium">Sua evolução completa no FitRoutine</p>
+        <p className="text-gr font-medium">Sua evolução completa no ZenFit</p>
       </motion.div>
 
       {/* ── Hero: Nível Atual ── */}

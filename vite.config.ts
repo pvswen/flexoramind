@@ -14,8 +14,8 @@ export default defineConfig(({mode}) => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
         manifest: {
-          name: 'FitRoutine',
-          short_name: 'FitRoutine',
+          name: 'ZenFit',
+          short_name: 'ZenFit',
           description: 'Seu guia diário de saúde e fitness',
           theme_color: '#d97706',
           background_color: '#ffffff',
@@ -40,9 +40,7 @@ export default defineConfig(({mode}) => {
         }
       })
     ],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-    },
+
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

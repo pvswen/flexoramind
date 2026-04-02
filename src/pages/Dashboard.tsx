@@ -13,7 +13,7 @@ import { HomeCarousel } from '../components/HomeCarousel';
 const RECENT_UPDATES = [
   { v: 'v0.25.0', t: 'Refatoração da Interface Desktop', d: 'Sidebar unificada, topbar modernizada e navegação por seções reorganizada para todos os dispositivos.', type: 'ui' },
   { v: 'v0.25.0', t: 'Motor de Temas — Paletas Refinadas', d: 'Todas as 13 paletas de temas foram reajustadas com cores mais harmoniosas e contrastadas.', type: 'feat' },
-  { v: 'v0.25.0', t: 'Logo e Nome Seguem o Tema', d: 'O gradiente do logo FitRoutine e o texto "Routine" agora usam as cores primárias do tema ativo.', type: 'feat' },
+  { v: 'v0.25.0', t: 'Logo e Nome Seguem o Tema', d: 'O gradiente do logo ZenFit e o texto "Routine" agora usam as cores primárias do tema ativo.', type: 'feat' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {

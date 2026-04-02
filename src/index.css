@@ -42,8 +42,16 @@
     background: rgba(255, 255, 255, 0.1);
   }
 
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
   .text-routine-gradient {
-    background: linear-gradient(to right, var(--theme-gm, #2EC4B6), var(--theme-gd, #3A86FF));
+    background: linear-gradient(to right, #2EC4B6, #3A86FF);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -82,12 +90,11 @@
 }
 
 :root {
-  /* Physical (Default) - Energetic Palette (Amber/Orange) */
-  --theme-gd: #d97706; /* Amber 600 */
-  --theme-gm: #f59e0b; /* Amber 500 */
-  --theme-gl: #fcd34d; /* Amber 300 */
-  --theme-gp: #fffbeb; /* Amber 50 */
-  --theme-gxp: #fef3c7; /* Amber 100 */
+  --theme-gd: #2563eb; /* Blue 600 */
+  --theme-gm: #3a86ff; /* ZenFit Premium Blue */
+  --theme-gl: #60a5fa; /* Blue 400 */
+  --theme-gp: #eff6ff; /* Blue 50 */
+  --theme-gxp: #dbeafe; /* Blue 100 */
 
   /* Physical section color — teal base, varies per theme */
   --color-phys: #2EC4B6;
@@ -815,11 +822,11 @@
 }
 
 .dark.theme-physical {
-  --theme-gd: #d97706; /* Amber 600 */
-  --theme-gm: #f59e0b; /* Amber 500 */
-  --theme-gl: #fbbf24; /* Amber 400 */
-  --theme-gp: #78350f; /* Amber 900 */
-  --theme-gxp: #92400e; /* Amber 800 */
+  --theme-gd: #2563eb; /* Blue 600 */
+  --theme-gm: #3a86ff; /* ZenFit Premium Blue */
+  --theme-gl: #60a5fa; /* Blue 400 */
+  --theme-gp: rgba(58, 134, 255, 0.1);
+  --theme-gxp: rgba(58, 134, 255, 0.2);
 }
 
 *, ::before, ::after {
@@ -939,7 +946,7 @@
   width: 40px;
   height: 40px;
   border: 4px solid rgba(255,255,255,0.2);
-  border-top: 4px solid #FFD700;
+  border-top: 4px solid #3a86ff;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

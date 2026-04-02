@@ -13,7 +13,6 @@ export default function Customizacao() {
   const { playSound } = useSoundContext();
   const currentThemeId = state.customization?.themeId || 'default';
   const currentBadgeId = state.customization?.activeBadge || '';
-  const appMode = state.appMode || 'physical';
   
   const appearance = (state.settings?.theme === 'system' 
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -49,7 +48,7 @@ export default function Customizacao() {
           <Palette className="text-gd" size={32} />
           Customização
         </h1>
-        <p className="text-gr font-medium">Personalize cada detalhe da sua jornada FitRoutine</p>
+        <p className="text-gr font-medium">Personalize cada detalhe da sua jornada ZenFit</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -65,9 +64,6 @@ export default function Customizacao() {
                   <h2 className="text-xl font-bold text-dk dark:text-white">Temas Exclusivos</h2>
                   <p className="text-xs text-gr font-medium">Troque a paleta de cores global do app</p>
                 </div>
-              </div>
-              <div className="px-3 py-1 bg-gp text-gd text-[10px] font-black uppercase tracking-widest rounded-full">
-                {appMode === 'physical' ? 'Físico' : 'Mental'}
               </div>
             </div>
 
