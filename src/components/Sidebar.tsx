@@ -164,12 +164,19 @@ export const Sidebar = React.memo(({
               )}
             </div>
             <div className="flex-1 min-w-0 text-left">
-              <p className="text-[13px] font-bold text-dk dark:text-white truncate leading-tight">{state.name}</p>
-              {state.customization?.activeBadge && (
-                <p className="text-[10px] text-gr dark:text-white/40 truncate leading-tight">
-                  {BADGES.find(b => b.id === state.customization?.activeBadge)?.name || ''}
-                </p>
-              )}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {state.customization?.activeBadge && (
+                  <div className="w-3.5 h-3.5 text-gd shrink-0 mb-0.5">
+                    {BADGES.find(b => b.id === state.customization.activeBadge)?.icon('currentColor')}
+                  </div>
+                )}
+                <p className="text-[13px] font-bold text-dk dark:text-white truncate leading-tight">{state.name}</p>
+                {state.customization?.activeBadge && (
+                  <span className="px-1.5 py-0.5 bg-gd/10 text-gd text-[8px] font-black uppercase rounded-md tracking-wider shrink-0">
+                    {BADGES.find(b => b.id === state.customization.activeBadge)?.name || ''}
+                  </span>
+                )}
+              </div>
             </div>
           </button>
 

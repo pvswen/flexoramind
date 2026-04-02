@@ -2,17 +2,16 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../lib/utils';
 import { 
-  Palette, Check, ChevronRight, Star, Award, ShieldCheck, Music, Sparkles, Wand2, Monitor
+  Palette, Monitor, Sparkles
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
-import { THEMES, BADGES } from '../constants';
+import { THEMES } from '../constants';
 
 export default function Customizacao() {
   const { state, updateCustomization } = useAppContext();
   const { playSound } = useSoundContext();
   const currentThemeId = state.customization?.themeId || 'default';
-  const currentBadgeId = state.customization?.activeBadge || '';
   
   const appearance = (state.settings?.theme === 'system' 
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -33,8 +32,6 @@ export default function Customizacao() {
     show: { y: 0, opacity: 1 }
   };
 
-
-
   return (
     <motion.div 
       variants={containerVariants}
@@ -51,9 +48,9 @@ export default function Customizacao() {
         <p className="text-gr font-medium">Personalize cada detalhe da sua jornada ZenFit</p>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="space-y-8">
         {/* Themes Selection */}
-        <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
+        <motion.div variants={itemVariants} className="space-y-6">
           <div className={cn(glassCardClass, "p-6 sm:p-8 space-y-8")}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -67,7 +64,7 @@ export default function Customizacao() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.values(THEMES).map((theme) => {
                 const isActive = currentThemeId === theme.id;
                 
@@ -100,7 +97,7 @@ export default function Customizacao() {
                       backgroundColor: isActive ? `${modeColors.primary}15` : undefined,
                     } as React.CSSProperties}
                   >
-                    {/* Background image preview - Constant as requested */}
+                    {/* Background image preview */}
                     {bgImage && (
                       <div
                         className={cn(
@@ -111,7 +108,6 @@ export default function Customizacao() {
                       />
                     )}
 
-                    {/* Solid tint fallback / overlay - Constant */}
                     <div 
                       className={cn("absolute inset-0 transition-opacity duration-300", isActive ? "opacity-100" : "opacity-40")}
                       style={{ backgroundColor: `${modeColors.primary}08` }}
@@ -126,7 +122,6 @@ export default function Customizacao() {
                         </div>
                       </div>
                       
-                      {/* Color swatches */}
                       <div className="flex gap-1.5 items-center">
                         <div className="h-3 w-10 rounded-full shadow-inner transition-all duration-300 group-hover:w-12" style={{ backgroundColor: modeColors.primary }} />
                         <div className="h-3 w-7 rounded-full shadow-inner" style={{ backgroundColor: modeColors.secondary }} />
@@ -142,12 +137,10 @@ export default function Customizacao() {
                       </p>
                     </div>
 
-                    {/* Glossy Overlay for Aero Effect */}
                     {theme.id === 'frutiger-aero' && (
                       <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                     )}
                     
-                    {/* Light/Dark Toggle Button INSIDE the card */}
                     {theme.id !== 'default' && (
                       <button
                         onClick={(e) => {
@@ -262,76 +255,6 @@ export default function Customizacao() {
                 </button>
               </div>
             </div>
-          </div>
-        </motion.div>
-
-        {/* Badges Section */}
-        <motion.div variants={itemVariants} className="space-y-6">
-          <div className={cn(glassCardClass, "p-6 sm:p-8 space-y-6")}>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gp flex items-center justify-center text-gd">
-                <Award size={24} />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-dk dark:text-white">Badges</h2>
-                <p className="text-xs text-gr font-medium">Sua identidade visual</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              {BADGES.map((badge) => {
-                const isActive = currentBadgeId === badge.id;
-                // Get color from the unified theme CSS variable mapping
-                const themeColor = 'var(--theme-gd)';
-
-                return (
-                  <button
-                    key={badge.id}
-                    onClick={() => {
-                      playSound('UI');
-                      updateCustomization({ activeBadge: isActive ? '' : badge.id });
-                    }}
-                    className={cn(
-                      "aspect-square flex flex-col items-center justify-center p-3 sm:p-4 transition-all duration-300 relative group overflow-hidden",
-                      isActive 
-                        ? "bg-gp shadow-xl scale-[1.05] border-2 border-gd z-10" 
-                        : "bg-black/8 dark:bg-white/8 hover:bg-black/12 dark:hover:bg-white/12 hover:scale-[1.02] border border-transparent"
-                    )}
-                    style={{ borderRadius: 'var(--card-radius, 16px)' }}
-                  >
-                    {isActive && (
-                      <div className="absolute inset-0 bg-gradient-to-tr from-gp to-transparent pointer-events-none opacity-50" />
-                    )}
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-110 relative z-10 flex items-center justify-center">
-                      {/* Using themeColor for active, and a higher-contrast neutral for inactive */}
-                      {badge.icon(isActive ? themeColor : (appearance === 'dark' ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.35)'))}
-                    </div>
-                    {isActive && (
-                      <div className="absolute top-2 right-2 w-5 h-5 bg-gd text-white rounded-full flex items-center justify-center shadow-md animate-in zoom-in duration-200">
-                        <Check size={12} strokeWidth={4} />
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-4 border-t border-gl/10">
-              <div className="p-4 bg-gl/5 rounded-2xl">
-                <p className="text-[10px] text-gr font-bold uppercase mb-1">Dica de Estilo</p>
-                <p className="text-xs text-gr/80 leading-relaxed italic">
-                  "Sua badge ativa aparece ao lado do seu nome de perfil no menu de navegação, exibindo a sua principal conquista."
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className={cn(glassCardClass, "p-6 sm:p-8 text-center space-y-4 border-dashed border-2 border-gd/30")}>
-            <div className="mx-auto w-12 h-12 rounded-full bg-gp flex items-center justify-center text-gd">
-              <Sparkles size={24} />
-            </div>
-            <h4 className="font-bold text-dk dark:text-white">Mais em breve</h4>
-            <p className="text-xs text-gr">Badge de animação, skins de progresso e fontes exclusivas.</p>
           </div>
         </motion.div>
       </div>

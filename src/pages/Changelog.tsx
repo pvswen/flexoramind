@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award } from 'lucide-react';
+import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User } from 'lucide-react';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -9,8 +9,9 @@ interface ChangelogProps {
 
 // Full 113 Commits History
 const ALL_COMMITS = [
+  { v: "v0.30.0", t: "Redesign do Perfil & Centralização de Badges", d: "Remodelação da aba Perfil com Novo Card de Identidade Visual, migração do seletor de Badges para o Perfil e inclusão de feedbacks para edição de foto. (Perfil.tsx, Customizacao.tsx)", type: "feat", icon: User, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.30.0", t: "Ajustes Responsivos & Bugs de Layout", d: "Correção de alinhamento do ícone de badge em nomes com quebra de linha, aumento de escala de ícones na Topbar e remoção do card de evolução redundante. (Perfil.tsx, Topbar.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
   { v: "v0.29.0", t: "Redesign da Rotina & Dash Diário", d: "Refatoração completa da página de Checklist com a nova seção 'Dashboard Diário' em largura total, navegação por categorias em scroll horizontal no mobile e bordas em glassmorphism refinadas. (Checklist.tsx, index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.29.0", t: "Topbar Inteligente & Descrições Dinâmicas", d: "Implementação de descrições contextuais na barra superior que substituem a data em páginas internas. Ajuste de alinhamento vertical milimétrico e correção de responsivade na busca para telas intermediárias. (Topbar.tsx, SearchBar.tsx, App.tsx)", type: "ui", icon: Sparkles, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.28.0", t: "Evolução da Agenda e Histórico de Diário", d: "Correção definitiva do bug de sobreposição de meses no Diário através de chaves temporais únicas. Implementação de exclusão de registros com modal de confirmação in-app e navegação inteligente no calendário ao clicar em entradas do histórico. (Calendario.tsx, MentalPage.tsx, AppContext.tsx)", type: "feat", icon: Calendar, color: "text-gd", bg: "bg-gp" },
   { v: "v0.27.0", t: "ZenFit Rebranding & Tutorial Interativo", d: "Redesign completo da página 'Sobre' para um tutorial interativo passo a passo. Implementação de redirecionamento automático pós-cadastro para o tutorial e padronização da nomenclatura: 'Mente' e 'Saúde'. (Sobre.tsx, App.tsx, Sidebar.tsx)", type: "feat", icon: Rocket, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
   { v: "v0.27.0", t: "Premium Blue Migration (#3A86FF)", d: "Migração total da paleta de cores dos módulos Mental e Sono para o azul premium #3A86FF, eliminando tons residuais de índigo e violeta para uma experiência visual unificada. (MentalPage.tsx, SleepTracker.tsx, index.css)", type: "ui", icon: Sparkles, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },

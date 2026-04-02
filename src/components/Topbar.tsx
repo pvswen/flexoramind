@@ -134,10 +134,9 @@ export function Topbar({
                   {isSidebarCollapsed ? <Menu size={20} /> : <X size={20} />}
                 </button>
               </div>
-
               {/* Page Identity: Title and Description */}
-              <div className="flex flex-col justify-center h-full py-1">
-                <div className="h-6 sm:h-7 md:h-8 flex items-end overflow-hidden">
+              <div className="flex flex-col justify-center h-full min-w-0">
+                <div className="flex items-center overflow-hidden">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`title-${title}`}
@@ -153,7 +152,7 @@ export function Topbar({
                   </AnimatePresence>
                 </div>
                 
-                <div className="h-4 flex items-start overflow-hidden mt-0 sm:mt-0.5">
+                <div className="hidden min-[380px]:flex items-start overflow-hidden">
                   <AnimatePresence mode="wait">
                     <motion.p 
                       key={activeTab === 'dashboard' ? 'date' : `desc-${activeTab}`}
@@ -161,7 +160,7 @@ export function Topbar({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.2 }}
-                      className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none flex items-center ml-[1px] font-medium"
+                      className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5"
                     >
                       {activeTab === 'dashboard' ? `— ${formattedDate}` : (
                         {
@@ -199,33 +198,35 @@ export function Topbar({
             </div>
 
             {/* Right Section: Mobile Search & Profile */}
-            <div className={cn("flex items-center gap-2 md:gap-4 shrink-0 h-full", isMobileSearchOpen && "hidden")}>
+            <div className={cn("flex items-center gap-1 min-[400px]:gap-2 md:gap-4 shrink-0 h-full", isMobileSearchOpen && "hidden")}>
               <button 
                 onClick={() => setIsMobileSearchOpen(true)}
-                className="min-[580px]:hidden p-2 rounded-full hover:bg-dk/5 dark:hover:bg-white/5 text-dk/70 dark:text-white/70 transition-all active:scale-95"
+                className="min-[580px]:hidden p-1.5 rounded-full hover:bg-dk/5 dark:hover:bg-white/5 text-dk/70 dark:text-white/70 transition-all active:scale-95"
                 aria-label="Pesquisar"
               >
-                <Search size={22} />
+                <Search size={20} />
               </button>
 
               <button
                 onClick={() => setActiveTab('perfil')}
-                className="flex items-center gap-2 md:gap-3 transition-transform active:scale-95 hover:opacity-80 h-full px-1"
+                className="flex md:hidden items-center transition-transform active:scale-95 hover:opacity-80 h-full px-1 min-w-fit gap-1.5"
                 aria-label="Ir para o perfil"
               >
-                <div className="hidden sm:flex flex-col items-end">
-                  <span className="text-sm font-bold text-dk dark:text-white leading-tight">{state.name.split(' ')[0]}</span>
+                <div className="flex items-center gap-1">
                   {state.customization?.activeBadge && (
-                    <span className="text-[10px] text-gd font-black tracking-widest uppercase">
-                      {BADGES.find(b => b.id === state.customization?.activeBadge)?.name || 'Membro'}
-                    </span>
+                    <div className="w-5 h-5 text-gd shrink-0 flex items-center justify-center">
+                      {BADGES.find(b => b.id === state.customization.activeBadge)?.icon('currentColor')}
+                    </div>
                   )}
+                  <span className="hidden min-[360px]:inline text-sm font-bold text-dk dark:text-white leading-tight">
+                    {state.name.split(' ')[0]}
+                  </span>
                 </div>
-                <div className="w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden border-2 border-white/20 shadow-md shrink-0 bg-gd/10">
+                <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-white/20 shadow-md shrink-0 bg-gd/10">
                   {state.photoURL ? (
                     <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
-                    <div className="w-full h-full bg-gd flex items-center justify-center text-white text-sm font-bold">
+                    <div className="w-full h-full bg-gd flex items-center justify-center text-white text-xs font-bold">
                       {state.name.charAt(0).toUpperCase()}
                     </div>
                   )}
