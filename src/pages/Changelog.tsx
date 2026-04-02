@@ -9,6 +9,8 @@ interface ChangelogProps {
 
 // Full 113 Commits History
 const ALL_COMMITS = [
+  { v: "v0.31.0", t: "Migração de Repositório & Docs", d: "Atualização de todos os links de documentação e clones para o novo repositório oficial no GitHub: zenfit-app. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
+  { v: "v0.31.0", t: "Otimização de Espaçamento Mobile", d: "Redução de margens entre o logotipo e o carrossel na Dashboard para melhorar a densidade de informação em telas pequenas. (App.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.30.0", t: "Redesign do Perfil & Centralização de Badges", d: "Remodelação da aba Perfil com Novo Card de Identidade Visual, migração do seletor de Badges para o Perfil e inclusão de feedbacks para edição de foto. (Perfil.tsx, Customizacao.tsx)", type: "feat", icon: User, color: "text-gd", bg: "bg-gp" },
   { v: "v0.30.0", t: "Ajustes Responsivos & Bugs de Layout", d: "Correção de alinhamento do ícone de badge em nomes com quebra de linha, aumento de escala de ícones na Topbar e remoção do card de evolução redundante. (Perfil.tsx, Topbar.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
   { v: "v0.29.0", t: "Redesign da Rotina & Dash Diário", d: "Refatoração completa da página de Checklist com a nova seção 'Dashboard Diário' em largura total, navegação por categorias em scroll horizontal no mobile e bordas em glassmorphism refinadas. (Checklist.tsx, index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },

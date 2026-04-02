@@ -1,7 +1,10 @@
+# ZenFit 🚀
+### Ecossistema Premium de Performance Humana: Físico, Mental e Estético.
 
-
-# FitRoutine 🚀
-### Ecossistema Completo para sua Performance Física e Mental.
+<div align="center">
+  <img src="src/assets/logo.svg" width="120" height="120" alt="ZenFit Logo">
+  <p><i>Transformando disciplina em arte através de tecnologia e design minimalista.</i></p>
+</div>
 
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -9,79 +12,79 @@
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 
-</div>
+---
+
+## 🌟 O que é o ZenFit?
+
+O **ZenFit** (anteriormente FitRoutine) é um **Progressive Web App (PWA)** de alta performance que redefine a gestão do bem-estar. Diferente de apps convencionais, o ZenFit utiliza uma filosofia de **Dualidade Digital**: um equilíbrio perfeito entre o rigor atlético (**Modo Saúde**) e a clareza contemplativa (**Modo Mente**).
+
+Com uma interface baseada em *Glassmorphism* refinado e animações orgânicas, o ZenFit centraliza sua vida saudável em um único hub, eliminando a fadiga de múltiplos aplicativos.
 
 ---
 
-## 🌟 Sobre o FitRoutine
+## ✨ Funcionalidades Core (v0.30.0)
 
-O **FitRoutine** é uma plataforma **PWA (Progressive Web App)** de alta performance, projetada para consolidar todos os pilares do bem-estar em um único ambiente. Unindo o rigor do rastreamento físico com o acolhimento do cuidado mental, o FitRoutine oferece uma interface premium baseada em *glassmorphism*, micro-animações e uma experiência de usuário (UX) excepcional.
+### 👤 Identidade Visual & Perfil Premium
+- **Card de Identidade**: Um cabeçalho dinâmico que exibe sua badge ativa como uma patente de conquista.
+- **Sistema de Badges**: Colete e exiba troféus visuais baseados em sua constância e marcos alcançados.
+- **Métricas Biométricas**: Cálculo automático de **IMC**, **TMB** e análise de composição corporal integrada.
 
-Desenvolvido para ser leve, rápido e funcional, o app permite que você gerencie treinos, dieta, hidratação e saúde emocional sem a necessidade de instalar múltiplos aplicativos pesados do mercado.
+### 🏋️ Performance Física (Modo Saúde)
+- **Rotina Inteligente**: Checklist diário categorizado com gamificação de XP.
+- **Treinos Especializados**: Biblioteca de exercícios com foco técnico e acompanhamento de progresso.
+- **Jejum Intermitente**: Tracker de jejum com suporte a protocolos 16:8, 18:6 e Oscilante, com cronômetro circular em tempo real.
+- **Gestão de Refeições**: Controle nutricional simplificado e intuitivo.
 
----
+### 🧠 Equilíbrio Mental (Modo Mente)
+- **Sleep Tracker**: Monitoramento qualitativo de sono integrado à Agenda Geral.
+- **Diário de Humor**: Registro emocional com análise de tendências e padrões.
+- **Meditação & Respiração**: Temporizadores de autocuidado com paisagens sonoras imersivas (Howler.js).
+- **Biblioteca de Sabedoria**: Mais de 200 pensamentos positivos e lições de estoicismo/bem-estar.
 
-## ✨ Funcionalidades em Destaque
-
-### 🏋️ Gestão de Performance Física
-- **Calendário de Treinos**: Planejamento dinâmico e revisão de sessões passadas.
-- **Calculadoras Metabólicas**: Precisão no cálculo de TMB, IMC e metas calóricas ideais.
-- **Checklist de Saúde**: Monitoramento de hidratação, sono e micro-vitórias diárias.
-- **Dashboard Holística**: Resumo visual do seu progresso em tempo real.
-
-### 🧠 Cuidado Mental & Emocional
-- **Pensamentos Positivos**: Uma biblioteca exclusiva com mais de 200 frases e dicas de bem-estar para fortalecer sua mentalidade diariamente.
-- **Diário de Humor**: Rastreamento emocional com tags e análise de padrões de energia.
-- **Sons Imersivos**: Paisagens sonoras (chuva, oceano, floresta) para foco e relaxamento.
-- **Meditação Guiada**: Técnicas de respiração e aterramento integradas.
-
-### 🎮 Gamificação de Hábitos
-- **Sistema de XP (Experiência)**: Ganhe pontos ao completar tarefas e registre sua evolução.
-- **Níveis e Títulos**: De Iniciante a Legendário, acompanhe sua maturidade em hábitos saudáveis.
-- **Missions Board**: Desafios semanais para manter a motivação em alta.
-
-### 📱 Experiência Mobile & PWA
-- **Instalação Direta**: Adicione à sua tela inicial e use como um app nativo.
-- **Sincronização Cloud**: Seus dados sempre seguros e atualizados via Firebase.
-- **Modo Offline**: Funcionalidades essenciais operando mesmo sem conexão imediata.
+### 📅 Agenda & Gamificação
+- **Calendário Unificado**: Visualize treinos, sono e humor em uma linha do tempo coesa.
+- **Sistema de XP & Níveis**: Evolua de "Iniciante" até patentes lendárias conforme sua disciplina.
+- **Compartilhamento de Evolução**: Gere cards estéticos da sua evolução para redes sociais via Canvas API.
 
 ---
 
 ## 🛠️ Stack Tecnológica
 
-- **Frontend**: [React 18](https://reactjs.org/) + [TypeScript](https://www.typescriptlang.org/)
-- **Build & Dev**: [Vite](https://vitejs.dev/) (Jank-Free rendering)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (Custom Design System)
-- **Animation Engine**: [Framer Motion / Motion](https://www.framer.com/motion/)
-- **Audio Engine**: [Howler.js](https://howlerjs.com/)
-- **Infraestrutura**: [Firebase Cloud Firestore](https://firebase.google.com/)
+O ZenFit foi construído para ser **Jank-Free** (livre de travamentos) e extremamente responsivo:
+
+- **Core**: [React 18](https://reactjs.org/) + [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/) (Otimização de ativos e carregamento instantâneo)
+- **Design System**: [Tailwind CSS](https://tailwindcss.com/) (Tokens customizados e utilitários premium)
+- **Animações**: [Motion](https://www.framer.com/motion/) (Transições de layout fluidas)
+- **Backend & Auth**: [Firebase](https://firebase.google.com/) (Cloud Firestore e Google Authentication)
+- **Áudio**: [Howler.js](https://howlerjs.com/) (Gerenciamento de canais de áudio imersivos)
 
 ---
 
-## 🚀 Guia de Iniciação
+## 🚀 Como Executar Localmente
+
+Garanta que você tenha o [Node.js](https://nodejs.org/) instalado.
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/pvswen/fitroutine-app.git
+git clone https://github.com/pvswen/zenfit-app.git
 
-# 2. Acesse o diretório
-cd fitroutine-app
-
-# 3. Instale as dependências
+# 2. Instale as dependências
 npm install
 
-# 4. Inicie o servidor de desenvolvimento
+# 3. Inicie o motor de desenvolvimento
 npm run dev
 ```
 
 ---
 
-## 🎨 Filosofia de Design
+## 🎨 Filosofia de Design: *Natural Flow*
 
-O FitRoutine foi desenhado sob o conceito de **"Transparency & Focus"**. Utilizamos tons suaves (GD Primary `#A8D55A`), tipografia legível e o efeito de transparência para que a tecnologia sinta-se como uma extensão natural e não intrusiva do seu dia a dia.
+A estética do ZenFit segue o princípio do **"Fluxo Natural"**. Cada clique é acompanhado por um micro-feedback sonoro ou visual. A paleta de cores transita entre o **Teal Energético** (`#2EC4B6`) para ações físicas e o **Azul Premium** (`#3A86FF`) para momentos de foco e descanso, proporcionando uma experiência sinestésica completa.
 
 ---
 
 <div align="center">
-Desenvolvido com excelência técnica para uma vida mais saudável.
+  <p><b>ZenFit: Onde a disciplina encontra a paz.</b></p>
+  <p>Desenvolvido com excelência por <a href="https://github.com/pvswen">Pedro Vinicius</a></p>
 </div>

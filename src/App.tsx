@@ -360,7 +360,7 @@ function AppContent() {
               )}>
               {/* Mobile Brand Header */}
               {activeTab === 'dashboard' && (
-                <div className="md:hidden flex items-center justify-start gap-0 mb-8 transition-all duration-500 animate-fade-down">
+                <div className="md:hidden flex items-center justify-start gap-0 mb-3 transition-all duration-500 animate-fade-down">
                   <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
                     <defs>
                       <linearGradient id="logo-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
