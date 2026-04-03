@@ -229,16 +229,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
     setIsOpen(false);
   };
 
-  // Close on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+
 
   const displayLabel = validParsed ? format(validParsed, 'dd / MM / yyyy') : null;
 
@@ -247,7 +238,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
       {/* Trigger Button */}
       <button
         type="button"
-        onClick={isOpen ? () => setIsOpen(false) : handleOpen}
+        onClick={handleOpen}
         className={cn(
           'w-full flex items-center justify-between transition-all font-medium text-left',
           className
@@ -270,7 +261,6 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="absolute inset-0 bg-black/60 backdrop-blur-md"
-              onClick={() => setIsOpen(false)}
             />
 
             {/* Card */}
