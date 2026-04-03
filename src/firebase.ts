@@ -1,22 +1,17 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField, enableIndexedDbPersistence } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId === "(default)" ? undefined : firebaseConfig.firestoreDatabaseId);
-
-// Enable IndexedDB persistence so Firestore caches data locally.
-// This makes repeat page loads near-instant (cache-first), even on slow connections.
-enableIndexedDbPersistence(db).catch((err) => {
-  if (err.code === 'failed-precondition') {
-    // Multiple tabs open — persistence only works in one tab at a time.
-    // This is acceptable for a mobile-first PWA.
-    console.warn('[Firestore] Persistence unavailable: multiple tabs open.');
-  } else if (err.code === 'unimplemented') {
-    console.warn('[Firestore] Persistence unavailable: browser not supported.');
-  }
+// Use modern persistentLocalCache (replaces deprecated enableIndexedDbPersistence).
+// Supports multi-tab via persistentMultipleTabManager for a PWA-ready setup.
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  ...(firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
+    ? { databaseId: firebaseConfig.firestoreDatabaseId }
+    : {})
 });
 
 export const googleProvider = new GoogleAuthProvider();

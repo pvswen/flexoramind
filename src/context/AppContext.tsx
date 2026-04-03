@@ -372,6 +372,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Filter sensitivity out for new root doc
           const publicOnly: any = { ...sanitizedDefaultState };
           SENSITIVE_FIELDS.forEach(f => delete publicOnly[f]);
+
+          // Seed profile from Firebase Auth (important for Google login: name, email, photo)
+          const currentUser = auth.currentUser;
+          if (currentUser) {
+            if (currentUser.displayName) publicOnly.name = currentUser.displayName;
+            if (currentUser.email) publicOnly.email = currentUser.email;
+            if (currentUser.photoURL) publicOnly.photoURL = currentUser.photoURL;
+          }
           
           setDoc(docRef, publicOnly).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
           setState(prev => ({ ...prev, ...publicOnly }));
