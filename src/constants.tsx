@@ -200,7 +200,7 @@ export const DAILY_CARDS = [
   // Sexta
   [
     { id: 'func1', title: 'Bata Suas Missões', desc: 'Feche o checklist diário para colher mais 10 pontos em cada frente no fim de semana.', icon: Trophy, actionTab: 'xp', actionText: 'Buscar Metas' },
-    { id: 'func2', title: 'Agenda Salva', desc: 'Dê chek-in do seu dia diretamente visualizando seus pontos antigos na tabela.', icon: Calendar, actionTab: 'saude', actionText: 'Histórico' },
+    { id: 'func2', title: 'Agenda Salva', desc: 'Dê check-in do seu dia diretamente visualizando seus pontos antigos na tabela.', icon: Calendar, actionTab: 'saude', actionText: 'Histórico' },
     { id: 'func3', title: 'Biblioteca de Treino', desc: 'Não pule o treino porque é sexta. Busque algo que movimente na Biblioteca.', icon: Dumbbell, actionTab: 'treinos', actionText: 'Escolher Movimento' }
   ],
   // Sábado

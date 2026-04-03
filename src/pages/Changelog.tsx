@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User, ShieldCheck, Info } from 'lucide-react';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -9,6 +9,9 @@ interface ChangelogProps {
 
 // Full 121 Commits History
 const ALL_COMMITS = [
+  { v: "v0.35.0", t: "Refeições Customizadas & macros em Tempo Real", d: "Agora você pode criar suas próprias refeições com contagem detalhada de Proteínas, Carboidratos e Gorduras. O sistema calcula automaticamente o total diário para te ajudar a bater suas metas nutricionais.", type: "feat", icon: Coffee, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.35.0", t: "Gestão Sugestões & Disclaimer de Nutrição", d: "Implementamos a possibilidade de ocultar as refeições sugeridas pelo app, permitindo um plano alimentar 100% autoral. Adicionado também um aviso visual de 'Aviso' elegante para maior clareza.", type: "ui", icon: Info, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
+  { v: "v0.35.0", t: "Tipos de Refeição Personalizados & UI UX Refresh", d: "Liberdade total para criar novos tipos de refeição (ex: Pós-Treino, Ceia) além dos padrões. O formulário de inclusão foi redesenhado com melhor usabilidade e ícone de fechar 'X' intuitivo.", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
   { v: "v0.34.4", t: "Persistência Nativa de Temas & Level Card Refresh", d: "Correção de Falha Silenciosa de Estado (`AppContext`): Usuários com contas antigas falhavam em carregar o ThemeId sob re-login porque a sincronização substituía todo o bloco em vez de dar Merge nos Defaults de Customização (resolvido injetando merge profundo no onSnapshot). O card 'Nível' na Dashboard sofreu Redesign para consertar o desaparecimento sumário de ícones SVG com classes gradient (adicionado base shield/box), resultando em um visual muito mais robusto. E o atalho 'Métricas Corporais' agora se chama orgulhosamente apenas 'Saúde' na navegação lateral/celular.", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
   { v: "v0.34.3", t: "Polimento Premium & Responsive Deck", d: "Ajuste cirúrgico do Grid Layout no tutorial interativo 'Sobre', onde os painéis de Gamificação e Saúde perfeitamente se alinham em displays grandes. No Carrossel Inicial da Dashboard, implementado engine invisível de padding/margins nativos (`py-6 -my-6`) que resolve o estrangulamento da animação Hover shadow-2xl. O aviso de instalação PWA agora some inteligentemente nos modos Desktop (≥768px) e cede lugar para a frase Diária. Por fim, chancelada a emblemática e sublime tag 'BETA' ao lado de todos os logotipos na barra de status celular e sidebar.", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
   { v: "v0.34.1", t: "Fix: Posição Absoluta do Calendário (Z-Index Engine)", d: "Correção crítica de 'Stacking Context' no DatePicker. No modo 'Meu Perfil', o modal de Data de Nascimento afundava por trás de elementos de fundo e acompanhava a rolagem por estar confinado no elemento pai animado (motion.div). Agora foi isolado utilizando Renderização via React Portal (createPortal), garantindo o travamento visual autêntico do calendário sobre toda a interface limpa. (DatePicker.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
@@ -203,7 +206,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
         <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
           <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 02 de Abril de 2026</span>
+          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 03 de Abril de 2026</span>
         </div>
       </div>
 
@@ -221,9 +224,10 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 5) date = "02 de Abril de 2026";
-            else if (idx <= 9) date = "02 de Abril de 2026";
-            else if (idx <= 15) date = "01 de Abril de 2026";
+            if (idx <= 2) date = "03 de Abril de 2026";
+            else if (idx <= 8) date = "02 de Abril de 2026";
+            else if (idx <= 12) date = "02 de Abril de 2026";
+            else if (idx <= 18) date = "01 de Abril de 2026";
             else if (idx <= 17) date = "31 de Março de 2026";
             else if (idx <= 20) date = "30 de Março de 2026";
             else if (idx <= 23) date = "29 de Março de 2026";

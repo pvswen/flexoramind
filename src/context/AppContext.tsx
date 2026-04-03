@@ -39,6 +39,17 @@ export interface WorkoutTimerState {
   time: number;
 }
 
+export interface CustomMeal {
+  id: string;
+  type: string;
+  name: string;
+  kcal: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  ings: string[];
+}
+
 export interface AppState {
   name: string;
   email: string;
@@ -57,6 +68,8 @@ export interface AppState {
   customShoppingItems?: string[];
   challenges: Record<string, boolean>;
   workouts: Record<string, string[]>;
+  customMeals?: Record<string, CustomMeal[]>;
+  hiddenSuggestions?: Record<string, string[]>;
   guiaPage: number;
   settings: AppSettings;
   photoURL: string;
@@ -181,6 +194,8 @@ const defaultState: AppState = {
   shopping: {},
   challenges: {},
   workouts: {},
+  customMeals: {},
+  hiddenSuggestions: {},
   guiaPage: 1,
   settings: {
     theme: 'system',
@@ -253,6 +268,10 @@ interface AppContextType {
   setEvolutionPhase: (phase: number) => void;
   addCustomWorkout: (type: 'casa' | 'academia', workout: CustomWorkout) => void;
   deleteCustomWorkout: (type: 'casa' | 'academia', id: string) => void;
+  addCustomMeal: (day: string, meal: Omit<CustomMeal, 'id'>) => void;
+  updateCustomMeal: (day: string, meal: CustomMeal) => void;
+  deleteCustomMeal: (day: string, mealId: string) => void;
+  hideSuggestion: (day: string, suggestionId: string) => void;
   saveWorkoutSession: (session: WorkoutSession) => void;
   // updatePomodoro: (pomodoro: Partial<PomodoroState>) => void;
   // updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
@@ -361,6 +380,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             shopping: { ...prev.shopping, ...(data.shopping || {}) },
             challenges: { ...prev.challenges, ...(data.challenges || {}) },
             workouts: { ...prev.workouts, ...(data.workouts || {}) },
+            customMeals: { ...prev.customMeals, ...(data.customMeals || {}) },
+            hiddenSuggestions: { ...prev.hiddenSuggestions, ...(data.hiddenSuggestions || {}) },
             customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) },
             dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
             supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
@@ -894,6 +915,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const addCustomMeal = React.useCallback((day: string, meal: Omit<CustomMeal, 'id'>) => {
+    setState((prev) => {
+      const newMeal = { ...meal, id: Math.random().toString(36).substring(2, 9) };
+      const currentDayMeals = prev.customMeals?.[day] || [];
+      return {
+        ...prev,
+        customMeals: {
+          ...(prev.customMeals || {}),
+          [day]: [...currentDayMeals, newMeal]
+        }
+      };
+    });
+  }, []);
+
+  const deleteCustomMeal = React.useCallback((day: string, mealId: string) => {
+    setState((prev) => ({
+      ...prev,
+      customMeals: {
+        ...(prev.customMeals || {}),
+        [day]: (prev.customMeals?.[day] || []).filter(m => m.id !== mealId)
+      }
+    }));
+  }, []);
+
+  const updateCustomMeal = React.useCallback((day: string, meal: CustomMeal) => {
+    setState((prev) => {
+      const currentDayMeals = prev.customMeals?.[day] || [];
+      return {
+        ...prev,
+        customMeals: {
+          ...(prev.customMeals || {}),
+          [day]: currentDayMeals.map(m => m.id === meal.id ? meal : m)
+        }
+      };
+    });
+  }, []);
+
+  const hideSuggestion = React.useCallback((day: string, suggestionId: string) => {
+    setState((prev) => {
+      const currentDayHidden = prev.hiddenSuggestions?.[day] || [];
+      return {
+        ...prev,
+        hiddenSuggestions: {
+          ...(prev.hiddenSuggestions || {}),
+          [day]: [...currentDayHidden, suggestionId]
+        }
+      };
+    });
+  }, []);
+
   const saveWorkoutSession = React.useCallback((session: WorkoutSession) => {
     setState((prev) => ({
       ...prev,
@@ -987,14 +1058,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization, unlockBadge,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization, unlockBadge,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
   ]);
 

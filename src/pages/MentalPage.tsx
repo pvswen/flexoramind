@@ -189,23 +189,28 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad} opacity-60`} />
             <CardGlow />
             <div className="relative z-10">
-              <SectionHeader icon={Hand} label="Técnica de Aterramento (5-4-3-2-1)" />
-              <p className="text-xs text-gr dark:text-white/60 mb-4 leading-relaxed">
-                Use esta técnica para se acalmar em momentos de ansiedade.
+              <SectionHeader icon={Hand} label="Aterramento: Método 5-4-3-2-1" />
+              <p className="text-xs text-gr dark:text-white/70 mb-5 leading-relaxed">
+                Este é um exercício desenhado para ancorá-lo de volta à realidade em momentos de crise emocional ou estresse elevado. Realize cada passo abaixo lentamente, concentrando sua máxima atenção de forma focada e exclusiva nos seus cinco sentidos corporais percebendo o agora.
               </p>
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-3">
                 {[
-                  { n: 5, icon: Eye,    label: 'Coisas que você pode ver' },
-                  { n: 4, icon: Hand,   label: 'Coisas que você pode tocar' },
-                  { n: 3, icon: Ear,    label: 'Coisas que você pode ouvir' },
-                  { n: 2, icon: Flower2,label: 'Coisas que você pode cheirar' },
-                  { n: 1, icon: Coffee, label: 'Uma coisa que você pode saborear' },
+                  { n: 5, icon: Eye,    title: 'Visão — 5 Coisas ao seu redor', desc: 'Olhe em volta e encontre discretamente 5 itens que você normalmente não notaria (uma sombra projetada, a textura de uma parede, a tonalidade de uma folha).' },
+                  { n: 4, icon: Hand,   title: 'Tato — 4 Coisas que possa tocar', desc: 'Toque fisicamente e sinta com cuidado 4 texturas diferentes em suas mãos. Passe a mão no tecido de sua roupa, avalie a temperatura de uma mesa ou sinta a pulseira do seu relógio.' },
+                  { n: 3, icon: Ear,    title: 'Audição — 3 Sons distintos', desc: 'Feche os olhos. Isole e ouça 3 barulhos distintos do ambiente. O som sutil da sua meditação, os passos de cães distantes, os pássaros da rua ou até a sua própria respiração rítmica.' },
+                  { n: 2, icon: Flower2,title: 'Olfato — 2 Cheiros próximos', desc: 'Traga sua atenção afiada para o longo de cada narina. Sinta 2 odores (ou foque mentalmente em evocar aromas calmos caso não haja cheiros, lembrando do frescor de grama ou lavanda).' },
+                  { n: 1, icon: Coffee, title: 'Paladar — 1 Sabor que reconheça', desc: 'Concentre-se lentamente em toda interior da sua boca. Dê um gole de água natural, pegue uma bala, ou sequer apenas sintonize no gosto que flui da saliva do momento atual.' },
                 ].map((item) => (
-                  <div key={item.n} className={`flex items-center gap-3 p-3.5 rounded-2xl border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A86FF]/20 hover:shadow-sm`}>
-                    <div className={`w-8 h-8 rounded-xl ${accent.bgLt} ${accent.text} flex items-center justify-center font-black text-sm shrink-0`}>{item.n}</div>
-                    <div className={`flex items-center gap-2.5 text-sm text-dk dark:text-white font-medium`}>
-                      <item.icon size={14} className={`${accent.text} shrink-0`} />
-                      <span>{item.label}</span>
+                  <div key={item.n} className={`flex items-start gap-4 p-4 rounded-2xl border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A86FF]/20 hover:shadow-sm`}>
+                    <div className={`w-10 h-10 rounded-xl ${accent.bgLt} ${accent.text} flex items-center justify-center font-black text-lg shrink-0 mt-0.5`}>{item.n}</div>
+                    <div className={`flex flex-col gap-1.5`}>
+                      <div className={`flex items-center gap-2 text-sm text-dk dark:text-white font-bold`}>
+                        <item.icon size={15} className={`${accent.text} shrink-0`} />
+                        <span>{item.title}</span>
+                      </div>
+                      <p className="text-xs text-gr dark:text-white/60 leading-relaxed font-medium">
+                        {item.desc}
+                      </p>
                     </div>
                   </div>
                 ))}

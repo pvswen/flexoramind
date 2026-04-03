@@ -39,7 +39,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
-      className="space-y-6 pb-20 max-w-3xl"
+      className="space-y-6 pb-20 w-full"
     >
       {/* ── Header ──────────────────────────────────────── */}
       <div className="flex items-center justify-between">
@@ -65,59 +65,74 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
         </button>
       </div>
 
-      {/* ── Perguntas Frequentes ─────────────────────────── */}
-      <div className={cn(glassCardClass, "p-5")}>
-        <div className="flex items-center gap-2.5 mb-4">
-          <HelpCircle size={17} className="text-gd" />
-          <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Perguntas Frequentes</p>
-        </div>
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <div key={i} className="p-4 bg-cr dark:bg-white/5 rounded-xl border border-gl/5 hover:border-gd/20 transition-all">
-              <p className="text-[13.5px] font-bold text-dk dark:text-white mb-1.5">{faq.q}</p>
-              <p className="text-[12.5px] text-gr dark:text-white/50 leading-relaxed">{faq.a}</p>
+      {/* ── Main Content Grid ─────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* ── Perguntas Frequentes ─────────────────────────── */}
+        <div className={cn(glassCardClass, "p-5 sm:p-6 lg:h-full flex flex-col")}>
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="p-2 bg-gd/10 rounded-lg shrink-0">
+              <HelpCircle size={17} className="text-gd" />
             </div>
-          ))}
+            <div>
+              <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Perguntas Frequentes</p>
+              <h3 className="text-sm font-bold text-dk dark:text-white">Suporte Rápido</h3>
+            </div>
+          </div>
+          <div className="space-y-3 flex-1">
+            {faqs.map((faq, i) => (
+              <div key={i} className="p-4 bg-cr dark:bg-white/5 rounded-2xl border border-gl/5 hover:border-gd/20 transition-all">
+                <p className="text-[13px] font-bold text-dk dark:text-white mb-1.5">{faq.q}</p>
+                <p className="text-[12px] text-gr dark:text-white/50 leading-relaxed font-medium">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/5 text-center flex flex-col items-center">
+            <p className="text-xs text-gr dark:text-white/40 mb-3.5">Não encontrou o que procurava?</p>
+            <button className="w-full sm:w-auto bg-gradient-to-r from-gd to-gm text-white px-8 py-3 rounded-2xl font-black text-xs hover:opacity-90 shadow-lg shadow-gd/20 transition-all hover:-translate-y-0.5">
+              Falar com Suporte
+            </button>
+          </div>
         </div>
-        <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 text-center">
-          <p className="text-xs text-gr dark:text-white/40 mb-3">Não encontrou o que procurava?</p>
-          <button className="bg-gd text-white px-6 py-2.5 rounded-xl font-bold text-xs hover:opacity-90 transition-all">
-            Falar com Suporte
-          </button>
-        </div>
-      </div>
 
-      {/* ── Política de Privacidade ──────────────────────── */}
-      <div className={cn(glassCardClass, "p-5")}>
-        <div className="flex items-center gap-2.5 mb-4">
-          <ShieldCheck size={17} className="text-gd" />
-          <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Política de Privacidade</p>
-        </div>
-        <p className="text-[13px] text-gr dark:text-white/50 mb-4 leading-relaxed">
-          O <strong className="text-dk dark:text-white">ZenFit</strong> valoriza sua privacidade. Seus dados são armazenados de forma segura no Firebase da Google.
-        </p>
-        <div className="space-y-2">
-          {privacyItems.map((item, i) => (
-            <div key={i} className="flex items-start gap-3 p-3.5 bg-cr dark:bg-white/5 rounded-xl border border-gl/5">
-              <div className="w-8 h-8 rounded-lg bg-gp flex items-center justify-center text-gd shrink-0 mt-0.5">
-                <item.icon size={16} />
-              </div>
-              <div>
-                <p className="text-[13px] font-bold text-dk dark:text-white leading-tight">{item.title}</p>
-                <p className="text-[12px] text-gr dark:text-white/40 mt-0.5 leading-relaxed">{item.desc}</p>
-              </div>
+        {/* ── Política de Privacidade ──────────────────────── */}
+        <div className={cn(glassCardClass, "p-5 sm:p-6 lg:h-full flex flex-col")}>
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="p-2 bg-gd/10 rounded-lg shrink-0">
+              <ShieldCheck size={17} className="text-gd" />
             </div>
-          ))}
-        </div>
-        <div className="mt-4 p-3.5 bg-gp/20 rounded-xl border border-gd/10 flex items-start gap-3">
-          <Info size={15} className="text-gd shrink-0 mt-0.5" />
-          <p className="text-[12px] text-dk/60 dark:text-white/40 leading-relaxed">
-            Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o ZenFit, você concorda com o processamento seguro de seus dados.
-          </p>
-        </div>
-        <div className="mt-4 flex items-center justify-between pt-4 border-t border-black/5 dark:border-white/5">
-          <span className="text-[11px] text-gr/50">Última atualização: 30 de Março de 2026</span>
-          <span className="px-2 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-lg text-[10px] font-black uppercase tracking-wider">Seguro</span>
+            <div>
+              <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Sua Segurança</p>
+              <h3 className="text-sm font-bold text-dk dark:text-white">Política de Privacidade</h3>
+            </div>
+          </div>
+          <div className="flex-1">
+            <p className="text-[13px] text-gr dark:text-white/50 mb-5 leading-relaxed font-medium bg-black/5 dark:bg-white/5 p-4 rounded-2xl border border-white/5">
+              O <strong className="text-dk dark:text-white font-black">ZenFit</strong> valoriza sua privacidade. Seus dados são armazenados de forma blindada e segura no Firebase da Google (Infraestrutura Tier-1).
+            </p>
+            <div className="space-y-3">
+              {privacyItems.map((item, i) => (
+                <div key={i} className="flex items-start gap-4 p-4 bg-cr dark:bg-white/5 rounded-2xl border border-gl/5 hover:border-white/10 transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-gd/10 flex items-center justify-center text-gd shrink-0 mt-0.5 border border-gd/20 shadow-inner">
+                    <item.icon size={18} />
+                  </div>
+                  <div>
+                    <p className="text-[13.5px] font-bold text-dk dark:text-white leading-tight">{item.title}</p>
+                    <p className="text-[12px] text-gr dark:text-white/40 mt-1 leading-relaxed font-medium">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-5 p-4 bg-amber-500/10 rounded-2xl border border-amber-500/10 flex items-start gap-3">
+            <Info size={16} className="text-amber-500 shrink-0 mt-0.5" />
+            <p className="text-[11.5px] text-amber-600/80 dark:text-amber-500/70 leading-relaxed font-medium">
+              Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o ZenFit, você concorda com o processamento seguro de seus dados.
+            </p>
+          </div>
+          <div className="mt-6 flex items-center justify-between pt-5 border-t border-black/5 dark:border-white/5">
+            <span className="text-[10px] font-bold text-gr/50 uppercase tracking-wider">Ref: 03 Abr 2026</span>
+            <span className="px-2.5 py-1 bg-green-500/10 text-green-500 rounded-lg text-[9px] font-black uppercase tracking-[2px] border border-green-500/20">Protegido</span>
+          </div>
         </div>
       </div>
     </motion.div>

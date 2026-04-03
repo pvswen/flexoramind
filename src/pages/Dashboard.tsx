@@ -11,9 +11,9 @@ import { HomeCarousel } from '../components/HomeCarousel';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.25.0', t: 'Refatoração da Interface Desktop', d: 'Sidebar unificada, topbar modernizada e navegação por seções reorganizada para todos os dispositivos.', type: 'ui' },
-  { v: 'v0.25.0', t: 'Motor de Temas — Paletas Refinadas', d: 'Todas as 13 paletas de temas foram reajustadas com cores mais harmoniosas e contrastadas.', type: 'feat' },
-  { v: 'v0.25.0', t: 'Logo e Nome Seguem o Tema', d: 'O gradiente do logo ZenFit e o texto "Routine" agora usam as cores primárias do tema ativo.', type: 'feat' },
+  { v: 'v0.35.0', t: 'Refeições Customizadas & Macros', d: 'Agora você pode criar suas próprias refeições com contagem detalhada de Proteínas, Carboidratos e Gorduras com cálculo automático.', type: 'feat' },
+  { v: 'v0.35.0', t: 'Gestão de Sugestões & Tipos', d: 'Oculte sugestões padrão e crie tipos de refeição personalizados (ex: Pós-Treino) para um plano 100% autoral.', type: 'feat' },
+  { v: 'v0.35.0', t: 'Interface de Refeições Premium', d: 'Formulário de adição redesenhado, aviso de sugestão elegante e visualização de macros nos cards de refeição.', type: 'ui' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
@@ -481,10 +481,10 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           <div className="flex items-center justify-between mb-5 relative z-10">
             <div className="flex items-center gap-2">
               <Zap size={14} className={accent.text} />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas mudanças — v0.25.0</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas mudanças — v0.35.0</span>
             </div>
             <button
-              onClick={() => { playSound('UI'); setActiveTab('ajuda'); }}
+              onClick={() => { playSound('UI'); setActiveTab('changelog'); }}
               className={`text-[10px] font-bold ${accent.text} flex items-center gap-1 hover:opacity-70 transition-opacity`}
             >
               Ver tudo <ChevronRight size={12} />
