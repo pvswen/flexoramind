@@ -168,21 +168,33 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           <div className="col-span-2 md:col-span-2">
             <motion.div 
               onClick={() => { playSound('UI'); setActiveTab('xp'); }}
-              className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group")}
+              className={cn(glassCardClass, "relative overflow-hidden p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group flex flex-col justify-between")}
             >
-              <div className={`absolute top-0 left-0 right-0 h-1 ${accent.gradH}`} />
+              <div className={`absolute top-0 left-0 right-0 h-1 ${accent.gradH} opacity-80`} />
               <CardGlow />
-              <div className={`text-[10px] font-bold ${accent.text} tracking-[2px] uppercase mb-4 relative z-10`}>{lv.name}</div>
-              <div className="flex flex-col gap-2 relative z-10">
-                <div className="flex items-center gap-4">
-                  <div className={`text-4xl ${accent.textGrad} drop-shadow-sm`}>{lv.icon}</div>
-                  <div>
-                    <div className="text-2xl font-serif font-black text-dk dark:text-white">{state.xp} <span className="text-sm text-gr font-sans">XP</span></div>
-                    <div className="text-[10px] text-gr/70 font-bold uppercase">{xpNeed - xpIn} XP pro Nível {lIdx+2}</div>
-                  </div>
+              <div className="relative z-10 flex items-start justify-between mb-2">
+                <div>
+                  <div className={`text-[10px] font-black ${accent.text} tracking-[2px] uppercase mb-1`}>Nível Atual</div>
+                  <div className="text-xl font-serif font-black text-dk dark:text-white uppercase tracking-tight">{lv.name}</div>
                 </div>
-                <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden mt-1">
-                  <div className={`h-full ${accent.gradH}`} style={{ width: `${xpPct}%` }} />
+                <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0 shadow-sm opacity-90 group-hover:scale-110 transition-transform`}>
+                  {lv.icon}
+                </div>
+              </div>
+              
+              <div className="flex flex-col gap-2 relative z-10 mt-2">
+                <div className="flex items-end gap-1.5">
+                  <div className="text-3xl font-serif font-black text-dk dark:text-white leading-none">{state.xp}</div>
+                  <div className="text-sm text-gr font-bold leading-none pb-[3px]">XP</div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-[10px] font-bold text-gr/70 uppercase mb-1.5 px-0.5">
+                    <span>Faltam {xpNeed - xpIn} XP</span>
+                    <span className={accent.text}>Nível {lIdx+2}</span>
+                  </div>
+                  <div className="h-2.5 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden p-[1.5px] border border-black/5 dark:border-white/5">
+                    <div className={`h-full ${accent.gradH} rounded-full transition-all duration-1000 shadow-sm`} style={{ width: `${xpPct}%` }} />
+                  </div>
                 </div>
               </div>
             </motion.div>

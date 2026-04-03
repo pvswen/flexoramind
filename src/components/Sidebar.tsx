@@ -36,7 +36,7 @@ export const Sidebar = React.memo(({
         { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
         { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
         { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
-        { id: 'saude', icon: Heart, label: 'Métricas Corporais' },
+        { id: 'saude', icon: Heart, label: 'Saúde' },
       ]
     },
     {

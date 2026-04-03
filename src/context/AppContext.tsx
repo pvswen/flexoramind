@@ -355,6 +355,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ...prev, 
             ...data,
             settings: { ...prev.settings, ...(data.settings || {}) },
+            customization: { ...prev.customization, ...(data.customization || {}) },
             days: { ...prev.days, ...(data.days || {}) },
             diary: { ...prev.diary, ...(data.diary || {}) },
             shopping: { ...prev.shopping, ...(data.shopping || {}) },
