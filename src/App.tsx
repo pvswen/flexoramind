@@ -360,8 +360,9 @@ function AppContent() {
                     <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-mobile)"/>
                     <path d="M20 10V30" stroke="url(#logo-grad-mobile)" strokeWidth="2"/>
                   </svg>
-                  <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px]">
-                    Zen<span className="text-routine-gradient">Fit</span>
+                  <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px] flex items-center gap-2">
+                    <span>Zen<span className="text-routine-gradient">Fit</span></span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#3A86FF]/10 text-[#3A86FF] font-sans tracking-widest uppercase font-black border border-[#3A86FF]/20 mt-1">BETA</span>
                   </div>
                 </div>
               )}

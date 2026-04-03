@@ -44,8 +44,9 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
       actionText: 'Conhecer o App'
     };
 
-    // Slot 1: PWA (Sempre que não estiver instalado)
-    const card1 = !state.pwaInstalled ? pwaCard : destaqueCard;
+    // Slot 1: PWA (Sempre que não estiver instalado e for em dispositivo móvel)
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
+    const card1 = (!state.pwaInstalled && !isDesktop) ? pwaCard : destaqueCard;
     
     // Slot 2: Sobre ZenFit (Fixo)
     const card2 = sobreCard;
@@ -82,7 +83,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
   };
 
   return (
-    <div className="relative w-full overflow-hidden">
+    <div className="relative w-full overflow-hidden py-6 -my-6">
       <AnimatePresence mode="wait">
         <motion.div
           key={cards[currentIndex].id + currentIndex}

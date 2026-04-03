@@ -122,8 +122,9 @@ export const Sidebar = React.memo(({
             <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-side)"/>
             <path d="M20 10V30" stroke="url(#logo-grad-side)" strokeWidth="2"/>
           </svg>
-          <div className="font-serif text-dk dark:text-white font-black text-lg lg:text-xl tracking-tighter leading-none">
-            Zen<span className="text-routine-gradient">Fit</span>
+          <div className="font-serif text-dk dark:text-white font-black text-lg lg:text-xl tracking-tighter leading-none flex items-center gap-1.5">
+            <span>Zen<span className="text-routine-gradient">Fit</span></span>
+            <span className="text-[8px] lg:text-[9px] px-1.5 py-0.5 rounded-md bg-[#3A86FF]/10 text-[#3A86FF] font-sans tracking-widest uppercase font-black border border-[#3A86FF]/20">BETA</span>
           </div>
         </div>
 

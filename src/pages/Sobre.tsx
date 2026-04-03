@@ -93,7 +93,6 @@ const sections: Section[] = [
     bg: 'bg-amber-500/10',
     glow: 'shadow-[0_0_24px_rgba(251,191,36,0.15)]',
     tabAction: 'xp',
-    span: true,
     modules: [
       { name: 'Progresso (XP)', icon: Trophy },
       { name: 'Missões', icon: Target },
