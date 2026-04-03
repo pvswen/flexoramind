@@ -1,22 +1,23 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField, enableIndexedDbPersistence } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId === "(default)" ? undefined : firebaseConfig.firestoreDatabaseId);
 
-// Enable persistence
-// enableIndexedDbPersistence(db).catch((err) => {
-//   if (err.code == 'failed-precondition') {
-//     // Multiple tabs open, persistence can only be enabled in one tab at a time.
-//     console.warn('Persistence failed: Multiple tabs open.');
-//   } else if (err.code == 'unimplemented') {
-//     // The current browser doesn't support all of the features required to enable persistence
-//     console.warn('Persistence failed: Browser not supported.');
-//   }
-// });
+// Enable IndexedDB persistence so Firestore caches data locally.
+// This makes repeat page loads near-instant (cache-first), even on slow connections.
+enableIndexedDbPersistence(db).catch((err) => {
+  if (err.code === 'failed-precondition') {
+    // Multiple tabs open — persistence only works in one tab at a time.
+    // This is acceptable for a mobile-first PWA.
+    console.warn('[Firestore] Persistence unavailable: multiple tabs open.');
+  } else if (err.code === 'unimplemented') {
+    console.warn('[Firestore] Persistence unavailable: browser not supported.');
+  }
+});
 
 export const googleProvider = new GoogleAuthProvider();
 

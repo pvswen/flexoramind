@@ -3,6 +3,7 @@ import { format, parseISO, isValid } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
 
 interface DatePickerProps {
   value: string;
@@ -259,9 +260,10 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
       </button>
 
       {/* Modal */}
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:p-6">
+      {typeof document !== 'undefined' ? createPortal(
+        <AnimatePresence>
+          {isOpen && (
+            <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:p-6" style={{ position: 'fixed', isolation: 'isolate' }}>
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -374,7 +376,9 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      ) : null}
     </div>
   );
 }

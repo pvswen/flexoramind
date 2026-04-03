@@ -163,9 +163,9 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       {/* 3. Meus Números */}
       <section>
         <SectionHeader icon={Trophy} label="Seus Números" />
-        <div className="flex overflow-x-auto pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4 snap-x snap-mandatory scrollbar-hide">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
           
-          <div className="min-w-[160px] md:min-w-0 md:col-span-2 snap-center">
+          <div className="col-span-2 md:col-span-2">
             <motion.div 
               onClick={() => { playSound('UI'); setActiveTab('xp'); }}
               className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group")}
@@ -193,7 +193,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             { id: 'xp', title: 'Força', icon: <StrengthXPIcon />, val: state.xpPhysical, sub: 'XP Físico' },
             { id: 'xp', title: 'Paz', icon: <SerenityXPIcon />, val: state.xpMental, sub: 'XP Mental' }
           ].map((item, i) => (
-            <div key={i} className="min-w-[140px] md:min-w-0 md:col-span-1 snap-center">
+            <div key={i} className="col-span-1">
               <motion.div 
                 onClick={() => { playSound('UI'); setActiveTab(item.id); }}
                 className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-center items-center text-center group")}
@@ -208,6 +208,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </div>
           ))}
         </div>
+
       </section>
 
       {/* 4. Métricas Adicionais */}

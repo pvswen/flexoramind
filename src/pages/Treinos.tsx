@@ -1,4 +1,4 @@
-import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Save, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
+import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -198,7 +198,7 @@ const COACH_TIPS = {
 };
 
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
-  const { state, toggleWorkout, setExperienceLevel, setEvolutionPhase, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP } = useAppContext();
+  const { state, toggleWorkout, setExperienceLevel, setEvolutionPhase, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
   const { playSound } = useSoundContext();
   const [workoutType, setWorkoutType] = useState<'casa' | 'academia'>('casa');
@@ -379,6 +379,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
     // Award extra XP for finishing
     awardXP(100, 'Treino concluído com sucesso!', 'physical');
+
+    // Badge unlocks based on workout history milestones
+    const sessionCount = (state.workoutHistory?.length || 0) + 1;
+    if (sessionCount === 1) unlockBadge('iron_will');      // First workout
+    if (sessionCount === 5) unlockBadge('tita_forca');     // 5 sessions
+    if (sessionCount === 10) unlockBadge('power_lifter');  // 10 sessions
+    if (finalSession.totalVolume >= 1000) unlockBadge('fenix_treino'); // High volume
   };
 
   const addSet = (exerciseId: string) => {
@@ -469,6 +476,19 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       setActiveWorkout(state.experienceLevel as keyof typeof WORKOUTS);
     }
   }, [state.experienceLevel]);
+
+  // Intercept global Topbar back button
+  useEffect(() => {
+    const handleAppBackRequest = (e: Event) => {
+      if (activeSession) {
+        e.preventDefault();
+        playSound('UI');
+        setShowCancelModal(true);
+      }
+    };
+    window.addEventListener('app-back-request', handleAppBackRequest);
+    return () => window.removeEventListener('app-back-request', handleAppBackRequest);
+  }, [activeSession, playSound]);
 
   const coachTip = useMemo(() => COACH_TIPS[activeWorkout as keyof typeof COACH_TIPS] || COACH_TIPS.intermediate, [activeWorkout]);
 
@@ -804,115 +824,176 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             </button>
           </div>
 
-          {/* Left: Evolution Phase */}
-          <div className={cn(glassCardClass, "p-5 sm:p-6 h-fit relative overflow-hidden")}>
-            {/* Decorative top stripe */}
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${currentPhaseInfo.color} opacity-80`} />
-            <CardGlow />
-            <div className="relative z-10">
-              <div className="text-[10px] font-bold tracking-[2.5px] uppercase mb-5 sm:mb-6 flex items-center gap-2 text-gd">
-                <Activity size={14} /> ✦ {workoutType === 'academia' ? 'Jornada de Força' : 'Jornada de Bem-Estar'}
+          {/* ── Jornada Card ──────────────────────────────────────────────── */}
+          <div className={cn(glassCardClass, "relative overflow-hidden")}>
+            {/* Accent stripe */}
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${currentPhaseInfo.color}`} />
+
+            <div className="p-5 sm:p-6 space-y-5">
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
+                    {workoutType === 'academia' ? <Dumbbell size={13} /> : <Activity size={13} />}
+                  </div>
+                  <span className="text-[10px] font-black text-gd uppercase tracking-[2.5px]">
+                    {workoutType === 'academia' ? 'Jornada de Força' : 'Jornada de Bem-Estar'}
+                  </span>
+                </div>
+                {/* Phase navigation */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => { playSound('UI'); setEvolutionPhase(Math.max(1, phase - 1)); }}
+                    disabled={phase <= 1}
+                    className="w-8 h-8 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 text-gr hover:text-dk dark:hover:text-white hover:bg-black/10 dark:hover:bg-white/10 transition-all disabled:opacity-30"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    onClick={() => { playSound('UI'); setEvolutionPhase(Math.min(12, phase + 1)); }}
+                    disabled={phase >= 12}
+                    className="w-8 h-8 flex items-center justify-center rounded-xl bg-gd/20 border border-gd/30 text-gd hover:bg-gd/30 transition-all disabled:opacity-30"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-4">
-                {/* Phase header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl shadow-lg bg-gradient-to-br text-white shrink-0",
-                      currentPhaseInfo.color
-                    )}>
-                      {phase}
-                    </div>
-                    <div>
-                      <p className="text-xl font-black text-dk dark:text-white leading-tight">{currentPhaseInfo.name}</p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-gd mt-0.5">Foco: {currentPhaseInfo.focus}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => { playSound('UI'); setEvolutionPhase(Math.max(1, phase - 1)); }}
-                      className="w-9 h-9 flex items-center justify-center border rounded-xl transition-all font-bold text-sm bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-dk dark:text-white hover:bg-black/10 dark:hover:bg-white/10"
-                    >−</button>
-                    <button
-                      onClick={() => { playSound('UI'); setEvolutionPhase(Math.min(12, phase + 1)); }}
-                      className="w-9 h-9 flex items-center justify-center rounded-xl transition-all font-bold text-sm shadow-sm text-white bg-gd hover:opacity-80"
-                    >+</button>
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                <div>
-                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-gr mb-2">
-                    <span>Caminho Percorrido</span>
-                    <span className="text-gd">{Math.round((phase / 12) * 100)}%</span>
-                  </div>
-                  <div className="h-2.5 rounded-full overflow-hidden bg-black/5 dark:bg-white/8">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(phase / 12) * 100}%` }}
-                      className={`h-full rounded-full bg-gradient-to-r ${currentPhaseInfo.color}`}
+              {/* Phase hero */}
+              <div className="flex items-center gap-4">
+                {/* Ring indicator */}
+                <div className="relative shrink-0">
+                  <svg width="64" height="64" className="-rotate-90">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeWidth="4" className="text-black/5 dark:text-white/8" />
+                    <motion.circle
+                      cx="32" cy="32" r="26" fill="none" strokeWidth="4"
+                      strokeLinecap="round"
+                      stroke="url(#phaseGrad)"
+                      strokeDasharray={`${2 * Math.PI * 26}`}
+                      animate={{ strokeDashoffset: 2 * Math.PI * 26 * (1 - phase / 12) }}
+                      transition={{ duration: 0.6, ease: 'easeOut' }}
                     />
-                  </div>
-                  <div className="flex justify-between mt-1.5">
-                    <span className="text-[9px] text-gr">Fase 1</span>
-                    <span className="text-[9px] text-gr">Fase 12</span>
+                    <defs>
+                      <linearGradient id="phaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#2EC4B6" />
+                        <stop offset="100%" stopColor="#3A86FF" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-lg font-black text-dk dark:text-white tabular-nums">{phase}</span>
                   </div>
                 </div>
 
-                {/* Tip */}
-                <div className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3">
-                  <div className="flex items-center gap-2.5 mb-2.5">
-                    <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
-                      <Heart size={14} />
+                {/* Phase info */}
+                <div className="flex-1 min-w-0">
+                  <motion.div
+                    key={phase}
+                    initial={{ opacity: 0, x: 8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <p className="text-xl font-black text-dk dark:text-white leading-tight truncate">
+                      {currentPhaseInfo.name}
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <Target size={11} className="text-gd shrink-0" />
+                      <p className="text-[10px] font-bold text-gd uppercase tracking-widest truncate">
+                        {currentPhaseInfo.focus}
+                      </p>
                     </div>
-                    <h4 className="text-xs font-black text-dk dark:text-white">Dica para o Coração & Mente</h4>
-                  </div>
-                  <p className="text-[11px] leading-relaxed text-gr dark:text-white/60">{currentPhaseInfo.tip}</p>
+                    <p className="text-[10px] text-gr mt-1 font-medium">Fase {phase} de 12</p>
+                  </motion.div>
                 </div>
-
-                {/* Warmup */}
-                <div className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
-                      <RotateCcw size={14} />
-                    </div>
-                    <h4 className="text-xs font-black text-dk dark:text-white">Para Começar Bem</h4>
-                  </div>
-                  <ul className="space-y-2">
-                    {currentWarmup.map((item, i) => (
-                      <li key={i} className="flex items-center gap-2.5 text-[11px] text-gr dark:text-white/60">
-                        <div className="w-1.5 h-1.5 rounded-full bg-gd shrink-0" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Coach Tip */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn("rounded-2xl p-4 border transition-all duration-500", coachTip.bg, "border-white/10")}
-                >
-                  <div className="flex items-center gap-3 mb-2.5">
-                    <div className={cn("p-2 rounded-xl bg-white/40 dark:bg-black/20", coachTip.color)}>
-                      <Target size={16} />
-                    </div>
-                    <div>
-                      <h4 className={cn("text-[10px] font-black uppercase tracking-widest", coachTip.color)}>Dica do Treinador</h4>
-                      <p className="text-[9px] font-bold opacity-60 uppercase tracking-wider">{coachTip.focus}</p>
-                    </div>
-                  </div>
-                  <p className="text-[11px] leading-relaxed text-dk dark:text-white/75 italic">"{coachTip.tip}"</p>
-                </motion.div>
               </div>
 
-              <p className="text-[9px] text-gr/60 mt-5 italic text-center">
-                Respeite o seu tempo. O bem-estar é uma jornada, não uma corrida.
-              </p>
+              {/* Phase mini-map */}
+              <div className="flex gap-1">
+                {Array.from({ length: 12 }, (_, i) => i + 1).map(n => (
+                  <button
+                    key={n}
+                    onClick={() => { playSound('UI'); setEvolutionPhase(n); }}
+                    className={cn(
+                      'h-1.5 flex-1 rounded-full transition-all duration-300',
+                      n === phase
+                        ? 'bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] scale-y-[1.5]'
+                        : n < phase
+                          ? 'bg-gd/40'
+                          : 'bg-black/8 dark:bg-white/8'
+                    )}
+                  />
+                ))}
+              </div>
+
+              {/* Dica da fase */}
+              <motion.div
+                key={`tip-${phase}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3 space-y-2"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-gd/15 text-gd shrink-0">
+                    <Heart size={13} />
+                  </div>
+                  <h4 className="text-[11px] font-black text-dk dark:text-white uppercase tracking-wider">
+                    Dica da Fase
+                  </h4>
+                </div>
+                <p className="text-[11px] leading-relaxed text-gr dark:text-white/60 italic">
+                  "{currentPhaseInfo.tip}"
+                </p>
+              </motion.div>
+
+              {/* Aquecimento */}
+              <div className="rounded-2xl p-4 border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3 space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-gd/15 text-gd shrink-0">
+                    <RotateCcw size={13} />
+                  </div>
+                  <h4 className="text-[11px] font-black text-dk dark:text-white uppercase tracking-wider">
+                    Aquecimento Sugerido
+                  </h4>
+                </div>
+                <ul className="space-y-2">
+                  {currentWarmup.map((item, i) => (
+                    <li key={i} className="flex items-center gap-2.5">
+                      <div className="w-5 h-5 rounded-full bg-gd/15 flex items-center justify-center shrink-0">
+                        <span className="text-[9px] font-black text-gd">{i + 1}</span>
+                      </div>
+                      <span className="text-[11px] text-gr dark:text-white/60 font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Coach tip */}
+              <motion.div
+                key={`coach-${activeWorkout}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: 0.05 }}
+                className="rounded-2xl p-4 border border-gd/15 bg-gd/5 space-y-2"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-gd/20 text-gd shrink-0">
+                    <Zap size={13} />
+                  </div>
+                  <div>
+                    <h4 className={cn("text-[10px] font-black uppercase tracking-widest", coachTip.color)}>
+                      Treinador Científico
+                    </h4>
+                    <p className="text-[9px] text-gr font-bold uppercase tracking-wider">{coachTip.focus}</p>
+                  </div>
+                </div>
+                <p className="text-[11px] leading-relaxed text-dk dark:text-white/70 italic">
+                  "{coachTip.tip}"
+                </p>
+              </motion.div>
             </div>
           </div>
+
 
           {/* Right: Level Experience & Timer */}
           <div className="space-y-4 sm:space-y-6">
@@ -1058,290 +1139,239 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           animate={{ opacity: 1, scale: 1 }}
           className="space-y-6"
         >
-          {/* Top Status Bar */}
-          <div className="sticky top-[64px] md:top-[80px] z-40 bg-white/80 dark:bg-black/80 backdrop-blur-2xl border-b border-black/5 dark:border-white/10 p-5 sm:p-6 rounded-b-3xl flex flex-col gap-5 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all duration-300">
-            {/* Top Row: Back, Title, Finish */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => {
-                    playSound('UI');
-                    setShowCancelModal(true);
-                  }}
-                  className="w-11 h-11 flex items-center justify-center bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors shrink-0 border border-transparent hover:border-black/10 dark:hover:border-white/10"
-                  aria-label="Voltar e Cancelar Treino"
-                >
-                  <ChevronLeft size={24} className="text-dk dark:text-white" />
-                </button>
-                <div className="flex flex-col">
-                  <h2 className="text-base sm:text-lg font-black text-dk dark:text-white leading-tight truncate max-w-[150px] sm:max-w-[300px]">
-                    {workoutType === 'academia' ? 'Treino na Academia' : 'Treino em Casa'}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-gr dark:text-gray-400 font-medium truncate max-w-[150px] sm:max-w-[300px] mt-0.5">
+          {/* ── Sticky Status Bar ─────────────────────────────────────────── */}
+          <div className="-mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 sticky top-[64px] md:top-[80px] z-40 bg-white/90 dark:bg-black/90 backdrop-blur-2xl border-b border-black/5 dark:border-white/8 shadow-lg transition-all duration-300">
+            {/* Top Row: Title, Finish — edge-to-edge */}
+            <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-10 pt-2 pb-2">
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col min-w-0">
+                  <h2 className="text-sm sm:text-base font-black text-dk dark:text-white leading-tight truncate max-w-[130px] xs:max-w-[180px] sm:max-w-[320px]">
                     {activeSession.workoutTitle}
+                  </h2>
+                  <p className="text-[10px] sm:text-xs text-gr font-medium">
+                    {workoutType === 'academia' ? 'Academia' : 'Em Casa'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={finishWorkout}
-                className="bg-gd hover:bg-gm text-white px-5 sm:px-6 py-3 rounded-xl font-black text-sm sm:text-base shadow-lg shadow-gd/30 transition-all flex items-center gap-2.5 shrink-0"
+                className="bg-gd hover:bg-gm text-white pl-2.5 pr-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-gd/30 transition-all flex items-center gap-1.5 shrink-0"
               >
-                <Save size={18} />
-                <span className="hidden sm:inline">Finalizar Treino</span>
+                <Flag size={14} />
+                <span>Finalizar</span>
               </button>
             </div>
 
-            {/* Stats Row */}
-            <div className="flex items-center justify-between bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 rounded-[20px] p-4 sm:p-5">
-              <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
-                  <Timer size={14} className="text-gd" />
-                  <span>Duração</span>
+            {/* Stats + Timer Row — compact on mobile */}
+            <div className="grid grid-cols-3 divide-x divide-black/5 dark:divide-white/8 border-t border-black/5 dark:border-white/8">
+              {/* Duration */}
+              <div className="flex flex-col items-center py-2 sm:py-3">
+                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
+                  <Timer size={10} className="text-gd" />
+                  <span>Tempo</span>
                 </div>
-                <span className="text-lg sm:text-xl font-black text-gd tabular-nums leading-none">
-                  {formatTime(workoutTimer.time)}
-                </span>
+                <span className="text-sm sm:text-base font-black text-gd tabular-nums">{formatTime(workoutTimer.time)}</span>
               </div>
-
-              <div className="w-px h-10 bg-black/10 dark:bg-white/10 mx-2"></div>
-
-              <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
-                  <Weight size={14} className="text-gm" />
+              {/* Volume */}
+              <div className="flex flex-col items-center py-2 sm:py-3">
+                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
+                  <Weight size={10} className="text-gm" />
                   <span>Volume</span>
                 </div>
-                <span className="text-lg sm:text-xl font-black text-dk dark:text-white tabular-nums leading-none">
-                  {activeSession.totalVolume} <span className="text-xs sm:text-sm text-gr dark:text-gray-500 font-bold">kg</span>
-                </span>
+                <span className="text-sm sm:text-base font-black text-dk dark:text-white tabular-nums">{activeSession.totalVolume}<span className="text-[10px] text-gr ml-0.5">kg</span></span>
               </div>
-
-              <div className="w-px h-10 bg-black/10 dark:bg-white/10 mx-2"></div>
-
-              <div className="flex flex-col items-center flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-gr uppercase tracking-widest mb-1.5">
-                  <ListChecks size={14} className="text-gl font-black" />
+              {/* Sets */}
+              <div className="flex flex-col items-center py-2 sm:py-3">
+                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
+                  <ListChecks size={10} className="text-gl" />
                   <span>Séries</span>
                 </div>
-                <span className="text-lg sm:text-xl font-black text-dk dark:text-white tabular-nums leading-none">
-                  {activeSession.totalSets}
-                </span>
+                <span className="text-sm sm:text-base font-black text-dk dark:text-white tabular-nums">{activeSession.totalSets}</span>
               </div>
             </div>
 
-            {/* Timer Control */}
-            <div className="bg-sb rounded-[32px] p-4 sm:p-6 shadow-xl border border-black/5 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gd/10 flex items-center justify-center text-gd shrink-0">
-                  <Timer size={20} className={isResting ? "animate-pulse" : ""} />
+            {/* Rest Timer Row */}
+            <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 md:px-8 lg:px-10 py-2 border-t border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2">
+              {/* Left side: icon + label + controls */}
+              <div className="flex items-center gap-2 flex-1 min-w-0 max-[375px]:justify-center">
+                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors", isResting ? "bg-rose-500/20 text-rose-500" : "bg-gd/10 text-gd")}>
+                  <Timer size={16} className={isResting ? "animate-pulse" : ""} />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-bold text-dk dark:text-white truncate">Timer de Descanso</h3>
-                  <p className="text-[10px] sm:text-xs text-gr dark:text-gray-400 truncate">Entre exercícios e séries</p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between w-full sm:w-auto gap-2 sm:gap-6">
-                <div className="flex items-center gap-1 sm:gap-3">
-                  <button
-                    onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
-                  >
-                    <Minus size={16} />
+                <span className="text-xs font-bold text-dk dark:text-white shrink-0">Descanso</span>
+                <div className="flex items-center gap-1.5">
+                  <button onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }} className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/8 flex items-center justify-center hover:bg-black/10 transition-colors text-dk dark:text-white shrink-0">
+                    <Minus size={12} />
                   </button>
-                  <div className="text-2xl sm:text-3xl font-black font-mono w-16 sm:w-24 text-center tabular-nums text-gd shrink-0">
-                    {formatTime(restTimer)}
-                  </div>
-                  <button
-                    onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-dk dark:text-white shrink-0"
-                  >
-                    <Plus size={16} />
+                  <span className="text-base font-black font-mono tabular-nums text-gd w-12 text-center shrink-0">{formatTime(restTimer)}</span>
+                  <button onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }} className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/8 flex items-center justify-center hover:bg-black/10 transition-colors text-dk dark:text-white shrink-0">
+                    <Plus size={12} />
                   </button>
                 </div>
-
-                <button
-                  onClick={() => {
-                    playSound('UI');
-                    if (isResting) {
-                      setIsResting(false);
-                    } else {
-                      if (restTimer === 0) setRestTimer(restTime);
-                      setIsResting(true);
-                    }
-                  }}
-                  className={cn(
-                    "px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 min-w-[90px] sm:min-w-[120px] justify-center shrink-0",
-                    isResting
-                      ? "bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20"
-                      : "bg-gd hover:bg-gm text-white shadow-lg shadow-gd/20"
-                  )}
-                >
-                  {isResting ? <Square size={14} className="fill-current" /> : <Play size={14} className="fill-current" />}
-                  {isResting ? 'Parar' : 'Iniciar'}
-                </button>
               </div>
+              {/* Iniciar button — on its own row below 376px */}
+              <button
+                onClick={() => {
+                  playSound('UI');
+                  if (isResting) { setIsResting(false); }
+                  else { if (restTimer === 0) setRestTimer(restTime); setIsResting(true); }
+                }}
+                className={cn(
+                  "px-4 py-2 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-1.5 shrink-0 max-[375px]:basis-full max-[375px]:w-full",
+                  isResting ? "bg-rose-500 hover:bg-rose-600 text-white" : "bg-gd hover:bg-gm text-white"
+                )}
+              >
+                {isResting ? <Square size={12} className="fill-current" /> : <Play size={12} className="fill-current" />}
+                {isResting ? 'Parar' : 'Iniciar'}
+              </button>
             </div>
+
           </div>
 
-          {/* Exercise List for Tracker */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
+          {/* ── Exercise Cards ──────────────────────────────────────────────── */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 mt-4">
             {activeSession.exercises.map((ex) => {
               const exerciseImage = getExerciseImageFromDb(ex.name);
+              const allDone = ex.sets.every(s => s.completed);
               return (
                 <motion.div
                   key={ex.exerciseId}
-                  initial={{ opacity: 1, scale: 1 }}
-                  animate={{
-                    opacity: ex.sets.every(s => s.completed) ? 0.8 : 1,
-                    scale: ex.sets.every(s => s.completed) ? 0.98 : 1
-                  }}
-                  className={cn(glassCardClass, "p-4 sm:p-6 space-y-6 relative overflow-hidden")}
+                  animate={{ opacity: allDone ? 0.75 : 1, scale: allDone ? 0.99 : 1 }}
+                  className={cn(glassCardClass, "relative overflow-hidden")}
                 >
                   {/* Exercise Header */}
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-center gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/8">
+                    {/* Thumbnail */}
                     <div
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-black/5 dark:border-white/10 shrink-0 bg-black/5 dark:bg-white/5 flex items-center justify-center cursor-pointer"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-black/5 dark:border-white/10 shrink-0 bg-black/5 dark:bg-white/5 flex items-center justify-center cursor-pointer"
                       onClick={() => {
                         playSound('UI');
                         const originalEx = getOriginalExercise(ex.exerciseId);
-                        setSelectedExercise({
-                          id: ex.exerciseId,
-                          name: ex.name,
-                          reps: originalEx?.reps || '',
-                          desc: originalEx?.desc || '',
-                          icon: originalEx?.icon || <Dumbbell size={16} />
-                        });
+                        setSelectedExercise({ id: ex.exerciseId, name: ex.name, reps: originalEx?.reps || '', desc: originalEx?.desc || '', icon: originalEx?.icon || <Dumbbell size={16} /> });
                       }}
                     >
                       {ex.image || exerciseImage ? (
-                        <img
-                          src={ex.image || exerciseImage || ''}
-                          alt={ex.name}
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
-                        />
+                        <img src={ex.image || exerciseImage || ''} alt={ex.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       ) : (
-                        <div className="flex flex-col items-center justify-center w-full h-full bg-cd text-grl text-[10px] p-1 text-center">
-                          <ImageOff size={20} />
-                          <span>Sem imagem</span>
+                        <div className="flex flex-col items-center justify-center w-full h-full text-grl">
+                          <ImageOff size={18} />
                         </div>
                       )}
                     </div>
+                    {/* Name + actions */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-lg sm:text-xl font-black text-gd truncate">{ex.name}</h3>
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-2 rounded-full transition-colors", favorites.includes(ex.exerciseId) ? "text-rose-500" : "text-gr dark:text-gray-400 hover:text-rose-500")}>
-                            <Heart size={20} className={favorites.includes(ex.exerciseId) ? "fill-current" : ""} />
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm sm:text-base font-black text-gd truncate">{ex.name}</h3>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-1.5 rounded-lg transition-colors", favorites.includes(ex.exerciseId) ? "text-rose-500" : "text-gr hover:text-rose-500")}>
+                            <Heart size={16} className={favorites.includes(ex.exerciseId) ? "fill-current" : ""} />
                           </button>
-                          <button onClick={() => shareExercise(ex)} className="p-2 rounded-full text-gr dark:text-gray-400 hover:text-sky-500 transition-colors">
-                            <Share2 size={20} />
+                          <button onClick={() => shareExercise(ex)} className="p-1.5 rounded-lg text-gr hover:text-sky-500 transition-colors">
+                            <Share2 size={16} />
                           </button>
                         </div>
                       </div>
-                      <div className="mt-3 flex items-center gap-2.5 text-gr dark:text-gray-400 bg-black/5 dark:bg-white/5 px-3.5 py-2.5 rounded-xl transition-all focus-within:bg-black/10 dark:focus-within:bg-white/10 focus-within:ring-2 focus-within:ring-gd/30 border border-transparent">
-                        <MessageSquare size={16} className="shrink-0" />
+                      {/* Notes input */}
+                      <div className="mt-2 flex items-center gap-2 bg-black/5 dark:bg-white/5 px-3 py-2 rounded-lg border border-transparent focus-within:border-gd/30 transition-all">
+                        <MessageSquare size={13} className="shrink-0 text-gr" />
                         <input
                           type="text"
-                          placeholder="RPE alvo, ajuste na máquina..."
+                          placeholder="Notas..."
                           value={ex.notes}
                           onChange={(e) => updateNotes(ex.exerciseId, e.target.value)}
-                          className="bg-transparent border-none focus:ring-0 p-0 text-xs sm:text-sm w-full placeholder:text-gr/50 outline-none font-medium"
+                          className="bg-transparent border-none focus:ring-0 p-0 text-xs w-full placeholder:text-gr/40 outline-none font-medium text-dk dark:text-white"
                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* Series List */}
-                  <div className="space-y-2 mt-4">
-                    {/* Header */}
-                    <div className="flex items-center text-[10px] font-bold text-gr dark:text-gray-400 uppercase tracking-widest px-1 mb-2">
-                      <div className="w-6 sm:w-8 text-center shrink-0">Série</div>
-                      <div className="flex-1 min-w-0 hidden sm:block px-2">Anterior</div>
-                      <div className="flex-1 sm:w-16 sm:flex-none text-center shrink-0">KG</div>
-                      <div className="flex-1 sm:w-16 sm:flex-none text-center shrink-0">Reps</div>
-                      <div className="w-10 sm:w-12 text-center shrink-0">PSE</div>
-                      <div className="w-8 sm:w-12 text-center shrink-0"><ListChecks size={16} className="mx-auto" /></div>
+                  {/* Sets Table */}
+                  <div className="px-4 sm:px-5 pt-3 pb-2">
+                    {/* Column headers */}
+                    <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-widest px-1 mb-2">
+                      <div className="text-center">#</div>
+                      <div className="text-center">KG</div>
+                      <div className="text-center">Reps</div>
+                      <div className="hidden sm:block text-center">PSE</div>
+                      <div className="text-center">Anterior</div>
+                      <div className="text-center"><CheckCircle2 size={13} className="mx-auto" /></div>
                     </div>
-                    {/* Rows */}
-                    {ex.sets.map((set, idx) => (
-                      <motion.div
-                        key={set.id}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className={cn(
-                          "flex items-center p-1.5 sm:p-2 rounded-xl transition-all duration-300",
-                          set.completed ? "bg-gd/10 dark:bg-gd/20" : "bg-black/5 dark:bg-white/5"
-                        )}
-                      >
-                        <div className="w-6 sm:w-8 text-center font-black text-sm text-dk dark:text-white shrink-0">
-                          {set.type === 'W' ? 'W' : idx + 1}
-                        </div>
-                        <div className="flex-1 min-w-0 hidden sm:flex flex-col justify-center px-2">
-                          <span className="text-[10px] sm:text-xs text-gr dark:text-gray-400 font-medium truncate block">
-                            {getAnteriorData(ex.name, idx) || '-'}
-                          </span>
-                        </div>
-                        <div className="flex-1 sm:w-16 sm:flex-none text-center shrink-0 px-1">
+
+                    {/* Set rows */}
+                    <div className="space-y-1.5">
+                      {ex.sets.map((set, idx) => (
+                        <motion.div
+                          key={set.id}
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          className={cn(
+                            "grid grid-cols-[26px_1fr_1fr_1.5fr_38px] sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 items-center p-1.5 rounded-xl transition-all duration-300",
+                            set.completed ? "bg-gd/10 dark:bg-gd/15" : "bg-black/3 dark:bg-white/4"
+                          )}
+                        >
+                          {/* # */}
+                          <div className="text-center font-black text-xs text-dk dark:text-white/80">
+                            {set.type === 'W' ? 'W' : idx + 1}
+                          </div>
+                          {/* KG */}
                           <input
                             type="number"
+                            inputMode="decimal"
                             placeholder="0"
                             value={set.weight || ''}
                             onChange={(e) => updateSet(ex.exerciseId, set.id, { weight: parseFloat(e.target.value) || 0 })}
-                            className="w-full min-w-[40px] bg-white dark:bg-black/40 border border-black/5 dark:border-white/5 rounded-xl p-2 sm:p-2.5 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd outline-none shadow-sm transition-all placeholder:text-black/20 dark:placeholder:text-white/20"
+                            className="w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg px-1 py-2 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd/60 outline-none placeholder:text-black/20 dark:placeholder:text-white/20 transition-all"
                           />
-                        </div>
-                        <div className="flex-1 sm:w-16 sm:flex-none text-center shrink-0 px-1">
+                          {/* Reps */}
                           <input
                             type="number"
+                            inputMode="numeric"
                             placeholder="0"
                             value={set.reps || ''}
                             onChange={(e) => updateSet(ex.exerciseId, set.id, { reps: parseInt(e.target.value) || 0 })}
-                            className="w-full min-w-[40px] bg-white dark:bg-black/40 border border-black/5 dark:border-white/5 rounded-xl p-2 sm:p-2.5 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd outline-none shadow-sm transition-all placeholder:text-black/20 dark:placeholder:text-white/20"
+                            className="w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg px-1 py-2 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd/60 outline-none placeholder:text-black/20 dark:placeholder:text-white/20 transition-all"
                           />
-                        </div>
-                        <div className="w-10 sm:w-12 text-center shrink-0 px-1">
+                          {/* PSE — hidden on mobile */}
                           <button
-                            onClick={() => {
-                              const nextRpe = ((set.rpe || 0) % 10) + 1;
-                              updateSet(ex.exerciseId, set.id, { rpe: nextRpe });
-                            }}
-                            className="w-full bg-white dark:bg-black/40 border border-white/20 dark:border-white/10 rounded-lg py-1.5 text-[10px] font-black text-gr dark:text-gray-400 hover:text-gd transition-colors"
+                            onClick={() => { const nextRpe = ((set.rpe || 0) % 10) + 1; updateSet(ex.exerciseId, set.id, { rpe: nextRpe }); }}
+                            className="hidden sm:block w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg py-2 text-[10px] font-black text-gr hover:text-gd transition-colors"
                           >
-                            {set.rpe || 'PSE'}
+                            {set.rpe || '—'}
                           </button>
-                        </div>
-                        <div className="w-8 sm:w-12 flex justify-center shrink-0">
+                          {/* Anterior */}
+                          <div className="text-center">
+                            <span className="text-[9px] sm:text-[10px] text-gr font-medium block truncate">
+                              {getAnteriorData(ex.name, idx)}
+                            </span>
+                          </div>
+                          {/* Check */}
                           <button
                             onClick={() => toggleSetCompletion(ex.exerciseId, set.id)}
                             className={cn(
-                              "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all border",
+                              "w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-xl flex items-center justify-center transition-all border",
                               set.completed
-                                ? "bg-gd border-gd text-white shadow-lg shadow-gd/30 scale-105"
-                                : "bg-sb dark:bg-black/40 border-black/10 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd"
+                                ? "bg-gd border-gd text-white shadow-md shadow-gd/25 scale-105"
+                                : "bg-white dark:bg-black/40 border-black/8 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd"
                             )}
                           >
-                            <motion.div
-                              initial={false}
-                              animate={{ scale: set.completed ? [1, 1.2, 1] : 1 }}
-                              transition={{ duration: 0.15 }}
-                            >
-                              <CheckCircle2 size={16} className={set.completed ? "fill-current" : ""} />
+                            <motion.div animate={{ scale: set.completed ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.15 }}>
+                              <CheckCircle2 size={15} className={set.completed ? "fill-current" : ""} />
                             </motion.div>
                           </button>
-                        </div>
-                      </motion.div>
-                    ))}
+                        </motion.div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Add Set Button */}
-                  <button
-                    onClick={() => addSet(ex.exerciseId)}
-                    className="w-full py-3.5 sm:py-4 mt-2 rounded-2xl border-2 border-dashed border-black/10 dark:border-white/10 text-gr dark:text-gray-400 font-bold text-xs flex items-center justify-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 hover:border-gd/50 hover:text-gd transition-all"
-                  >
-                    <PlusCircle size={16} />
-                    Adicionar Série
-                  </button>
+                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2">
+                    <button
+                      onClick={() => addSet(ex.exerciseId)}
+                      className="w-full py-3 rounded-xl border-2 border-dashed border-black/10 dark:border-white/8 text-gr font-bold text-xs flex items-center justify-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 hover:border-gd/40 hover:text-gd transition-all"
+                    >
+                      <PlusCircle size={15} />
+                      Adicionar Série
+                    </button>
+                  </div>
                 </motion.div>
               );
             })}

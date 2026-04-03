@@ -14,6 +14,7 @@ import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-
 import { glassCardClass } from './lib/utils';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
+import { BadgeToast } from './components/BadgeToast';
 
 // Lazy load pages for better performance on weak devices
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
@@ -179,30 +180,25 @@ const PTITLES: Record<string, string> = {
 
 // Mode mode transition removed.
 function AppContent() {
-  const { state, isDataLoaded, user, isDeveloper, error, setError } = useAppContext();
+  const { state, isDataLoaded, isAuthReady, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [previousTab, setPreviousTab] = useState('dashboard');
   
   const handleSetActiveTab = (tab: string) => {
     playSound('UI');
-    setPreviousTab(activeTab); // Track where we came from
+    setPreviousTab(activeTab);
     setActiveTab(tab);
   };
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isPostSignupLoading, setIsPostSignupLoading] = useState(false);
 
+  // 3-state smart render gate:
+  //  1. Auth not resolved yet → show loading (brief, ~50ms from SDK cache)
+  //  2. Auth resolved, no user → show Onboarding immediately (no data needed)
+  //  3. Auth resolved, user exists → wait for Firestore data, then render
+  const showLoading = !isAuthReady || (!!user && !isDataLoaded);
 
-  useEffect(() => {
-    if (isDataLoaded) {
-      const timer = setTimeout(() => setIsLoading(false), 50); // Reduzido de 500ms para 50ms (otimização de percepção)
-      return () => clearTimeout(timer);
-    } else {
-      setIsLoading(true);
-    }
-  }, [isDataLoaded]);
 
   // Handle global no-animations class
   useEffect(() => {
@@ -280,19 +276,9 @@ function AppContent() {
     };
   }, [state.settings?.notifications]);
 
-  useEffect(() => {
-    if (isPostSignupLoading) {
-      if (state.name) {
-        const timer = setTimeout(() => setIsPostSignupLoading(false), 100); // Reduzido de 1500ms para 100ms
-        return () => clearTimeout(timer);
-      } else {
-        const timer = setTimeout(() => setIsPostSignupLoading(false), 300); // Reduzido de 3000ms para 300ms
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [state.name, isPostSignupLoading]);
 
-  if (isLoading || isPostSignupLoading) {
+
+  if (showLoading) {
     return <Loading />;
   }
 
@@ -305,9 +291,11 @@ function AppContent() {
       
       {/* Global Level-Up celebration modal */}
       <LevelUpModal />
+      {/* Global Badge unlock notification */}
+      <BadgeToast />
 
       <AnimatePresence mode="wait">
-        {(!user && !isDeveloper) || !state.name ? (
+        {(!user && !isDeveloper) || (isDataLoaded && !state.name) ? (
         <motion.div
           key="onboarding"
           initial={{ opacity: 0 }}
@@ -317,7 +305,7 @@ function AppContent() {
           className="w-full h-screen"
         >
           <Suspense fallback={<Loading />}>
-            <Onboarding onComplete={() => { setIsPostSignupLoading(true); setActiveTab('sobre'); }} />
+            <Onboarding onComplete={() => setActiveTab('sobre')} />
           </Suspense>
         </motion.div>
       ) : (

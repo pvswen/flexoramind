@@ -1,32 +1,91 @@
 import { useAppContext } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
-import { CHALLENGES } from '../constants';
+import { CHALLENGES, BADGES } from '../constants';
 import { cn } from '../lib/utils';
-import { Lock, Target, Zap, CheckCircle2, ChevronRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Lock, Target, Zap, CheckCircle2, ChevronRight, Award } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { useState } from 'react';
+
+// Badge to unlock per challenge day
+const CHALLENGE_BADGE_MAP: Record<string, string> = {
+  '7':  'water_king',
+  '14': 'iron_will',
+  '21': 'cerebro_ativo',
+  '28': 'yoga_flow',
+};
 
 export function Desafios() {
-  const { state, toggleChallenge, awardXP, isDeveloper } = useAppContext();
+  const { state, toggleChallenge, awardXP, isDeveloper, unlockBadge } = useAppContext();
   const { playSound } = useSoundContext();
+  const [showBadges, setShowBadges] = useState(false);
 
   const today = new Date();
   const startDate = new Date(state.startDate + 'T00:00:00');
   const diffTime = Math.abs(today.getTime() - startDate.getTime());
   const currentDay = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
+  const earnedBadges = (state.customization?.unlockedBadges || [])
+    .map(id => BADGES.find(b => b.id === id))
+    .filter(Boolean) as typeof BADGES;
+
   const handleComplete = (day: string, xp: number) => {
     if (state.challenges[day]) return;
     playSound('SUCCESS');
     toggleChallenge(day);
     awardXP(xp, `Desafio Dia ${day}`, 'physical');
+    // Unlock corresponding badge
+    const badgeId = CHALLENGE_BADGE_MAP[day];
+    if (badgeId) unlockBadge(badgeId);
   };
 
   return (
-    <div id="desafios-section" className="space-y-3">
+    <div id="desafios-section" className="space-y-4">
+
+      {/* Badges earned panel */}
+      {earnedBadges.length > 0 && (
+        <div className="space-y-2">
+          <button
+            onClick={() => setShowBadges(v => !v)}
+            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[2.5px] text-gd w-full"
+          >
+            <Award size={14} />
+            <span>Badges Conquistados ({earnedBadges.length})</span>
+            <ChevronRight size={13} className={cn('ml-auto transition-transform', showBadges && 'rotate-90')} />
+          </button>
+          <AnimatePresence>
+            {showBadges && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 pt-1 pb-2">
+                  {earnedBadges.map(badge => (
+                    <div
+                      key={badge.id}
+                      className="flex flex-col items-center gap-2 p-3 rounded-2xl border border-gd/15 bg-gd/5"
+                    >
+                      <div className="w-10 h-10 text-[#2EC4B6]">
+                        {badge.icon('#2EC4B6')}
+                      </div>
+                      <p className="text-[9px] font-black text-center text-dk dark:text-white leading-tight">{badge.name}</p>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Challenge list */}
       {Object.entries(CHALLENGES).map(([cDay, c], index) => {
         const cd = Number(cDay);
         const isDone = state.challenges[cDay];
         const isLocked = cd > currentDay && !isDeveloper;
+        const badgeId = CHALLENGE_BADGE_MAP[cDay];
+        const badge = badgeId ? BADGES.find(b => b.id === badgeId) : null;
 
         return (
           <motion.div
@@ -43,11 +102,9 @@ export function Desafios() {
                 : 'bg-dk dark:bg-white/5 border-white/10 hover:border-gd/30 hover:shadow-lg hover:shadow-gd/5 group'
             )}
           >
-            {/* Top accent line for available */}
             {!isLocked && !isDone && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gd to-gm" />
             )}
-            {/* Done check bar */}
             {isDone && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd/60" />
             )}
@@ -58,11 +115,7 @@ export function Desafios() {
                 <div className="flex items-center gap-2">
                   <div className={cn(
                     'w-7 h-7 rounded-xl flex items-center justify-center shrink-0',
-                    isLocked
-                      ? 'bg-black/5 dark:bg-white/5 text-gr'
-                      : isDone
-                      ? 'bg-gd/15 text-gd'
-                      : 'bg-gd/15 text-gd'
+                    isLocked ? 'bg-black/5 dark:bg-white/5 text-gr' : 'bg-gd/15 text-gd'
                   )}>
                     {isLocked ? <Lock size={13} /> : isDone ? <CheckCircle2 size={13} /> : <Target size={13} />}
                   </div>
@@ -74,18 +127,34 @@ export function Desafios() {
                   </span>
                 </div>
 
-                {!isLocked && !isDone && (
-                  <div className="flex items-center gap-1 bg-gm/15 border border-gm/20 px-2.5 py-1 rounded-full shrink-0">
-                    <Zap size={10} className="text-gm" />
-                    <span className="text-[10px] font-black text-gm">{c.xp} XP</span>
-                  </div>
-                )}
-                {isDone && (
-                  <div className="flex items-center gap-1 bg-gd/10 border border-gd/20 px-2.5 py-1 rounded-full shrink-0">
-                    <CheckCircle2 size={10} className="text-gd" />
-                    <span className="text-[10px] font-black text-gd">{c.xp} XP</span>
-                  </div>
-                )}
+                <div className="flex items-center gap-2">
+                  {/* Badge preview */}
+                  {badge && (
+                    <div
+                      title={badge.name}
+                      className={cn(
+                        'w-7 h-7 rounded-xl p-1.5 border transition-all',
+                        isDone
+                          ? 'border-gd/30 bg-gd/10 text-[#2EC4B6]'
+                          : 'border-white/10 bg-black/5 dark:bg-white/5 text-gr/40 grayscale'
+                      )}
+                    >
+                      {badge.icon(isDone ? '#2EC4B6' : '#666')}
+                    </div>
+                  )}
+                  {!isLocked && !isDone && (
+                    <div className="flex items-center gap-1 bg-gm/15 border border-gm/20 px-2.5 py-1 rounded-full shrink-0">
+                      <Zap size={10} className="text-gm" />
+                      <span className="text-[10px] font-black text-gm">{c.xp} XP</span>
+                    </div>
+                  )}
+                  {isDone && (
+                    <div className="flex items-center gap-1 bg-gd/10 border border-gd/20 px-2.5 py-1 rounded-full shrink-0">
+                      <CheckCircle2 size={10} className="text-gd" />
+                      <span className="text-[10px] font-black text-gd">{c.xp} XP</span>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Title */}
@@ -103,6 +172,14 @@ export function Desafios() {
               )}>
                 {isLocked ? `Disponível a partir do dia ${cDay}. Continue sua jornada!` : c.desc}
               </p>
+
+              {/* Badge reward hint */}
+              {!isLocked && !isDone && badge && (
+                <p className="text-[9px] text-gd/60 mt-2 flex items-center gap-1">
+                  <Award size={9} />
+                  Recompensa: badge <strong className="text-gd">{badge.name}</strong>
+                </p>
+              )}
 
               {/* Action */}
               {!isLocked && (

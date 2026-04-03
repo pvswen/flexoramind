@@ -257,6 +257,7 @@ interface AppContextType {
   // updatePomodoro: (pomodoro: Partial<PomodoroState>) => void;
   // updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
+  unlockBadge: (badgeId: string) => void;
   user: any;
   isAuthReady: boolean;
   isDataLoaded: boolean;
@@ -438,7 +439,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setDoc(docRef, publicData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
       setDoc(privateDocRef, privateData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data`));
       
-    }, 2000); 
+    }, 800); // Reduced from 2000ms for faster persistence without excessive writes
 
     return () => clearTimeout(timeoutId);
   }, [state, user, isFullyLoaded]);
@@ -593,27 +594,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   
   const clearHistory = React.useCallback(async () => {
 
-    setState((prev) => {
-      const newState = {
-        ...prev,
-        days: {},
-        diary: {},
-        workouts: {},
-        dailyCheckins: {},
-        healthHistory: [],
-        weightHistory: [],
-        supplementLogs: {},
-        weight: 0,
-        height: prev.height, // Keep height for BMI consistency
-        weightGoal: 0,
-        hydrationGoal: 2000,
-        xp: prev.xp,
-        xpPhysical: prev.xpPhysical,
-        xpMental: prev.xpMental,
-      };
-
-      return newState;
-    });
+    setState((prev) => ({
+      ...prev,
+      days: {},
+      diary: {},
+      workouts: {},
+      dailyCheckins: {},
+      healthHistory: [],
+      weightHistory: [],
+      supplementLogs: {},
+      shopping: {},
+      challenges: {},
+      customWorkouts: { casa: [], academia: [] },
+      workoutHistory: [],
+      weight: 0,
+      height: prev.height,
+      weightGoal: 0,
+      hydrationGoal: 2000,
+      xp: prev.xp,
+      xpPhysical: prev.xpPhysical,
+      xpMental: prev.xpMental,
+    }));
 
     if (user) {
       const publicDocRef = doc(db, 'users', user.uid);
@@ -624,18 +625,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         diary: {},
         workouts: {},
         dailyCheckins: {},
-        supplementLogs: {}
-      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}` ));
+        supplementLogs: {},
+        shopping: {},
+        challenges: {},
+        customWorkouts: { casa: [], academia: [] },
+        workoutHistory: [],
+      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
 
       await updateDoc(privateDocRef, {
         weight: 0,
         weightGoal: 0,
         hydrationGoal: 2000,
         weightHistory: [],
-        healthHistory: []
-      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data` ));
-      
-      setTimeout(() => { window.location.href = '/'; }, 800);
+        healthHistory: [],
+      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data`));
     }
   }, [user]);
 
@@ -894,6 +897,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Global Timers Logic
   // Timer logic removed to TimerContext
 
+  const unlockBadge = React.useCallback((badgeId: string) => {
+    setState((prev) => {
+      const current = prev.customization?.unlockedBadges || [];
+      if (current.includes(badgeId)) return prev;
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('badge-unlocked', { detail: { badgeId } }));
+      }, 100);
+      return {
+        ...prev,
+        customization: {
+          ...(prev.customization || { themeId: 'default', activeBadge: '', unlockedThemes: ['default'], unlockedBadges: [], useThemeSounds: false, showThemeBackground: true }),
+          unlockedBadges: [...current, badgeId]
+        }
+      };
+    });
+  }, []);
+
   const completeTutorial = React.useCallback(() => {
     setState((prev) => ({ ...prev, tutorialCompleted: true }));
   }, []);
@@ -906,30 +926,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteAccount = React.useCallback(async () => {
     if (user) {
+      isDeletingAccount.current = true;
       try {
-        isDeletingAccount.current = true;
         const uid = user.uid;
-        // Delete Firestore documents
+        // Delete Firestore documents first
         await deleteDoc(doc(db, 'users', uid, 'private', 'data'));
         await deleteDoc(doc(db, 'users', uid));
-        // Delete Auth user
+        // Delete Firebase Auth user
         await user.delete();
-        setUser(null);
-        setTimeout(() => { window.location.href = '/'; }, 800);
+        // onAuthStateChanged will fire and reset app state automatically
       } catch (error: any) {
         isDeletingAccount.current = false;
-        console.error("Error deleting account:", error);
+        console.error('Error deleting account:', error);
         if (error.code === 'auth/requires-recent-login') {
-          // If we fail here, the Firestore data is already wiped.
-          // Force logout so they go to Welcome screen as expected, practically resetting their account.
-          logout();
-          setTimeout(() => { window.location.href = '/'; }, 1500);
-          throw error; 
+          throw error;
         }
         handleFirestoreError(error, OperationType.DELETE, `users/${user.uid}`);
+        throw error;
       }
     }
-  }, [user, logout]);
+  }, [user]);
 
   const deactivateAccount = React.useCallback(async (days: number) => {
     if (user) {
@@ -937,22 +953,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const until = new Date();
         until.setDate(until.getDate() + days);
         const dateStr = until.toISOString();
-        
+
         const deletionDate = new Date();
         deletionDate.setDate(deletionDate.getDate() + 30);
         const deletionDateStr = deletionDate.toISOString();
 
-        // Use updateDoc to ensure we don't accidentally overwrite other fields
-        await updateDoc(doc(db, 'users', user.uid), { 
+        await updateDoc(doc(db, 'users', user.uid), {
           deactivatedUntil: dateStr,
-          scheduledDeletionDate: deletionDateStr 
+          scheduledDeletionDate: deletionDateStr,
         });
-        
+
+        // Logout immediately — onAuthStateChanged resets app state
         logout();
-        setTimeout(() => { window.location.href = '/'; }, 800);
       } catch (error: any) {
-        console.error("Error deactivating account:", error);
+        console.error('Error deactivating account:', error);
         handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
+        throw error;
       }
     }
   }, [user, logout]);
@@ -962,14 +978,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
+    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization,
+    addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
   ]);
 

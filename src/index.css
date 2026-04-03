@@ -113,38 +113,39 @@
 .glass {
   @apply transition-all duration-300;
   background-color: var(--color-cd);
-  border: 1px solid var(--color-gd);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 12px;
+}
+
+/* Dark mode base: force dark background on ALL glass cards */
+.dark .glass {
+  background-color: #0c0c11;
+  border-color: rgba(255,255,255,0.07);
 }
 
 /* --- THEME SPECIFIC CARDS --- */
 
-/* 1. Padrão (Glassmorphism) — estética Onboarding aplicada globalmente */
+/* 1. Padrão — fundo escuro premium com leve glassmorphism */
 [data-theme-id="default"] .glass {
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(10, 10, 16, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 24px;
   box-shadow:
-    0 8px 32px rgba(0,0,0,0.08),
-    0 1px 0 rgba(255,255,255,0.6) inset;
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
-.dark [data-theme-id="default"] .glass {
-  background: rgba(0,0,0,0.30);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border-color: rgba(255,255,255,0.08);
+/* Light mode override — cards mais claros no tema claro */
+[data-theme-id="default"].light .glass,
+.light [data-theme-id="default"] .glass {
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.40);
   box-shadow:
-    0 8px 40px rgba(0,0,0,0.35),
-    0 1px 0 rgba(255,255,255,0.05) inset;
-}
-.light.has-bg-image [data-theme-id="default"] .glass {
-  background: rgba(255,255,255,0.15);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border-color: rgba(255,255,255,0.25);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    0 8px 32px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* 2. Frutiger Aero (Glossy 2000s) */
@@ -810,18 +811,18 @@
 }
 
 .dark {
-  --color-cr: #0a0a0a;
-  --color-cd: #121212;
-  --color-sb: #050505;
+  --color-cr: #000000;
+  --color-cd: #08080c;
+  --color-sb: #000000;
   --color-dk: #f5f5f5;
   --color-dk2: #e5e5e5;
   --color-dk3: #d4d4d4;
-  --color-gp: #171717;
-  --color-gxp: #1f1f1f;
+  --color-gp: #0e0e14;
+  --color-gxp: #13131a;
   --color-gr: #a3a3a3;
   --color-grl: #737373;
-  --shadow-sh: 0 4px 20px rgba(0, 0, 0, 0.6);
-  --shadow-shl: 0 12px 48px rgba(0, 0, 0, 0.8);
+  --shadow-sh: 0 4px 20px rgba(0, 0, 0, 0.7);
+  --shadow-shl: 0 12px 48px rgba(0, 0, 0, 0.9);
 }
 
 .dark.theme-mental {

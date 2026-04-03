@@ -186,7 +186,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const allExercises = Object.values(WORKOUTS).flatMap(w => w.exercises);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 pb-24 md:pb-4">
             <AnimatePresence mode="wait">
                 <motion.div
                     key="agenda"

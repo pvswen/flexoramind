@@ -299,6 +299,10 @@ export function Perfil({ setActiveTab }: { setActiveTab?: (id: string) => void }
                   <label className="text-[10px] font-black uppercase tracking-widest ml-1 flex items-center gap-2 text-gm"><Scale size={12} /> Peso Atual (kg)</label>
                   <input type="text" value={weight} onChange={e => setWeight(e.target.value.replace(/[^0-9.]/g, ''))} className="w-full px-5 py-4 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-bold text-sm" required />
                 </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest ml-1 flex items-center gap-2 text-gm"><Target size={12} /> Meta de Peso (kg)</label>
+                  <input type="text" value={weightGoal} onChange={e => setWeightGoal(e.target.value.replace(/[^0-9.]/g, ''))} className="w-full px-5 py-4 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-bold text-sm" placeholder="Opcional" />
+                </div>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4 pt-4">
