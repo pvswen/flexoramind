@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentSingleTabManager, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -8,7 +8,10 @@ export const auth = getAuth(app);
 // Use modern persistentLocalCache (replaces deprecated enableIndexedDbPersistence).
 // Supports multi-tab via persistentMultipleTabManager for a PWA-ready setup.
 export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  // persistentSingleTabManager evita o bloqueio de "primary tab election"
+  // que ocorre no mobile quando um Service Worker antigo ainda está ativo.
+  // O multi-tab manager causava loading infinito em PWA com cache desatualizado.
+  localCache: persistentLocalCache({ tabManager: persistentSingleTabManager(undefined) }),
   ...(firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
     ? { databaseId: firebaseConfig.firestoreDatabaseId }
     : {})

@@ -7,8 +7,11 @@ interface ChangelogProps {
   onBack: () => void;
 }
 
-// Full 121 Commits History
+// Full Commits History
 const ALL_COMMITS = [
+  { v: "v0.36.0", t: "Fix: Loading Infinito no Mobile (PWA Cache Antigo)", d: "Corrigido bug crítico que causava tela de loading travada em celulares que já tinham acessado versões anteriores do app. O `persistentMultipleTabManager` do Firestore bloqueava o cache IndexedDB ao aguardar eleição de 'primary tab' com Service Worker antigo ativo. Migrado para `persistentSingleTabManager` + timeout de segurança de 8s no AppContext para garantir desbloqueio mesmo em falha total de rede. (firebase.ts, AppContext.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
+  { v: "v0.36.0", t: "Redesign Completo de Ícones SVG — Bold Duotone", d: "Todos os 22 ícones customizados da aplicação foram completamente redesenhados com o novo estilo Bold Duotone: strokeWidth 2.5, fills semi-transparentes (fillOpacity 0.15) e silhuetas 100% distintas entre si. Novos conceitos: haltere, lótus, troféu, barras de evolução, sementinha, livro+estrela, alvo+flecha, chama, coroa, estrela radiante, corredor (24px clean), sol+montanhas, gota+onda, corrente, braço musculoso, pose yoga, barra olímpica, barraca, fênix, cérebro+raio, chapéu chef. (Icons.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.36.0", t: "Centralização e Padronização de Ícones SVG", d: "Refatoração arquitetônica completa: criado componente `AppLogo.tsx` centralizado com gradientId configurável, eliminando duplicação do logo em App.tsx e Sidebar.tsx. Migrado `RunIcon` de HomeCarousel.tsx para Icons.tsx. Migrados 11 ícones de Badges de constants.tsx (factory functions inline) para componentes nomeados em Icons.tsx (Opção A: prop color para retrocompatibilidade). (AppLogo.tsx, Icons.tsx, HomeCarousel.tsx, constants.tsx, App.tsx, Sidebar.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.35.0", t: "Refeições Customizadas & macros em Tempo Real", d: "Agora você pode criar suas próprias refeições com contagem detalhada de Proteínas, Carboidratos e Gorduras. O sistema calcula automaticamente o total diário para te ajudar a bater suas metas nutricionais.", type: "feat", icon: Coffee, color: "text-gd", bg: "bg-gp" },
   { v: "v0.35.0", t: "Gestão Sugestões & Disclaimer de Nutrição", d: "Implementamos a possibilidade de ocultar as refeições sugeridas pelo app, permitindo um plano alimentar 100% autoral. Adicionado também um aviso visual de 'Aviso' elegante para maior clareza.", type: "ui", icon: Info, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
   { v: "v0.35.0", t: "Tipos de Refeição Personalizados & UI UX Refresh", d: "Liberdade total para criar novos tipos de refeição (ex: Pós-Treino, Ceia) além dos padrões. O formulário de inclusão foi redesenhado com melhor usabilidade e ícone de fechar 'X' intuitivo.", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
@@ -206,7 +209,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
         <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
           <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 03 de Abril de 2026</span>
+          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 04 de Abril de 2026</span>
         </div>
       </div>
 
@@ -224,16 +227,17 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 2) date = "03 de Abril de 2026";
-            else if (idx <= 8) date = "02 de Abril de 2026";
-            else if (idx <= 12) date = "02 de Abril de 2026";
-            else if (idx <= 18) date = "01 de Abril de 2026";
-            else if (idx <= 17) date = "31 de Março de 2026";
-            else if (idx <= 20) date = "30 de Março de 2026";
-            else if (idx <= 23) date = "29 de Março de 2026";
-            else if (idx <= 26) date = "28 de Março de 2026";
-            else if (idx <= 28) date = "25 de Março de 2026";
-            else if (idx === 29) date = "24 de Março de 2026";
+            if (idx <= 2) date = "04 de Abril de 2026";
+            else if (idx <= 5) date = "03 de Abril de 2026";
+            else if (idx <= 11) date = "02 de Abril de 2026";
+            else if (idx <= 15) date = "02 de Abril de 2026";
+            else if (idx <= 21) date = "01 de Abril de 2026";
+            else if (idx <= 20) date = "31 de Março de 2026";
+            else if (idx <= 23) date = "30 de Março de 2026";
+            else if (idx <= 26) date = "29 de Março de 2026";
+            else if (idx <= 29) date = "28 de Março de 2026";
+            else if (idx <= 31) date = "25 de Março de 2026";
+            else if (idx === 32) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

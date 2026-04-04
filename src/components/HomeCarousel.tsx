@@ -4,27 +4,10 @@ import { cn } from '../lib/utils';
 // @ts-ignore
 import Logo from '../assets/logo.svg?url';
 import { Sparkles, Brain, Smartphone, CheckSquare, Dumbbell, Utensils } from 'lucide-react';
+import { RunIcon } from './Icons';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useAppContext } from '../context/AppContext';
 import { DAILY_CARDS, DESTAQUE_PHRASES } from '../constants';
-
-const RunIcon = ({ size = 24, className }: { size?: number | string, className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={size}
-    height={size}
-    viewBox="0 0 100 100"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <circle cx="50" cy="15" r="10" />
-    <path d="M 45 32 L 35 32 L 10 45 L 2 30 L 12 40 L 15 58 L 35 50 L 35 70 L 15 80 L 15 98 L 30 98 L 30 80 L 50 72 L 60 85 L 85 98 L 95 88 L 70 75 L 65 65 L 60 50 L 80 60 L 85 80 L 98 72 L 90 50 L 65 32 L 55 32 Z" />
-  </svg>
-);
 
 export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: string) => void }) => {
   const { state, awardXP, updateState } = useAppContext();

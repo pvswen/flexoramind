@@ -343,6 +343,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const docRef = doc(db, 'users', user.uid);
       const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
 
+      // Timeout de segurança: se o Firestore não responder em 8s (ex: SW antigo bloqueando
+      // o cache persistente no mobile), desbloqueia o loading para não travar o app.
+      const safetyTimeout = setTimeout(() => {
+        setIsDataLoaded(prev => { if (!prev) { console.warn('[AppContext] Firestore timeout — desbloqueando loading.'); return true; } return prev; });
+        setIsDataLoadedPrivate(prev => { if (!prev) return true; return prev; });
+      }, 8000);
+
       // Listen to Public Data
       const unsubscribePublic = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
@@ -387,6 +394,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
           }));
           loadedUid.current = user.uid;
+          clearTimeout(safetyTimeout); // Firestore respondeu — cancela o timeout
           setIsDataLoaded(true);
         } else {
           if (isDeletingAccount.current) return;
@@ -406,10 +414,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setDoc(docRef, publicOnly).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
           setState(prev => ({ ...prev, ...publicOnly }));
           loadedUid.current = user.uid;
+          clearTimeout(safetyTimeout); // Firestore respondeu — cancela o timeout
           setIsDataLoaded(true);
         }
       }, (error) => {
         handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
+        clearTimeout(safetyTimeout); // Erro explícito — cancela o timeout
         setIsDataLoaded(true);
       });
 
@@ -426,6 +436,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
 
       return () => {
+        clearTimeout(safetyTimeout); // Limpa ao trocar de usuário ou desmontar
         unsubscribePublic();
         unsubscribePrivate();
       };

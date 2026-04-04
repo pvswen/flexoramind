@@ -3,6 +3,7 @@ import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, 
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
+import { AppLogo } from './AppLogo';
 import { BADGES } from '../constants';
 
 export const Sidebar = React.memo(({ 
@@ -111,17 +112,7 @@ export const Sidebar = React.memo(({
 
         {/* Header: Logo + Brand */}
         <div className="px-5 lg:px-6 pt-6 pb-5 flex items-center gap-2 border-b border-black/5 dark:border-white/5 shrink-0">
-          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0 w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-cr/50 p-1 shadow-sm">
-            <defs>
-              <linearGradient id="logo-grad-side" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style={{ stopColor: '#2EC4B6', stopOpacity: 1 }} />
-                <stop offset="100%" style={{ stopColor: '#3A86FF', stopOpacity: 1 }} />
-              </linearGradient>
-            </defs>
-            <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-side)"/>
-            <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-side)"/>
-            <path d="M20 10V30" stroke="url(#logo-grad-side)" strokeWidth="2"/>
-          </svg>
+          <AppLogo size={36} className="shrink-0 w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-cr/50 p-1 shadow-sm" gradientId="logo-grad-side" />
           <div className="font-serif text-dk dark:text-white font-black text-lg lg:text-xl tracking-tighter leading-none flex items-center gap-1.5">
             <span>Zen<span className="text-routine-gradient">Fit</span></span>
             <span className="text-[8px] lg:text-[9px] px-1.5 py-0.5 rounded-md bg-[#3A86FF]/10 text-[#3A86FF] font-sans tracking-widest uppercase font-black border border-[#3A86FF]/20">BETA</span>
