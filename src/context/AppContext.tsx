@@ -97,12 +97,12 @@ export interface AppState {
     mood?: number; 
     hydration?: number; 
     energy?: number; 
-    gratitude?: string 
+    gratitude?: string;
+    steps?: number;
   }>;
   healthHistory?: HealthMetrics[];
   supplementLogs?: Record<string, SupplementLog[]>;
   calendarMigrationDone?: boolean;
-  pwaInstalled?: boolean;
   customization?: CustomizationState;
   isDeveloper?: boolean;
 }
@@ -218,7 +218,6 @@ const defaultState: AppState = {
   dailyCheckins: {},
   healthHistory: [],
   supplementLogs: {},
-  pwaInstalled: false,
   customization: {
     themeId: 'default',
     activeBadge: '',
@@ -255,7 +254,7 @@ interface AppContextType {
   addReminder: (reminder: { time: string; frequency: string[]; type: string }) => void;
   toggleReminder: (id: string) => void;
   deleteReminder: (id: string) => void;
-  saveCheckin: (checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => void;
+  saveCheckin: (checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number; steps?: number }) => void;
   updateSleep: (date: string, hours: number, quality: number, notes?: string) => void;
   updateHydration: (date: string, amount: number) => void;
   addHealthMetrics: (metrics: HealthMetrics) => void;
@@ -318,6 +317,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
+  const didHydrateOnceRef = React.useRef(false);
+  const lastSavedPublicSnapshotRef = React.useRef('');
+  const lastSavedPrivateSnapshotRef = React.useRef('');
   const [isDataLoadedPrivate, setIsDataLoadedPrivate] = useState(false);
   const isDeveloper = !!state.isDeveloper;
 
@@ -338,6 +340,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     setIsDataLoaded(false);
     setIsDataLoadedPrivate(false);
+    didHydrateOnceRef.current = false;
+    lastSavedPublicSnapshotRef.current = '';
+    lastSavedPrivateSnapshotRef.current = '';
 
     if (user) {
       const docRef = doc(db, 'users', user.uid);
@@ -451,25 +456,52 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const timeoutId = setTimeout(() => {
       const docRef = doc(db, 'users', user.uid);
       const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
-      
+
       const sanitizedState = JSON.parse(JSON.stringify(state));
-      
+
       // Split public and private data
       const privateData: any = {};
       const publicData: any = { ...sanitizedState };
-      
-      SENSITIVE_FIELDS.forEach(field => {
+
+      SENSITIVE_FIELDS.forEach((field) => {
         if (field in publicData) {
           privateData[field] = publicData[field];
           delete publicData[field];
         }
       });
 
-      // Save both
-      setDoc(docRef, publicData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
-      setDoc(privateDocRef, privateData, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data`));
-      
-    }, 800); // Reduced from 2000ms for faster persistence without excessive writes
+      const publicSnapshot = JSON.stringify(publicData);
+      const privateSnapshot = JSON.stringify(privateData);
+
+      // First fully-loaded render comes from Firestore hydration.
+      // Skip an immediate write-back and just cache the payload.
+      if (!didHydrateOnceRef.current) {
+        didHydrateOnceRef.current = true;
+        lastSavedPublicSnapshotRef.current = publicSnapshot;
+        lastSavedPrivateSnapshotRef.current = privateSnapshot;
+        return;
+      }
+
+      // Avoid redundant writes when the payload did not change.
+      if (
+        publicSnapshot === lastSavedPublicSnapshotRef.current &&
+        privateSnapshot === lastSavedPrivateSnapshotRef.current
+      ) {
+        return;
+      }
+
+      Promise.all([
+        setDoc(docRef, publicData, { merge: true }),
+        setDoc(privateDocRef, privateData, { merge: true }),
+      ])
+        .then(() => {
+          lastSavedPublicSnapshotRef.current = publicSnapshot;
+          lastSavedPrivateSnapshotRef.current = privateSnapshot;
+        })
+        .catch((err) => {
+          handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+        });
+    }, 900);
 
     return () => clearTimeout(timeoutId);
   }, [state, user, isFullyLoaded]);
@@ -767,7 +799,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number }) => {
+  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number; steps?: number }) => {
     setState((prev) => ({
       ...prev,
       dailyCheckins: {

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZenFit</string>
+    <string name="title_activity_main">ZenFit</string>
+    <string name="package_name">com.zenfit.life</string>
+    <string name="custom_url_scheme">com.zenfit.life</string>
+</resources>

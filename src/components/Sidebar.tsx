@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Menu as MenuIcon, X, LogOut } from 'lucide-react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
@@ -36,6 +36,7 @@ export const Sidebar = React.memo(({
         { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
         { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
         { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
+        { id: 'passos', icon: Footprints, label: 'Passos' },
         { id: 'saude', icon: Heart, label: 'Saúde' },
       ]
     },
@@ -68,9 +69,6 @@ export const Sidebar = React.memo(({
       ]
     }
   ];
-
-  // IDs that belong to the physical health section
-  const physicalIds = new Set(['treinos', 'refeicoes', 'checklist', 'saude']);
 
   const renderNavItem = React.useCallback((item: any, groupColor: string = 'gd') => {
     const isActive = activeTab === item.id;

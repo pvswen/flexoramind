@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense, useRef } from 'react';
+import React, { useState, useEffect, lazy, Suspense, useRef, useCallback } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -21,6 +21,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m
 const Checklist = lazy(() => import('./pages/Checklist').then(m => ({ default: m.Checklist })));
 const XPPage = lazy(() => import('./pages/XPPage').then(m => ({ default: m.XPPage })));
 const Saude = lazy(() => import('./pages/Saude').then(m => ({ default: m.Saude })));
+const Passos = lazy(() => import('./pages/Passos').then(m => ({ default: m.Passos })));
 const MentalPage = lazy(() => import('./pages/MentalPage').then(m => ({ default: m.MentalPage })));
 const Treinos = lazy(() => import('./pages/Treinos').then(m => ({ default: m.Treinos })));
 const Refeicoes = lazy(() => import('./pages/Refeicoes').then(m => ({ default: m.Refeicoes })));
@@ -155,6 +156,7 @@ function LevelUpModal() {
 }
 
 const PTITLES: Record<string, string> = {
+  passos: 'Rastreio de Passos',
   dashboard: 'Início',
   checklist: 'Rotina',
   xp: 'Progresso (XP)',
@@ -184,12 +186,19 @@ function AppContent() {
   const { playSound } = useSoundContext();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [previousTab, setPreviousTab] = useState('dashboard');
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
   
-  const handleSetActiveTab = (tab: string) => {
+  const activeTabRef = useRef(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+
+  const handleSetActiveTab = useCallback((tab: string) => {
     playSound('UI');
-    setPreviousTab(activeTab);
+    setPreviousTab(activeTabRef.current);
     setActiveTab(tab);
-  };
+  }, [playSound]);
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -198,6 +207,27 @@ function AppContent() {
   //  2. Auth resolved, no user → show Onboarding immediately (no data needed)
   //  3. Auth resolved, user exists → wait for Firestore data, then render
   const showLoading = !isAuthReady || (!!user && !isDataLoaded);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const media = window.matchMedia('(max-width: 768px)');
+    const updateViewport = () => setIsMobileViewport(media.matches);
+    updateViewport();
+    media.addEventListener('change', updateViewport);
+    return () => media.removeEventListener('change', updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!showLoading) {
+      setShowLoadingOverlay(false);
+      return;
+    }
+
+    const delay = isMobileViewport ? 220 : 90;
+    const timer = setTimeout(() => setShowLoadingOverlay(true), delay);
+    return () => clearTimeout(timer);
+  }, [isMobileViewport, showLoading]);
 
 
   // Handle global no-animations class
@@ -279,10 +309,13 @@ function AppContent() {
 
 
   if (showLoading) {
-    return <Loading />;
+    if (showLoadingOverlay) return <Loading isMobile={isMobileViewport} />;
+    return <div className="w-full min-h-screen bg-cr" />;
   }
 
-  const toggleSidebar = () => setIsSidebarCollapsed(!isSidebarCollapsed);
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => !prev);
+  }, []);
 
   return (
     <MotionConfig reducedMotion={state.settings.allAnimations === false ? "always" : "never"}>
@@ -304,7 +337,7 @@ function AppContent() {
           transition={{ duration: 0.15 }}
           className="w-full h-screen"
         >
-          <Suspense fallback={<Loading />}>
+          <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
             <Onboarding onComplete={() => setActiveTab('sobre')} />
           </Suspense>
         </motion.div>
@@ -377,11 +410,12 @@ function AppContent() {
                   transition={{ duration: 0.1, ease: 'linear' }}
                   className="w-full"
                 >
-                  <Suspense fallback={<Loading />}>
+                  <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'passos' && <Passos />}
                     {activeTab === 'mental' && <MentalPage activeTab="mental" />}
                     {activeTab === 'diario' && <MentalPage activeTab="diario" />}
                     {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}

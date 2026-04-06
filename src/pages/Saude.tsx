@@ -510,7 +510,31 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
     }));
   }, [state.healthHistory, state.weight]);
 
-  const dailyLogs = state.supplementLogs?.[today] || [];
+  const dailyLogs = useMemo(() => state.supplementLogs?.[today] || [], [state.supplementLogs, today]);
+  const reversedHealthHistory = useMemo(() => state.healthHistory?.slice().reverse() || [], [state.healthHistory]);
+  const supplementWeekSummary = useMemo(() => {
+    return [...Array(7)].map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      const dateStr = d.toISOString().split('T')[0];
+      const logs = state.supplementLogs?.[dateStr] || [];
+      return {
+        date: d,
+        logs,
+        allTaken: logs.length > 0 && logs.every(l => l.taken),
+        someTaken: logs.length > 0 && logs.some(l => l.taken),
+      };
+    });
+  }, [state.supplementLogs]);
+  const weeklyAdherence = useMemo(() => {
+    let totalCount = 0;
+    let takenCount = 0;
+    for (const item of supplementWeekSummary) {
+      totalCount += item.logs.length;
+      takenCount += item.logs.filter(log => log.taken).length;
+    }
+    return totalCount > 0 ? `${Math.round((takenCount / totalCount) * 100)}%` : '0%';
+  }, [supplementWeekSummary]);
 
   const supplementRecommendations = useMemo(() => {
     const recs = [
@@ -909,7 +933,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
             </div>
 
             <div className="grid grid-cols-1 gap-4">
-              {state.healthHistory?.slice().reverse().map((m, i) => (
+              {reversedHealthHistory.map((m, i) => (
                 <div 
                   key={i} 
                   onClick={() => setExpandedMetric(expandedMetric === m.date ? null : m.date)}
@@ -1146,24 +1170,17 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
               <div className={cn(glassCardClass, "p-6")}>
                 <div className="flex items-center justify-between mb-6 overflow-x-auto pb-2">
                   <div className="flex gap-2 min-w-max">
-                    {[...Array(7)].map((_, i) => {
-                      const d = new Date();
-                      d.setDate(d.getDate() - (6 - i));
-                      const dateStr = d.toISOString().split('T')[0];
-                      const logs = state.supplementLogs?.[dateStr] || [];
-                      const allTaken = logs.length > 0 && logs.every(l => l.taken);
-                      const someTaken = logs.length > 0 && logs.some(l => l.taken);
-                      
+                    {supplementWeekSummary.map((item, i) => {
                       return (
                         <div key={i} className="flex flex-col items-center gap-1">
                           <div className={cn(
                             "w-10 h-10 rounded-xl flex items-center justify-center text-[10px] font-bold transition-all border",
-                            allTaken ? "bg-gd text-white border-gd" : someTaken ? "bg-gd/10 text-gd border-gd/20" : "bg-gp text-gr border-gl/5"
+                            item.allTaken ? "bg-gd text-white border-gd" : item.someTaken ? "bg-gd/10 text-gd border-gd/20" : "bg-gp text-gr border-gl/5"
                           )}>
-                            {d.getDate()}
+                            {item.date.getDate()}
                           </div>
                           <span className="text-[8px] uppercase font-bold text-gr/50">
-                            {d.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3)}
+                            {item.date.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3)}
                           </span>
                         </div>
                       );
@@ -1178,21 +1195,7 @@ export const Saude = React.memo(({ activeSubTab, setActiveSubTab, setActiveTab: 
                       </div>
                       <span className="text-xs font-bold text-dk">Taxa de Adesão Semanal</span>
                     </div>
-                    <span className="text-sm font-bold text-gd">
-                      {(() => {
-                        let totalCount = 0;
-                        let takenCount = 0;
-                        for (let i = 0; i < 7; i++) {
-                          const d = new Date();
-                          d.setDate(d.getDate() - i);
-                          const dateStr = d.toISOString().split('T')[0];
-                          const logs = state.supplementLogs?.[dateStr] || [];
-                          totalCount += logs.length;
-                          takenCount += logs.filter(l => l.taken).length;
-                        }
-                        return totalCount > 0 ? `${Math.round((takenCount / totalCount) * 100)}%` : '0%';
-                      })()}
-                    </span>
+                    <span className="text-sm font-bold text-gd">{weeklyAdherence}</span>
                   </div>
                 </div>
               </div>

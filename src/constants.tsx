@@ -100,7 +100,7 @@ export const MISSIONS = [
   { id: 'w2', icon: <Heart size={24} />, title: 'Registro de 7 Dias', desc: 'Registre humor e energia em 7 dias diferentes', target: 7, xp: 150 },
   { id: 'w3', icon: <Edit3 size={24} />, title: '3 Entradas no Diário', desc: 'Escreva reflexões pessoais em 3 dias', target: 3, xp: 100 },
   { id: 'w4', icon: <Droplets size={24} />, title: 'Hidratação Consistente', desc: 'Complete a tarefa de água por 7 dias', target: 7, xp: 120 },
-  { id: 'w5', icon: <Smartphone size={24} />, title: 'Instalar Aplicativo', desc: 'Instale o ZenFit na tela inicial', target: 1, xp: 100 },
+  { id: 'w5', icon: <Activity size={24} />, title: 'Meta de 5.000 Passos', desc: 'Atinja 5.000 passos em um dia usando o rastreador mobile', target: 5000, xp: 100 },
 ];
 
 export const NAV_ITEMS = [
@@ -108,6 +108,7 @@ export const NAV_ITEMS = [
   { id: 'checklist', icon: 'CheckSquare', label: 'Rotina' },
   { id: 'xp', icon: 'Trophy', label: 'Saúde Geral' },
   { id: 'saude', icon: 'Calendar', label: 'Agenda' },
+  { id: 'passos', icon: 'Activity', label: 'Rastreio de Passos' },
   { id: 'mental', icon: 'Book', label: 'Mental' },
   { id: 'treinos', icon: 'Dumbbell', label: 'Treinos' },
   { id: 'desafios', icon: 'Target', label: 'Desafios' },

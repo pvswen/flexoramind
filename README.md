@@ -10,13 +10,12 @@
 [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
-[![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 
 ---
 
 ## 🌟 O que é o ZenFit?
 
-O **ZenFit** (anteriormente FitRoutine) é um **Progressive Web App (PWA)** de alta performance que redefine a gestão do bem-estar. Diferente de apps convencionais, o ZenFit utiliza uma filosofia de **Dualidade Digital**: um equilíbrio perfeito entre o rigor atlético (**Modo Saúde**) e a clareza contemplativa (**Modo Mente**).
+O **ZenFit** (anteriormente FitRoutine) é uma aplicação de alta performance que redefine a gestão do bem-estar. Diferente de apps convencionais, o ZenFit utiliza uma filosofia de **Dualidade Digital**: um equilíbrio perfeito entre o rigor atlético (**Modo Saúde**) e a clareza contemplativa (**Modo Mente**).
 
 Com uma interface baseada em *Glassmorphism* refinado e animações orgânicas, o ZenFit centraliza sua vida saudável em um único hub, eliminando a fadiga de múltiplos aplicativos.
 

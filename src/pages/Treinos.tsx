@@ -213,6 +213,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     triggerHaptic('light');
     setFavorites(prev => prev.includes(exerciseId) ? prev.filter(id => id !== exerciseId) : [...prev, exerciseId]);
   };
+  const favoriteExerciseIds = useMemo(() => new Set(favorites), [favorites]);
 
   const shareExercise = (ex: any) => {
     const text = `Confira este exercício: ${ex.name}. ${ex.desc || ''}`;
@@ -273,17 +274,23 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     fetchDb();
   }, []);
 
-    const exerciseImagesMemo = useMemo(() => {
+  const normalizedExerciseDb = useMemo(
+    () => (exerciseDb || []).map((exercise) => ({ ...exercise, normalizedName: exercise.name.toLowerCase() })),
+    [exerciseDb]
+  );
+
+  const exerciseImagesMemo = useMemo(() => {
     const map = new Map<string, string>();
-    if (!exerciseDb || exerciseDb.length === 0) return map;
+    if (normalizedExerciseDb.length === 0) return map;
     Object.values(EXERCISE_MAPPING).forEach(searchKey => {
-      const match = exerciseDb.find(ex => ex.name.toLowerCase().includes(searchKey.toLowerCase()));
+      const normalizedSearch = searchKey.toLowerCase();
+      const match = normalizedExerciseDb.find(ex => ex.normalizedName.includes(normalizedSearch));
       if (match && match.images && match.images.length > 0) {
         map.set(searchKey, `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${match.images[0]}`);
       }
     });
     return map;
-  }, [exerciseDb]);
+  }, [normalizedExerciseDb]);
 
   const getExerciseImageFromDb = React.useCallback((exerciseName: string) => {
     const searchKey = EXERCISE_MAPPING[exerciseName];
@@ -293,26 +300,31 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return null;
   }, [exerciseImagesMemo]);
 
-  const getOriginalExercise = React.useCallback((exerciseId: string) => {
-    // Search in WORKOUTS
+  const originalExerciseById = useMemo(() => {
+    const map = new Map<string, any>();
     for (const key in WORKOUTS) {
-      const ex = WORKOUTS[key as keyof typeof WORKOUTS].exercises.find(e => e.id === exerciseId);
-      if (ex) return ex;
-    }
-    // Search in GYM_WORKOUTS
-    for (const key in GYM_WORKOUTS) {
-      const ex = GYM_WORKOUTS[key as keyof typeof GYM_WORKOUTS].exercises.find(e => e.id === exerciseId);
-      if (ex) return ex;
-    }
-    // Search in custom workouts
-    for (const type in state.customWorkouts) {
-      for (const w of state.customWorkouts[type as 'casa' | 'academia']) {
-        const ex = w.exercises.find(e => e.id === exerciseId);
-        if (ex) return ex;
+      for (const exercise of WORKOUTS[key as keyof typeof WORKOUTS].exercises) {
+        map.set(exercise.id, exercise);
       }
     }
-    return null;
+    for (const key in GYM_WORKOUTS) {
+      for (const exercise of GYM_WORKOUTS[key as keyof typeof GYM_WORKOUTS].exercises) {
+        map.set(exercise.id, exercise);
+      }
+    }
+    for (const type in state.customWorkouts) {
+      for (const workout of state.customWorkouts[type as 'casa' | 'academia']) {
+        for (const exercise of workout.exercises) {
+          map.set(exercise.id, exercise);
+        }
+      }
+    }
+    return map;
   }, [state.customWorkouts]);
+
+  const getOriginalExercise = React.useCallback((exerciseId: string) => {
+    return originalExerciseById.get(exerciseId) || null;
+  }, [originalExerciseById]);
 
   // Rest Timer Logic
   useEffect(() => {
@@ -541,23 +553,26 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }, []);
 
-  const getAnteriorData = React.useCallback((exerciseName: string, setIndex: number) => {
-    // Look for the most recent session that included this exercise
-    const lastSession = [...state.workoutHistory]
-      .reverse()
-      .find(session => session.exercises.some(ex => ex.name === exerciseName));
-
-    if (!lastSession) return "---";
-
-    const lastEx = lastSession.exercises.find(ex => ex.name === exerciseName);
-    if (!lastEx) return "---";
-
-    // Try to find the same set index, or the last set
-    const lastSet = lastEx.sets[setIndex] || lastEx.sets[lastEx.sets.length - 1];
-    if (!lastSet) return "---";
-
-    return `${lastSet.weight}kg x ${lastSet.reps}`;
+  const lastPerformanceByExercise = useMemo(() => {
+    const map = new Map<string, WorkoutSet[]>();
+    for (let i = state.workoutHistory.length - 1; i >= 0; i--) {
+      const session = state.workoutHistory[i];
+      for (const exercise of session.exercises) {
+        if (!map.has(exercise.name) && exercise.sets.length > 0) {
+          map.set(exercise.name, exercise.sets);
+        }
+      }
+    }
+    return map;
   }, [state.workoutHistory]);
+
+  const getAnteriorData = React.useCallback((exerciseName: string, setIndex: number) => {
+    const previousSets = lastPerformanceByExercise.get(exerciseName);
+    if (!previousSets || previousSets.length === 0) return "---";
+    const lastSet = previousSets[setIndex] || previousSets[previousSets.length - 1];
+    if (!lastSet) return "---";
+    return `${lastSet.weight}kg x ${lastSet.reps}`;
+  }, [lastPerformanceByExercise]);
 
   const workout = useMemo(() => {
     const baseWorkouts = workoutType === 'casa' ? WORKOUTS : GYM_WORKOUTS;
@@ -588,19 +603,18 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState<number | null>(null);
 
   const handleExerciseNameChange = (idx: number, value: string) => {
-    const newExs = [...customExercises];
-    newExs[idx].name = value;
-    setCustomExercises(newExs);
-
-    if (value.length > 2) {
-      // First try to find in local DB
-      const localImage = getExerciseImageFromDb(value);
-      if (localImage) {
-        const updatedExs = [...customExercises];
-        updatedExs[idx].image = localImage;
-        setCustomExercises(updatedExs);
-      }
-    }
+    const localImage = value.length > 2 ? getExerciseImageFromDb(value) : null;
+    setCustomExercises(prev => {
+      const next = [...prev];
+      const current = next[idx];
+      if (!current) return prev;
+      next[idx] = {
+        ...current,
+        name: value,
+        image: localImage || current.image
+      };
+      return next;
+    });
   };
 
   const handleAddCustomWorkout = React.useCallback(() => {
@@ -1262,8 +1276,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm sm:text-base font-black text-gd truncate">{ex.name}</h3>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-1.5 rounded-lg transition-colors", favorites.includes(ex.exerciseId) ? "text-rose-500" : "text-gr hover:text-rose-500")}>
-                            <Heart size={16} className={favorites.includes(ex.exerciseId) ? "fill-current" : ""} />
+                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-1.5 rounded-lg transition-colors", favoriteExerciseIds.has(ex.exerciseId) ? "text-rose-500" : "text-gr hover:text-rose-500")}>
+                            <Heart size={16} className={favoriteExerciseIds.has(ex.exerciseId) ? "fill-current" : ""} />
                           </button>
                           <button onClick={() => shareExercise(ex)} className="p-1.5 rounded-lg text-gr hover:text-sky-500 transition-colors">
                             <Share2 size={16} />

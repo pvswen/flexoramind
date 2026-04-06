@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "143237925145",
+    "project_id": "zenfit-app-2732f",
+    "storage_bucket": "zenfit-app-2732f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:143237925145:android:17f69a75adbd64093d5d88",
+        "android_client_info": {
+          "package_name": "com.zenfit.life"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "143237925145-i5uccl1colfl1i87ek7v3ku6ct9t6ou9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zenfit.life",
+            "certificate_hash": "7c44334533fb165e61da90324393395861cd162b"
+          }
+        },
+        {
+          "client_id": "143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNMbrIM0ZSGs0j_w4SoDtMxYxEVRXxBeM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

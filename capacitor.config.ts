@@ -1,11 +1,19 @@
+/// <reference types="@capacitor-firebase/authentication" />
+
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.fitroutine.vida',
+  appId: 'com.zenfit.life',
   appName: 'ZenFit',
   webDir: 'dist',
   server: {
     androidScheme: 'https'
+  },
+  plugins: {
+    FirebaseAuthentication: {
+      skipNativeAuth: true,
+      providers: ['google.com'],
+    },
   }
 };
 

@@ -7,6 +7,7 @@ import { cn } from '../lib/utils';
 export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default' }: { setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
   const [isOpen, setIsOpen] = useState(controlledIsOpen ?? false);
   const [query, setQuery] = useState('');
+  const deferredQuery = React.useDeferredValue(query);
 
   React.useEffect(() => {
     if (controlledIsOpen !== undefined) setIsOpen(controlledIsOpen);
@@ -17,9 +18,11 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
     if (onClose) onClose();
   };
 
-  const filteredItems = NAV_ITEMS.filter(item => 
-    item.label.toLowerCase().includes(query.toLowerCase())
-  );
+  const filteredItems = React.useMemo(() => {
+    const normalized = deferredQuery.trim().toLowerCase();
+    if (!normalized) return NAV_ITEMS;
+    return NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(normalized));
+  }, [deferredQuery]);
 
   return (
     <div className={cn("relative", className)}>

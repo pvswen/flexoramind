@@ -1,14 +1,17 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
+import { Capacitor } from '@capacitor/core';
 import { cn } from '../lib/utils';
 import {
-  auth, googleProvider, signInWithPopup, signOut,
+  auth, googleProvider, signInWithPopup, getRedirectResult, signOut,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile as updateFirebaseProfile, getAdditionalUserInfo,
   sendPasswordResetEmail, sendEmailVerification, db
 } from '../firebase';
+import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   Camera, Mail, Lock, Eye, EyeOff, ChevronRight, ChevronLeft,
   ArrowLeft, Trash2, CheckCircle2, ShieldCheck, RefreshCcw
@@ -68,6 +71,7 @@ const LOGO_COLORS = { color1: '#2EC4B6', color2: '#3A86FF' };
 
 // Fields that go into private Firestore subcollection
 const PRIVATE_FIELDS = ['weight', 'height', 'weightGoal', 'hydrationGoal', 'weightHistory', 'healthHistory', 'supplementLogs', 'diary'];
+const GOOGLE_REDIRECT_PENDING_KEY = 'zenfit_google_redirect_pending';
 
 // ─────────────────────────────────────────────
 // Sub-components
@@ -183,6 +187,57 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isGoogleUser = !!user?.providerData.some(p => p.providerId === 'google.com');
+  const isNativePlatform = Capacitor.isNativePlatform();
+
+  const completeGoogleAuth = useCallback((result: any) => {
+    const googleUser = result.user;
+    const additionalInfo = getAdditionalUserInfo(result);
+    const createdAt = googleUser.metadata?.creationTime ? new Date(googleUser.metadata.creationTime).getTime() : 0;
+    const lastSignInAt = googleUser.metadata?.lastSignInTime ? new Date(googleUser.metadata.lastSignInTime).getTime() : 0;
+    const isLikelyNewByMetadata = createdAt > 0 && lastSignInAt > 0 && Math.abs(createdAt - lastSignInAt) < 10000;
+    const isNewUser = additionalInfo?.isNewUser ?? isLikelyNewByMetadata;
+
+    if (googleUser.displayName) setName(googleUser.displayName);
+    if (googleUser.email) setEmail(googleUser.email);
+    if (googleUser.photoURL) setPhotoBase64(googleUser.photoURL);
+
+    if (!isNewUser) {
+      onComplete?.();
+      return;
+    }
+
+    setMode('signup');
+    setStep(1);
+  }, [onComplete]);
+
+  const finalizePendingGoogleFromCurrentUser = useCallback(() => {
+    const hasPending = localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1';
+    const currentUser = auth.currentUser;
+    if (!hasPending || !currentUser) return false;
+
+    const isGoogleAccount = currentUser.providerData.some(p => p.providerId === 'google.com');
+    if (!isGoogleAccount) return false;
+
+    localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+
+    if (currentUser.displayName) setName(currentUser.displayName);
+    if (currentUser.email) setEmail(currentUser.email);
+    if (currentUser.photoURL) setPhotoBase64(currentUser.photoURL);
+
+    const createdAt = currentUser.metadata?.creationTime ? new Date(currentUser.metadata.creationTime).getTime() : 0;
+    const lastSignInAt = currentUser.metadata?.lastSignInTime ? new Date(currentUser.metadata.lastSignInTime).getTime() : 0;
+    const isLikelyNewUser = createdAt > 0 && lastSignInAt > 0 && Math.abs(createdAt - lastSignInAt) < 10000;
+
+    if (isLikelyNewUser || !state.name) {
+      setMode('signup');
+      setStep(1);
+    } else {
+      onComplete?.();
+    }
+
+    setIsLoading(false);
+    return true;
+  }, [onComplete, state.name]);
 
   // ── Slide Carousel Auto-advance ──
   useEffect(() => {
@@ -212,6 +267,84 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       setStep(1);
     }
   }, [user, isDataLoaded]);
+
+  // Handle Google redirect result for native builds (Capacitor Android/iOS)
+  useEffect(() => {
+    if (!isNativePlatform) return;
+
+    let isMounted = true;
+    const hadPendingRedirect = localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1';
+    if (hadPendingRedirect) setIsLoading(true);
+
+    const resolveGoogleRedirect = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (!isMounted) return;
+
+        if (result) {
+          localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+          completeGoogleAuth(result);
+          setIsLoading(false);
+          return;
+        }
+
+        if (finalizePendingGoogleFromCurrentUser()) return;
+        if (hadPendingRedirect) {
+          localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+          setGlobalError('Login com Google cancelado ou não concluído.');
+          setIsLoading(false);
+        }
+      } catch (err: any) {
+        if (!isMounted) return;
+        localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+        const message = String(err?.message || '').toLowerCase();
+        const isNativeGoogleConfigError = isNativePlatform
+          && (message.includes('default_web_client_id')
+            || message.includes('developer_error')
+            || message.includes('api exception: 10')
+            || message.includes('12500'));
+        const msg = isNativeGoogleConfigError
+          ? 'Configuração do Google Login no Android incompleta. Verifique o google-services.json.'
+          : err.code === 'auth/network-request-failed'
+          ? 'Configuração do Google Login no Android incompleta. Verifique o google-services.json.'
+          : err.code === 'auth/network-request-failed'
+          ? 'Erro de conexão. Verifique sua internet.'
+          : 'Erro ao concluir login com Google.';
+        setGlobalError(
+          err.code === 'auth/network-request-failed'
+            ? 'Erro de conexão. Verifique sua internet.'
+            : 'Erro ao concluir login com Google.'
+        );
+        setIsLoading(false);
+      }
+    };
+
+    resolveGoogleRedirect();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) !== '1') return;
+      setTimeout(() => {
+        if (!isMounted) return;
+        if (finalizePendingGoogleFromCurrentUser()) return;
+        if (localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1') {
+          localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+          setIsLoading(false);
+        }
+      }, 1200);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      isMounted = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isNativePlatform, completeGoogleAuth, finalizePendingGoogleFromCurrentUser, setGlobalError]);
+
+  useEffect(() => {
+    if (!isNativePlatform) return;
+    finalizePendingGoogleFromCurrentUser();
+  }, [isNativePlatform, user, finalizePendingGoogleFromCurrentUser]);
 
   // ── Helpers ──
   const handleSwipe = useCallback((dir: number) => {
@@ -272,25 +405,34 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     try {
       triggerHaptic('medium');
       setIsLoading(true);
-      const result = await signInWithPopup(auth, googleProvider);
-      const googleUser = result.user;
-      const additionalInfo = getAdditionalUserInfo(result);
-      const isNewUser = additionalInfo?.isNewUser ?? true;
+      if (isNativePlatform) {
+        const nativeResult = await FirebaseAuthentication.signInWithGoogle({
+          skipNativeAuth: true,
+          scopes: ['email', 'profile'],
+          useCredentialManager: true,
+        });
 
-      if (googleUser.displayName) setName(googleUser.displayName);
-      if (googleUser.email) setEmail(googleUser.email);
-      if (googleUser.photoURL) setPhotoBase64(googleUser.photoURL);
+        const idToken = nativeResult.credential?.idToken ?? null;
+        const accessToken = nativeResult.credential?.accessToken ?? null;
+        if (!idToken && !accessToken) {
+          throw new Error('Google credential token not available.');
+        }
 
-      if (!isNewUser) {
-        // Returning user — go straight to app
-        onComplete?.();
-      } else {
-        // New user — complete profile setup
-        setMode('signup');
-        setStep(1);
+        const credential = GoogleAuthProvider.credential(idToken, accessToken);
+        const result = await signInWithCredential(auth, credential);
+        completeGoogleAuth(result);
+        return;
       }
+      const result = await signInWithPopup(auth, googleProvider);
+      completeGoogleAuth(result);
     } catch (err: any) {
-      if (err.code !== 'auth/popup-closed-by-user') {
+      const code = err?.code || '';
+      const message = String(err?.message || '').toLowerCase();
+      const isUserCancelled = code === 'auth/popup-closed-by-user'
+        || code === 'auth/cancelled-popup-request'
+        || message.includes('cancel');
+
+      if (!isUserCancelled) {
         const msg = err.code === 'auth/network-request-failed'
           ? 'Erro de conexão. Verifique sua internet.'
           : 'Erro ao fazer login com Google. Tente novamente.';

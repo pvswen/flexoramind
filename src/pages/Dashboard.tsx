@@ -79,6 +79,18 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   }, [state.dailyCheckins]);
 
   const randomAffirmation = useMemo(() => AFFIRMATIONS[currentDay % AFFIRMATIONS.length], [currentDay]);
+  const timelineModuleProgress = useMemo(() => {
+    const visibleModules = MODULES.slice(0, 4);
+    let offset = 0;
+    return visibleModules.map((mod) => {
+      let done = 0;
+      for (let index = 0; index < mod.tasks.length; index++) {
+        if (dayData.tasks[offset + index]) done++;
+      }
+      offset += mod.tasks.length;
+      return { ...mod, done, pct: Math.round((done / mod.tasks.length) * 100) };
+    });
+  }, [dayData.tasks]);
 
   // ── Premium Accent tokens ──────────────────────────────────────────────────────────
   const accent = {
@@ -405,12 +417,9 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               <span className={`text-[10px] font-black ${accent.text}`}>{todayPct}% feito</span>
             </div>
             <div className="space-y-2 relative z-10">
-              {MODULES.slice(0, 4).map((mod, i) => {
-                const modTasksDone = mod.tasks.filter((_, ti) => {
-                  const base = MODULES.slice(0, i).reduce((a, m) => a + m.tasks.length, 0);
-                  return dayData.tasks[base + ti];
-                }).length;
-                const modPct = Math.round((modTasksDone / mod.tasks.length) * 100);
+              {timelineModuleProgress.map((mod) => {
+                const modTasksDone = mod.done;
+                const modPct = mod.pct;
                 return (
                   <div key={mod.id} className="flex items-center gap-3">
                     <div className={cn('w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px]', modPct === 100 ? `${accent.bgGrad} text-white` : 'bg-black/5 dark:bg-white/8 text-gr')}>

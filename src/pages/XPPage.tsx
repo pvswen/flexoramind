@@ -6,7 +6,7 @@ import { CardGlow } from '../components/CardGlow';
 import { motion } from 'motion/react';
 import {
   Trophy, Flame, CheckCircle2, Heart, Book, Droplets,
-  TrendingUp, Moon, Sparkles, Star, ChevronRight, Zap, Target
+  TrendingUp, Moon, Sparkles, Star, ChevronRight, Zap, Target, Footprints
 } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -81,7 +81,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
   const hasSleep = chartData.some(d => d.sono > 0);
 
   // Missions
-  const getMissionProgress = (m: any) => {
+  const getMissionProgress = (m: any): number => {
     if (m.id === 'w1') return (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
     if (m.id === 'w2') return (Object.values(state.days) as DayData[]).filter(d => d.mood > 0).length;
     if (m.id === 'w3') return Object.keys(state.diary).length;
@@ -90,6 +90,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
       (Object.values(state.days) as DayData[]).forEach(d => { if (d.tasks?.[4]) c++; });
       return c;
     }
+    if (m.id === 'w5') return (Object.values(state.dailyCheckins || {}) as Array<{ steps?: number }>).reduce((max, checkin) => Math.max(max, checkin.steps || 0), 0);
     return 0;
   };
 
@@ -99,6 +100,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
       case 'w2': return <Heart size={18} />;
       case 'w3': return <Book size={18} />;
       case 'w4': return <Droplets size={18} />;
+      case 'w5': return <Footprints size={18} />;
       default: return <Star size={18} />;
     }
   };
