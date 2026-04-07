@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { BADGES } from '../constants';
+import { BADGES } from '../data/core/badges';
 import { X } from 'lucide-react';
 
 interface BadgeToastEvent {
@@ -47,8 +47,8 @@ export function BadgeToast() {
           initial={{ opacity: 0, y: -32, scale: 0.92 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -24, scale: 0.94 }}
-          transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-4 px-5 py-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-2xl max-w-[340px] w-full"
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-4 px-5 py-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-lg max-w-[340px] w-full"
           style={{ background: 'rgba(10,10,20,0.92)' }}
         >
           {/* Glow */}

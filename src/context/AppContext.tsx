@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { TOTAL_TASKS } from '../constants';
+import { TOTAL_TASKS } from '../data/core/tasks';
 
 export interface AppSettings {
   theme: 'light' | 'dark' | 'system';

@@ -1,0 +1,146 @@
+import React from 'react';
+
+// ─── Pedometer constants ────────────────────────────────────────────────────
+const LOW_PASS_ALPHA = 0.9;
+const SMOOTH_ALPHA = 0.45;
+const NOISE_ALPHA = 0.92;
+const PEAK_THRESHOLD_BASE = 0.9;
+const VALLEY_THRESHOLD_BASE = 0.55;
+const DYNAMIC_PEAK_GAIN = 1.3;
+const MAX_DYNAMIC_BOOST = 0.85;
+const MIN_STEP_INTERVAL_MS = 330;
+const MAX_STEP_INTERVAL_MS = 1900;
+const MIN_PEAK_TO_VALLEY_MS = 80;
+const MAX_PEAK_TO_VALLEY_MS = 420;
+const MIN_PEAK_SEPARATION_MS = 140;
+
+import { useAppContext } from '../context/AppContext';
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export type UseDeviceStepsApi = {
+  isTracking: boolean;
+  steps: number;
+  statusText: string;
+  startTracking: () => Promise<boolean>;
+  stopTracking: (msg?: string) => void;
+  resetSteps: () => void;
+};
+
+export function useDeviceSteps(): UseDeviceStepsApi {
+  const { state, saveCheckin } = useAppContext();
+  const [todayKey] = React.useState(getTodayKey);
+  const [steps, setSteps] = React.useState(() => state.dailyCheckins?.[getTodayKey()]?.steps || 0);
+  const [isTracking, setIsTracking] = React.useState(false);
+  const [statusText, setStatusText] = React.useState('Aguardando inicio...');
+
+  // signal processing refs
+  const gravityRef = React.useRef(9.81);
+  const smoothRef = React.useRef(0);
+  const noiseRef = React.useRef(0.2);
+  const awaitValleyRef = React.useRef(false);
+  const peakAtRef = React.useRef(0);
+  const strideStreakRef = React.useRef(0);
+  const lastStepAtRef = React.useRef(0);
+  const stepsRef = React.useRef(steps);
+
+  React.useEffect(() => { stepsRef.current = steps; }, [steps]);
+
+  const persistSteps = React.useCallback(
+    (n: number) => saveCheckin({ date: todayKey, steps: n }),
+    [saveCheckin, todayKey],
+  );
+
+  const registerStep = React.useCallback((amount: number) => {
+    setSteps((prev) => {
+      const next = prev + amount;
+      if (Math.floor(prev / 20) !== Math.floor(next / 20)) persistSteps(next);
+      return next;
+    });
+  }, [persistSteps]);
+
+  const handleMotion = React.useCallback((e: DeviceMotionEvent) => {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const { x = 0, y = 0, z = 0 } = acc;
+    const mag = Math.sqrt((x ?? 0) ** 2 + (y ?? 0) ** 2 + (z ?? 0) ** 2);
+    const now = Date.now();
+
+    gravityRef.current = LOW_PASS_ALPHA * gravityRef.current + (1 - LOW_PASS_ALPHA) * mag;
+    const linear = mag - gravityRef.current;
+    smoothRef.current = SMOOTH_ALPHA * smoothRef.current + (1 - SMOOTH_ALPHA) * linear;
+    const sig = smoothRef.current;
+
+    noiseRef.current = NOISE_ALPHA * noiseRef.current + (1 - NOISE_ALPHA) * Math.abs(sig);
+    const boost = Math.min(MAX_DYNAMIC_BOOST, noiseRef.current * DYNAMIC_PEAK_GAIN);
+    const peakThr = PEAK_THRESHOLD_BASE + boost;
+    const valleyThr = VALLEY_THRESHOLD_BASE + boost * 0.5;
+
+    if (!awaitValleyRef.current) {
+      if (sig > peakThr && now - peakAtRef.current > MIN_PEAK_SEPARATION_MS) {
+        awaitValleyRef.current = true;
+        peakAtRef.current = now;
+      }
+      return;
+    }
+    const ptv = now - peakAtRef.current;
+    if (ptv > MAX_PEAK_TO_VALLEY_MS) { awaitValleyRef.current = false; return; }
+    if (ptv < MIN_PEAK_TO_VALLEY_MS || sig > -valleyThr) return;
+    awaitValleyRef.current = false;
+
+    if (lastStepAtRef.current) {
+      const interval = now - lastStepAtRef.current;
+      if (interval < MIN_STEP_INTERVAL_MS) return;
+      if (interval > MAX_STEP_INTERVAL_MS) strideStreakRef.current = 0;
+    }
+    strideStreakRef.current += 1;
+    lastStepAtRef.current = now;
+    if (strideStreakRef.current === 1) { setStatusText('Calibrando...'); return; }
+    registerStep(strideStreakRef.current === 2 ? 2 : 1);
+    setStatusText('Rastreando passos');
+  }, [registerStep]);
+
+  const stopTracking = React.useCallback((msg?: string) => {
+    window.removeEventListener('devicemotion', handleMotion as EventListener);
+    setIsTracking(false);
+    persistSteps(stepsRef.current);
+    setStatusText(msg ?? 'Pausado');
+  }, [handleMotion, persistSteps]);
+
+  const startTracking = React.useCallback(async (): Promise<boolean> => {
+    if (!('DeviceMotionEvent' in window)) {
+      setStatusText('Sensor indisponivel neste aparelho');
+      return false;
+    }
+    const DM = DeviceMotionEvent as typeof DeviceMotionEvent & {
+      requestPermission?: () => Promise<'granted' | 'denied'>;
+    };
+    if (typeof DM.requestPermission === 'function') {
+      const res = await DM.requestPermission().catch(() => 'denied' as const);
+      if (res !== 'granted') { setStatusText('Permissao de movimento negada'); return false; }
+    }
+    gravityRef.current = 9.81; smoothRef.current = 0; noiseRef.current = 0.2;
+    awaitValleyRef.current = false; peakAtRef.current = 0;
+    strideStreakRef.current = 0; lastStepAtRef.current = 0;
+    window.addEventListener('devicemotion', handleMotion as EventListener, { passive: true });
+    setIsTracking(true);
+    setStatusText('Iniciando calibragem...');
+    return true;
+  }, [handleMotion]);
+
+  const resetSteps = React.useCallback(() => {
+    if (isTracking) stopTracking();
+    setSteps(0);
+    persistSteps(0);
+    setStatusText('Zerado');
+  }, [isTracking, persistSteps, stopTracking]);
+
+  React.useEffect(() => () => {
+    window.removeEventListener('devicemotion', handleMotion as EventListener);
+  }, [handleMotion]);
+
+  return { isTracking, steps, statusText, startTracking, stopTracking, resetSteps };
+}

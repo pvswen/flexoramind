@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+﻿import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import type { BackgroundTrackingMode } from '../tracking/types';
 
@@ -36,6 +36,13 @@ export type PermissionResult = {
   backgroundMode: BackgroundTrackingMode;
 };
 
+export type PermissionStatus = {
+  granted: boolean;
+  precise: boolean;
+  location: PermissionState;
+  coarseLocation: PermissionState | 'unknown';
+};
+
 type TrackingOptions = {
   intervalMs?: number;
   timeoutMs?: number;
@@ -44,102 +51,120 @@ type TrackingOptions = {
 
 const DEFAULT_INTERVAL_MS = 3000;
 const DEFAULT_TIMEOUT_MS = 12000;
-const DEFAULT_MAXIMUM_AGE_MS = 1200;
-
-const FINE_ACCURACY_MAX_METERS = 80;
-const COARSE_ACCURACY_MAX_METERS = 150;
-
-function isGpsDisabledError(error: unknown) {
-  const message = String((error as any)?.message || '').toLowerCase();
-  return (
-    message.includes('location disabled') ||
-    message.includes('location services') ||
-    message.includes('provider disabled') ||
-    message.includes('gps') ||
-    message.includes('services are not enabled')
-  );
-}
+const DEFAULT_MAXIMUM_AGE_MS = 1000;
+const RECOVERY_INTERVAL_MS = 6000;
 
 function normalizeLocationError(error: unknown): LocationError {
   const code = String((error as any)?.code || '').toLowerCase();
-  const message = String((error as any)?.message || '');
+  const message = String((error as any)?.message || '').toLowerCase();
 
-  if (isGpsDisabledError(error)) {
-    return { code: 'gps_disabled', message: 'GPS desligado. Ative a localização do aparelho.', cause: error };
+  if (message.includes('location disabled') || message.includes('provider disabled') || message.includes('services are not enabled') || message.includes('gps')) {
+    return {
+      code: 'gps_disabled',
+      message: 'GPS desligado. Ative a localizacao do aparelho.',
+      cause: error,
+    };
   }
-  if (code.includes('permission') || code === '1') {
-    return { code: 'permission_denied', message: 'Permissão de localização negada.', cause: error };
+
+  if (code.includes('permission') || code === '1' || message.includes('permission')) {
+    return {
+      code: 'permission_denied',
+      message: 'Permissao de localizacao negada.',
+      cause: error,
+    };
   }
-  if (code.includes('timeout') || code === '3') {
-    return { code: 'timeout', message: 'Tempo limite excedido ao obter localização.', cause: error };
+
+  if (code.includes('timeout') || code === '3' || message.includes('timeout')) {
+    return {
+      code: 'timeout',
+      message: 'Timeout ao obter localizacao.',
+      cause: error,
+    };
   }
-  if (code.includes('position unavailable') || code === '2') {
-    return { code: 'unavailable', message: 'Localização indisponível no momento.', cause: error };
+
+  if (code.includes('unavailable') || code === '2') {
+    return {
+      code: 'unavailable',
+      message: 'Localizacao indisponivel no momento.',
+      cause: error,
+    };
   }
-  return { code: 'unknown', message: message || 'Falha inesperada na geolocalização.', cause: error };
+
+  return {
+    code: 'unknown',
+    message: 'Falha inesperada na geolocalizacao.',
+    cause: error,
+  };
 }
 
-function toLocationSample(position: any): LocationSample {
+function toSample(position: any): LocationSample {
   return {
     latitude: position.coords.latitude,
     longitude: position.coords.longitude,
-    accuracy: position.coords.accuracy ?? 999,
-    timestamp: position.timestamp || Date.now(),
+    accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : 999,
+    timestamp: Number(position.timestamp || Date.now()),
   };
 }
 
 export class LocationService {
   private watchId: string | null = null;
-  private recoveryTimer: ReturnType<typeof setInterval> | null = null;
-  private intervalMs = DEFAULT_INTERVAL_MS;
-  private accuracyLimit = FINE_ACCURACY_MAX_METERS;
+  private isTracking = false;
+  private trackingToken = 0;
+  private lastEmittedAt = 0;
+
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+
   private onSample: ((sample: LocationSample) => void) | null = null;
   private onError: ((error: LocationError) => void) | null = null;
 
-  getAccuracyLimit() {
-    return this.accuracyLimit;
+  async checkPermissions(): Promise<PermissionStatus> {
+    try {
+      const checked = (await Geolocation.checkPermissions()) as PermissionPayload;
+      const location = checked.location ?? 'prompt';
+      const coarseLocation = checked.coarseLocation ?? 'unknown';
+
+      const precise = location === 'granted';
+      const granted = precise || coarseLocation === 'granted';
+
+      return {
+        granted,
+        precise,
+        location,
+        coarseLocation,
+      };
+    } catch (error) {
+      throw normalizeLocationError(error);
+    }
   }
 
   async requestPermissions(options: { prompt?: boolean; backgroundMode?: BackgroundTrackingMode } = {}): Promise<PermissionResult> {
-    const prompt = options.prompt !== false;
+    const shouldPrompt = options.prompt !== false;
     const desiredBackgroundMode = options.backgroundMode ?? 'pause';
 
-    let checked: PermissionPayload | null = null;
-    try {
-      checked = (await Geolocation.checkPermissions()) as PermissionPayload;
-    } catch (error) {
-      if (isGpsDisabledError(error)) {
-        throw normalizeLocationError(error);
-      }
-    }
+    let status = await this.checkPermissions();
 
-    const hasFine = checked?.location === 'granted';
-    const hasCoarse = checked?.coarseLocation === 'granted';
-
-    let finalPermission = checked;
-    if (!(hasFine || hasCoarse) && prompt) {
+    if (!status.granted && shouldPrompt) {
       try {
-        const requestPayload =
-          Capacitor.getPlatform() === 'android'
-            ? ({ permissions: ['location', 'coarseLocation'] } as any)
-            : ({ permissions: ['location'] } as any);
-        finalPermission = (await Geolocation.requestPermissions(requestPayload)) as PermissionPayload;
+        const requestArgs = Capacitor.getPlatform() === 'android'
+          ? ({ permissions: ['location', 'coarseLocation'] } as any)
+          : ({ permissions: ['location'] } as any);
+
+        const requested = (await Geolocation.requestPermissions(requestArgs)) as PermissionPayload;
+        status = {
+          granted: requested.location === 'granted' || requested.coarseLocation === 'granted',
+          precise: requested.location === 'granted',
+          location: requested.location ?? 'denied',
+          coarseLocation: requested.coarseLocation ?? 'unknown',
+        };
       } catch (error) {
-        if (isGpsDisabledError(error)) {
-          throw normalizeLocationError(error);
-        }
         throw normalizeLocationError(error);
       }
     }
-
-    const grantedFine = finalPermission?.location === 'granted';
-    const grantedCoarse = finalPermission?.coarseLocation === 'granted';
-    const granted = grantedFine || grantedCoarse;
-    this.accuracyLimit = grantedFine ? FINE_ACCURACY_MAX_METERS : COARSE_ACCURACY_MAX_METERS;
 
     let backgroundGranted: boolean | null = null;
-    let backgroundMode = desiredBackgroundMode;
-    if (granted && desiredBackgroundMode === 'continue') {
+    let backgroundMode: BackgroundTrackingMode = desiredBackgroundMode;
+
+    if (status.granted && desiredBackgroundMode === 'continue') {
       backgroundGranted = await this.requestBackgroundPermission();
       if (backgroundGranted !== true) {
         backgroundMode = 'pause';
@@ -147,8 +172,8 @@ export class LocationService {
     }
 
     return {
-      granted,
-      precise: grantedFine,
+      granted: status.granted,
+      precise: status.precise,
       backgroundGranted,
       backgroundMode,
     };
@@ -161,7 +186,8 @@ export class LocationService {
         timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
         maximumAge: options.maximumAgeMs ?? DEFAULT_MAXIMUM_AGE_MS,
       });
-      return toLocationSample(position);
+
+      return toSample(position);
     } catch (error) {
       throw normalizeLocationError(error);
     }
@@ -172,41 +198,59 @@ export class LocationService {
     onError?: (error: LocationError) => void,
     options: TrackingOptions = {},
   ) {
-    this.onSample = callback;
-    this.onError = onError || null;
-    this.intervalMs = options.intervalMs ?? DEFAULT_INTERVAL_MS;
-
     await this.stopTracking();
 
+    const token = this.trackingToken + 1;
+    this.trackingToken = token;
+    this.isTracking = true;
+
+    this.onSample = callback;
+    this.onError = onError || null;
+
+    const intervalMs = Math.max(1500, options.intervalMs ?? DEFAULT_INTERVAL_MS);
+    const timeoutMs = Math.max(5000, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const maximumAgeMs = Math.max(0, options.maximumAgeMs ?? DEFAULT_MAXIMUM_AGE_MS);
+
     try {
-      const watchId = await Geolocation.watchPosition(
+      this.watchId = await Geolocation.watchPosition(
         {
           enableHighAccuracy: true,
-          timeout: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-          maximumAge: options.maximumAgeMs ?? DEFAULT_MAXIMUM_AGE_MS,
-          minimumUpdateInterval: this.intervalMs,
-          interval: this.intervalMs,
+          timeout: timeoutMs,
+          maximumAge: maximumAgeMs,
+          interval: intervalMs,
+          minimumUpdateInterval: intervalMs,
           enableLocationFallback: true,
         },
         (position, error) => {
+          if (token !== this.trackingToken || !this.isTracking) {
+            return;
+          }
+
           if (error) {
             const normalized = normalizeLocationError(error);
             this.onError?.(normalized);
-            this.startRecoveryMode();
+            this.startRecoveryMode(intervalMs);
             return;
           }
-          if (!position) return;
 
+          if (!position) {
+            return;
+          }
+
+          const now = Date.now();
+          if (now - this.lastEmittedAt < intervalMs - 120) {
+            return;
+          }
+
+          this.lastEmittedAt = now;
           this.stopRecoveryMode();
-          this.onSample?.(toLocationSample(position));
+          this.onSample?.(toSample(position));
         },
       );
-
-      this.watchId = watchId;
     } catch (error) {
       const normalized = normalizeLocationError(error);
       this.onError?.(normalized);
-      this.startRecoveryMode();
+      this.startRecoveryMode(intervalMs);
       throw normalized;
     }
   }
@@ -214,20 +258,79 @@ export class LocationService {
   async stopTracking() {
     this.stopRecoveryMode();
 
+    this.isTracking = false;
+    this.trackingToken += 1;
+    this.lastEmittedAt = 0;
+
     if (this.watchId) {
       const id = this.watchId;
       this.watchId = null;
       await Geolocation.clearWatch({ id }).catch(() => undefined);
     }
+
+    this.onSample = null;
+    this.onError = null;
+  }
+
+  private startRecoveryMode(intervalMs: number) {
+    if (this.recoveryTimer || !this.isTracking) {
+      return;
+    }
+
+    const delay = Math.max(RECOVERY_INTERVAL_MS, intervalMs * 2);
+
+    const run = () => {
+      this.recoveryTimer = setTimeout(() => {
+        this.recoveryTimer = null;
+
+        if (!this.isTracking) {
+          return;
+        }
+
+        void this.getCurrentLocation({
+          enableHighAccuracy: true,
+          timeoutMs: 7000,
+          maximumAgeMs: 0,
+        })
+          .then((sample) => {
+            this.lastEmittedAt = Date.now();
+            this.onSample?.(sample);
+          })
+          .catch((error) => {
+            this.onError?.(error);
+          })
+          .finally(() => {
+            if (this.isTracking) {
+              run();
+            }
+          });
+      }, delay);
+    };
+
+    run();
+  }
+
+  private stopRecoveryMode() {
+    if (!this.recoveryTimer) {
+      return;
+    }
+
+    clearTimeout(this.recoveryTimer);
+    this.recoveryTimer = null;
   }
 
   private async requestBackgroundPermission(): Promise<boolean | null> {
-    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android' || typeof window === 'undefined') {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
       return null;
     }
 
-    const pluginHost = (window as any).Capacitor?.Plugins;
-    const androidPermissions = pluginHost?.AndroidPermissions || pluginHost?.Permissions;
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
+    const plugins = (window as any).Capacitor?.Plugins;
+    const androidPermissions = plugins?.AndroidPermissions || plugins?.Permissions;
+
     if (!androidPermissions?.requestPermissions) {
       return null;
     }
@@ -238,10 +341,7 @@ export class LocationService {
       });
 
       const bag = result?.permissions ?? result ?? {};
-      const state =
-        bag['android.permission.ACCESS_BACKGROUND_LOCATION'] ??
-        bag.ACCESS_BACKGROUND_LOCATION ??
-        bag.backgroundLocation;
+      const state = bag['android.permission.ACCESS_BACKGROUND_LOCATION'] ?? bag.ACCESS_BACKGROUND_LOCATION;
 
       if (typeof state === 'boolean') return state;
       if (typeof state === 'string') return state.toLowerCase() === 'granted';
@@ -249,29 +349,5 @@ export class LocationService {
     } catch {
       return false;
     }
-  }
-
-  private startRecoveryMode() {
-    if (this.recoveryTimer) return;
-
-    this.recoveryTimer = setInterval(() => {
-      void this.getCurrentLocation({
-        enableHighAccuracy: true,
-        timeoutMs: Math.min(7000, DEFAULT_TIMEOUT_MS),
-        maximumAgeMs: 0,
-      })
-        .then((sample) => {
-          this.onSample?.(sample);
-        })
-        .catch((error) => {
-          this.onError?.(error);
-        });
-    }, Math.max(this.intervalMs * 2, 4500));
-  }
-
-  private stopRecoveryMode() {
-    if (!this.recoveryTimer) return;
-    clearInterval(this.recoveryTimer);
-    this.recoveryTimer = null;
   }
 }

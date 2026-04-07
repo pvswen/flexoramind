@@ -134,8 +134,8 @@ export default function Customizacao() {
                         {theme.id === 'moderno' && '◆ Editorial & Clean'}
                         {theme.id === 'minimalist' && '▬ Brutalist & Bold'}
                         {theme.id === 'forest' && '◉ Orgânico & Escuro'}
-                        {theme.id === 'default' && 'Solido & Atemporal'}
-                        {theme.id === 'vidro' && 'Glass & Frosted'}
+                        {theme.id === 'default' && 'Sólido & Atemporal'}
+                        {theme.id === 'vidro' && 'Glassmorphism Opcional'}
                       </p>
                     </div>
 

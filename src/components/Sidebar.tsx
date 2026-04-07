@@ -1,9 +1,58 @@
 import React, { useState } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut } from 'lucide-react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Map, Menu as MenuIcon, X, LogOut } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
-import { BADGES } from '../constants';
+import { BADGES } from '../data/core/badges';
+
+const DESKTOP_GROUPS = [
+  {
+    title: 'Visao Geral',
+    color: 'gd',
+    items: [
+      { id: 'dashboard', icon: Home, label: 'Inicio' },
+      { id: 'calendario', icon: Calendar, label: 'Agenda Geral' },
+    ],
+  },
+  {
+    title: 'Saude',
+    color: 'phys',
+    items: [
+      { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
+      { id: 'refeicoes', icon: Utensils, label: 'Refeicoes' },
+      { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
+      { id: 'saude', icon: Heart, label: 'Saude' },
+      { id: 'passos', icon: Footprints, label: 'Passos' },
+    ],
+  },
+  {
+    title: 'Mente',
+    color: 'gd',
+    items: [
+      { id: 'diario', icon: Book, label: 'Diario de Humor' },
+      { id: 'meditacao', icon: Wind, label: 'Meditacao' },
+      { id: 'sono', icon: Moon, label: 'Balanco de Sono' },
+      { id: 'mental', icon: Brain, label: 'Mente' },
+    ],
+  },
+  {
+    title: 'Desempenho Geral',
+    color: 'gd',
+    items: [{ id: 'xp', icon: Trophy, label: 'Progresso (XP)' }],
+  },
+  {
+    title: 'Ferramentas Gerais',
+    color: 'gd',
+    items: [
+      { id: 'perfil', icon: User, label: 'Meu Perfil' },
+      { id: 'config', icon: Settings, label: 'Configuracoes' },
+      { id: 'customizacao', icon: Palette, label: 'Temas' },
+      { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
+      { id: 'ajuda', icon: HelpCircle, label: 'Ajuda e Privacidade' },
+    ],
+  },
+];
 
 export const Sidebar = React.memo(({ 
   activeTab, 
@@ -18,57 +67,10 @@ export const Sidebar = React.memo(({
 }) => {
   const { state, logout } = useAppContext();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // Desktop Groupings (Unified navigation, no more mode separation)
-  const desktopGroups = [
-    {
-      title: 'Visão Geral',
-      color: 'gd',
-      items: [
-        { id: 'dashboard', icon: Home, label: 'Início' },
-        { id: 'calendario', icon: Calendar, label: 'Agenda Geral' },
-      ]
-    },
-    {
-      title: 'Saúde',
-      color: 'phys',
-      items: [
-        { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
-        { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-        { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
-        { id: 'passos', icon: Footprints, label: 'Passos' },
-        { id: 'saude', icon: Heart, label: 'Saúde' },
-      ]
-    },
-    {
-      title: 'Mente',
-      color: 'gd',
-      items: [
-        { id: 'diario', icon: Book, label: 'Diário de Humor' },
-        { id: 'meditacao', icon: Wind, label: 'Meditação' },
-        { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
-        { id: 'mental', icon: Brain, label: 'Mente' },
-      ]
-    },
-    {
-      title: 'Desempenho Geral',
-      color: 'gd',
-      items: [
-        { id: 'xp', icon: Trophy, label: 'Progresso (XP)' },
-      ]
-    },
-    {
-      title: 'Ferramentas Gerais',
-      color: 'gd',
-      items: [
-        { id: 'perfil', icon: User, label: 'Meu Perfil' },
-        { id: 'config', icon: Settings, label: 'Configurações' },
-        { id: 'customizacao', icon: Palette, label: 'Temas' },
-        { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
-        { id: 'ajuda', icon: HelpCircle, label: 'Ajuda e Privacidade' },
-      ]
-    }
-  ];
+  const activeBadge = React.useMemo(
+    () => BADGES.find((badge) => badge.id === state.customization?.activeBadge),
+    [state.customization?.activeBadge],
+  );
 
   const renderNavItem = React.useCallback((item: any, groupColor: string = 'gd') => {
     const isActive = activeTab === item.id;
@@ -128,15 +130,13 @@ export const Sidebar = React.memo(({
 
         {/* Nav Groups — scrollable area */}
         <nav className="flex-1 overflow-y-auto scrollbar-hide px-3 lg:px-4 py-5 space-y-5">
-          {desktopGroups.map((group, i) => (
+          {DESKTOP_GROUPS.map((group, i) => (
             <div key={i}>
               <p className={cn(
                 "text-[9.5px] font-extrabold uppercase tracking-[0.15em] px-3 mb-1.5",
-                group.title === 'Saúde Mental'
-                  ? "text-[#3A86FF]"
-                  : group.color === 'phys'
-                    ? "text-[color:var(--color-phys)]/70"
-                    : "text-gr/40 dark:text-white/20"
+                group.color === 'phys'
+                  ? "text-[color:var(--color-phys)]/70"
+                  : "text-gr/40 dark:text-white/20"
               )}>
                 {group.title}
               </p>
@@ -164,15 +164,15 @@ export const Sidebar = React.memo(({
             </div>
             <div className="flex-1 min-w-0 text-left">
               <div className="flex items-center gap-1.5 flex-wrap">
-                {state.customization?.activeBadge && (
+                {activeBadge && (
                   <div className="w-3.5 h-3.5 text-gd shrink-0 mb-0.5">
-                    {BADGES.find(b => b.id === state.customization.activeBadge)?.icon('currentColor')}
+                    {activeBadge.icon('currentColor')}
                   </div>
                 )}
                 <p className="text-[13px] font-bold text-dk dark:text-white truncate leading-tight">{state.name}</p>
-                {state.customization?.activeBadge && (
+                {activeBadge && (
                   <span className="px-1.5 py-0.5 bg-gd/10 text-gd text-[8px] font-black uppercase rounded-md tracking-wider shrink-0">
-                    {BADGES.find(b => b.id === state.customization.activeBadge)?.name || ''}
+                    {activeBadge.name}
                   </span>
                 )}
               </div>
@@ -191,7 +191,7 @@ export const Sidebar = React.memo(({
 
       {/* Mobile Nav (4 Tabs Fixed) — UNCHANGED */}
       <nav className={cn(
-        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-2xl border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] transition-colors duration-700 theme-chrome-surface",
+        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-lg border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_28px_rgba(0,0,0,0.05)] transition-colors duration-300 theme-chrome-surface",
         "bg-sb/80"
       )}>
         {/* Tab 1: Início */}
@@ -248,15 +248,16 @@ export const Sidebar = React.memo(({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[115] md:hidden"
+              transition={{ duration: 0.14 }}
+              className="fixed inset-0 bg-black/40 z-[115] md:hidden menu-overlay-surface"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] md:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10"
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] md:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 transform-gpu will-change-transform"
             >
               <div className="flex items-center justify-between p-6 pb-2">
                 <h3 className="text-xl font-serif font-black text-dk dark:text-white">Navegação</h3>
@@ -266,16 +267,55 @@ export const Sidebar = React.memo(({
               </div>
 
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 pb-12">
-                {desktopGroups.map((group, i) => {
+                {/* Map Test button — only on Android native, for debugging */}
+                {Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' && (
+                  <button
+                    onClick={() => {
+                      setActiveTab('maptest');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all hover:bg-amber-500/20"
+                  >
+                    <Map size={14} />
+                    🗺️ Map Test (Debug)
+                  </button>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest px-2 mb-3 text-gd">
+                    Acesso Rapido
+                  </p>
+                  <button
+                    onClick={() => {
+                      setActiveTab('passos');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all",
+                      activeTab === 'passos'
+                        ? "bg-gd/10 border-gd text-gd shadow-sm"
+                        : "bg-black/5 dark:bg-white/5 border-transparent text-gr dark:text-white/70 hover:bg-black/10"
+                    )}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-gd/10 flex items-center justify-center shrink-0">
+                        <Footprints size={19} />
+                      </div>
+                      <div className="text-left min-w-0">
+                        <p className="text-sm font-black truncate">Rastreio de Passos</p>
+                        <p className="text-[11px] font-medium opacity-80 truncate">Abrir monitoramento com mapa</p>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                {DESKTOP_GROUPS.map((group, i) => {
                   return (
                     <div key={i}>
                       <p className={cn(
                           "text-[11px] font-bold uppercase tracking-widest px-2 mb-3",
-                          group.title === 'Saúde Mental'
-                            ? "text-[#3A86FF]"
-                            : group.color === 'phys'
-                              ? "text-[color:var(--color-phys)]"
-                              : "text-gd"
+                          group.color === 'phys'
+                            ? "text-[color:var(--color-phys)]"
+                            : "text-gd"
                         )}>
                         {group.title}
                       </p>
@@ -316,3 +356,5 @@ export const Sidebar = React.memo(({
     </>
   );
 });
+
+

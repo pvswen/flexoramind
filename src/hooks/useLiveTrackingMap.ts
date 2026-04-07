@@ -1,468 +1,356 @@
 import React from 'react';
 import { Capacitor } from '@capacitor/core';
-import { LocationService, type LocationError, type LocationSample } from '../services/location/LocationService';
-import { MapService, type MapLifecycle, type MapProvider } from '../services/map/MapService';
-import { TrackService } from '../services/tracking/TrackService';
-import type { BackgroundTrackingMode } from '../services/tracking/types';
+import { MapService } from '../services/map/MapService';
+import { LocationService } from '../services/location/LocationService';
+import type { LatLng } from '../services/tracking/types';
+import type { LocationSample } from '../services/location/LocationService';
+import type { MapLifecycle } from '../services/map/MapService';
 
-const MAP_ID = 'zenfit-step-route-map';
-const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
-const DEFAULT_CENTER = { lat: -23.55052, lng: -46.633308 };
+const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string;
 
-const WATCH_INTERVAL_MS = 3000;
-const WATCH_INTERVAL_LEEWAY_MS = 350;
-const CAMERA_UPDATE_INTERVAL_MS = 2500;
-const FIRST_FIX_TIMEOUT_MS = 12000;
-
-function formatPace(distanceMeters: number, durationSeconds: number) {
-  if (distanceMeters < 25 || durationSeconds <= 0) return '--';
-  const distanceKm = distanceMeters / 1000;
-  const paceSecondsPerKm = durationSeconds / distanceKm;
-  const minutes = Math.floor(paceSecondsPerKm / 60);
-  const seconds = Math.round(paceSecondsPerKm % 60);
-  return `${minutes}:${String(seconds).padStart(2, '0')} /km`;
+function haversineMeters(a: LatLng, b: LatLng): number {
+  const R = 6371000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinDlat = Math.sin(dLat / 2);
+  const sinDlng = Math.sin(dLng / 2);
+  const a2 =
+    sinDlat * sinDlat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinDlng * sinDlng;
+  return R * 2 * Math.atan2(Math.sqrt(a2), Math.sqrt(1 - a2));
 }
 
-type UseLiveTrackingMapOptions = {
-  backgroundMode: BackgroundTrackingMode;
-  onTrackingChange?: (tracking: boolean) => void;
-};
+function formatPace(distanceM: number, durationSec: number): string {
+  if (distanceM < 20 || durationSec < 10) return '--:--';
+  const paceSecPerKm = (durationSec / distanceM) * 1000;
+  const m = Math.floor(paceSecPerKm / 60);
+  const s = Math.round(paceSecPerKm % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
 
-export type LiveTrackingMapApi = {
+const MAP_ID = 'zenfit-live-map';
+const LAYOUT_REFRESH_DELAYS_MS = [120, 320, 700, 1200, 1800, 2500, 3300, 4300];
+
+export type UseLiveTrackingMapApi = {
   setNativeMapHost: (el: HTMLElement | null) => void;
-  setFallbackMapHost: (el: HTMLDivElement | null) => void;
   isMapReady: boolean;
   mapLifecycle: MapLifecycle;
-  mapProvider: MapProvider;
+  mapErrorCode: string | null;
   isTracking: boolean;
+  locationError: string | null;
   distanceMeters: number;
   elapsedSeconds: number;
   paceLabel: string;
+  path: LatLng[];
   lastAccuracy: number | null;
-  errorText: string | null;
   startTracking: () => Promise<boolean>;
-  stopTracking: (reason?: string) => Promise<void>;
-  resetRoute: () => Promise<void>;
-  getError: () => string | null;
+  stopTracking: () => Promise<void>;
+  clearTrack: () => Promise<void>;
+  retryMapInitialization: () => Promise<void>;
 };
 
-export function useLiveTrackingMap({
-  backgroundMode,
-  onTrackingChange,
-}: UseLiveTrackingMapOptions): LiveTrackingMapApi {
+// ── Helpers to transparently punch through the WebView for the native map ──────
+// The Capacitor Google Maps plugin renders a native Android View *below* the
+// WebView. Every DOM ancestor of the map slot — including <html>, <body>, and
+// any wrapper divs — must have a transparent background, otherwise they paint
+// over the native layer and it appears invisible.
+// CSS `!important` alone is unreliable because themes may inject backgrounds via
+// inline styles or high-specificity attribute selectors. We therefore save and
+// forcibly overwrite the inline `style.background` AND `style.backgroundColor`.
+type SavedStyle = { el: HTMLElement; bg: string; bgColor: string };
+
+function forceTransparentAncestors(container: HTMLElement): SavedStyle[] {
+  const saved: SavedStyle[] = [];
+
+  function makeTransparent(el: HTMLElement) {
+    if (saved.find((s) => s.el === el)) return;
+    saved.push({ el, bg: el.style.background, bgColor: el.style.backgroundColor });
+    el.style.setProperty('background', 'transparent', 'important');
+    el.style.setProperty('background-color', 'transparent', 'important');
+  }
+
+  // Named elements that always need to be transparent
+  ['html', 'body', '#root', '#bg-layer', 'main'].forEach((sel) => {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (el) makeTransparent(el);
+  });
+
+  // Walk ALL the way up from the map container (including #root)
+  let node: HTMLElement | null = container.parentElement;
+  while (node && node.tagName !== 'HTML') {
+    makeTransparent(node);
+    node = node.parentElement;
+  }
+
+  return saved;
+}
+
+function restoreAncestors(saved: SavedStyle[]) {
+  saved.forEach(({ el, bg, bgColor }) => {
+    el.style.background = bg;
+    el.style.backgroundColor = bgColor;
+  });
+}
+
+export function useLiveTrackingMap(): UseLiveTrackingMapApi {
+  const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
   const mapServiceRef = React.useRef<MapService | null>(null);
   const locationServiceRef = React.useRef<LocationService | null>(null);
-  const trackServiceRef = React.useRef<TrackService | null>(null);
+  const nativeContainerRef = React.useRef<HTMLElement | null>(null);
+  const mountedRef = React.useRef(true);
+  const tickerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const startedAtRef = React.useRef<number | null>(null);
+  const layoutSyncTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const savedStylesRef = React.useRef<SavedStyle[]>([]);
 
-  if (!mapServiceRef.current) {
-    mapServiceRef.current = new MapService({
-      mapId: MAP_ID,
-      apiKey: MAPS_API_KEY,
-    });
-  }
-  if (!locationServiceRef.current) {
-    locationServiceRef.current = new LocationService();
-  }
-  if (!trackServiceRef.current) {
-    trackServiceRef.current = new TrackService();
-  }
-
-  const nativeMapHostRef = React.useRef<HTMLElement | null>(null);
-  const fallbackMapHostRef = React.useRef<HTMLDivElement | null>(null);
-  const [nativeHostReady, setNativeHostReady] = React.useState(false);
-  const [fallbackHostReady, setFallbackHostReady] = React.useState(false);
-
-  const [mapProvider, setMapProvider] = React.useState<MapProvider>('none');
-  const [mapLifecycle, setMapLifecycle] = React.useState<MapLifecycle>('idle');
+  const [isNativeReady, setIsNativeReady] = React.useState(false);
   const [isMapReady, setIsMapReady] = React.useState(false);
+  const [mapLifecycle, setMapLifecycle] = React.useState<MapLifecycle>('idle');
+  const [mapErrorCode, setMapErrorCode] = React.useState<string | null>(null);
   const [isTracking, setIsTracking] = React.useState(false);
+  const [locationError, setLocationError] = React.useState<string | null>(null);
   const [distanceMeters, setDistanceMeters] = React.useState(0);
   const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
+  const [path, setPath] = React.useState<LatLng[]>([]);
   const [lastAccuracy, setLastAccuracy] = React.useState<number | null>(null);
-  const [errorText, setErrorText] = React.useState<string | null>(null);
-  const errorRef = React.useRef<string | null>(null);
 
-  const trackingRef = React.useRef(false);
-  const initializePromiseRef = React.useRef<Promise<boolean> | null>(null);
-  const startedAtRef = React.useRef<number | null>(null);
-  const elapsedBeforePauseRef = React.useRef(0);
-  const lastCameraUpdateAtRef = React.useRef(0);
-  const lastAcceptedFixAtRef = React.useRef(0);
-  const firstFixTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const effectiveBackgroundModeRef = React.useRef<BackgroundTrackingMode>(backgroundMode);
-
-  const isNativePlatform = Capacitor.isNativePlatform();
-
-  const clearFirstFixTimeout = React.useCallback(() => {
-    if (!firstFixTimeoutRef.current) return;
-    clearTimeout(firstFixTimeoutRef.current);
-    firstFixTimeoutRef.current = null;
+  React.useEffect(() => {
+    mountedRef.current = true;
+    mapServiceRef.current = new MapService({ mapId: MAP_ID, apiKey: API_KEY, initialZoom: 17 });
+    locationServiceRef.current = new LocationService();
+    return () => {
+      mountedRef.current = false;
+      if (tickerRef.current) clearInterval(tickerRef.current);
+      layoutSyncTimersRef.current.forEach((timer) => clearTimeout(timer));
+      layoutSyncTimersRef.current = [];
+      void locationServiceRef.current?.stopTracking();
+      void mapServiceRef.current?.destroy();
+      // Restore any backgrounds we punched through
+      restoreAncestors(savedStylesRef.current);
+      savedStylesRef.current = [];
+    };
   }, []);
 
-  const scheduleFirstFixTimeout = React.useCallback(() => {
-    clearFirstFixTimeout();
-    firstFixTimeoutRef.current = setTimeout(() => {
-      if (trackServiceRef.current?.getPath().length) return;
-      setErrorText('GPS ainda não estabilizou. O rastreio continua tentando obter localização.');
-    }, FIRST_FIX_TIMEOUT_MS);
-  }, [clearFirstFixTimeout]);
-
-  const syncMapState = React.useCallback(() => {
+  const refreshMapLayoutBurst = React.useCallback((durationMs = 4200) => {
     const mapService = mapServiceRef.current;
-    if (!mapService) return;
-    const provider = mapService.getProvider();
-    const lifecycle = mapService.getLifecycle();
-    setMapProvider(provider);
-    setMapLifecycle(lifecycle);
-    setIsMapReady(provider !== 'none' && lifecycle !== 'initializing' && lifecycle !== 'error');
+    if (!mapService || !mountedRef.current) return;
+
+    mapService.refreshLayout(durationMs);
+    layoutSyncTimersRef.current.forEach((timer) => clearTimeout(timer));
+    layoutSyncTimersRef.current = LAYOUT_REFRESH_DELAYS_MS.map((delay) =>
+      setTimeout(() => {
+        if (!mountedRef.current) return;
+        mapService.refreshLayout(1300);
+      }, delay),
+    );
   }, []);
 
-  const initializeMap = React.useCallback(
-    async (initialCenter = DEFAULT_CENTER) => {
-      if (initializePromiseRef.current) {
-        return initializePromiseRef.current;
+  const initMap = React.useCallback(async () => {
+    const mapService = mapServiceRef.current;
+    const container = nativeContainerRef.current;
+    if (!mapService || !container || !isAndroid) return;
+
+    setMapLifecycle('initializing');
+    setMapErrorCode(null);
+
+    // ── Force transparency BEFORE GoogleMap.create() ──────────────────────────
+    // The SDK calculates the native View position during create().
+    // All ancestor backgrounds must be transparent at that moment,
+    // otherwise the native view renders correctly but is hidden behind opaque layers.
+    // This mirrors MapTest which calls forceBgTransparent() before create() and works.
+    restoreAncestors(savedStylesRef.current);
+    savedStylesRef.current = forceTransparentAncestors(container);
+
+    const defaultCenter: LatLng = { lat: -23.5505, lng: -46.6333 };
+
+    let center = defaultCenter;
+    try {
+      const pos = await locationServiceRef.current?.getCurrentLocation({ timeoutMs: 5000 });
+      if (pos) center = { lat: pos.latitude, lng: pos.longitude };
+    } catch { /* keep default */ }
+
+    const result = await mapService.initializeMap({ nativeContainer: container }, center);
+
+    if (!mountedRef.current) return;
+    if (result.provider === 'native') {
+      // Re-apply after create as a safety net (SDK may trigger repaints)
+      if (nativeContainerRef.current) {
+        restoreAncestors(savedStylesRef.current);
+        savedStylesRef.current = forceTransparentAncestors(nativeContainerRef.current);
       }
+      setIsMapReady(true);
+      setMapLifecycle('ready');
+      setMapErrorCode(null);
+      refreshMapLayoutBurst();
+      await mapService.enableCurrentLocation(true);
+    } else {
+      // Restore backgrounds if map failed — no point keeping them transparent
+      restoreAncestors(savedStylesRef.current);
+      savedStylesRef.current = [];
+      setIsMapReady(false);
+      setMapLifecycle('error');
+      const reasonCode = result.reason ?? 'NATIVE_MAP_INIT_FAILED';
+      setMapErrorCode(reasonCode);
+      setLocationError('Nao foi possivel iniciar o mapa no momento.');
+    }
+  }, [isAndroid, refreshMapLayoutBurst]);
 
-      const mapService = mapServiceRef.current;
-      if (!mapService) return false;
+  const setNativeMapHost = React.useCallback(
+    (el: HTMLElement | null) => {
+      if (nativeContainerRef.current === el) return;
+      nativeContainerRef.current = el;
+      setIsNativeReady(!!el);
 
-      const existingProvider = mapService.getProvider();
-      const existingLifecycle = mapService.getLifecycle();
-      const canReuseExistingMap =
-        existingProvider !== 'none' &&
-        existingLifecycle !== 'error' &&
-        existingLifecycle !== 'initializing';
-      if (canReuseExistingMap) {
-        await mapService.setCenter(initialCenter.lat, initialCenter.lng, true);
-        mapService.syncLayout();
-        syncMapState();
-        return true;
+      if (!el && isAndroid) {
+        layoutSyncTimersRef.current.forEach((timer) => clearTimeout(timer));
+        layoutSyncTimersRef.current = [];
+        setIsMapReady(false);
+        setMapLifecycle('idle');
+        setMapErrorCode(null);
+        void mapServiceRef.current?.destroy();
+        // Restore backgrounds when map slot is removed from DOM
+        restoreAncestors(savedStylesRef.current);
+        savedStylesRef.current = [];
       }
-
-      const hasRequiredHosts = isNativePlatform
-        ? !!nativeMapHostRef.current && !!fallbackMapHostRef.current
-        : !!fallbackMapHostRef.current;
-      if (!hasRequiredHosts) return false;
-
-      initializePromiseRef.current = (async () => {
-        setMapLifecycle('initializing');
-        const result = await mapService.initializeMap(
-          {
-            nativeContainer: nativeMapHostRef.current,
-            fallbackContainer: fallbackMapHostRef.current,
-          },
-          initialCenter,
-        );
-        syncMapState();
-
-        if (result.provider === 'none') {
-          const keyHint = !isNativePlatform && !MAPS_API_KEY
-            ? ' Configure VITE_GOOGLE_MAPS_API_KEY para habilitar o fallback web.'
-            : '';
-          setErrorText(`Falha ao iniciar mapa.${keyHint}`);
-          return false;
-        }
-
-        if (result.lifecycle === 'degraded') {
-          setErrorText(result.reason ? `${result.reason} Fallback web ativado.` : 'Fallback web ativado.');
-        }
-
-        return true;
-      })().finally(() => {
-        initializePromiseRef.current = null;
-      });
-
-      return initializePromiseRef.current;
     },
-    [isNativePlatform, syncMapState],
+    [isAndroid],
   );
 
-  const applyLocationSample = React.useCallback(
-    async (sample: LocationSample) => {
-      const now = Date.now();
-      if (
-        lastAcceptedFixAtRef.current &&
-        now - lastAcceptedFixAtRef.current < WATCH_INTERVAL_MS - WATCH_INTERVAL_LEEWAY_MS
-      ) {
-        return;
-      }
-      lastAcceptedFixAtRef.current = now;
-
-      setLastAccuracy(Math.round(sample.accuracy));
-      const locationService = locationServiceRef.current;
-      const trackService = trackServiceRef.current;
-      const mapService = mapServiceRef.current;
-      if (!locationService || !trackService || !mapService) return;
-
-      if (sample.accuracy > locationService.getAccuracyLimit()) {
-        if (!trackService.getPath().length) {
-          setErrorText(`Aguardando GPS mais preciso (${Math.round(sample.accuracy)} m)...`);
-        }
-        return;
-      }
-
-      clearFirstFixTimeout();
-      setErrorText((prev) => (prev?.startsWith('Aguardando GPS') ? null : prev));
-
-      const hasPath = trackService.getPath().length > 0;
-      const trackResult = trackService.addPoint(sample.latitude, sample.longitude, sample.timestamp, {
-        countDistance: hasPath,
-      });
-
-      const pointForMap = trackResult.point || trackService.getLastPoint();
-      if (!pointForMap) return;
-
-      await mapService.updateUserMarker(pointForMap.lat, pointForMap.lng);
-      if (trackResult.accepted && trackService.getPath().length > 1) {
-        await mapService.drawRoute(trackService.getPath());
-      }
-
-      if (!lastCameraUpdateAtRef.current || now - lastCameraUpdateAtRef.current >= CAMERA_UPDATE_INTERVAL_MS) {
-        lastCameraUpdateAtRef.current = now;
-        await mapService.setCenter(pointForMap.lat, pointForMap.lng);
-      }
-
-      setDistanceMeters(trackService.getDistance());
-      syncMapState();
-    },
-    [clearFirstFixTimeout, syncMapState],
-  );
-
-  const handleLocationError = React.useCallback((error: LocationError) => {
-    if (error.code === 'gps_disabled') {
-      setErrorText('GPS desligado. Ative a localização do aparelho para continuar.');
-      return;
+  React.useEffect(() => {
+    if (isNativeReady && isAndroid) {
+      void initMap();
     }
-    if (error.code === 'permission_denied') {
-      setErrorText('Permissão de localização negada. Ative para iniciar o rastreio.');
-      return;
-    }
-    if (error.code === 'timeout') {
-      setErrorText('Tempo limite ao atualizar localização. Tentando recuperar automaticamente...');
-      return;
-    }
-    setErrorText('Falha ao atualizar localização em tempo real. O rastreio seguirá tentando.');
-  }, []);
+  }, [isNativeReady, isAndroid, initMap]);
 
-  const stopTracking = React.useCallback(
-    async (reason?: string) => {
-      clearFirstFixTimeout();
-      const locationService = locationServiceRef.current;
-      if (locationService) {
-        await locationService.stopTracking();
-      }
+  React.useEffect(() => {
+    if (!isAndroid || mapLifecycle !== 'ready') return;
 
-      if (trackingRef.current && startedAtRef.current) {
-        elapsedBeforePauseRef.current += Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000));
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') {
+        refreshMapLayoutBurst(3200);
       }
-      startedAtRef.current = null;
-      trackingRef.current = false;
-      setIsTracking(false);
-      setElapsedSeconds(elapsedBeforePauseRef.current);
-      if (reason) setErrorText(reason);
-    },
-    [clearFirstFixTimeout],
-  );
+    };
+    const handleFocus = () => refreshMapLayoutBurst(3200);
+    const handleResume = () => refreshMapLayoutBurst(3200);
+
+    document.addEventListener('visibilitychange', handleVisible);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('resume', handleResume as EventListener);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisible);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('resume', handleResume as EventListener);
+    };
+  }, [isAndroid, mapLifecycle, refreshMapLayoutBurst]);
 
   const startTracking = React.useCallback(async (): Promise<boolean> => {
-    const mapService = mapServiceRef.current;
     const locationService = locationServiceRef.current;
-    const trackService = trackServiceRef.current;
-    if (!mapService || !locationService || !trackService) return false;
+    const mapService = mapServiceRef.current;
+    if (!locationService || !mapService) return false;
 
-    setErrorText(null);
-    clearFirstFixTimeout();
+    setLocationError(null);
 
-    const initialCenter = trackService.getLastPoint() || DEFAULT_CENTER;
-    const initialized = await initializeMap(initialCenter);
-    if (!initialized) return false;
-
+    let permOk = false;
     try {
-      const permissionResult = await locationService.requestPermissions({
-        prompt: true,
-        backgroundMode: effectiveBackgroundModeRef.current,
-      });
-
-      if (!permissionResult.granted) {
-        setErrorText('Permissão de localização negada. Ative em primeiro plano para iniciar a rota.');
-        return false;
-      }
-
-      if (effectiveBackgroundModeRef.current === 'continue' && permissionResult.backgroundMode === 'pause') {
-        effectiveBackgroundModeRef.current = 'pause';
-        const suffix = permissionResult.backgroundGranted === false
-          ? 'Permissão de segundo plano negada.'
-          : 'Não foi possível confirmar permissão de segundo plano neste dispositivo.';
-        setErrorText(`${suffix} O rastreio foi ajustado para pausar em background.`);
-      }
-
-      if (!trackingRef.current && !trackService.getPath().length) {
-        try {
-          const quickFix = await locationService.getCurrentLocation({
-            enableHighAccuracy: false,
-            timeoutMs: 4500,
-            maximumAgeMs: 30000,
-          });
-          trackService.addPoint(quickFix.latitude, quickFix.longitude, quickFix.timestamp, {
-            countDistance: false,
-            force: true,
-          });
-          setLastAccuracy(Math.round(quickFix.accuracy));
-          await mapService.updateUserMarker(quickFix.latitude, quickFix.longitude);
-          await mapService.setCenter(quickFix.latitude, quickFix.longitude, true);
-          syncMapState();
-        } catch (error) {
-          handleLocationError(error as LocationError);
-        }
-      }
-
-      scheduleFirstFixTimeout();
-
-      await locationService.startTracking(applyLocationSample, handleLocationError, {
-        intervalMs: WATCH_INTERVAL_MS,
-        timeoutMs: 12000,
-        maximumAgeMs: 0,
-      });
-
-      if (!startedAtRef.current) {
-        startedAtRef.current = Date.now();
-      }
-
-      trackingRef.current = true;
-      setIsTracking(true);
-      setElapsedSeconds(elapsedBeforePauseRef.current);
-      return true;
-    } catch (error) {
-      handleLocationError(error as LocationError);
+      const perm = await locationService.requestPermissions({ backgroundMode: 'continue' });
+      permOk = perm.granted;
+    } catch (e: any) {
+      if (mountedRef.current) setLocationError(e.message ?? 'Permissão negada');
       return false;
     }
-  }, [applyLocationSample, clearFirstFixTimeout, handleLocationError, initializeMap, scheduleFirstFixTimeout, syncMapState]);
 
-  const resetRoute = React.useCallback(async () => {
-    const mapService = mapServiceRef.current;
-    const trackService = trackServiceRef.current;
-    if (!mapService || !trackService) return;
+    if (!permOk) {
+      if (mountedRef.current) setLocationError('Permissão de localização necessária');
+      return false;
+    }
 
-    await stopTracking();
-    trackService.clear();
-    await mapService.clearRoute();
+    setPath([]);
     setDistanceMeters(0);
-    elapsedBeforePauseRef.current = 0;
-    startedAtRef.current = null;
     setElapsedSeconds(0);
-    setLastAccuracy(null);
-    setErrorText(null);
-    lastAcceptedFixAtRef.current = 0;
-    lastCameraUpdateAtRef.current = 0;
+    startedAtRef.current = Date.now();
+    setIsTracking(true);
 
-    mapService.syncLayout();
-    syncMapState();
-  }, [stopTracking, syncMapState]);
-
-  React.useEffect(() => {
-    trackingRef.current = isTracking;
-    onTrackingChange?.(isTracking);
-  }, [isTracking, onTrackingChange]);
-
-  React.useEffect(() => {
-    effectiveBackgroundModeRef.current = backgroundMode;
-  }, [backgroundMode]);
-
-  React.useEffect(() => {
-    errorRef.current = errorText;
-  }, [errorText]);
-
-  React.useEffect(() => {
-    const canInit = isNativePlatform ? nativeHostReady && fallbackHostReady : fallbackHostReady;
-    if (!canInit) return;
-    const center = trackServiceRef.current?.getLastPoint() || DEFAULT_CENTER;
-    void initializeMap(center);
-  }, [fallbackHostReady, initializeMap, isNativePlatform, nativeHostReady]);
-
-  React.useEffect(() => {
-    if (!isTracking || !startedAtRef.current) return;
-    const timer = setInterval(() => {
-      if (!startedAtRef.current) return;
-      const activeElapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
-      setElapsedSeconds(elapsedBeforePauseRef.current + activeElapsed);
+    if (tickerRef.current) clearInterval(tickerRef.current);
+    tickerRef.current = setInterval(() => {
+      if (!mountedRef.current || !startedAtRef.current) return;
+      setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
     }, 1000);
-    return () => clearInterval(timer);
-  }, [isTracking]);
 
-  React.useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const mapService = mapServiceRef.current;
-    if (!mapService) return;
+    let lastPoint: LatLng | null = null;
 
-    const handleBackground = () => {
-      if (document.visibilityState !== 'hidden') return;
-      if (!trackingRef.current) return;
-      if (effectiveBackgroundModeRef.current === 'continue') return;
-      void stopTracking('Rastreamento pausado em segundo plano para economizar bateria.');
-    };
+    await locationService.startTracking(
+      async (sample: LocationSample) => {
+        if (!mountedRef.current) return;
+        const point: LatLng = { lat: sample.latitude, lng: sample.longitude };
+        setLastAccuracy(Math.round(sample.accuracy));
 
-    const handleForeground = () => {
-      if (document.visibilityState !== 'visible') return;
-      mapService.syncLayout();
-      const lastPoint = trackServiceRef.current?.getLastPoint();
-      if (lastPoint) {
-        void mapService.setCenter(lastPoint.lat, lastPoint.lng, true);
-      }
-      syncMapState();
-    };
+        if (lastPoint) {
+          const d = haversineMeters(lastPoint, point);
+          if (d < 3) return; // ignora ruído de GPS
+          setDistanceMeters((prev) => prev + d);
+        }
+        lastPoint = point;
 
-    document.addEventListener('visibilitychange', handleBackground);
-    document.addEventListener('visibilitychange', handleForeground);
-    window.addEventListener('pagehide', handleBackground);
-    window.addEventListener('focus', handleForeground);
-    window.addEventListener('orientationchange', handleForeground);
-    window.addEventListener('resize', handleForeground);
+        setPath((prev) => {
+          const next = [...prev, point];
+          void mapService.drawRoute(next);
+          return next;
+        });
+        void mapService.updateUserMarker(point.lat, point.lng);
+        void mapService.setCenter(point.lat, point.lng);
+      },
+      (err) => {
+        if (mountedRef.current) setLocationError(err.message);
+      },
+    );
 
-    return () => {
-      document.removeEventListener('visibilitychange', handleBackground);
-      document.removeEventListener('visibilitychange', handleForeground);
-      window.removeEventListener('pagehide', handleBackground);
-      window.removeEventListener('focus', handleForeground);
-      window.removeEventListener('orientationchange', handleForeground);
-      window.removeEventListener('resize', handleForeground);
-    };
-  }, [stopTracking, syncMapState]);
-
-  React.useEffect(() => {
-    return () => {
-      clearFirstFixTimeout();
-      void (async () => {
-        await stopTracking();
-        await mapServiceRef.current?.destroy();
-      })();
-    };
-  }, [clearFirstFixTimeout, stopTracking]);
-
-  const setNativeMapHost = React.useCallback((el: HTMLElement | null) => {
-    nativeMapHostRef.current = el;
-    setNativeHostReady(!!el);
+    return true;
   }, []);
 
-  const setFallbackMapHost = React.useCallback((el: HTMLDivElement | null) => {
-    fallbackMapHostRef.current = el;
-    setFallbackHostReady(!!el);
+  const stopTracking = React.useCallback(async () => {
+    if (tickerRef.current) { clearInterval(tickerRef.current); tickerRef.current = null; }
+    startedAtRef.current = null;
+    setIsTracking(false);
+    await locationServiceRef.current?.stopTracking();
   }, []);
+
+  const clearTrack = React.useCallback(async () => {
+    setPath([]);
+    setDistanceMeters(0);
+    setElapsedSeconds(0);
+    await mapServiceRef.current?.clearRoute();
+  }, []);
+
+  const retryMapInitialization = React.useCallback(async () => {
+    setMapLifecycle('idle');
+    setIsMapReady(false);
+    setMapErrorCode(null);
+    setLocationError(null);
+    await mapServiceRef.current?.destroy();
+    mapServiceRef.current = new MapService({ mapId: MAP_ID, apiKey: API_KEY, initialZoom: 17 });
+    await initMap();
+  }, [initMap]);
+
+  const paceLabel = formatPace(distanceMeters, elapsedSeconds);
 
   return {
     setNativeMapHost,
-    setFallbackMapHost,
     isMapReady,
     mapLifecycle,
-    mapProvider,
+    mapErrorCode,
     isTracking,
+    locationError,
     distanceMeters,
     elapsedSeconds,
-    paceLabel: formatPace(distanceMeters, elapsedSeconds),
+    paceLabel,
+    path,
     lastAccuracy,
-    errorText,
     startTracking,
     stopTracking,
-    resetRoute,
-    getError: () => errorRef.current,
+    clearTrack,
+    retryMapInitialization,
   };
 }

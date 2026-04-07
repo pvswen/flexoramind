@@ -675,7 +675,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         <button onClick={() => setMode('choice')} className={cn('w-full text-dk py-4 rounded-full font-black text-sm md:text-base uppercase tracking-widest transition-all shadow-xl active:scale-95', GRADIENT_COLOR)}>
           Evoluir Agora
         </button>
-        <button onClick={() => setMode('login')} className="w-full bg-white/5 text-white py-4 rounded-full font-bold text-sm md:text-base hover:bg-white/10 transition-all active:scale-95 border border-white/10">
+        <button onClick={() => setMode('login')} className="w-full bg-white/5 text-white py-4 rounded-full font-bold text-sm md:text-base hover:bg-white/10 transition-all active:scale-95 border border-white/10 onboarding-secondary-btn">
           Já tenho uma conta
         </button>
       </div>
@@ -690,7 +690,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       <div className="space-y-4">
         <GoogleButton onClick={handleGoogleLogin} disabled={isLoading} label="Continuar com Google" />
         <Divider />
-        <button onClick={() => setMode('login')} className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all border border-white/10">
+        <button onClick={() => setMode('login')} className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all border border-white/10 onboarding-secondary-btn">
           Entrar com Email
         </button>
         <button onClick={() => { setMode('signup'); setStep(1); }} className={cn('w-full text-dk py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all shadow-lg', GRADIENT_COLOR)}>
@@ -751,7 +751,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const renderForgotPassword = () => (
     <motion.div key="forgot-password" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }} className="space-y-6">
       <div className="text-center mb-8">
-        <div className="w-16 h-16 bg-gl/20 backdrop-blur-xl rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/20">
+        <div className="w-16 h-16 bg-gl/20 backdrop-blur-xl rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/20 onboarding-icon-surface">
           <Mail className="text-gl w-8 h-8" />
         </div>
         <h2 className="text-3xl font-serif font-black text-white tracking-tight">Recuperar Senha</h2>
@@ -789,7 +789,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const renderVerifyEmail = () => (
     <motion.div key="verify-email" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }} className="space-y-6">
       <div className="text-center mb-8">
-        <div className="w-16 h-16 bg-blue-500/20 backdrop-blur-xl rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-500/20">
+        <div className="w-16 h-16 bg-blue-500/20 backdrop-blur-xl rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-500/20 onboarding-icon-surface">
           <ShieldCheck className="text-[#3A86FF] w-8 h-8" />
         </div>
         <h2 className="text-3xl font-serif font-black text-white tracking-tight">Verifique seu E-mail</h2>
@@ -814,7 +814,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             }
           }}
           disabled={isLoading}
-          className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all border border-white/10"
+          className="w-full bg-white/10 backdrop-blur-md text-white py-4 rounded-full font-bold text-sm hover:bg-white/20 transition-all border border-white/10 onboarding-secondary-btn"
         >
           {isLoading ? 'Enviando...' : 'Reenviar E-mail'}
         </button>
@@ -1068,7 +1068,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
           {mode === 'welcome' && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3 }}
               className="flex justify-center mb-6 lg:hidden">
-              <div className="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20 shadow-xl relative">
+              <div className="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20 shadow-xl relative onboarding-icon-surface">
                 <LogoBadge size={40} />
                 <div className="absolute -bottom-2 opacity-80 bg-white text-black px-1.5 rounded text-[8px] font-black tracking-widest uppercase">Beta</div>
               </div>
@@ -1078,7 +1078,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
         {/* Main Glass Panel */}
         <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }}
-          className="w-full transition-all duration-500 shadow-2xl relative overflow-hidden bg-black/30 backdrop-blur-[40px] border border-white/10 border-b-0 rounded-t-[2.5rem] rounded-b-none md:rounded-[3rem] flex flex-col lg:flex-row theme-frosted-surface">
+          className="w-full transition-all duration-500 shadow-2xl relative overflow-hidden bg-black/30 backdrop-blur-[40px] border border-white/10 border-b-0 rounded-t-[2.5rem] rounded-b-none md:rounded-[3rem] flex flex-col lg:flex-row theme-frosted-surface onboarding-surface">
 
           {/* Desktop Left Panel */}
           <div className="hidden lg:flex w-1/2 p-12 lg:p-16 flex-col justify-center border-r border-white/10 space-y-10 relative">
@@ -1086,7 +1086,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
             </div>
             <div className="relative z-10 flex justify-start">
-              <div className="w-20 h-20 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center border border-white/20 shadow-xl relative">
+              <div className="w-20 h-20 bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center border border-white/20 shadow-xl relative onboarding-icon-surface">
                 <LogoBadge size={48} />
                 <div className="absolute -bottom-2 opacity-80 bg-white text-black px-2 py-0.5 rounded text-[10px] font-black tracking-widest uppercase">Beta</div>
               </div>

@@ -6,8 +6,15 @@ if (localPropsFile.exists()) {
     localPropsFile.withInputStream { stream -> localProps.load(stream) }
 }
 
+def rootEnv = new Properties()
+def rootEnvFile = rootProject.file('../.env')
+if (rootEnvFile.exists()) {
+    rootEnvFile.withInputStream { stream -> rootEnv.load(stream) }
+}
+
 def mapsApiKey = (project.findProperty("GOOGLE_MAPS_API_KEY")
         ?: System.getenv("GOOGLE_MAPS_API_KEY")
+        ?: rootEnv.getProperty("GOOGLE_MAPS_API_KEY")
         ?: localProps.getProperty("GOOGLE_MAPS_API_KEY")
         ?: "").toString().trim()
 

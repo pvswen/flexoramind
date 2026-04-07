@@ -2,8 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { GoogleMap } from '@capacitor/google-maps';
 import type { LatLng } from '../tracking/types';
 
-export type MapProvider = 'native' | 'web' | 'none';
-export type MapLifecycle = 'idle' | 'initializing' | 'ready' | 'degraded' | 'error';
+export type MapProvider = 'native' | 'none';
+export type MapLifecycle = 'idle' | 'initializing' | 'ready' | 'error';
 
 export type MapInitResult = {
   provider: MapProvider;
@@ -13,119 +13,68 @@ export type MapInitResult = {
 
 type MapContainers = {
   nativeContainer: HTMLElement | null;
-  fallbackContainer: HTMLDivElement | null;
 };
 
 type MapServiceOptions = {
   mapId: string;
-  apiKey: string;
-  layoutPulses?: number[];
-  nativeReadyTimeoutMs?: number;
+  apiKey?: string;
+  initialZoom?: number;
+  containerReadyTimeoutMs?: number;
 };
 
-const MAP_SCRIPT_ID = 'zenfit-google-maps-js';
-const DEFAULT_LAYOUT_PULSES = [0, 120, 280, 650];
+type OpenInGoogleMapsOptions = {
+  latitude: number;
+  longitude: number;
+  label?: string;
+  path?: LatLng[];
+};
 
-let googleMapsScriptPromise: Promise<any> | null = null;
+const DEFAULT_INITIAL_ZOOM = 17;
+const DEFAULT_CONTAINER_TIMEOUT_MS = 8000;
+const DEFAULT_CENTER = { lat: -23.55052, lng: -46.633308 };
+const MAP_INIT_RETRY_DELAYS_MS = [0, 350, 900, 1700, 2600];
+// Burst of handleScrollEvent calls right after GoogleMap.create, to fix the "map invisible / misaligned" race
+const POST_CREATE_SYNC_DELAYS_MS = [50, 150, 350, 700, 1200, 2000];
+const CONTAINER_MIN_SIZE_PX = 40;
+const CONTAINER_STABLE_SAMPLES = 2;
+const CONTAINER_STABLE_DELTA_PX = 0.75;
+const LAYOUT_STABILIZER_MS = 3200;
 
-function looksLikeGoogleMapsApiKey(value: string) {
-  return /^AIza[0-9A-Za-z_-]{20,}$/.test(value.trim());
-}
-
-async function loadGoogleMapsScript(apiKey: string) {
-  if (typeof window === 'undefined') throw new Error('WINDOW_UNAVAILABLE');
-  const scopedWindow = window as Window & { google?: any };
-  if (scopedWindow.google?.maps) return scopedWindow.google.maps;
-
-  if (googleMapsScriptPromise) {
-    return googleMapsScriptPromise;
-  }
-
-  googleMapsScriptPromise = new Promise<any>((resolve, reject) => {
-    const existing = document.getElementById(MAP_SCRIPT_ID) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener(
-        'load',
-        () => {
-          if ((window as any).google?.maps) resolve((window as any).google.maps);
-          else reject(new Error('MAPS_NAMESPACE_UNAVAILABLE'));
-        },
-        { once: true },
-      );
-      existing.addEventListener('error', () => reject(new Error('MAP_SCRIPT_LOAD_FAILED')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = MAP_SCRIPT_ID;
-    script.async = true;
-    script.defer = true;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`;
-    script.addEventListener(
-      'load',
-      () => {
-        if ((window as any).google?.maps) resolve((window as any).google.maps);
-        else reject(new Error('MAPS_NAMESPACE_UNAVAILABLE'));
-      },
-      { once: true },
-    );
-    script.addEventListener('error', () => reject(new Error('MAP_SCRIPT_LOAD_FAILED')), { once: true });
-    document.head.appendChild(script);
-  })
-    .catch((error) => {
-      googleMapsScriptPromise = null;
-      throw error;
-    });
-
-  return googleMapsScriptPromise;
-}
-
-function toGooglePath(points: LatLng[]) {
-  return points.map((point) => ({ lat: point.lat, lng: point.lng }));
-}
-
-async function waitForVisibleContainer(element: HTMLElement, timeoutMs = 2200): Promise<void> {
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < timeoutMs) {
-    const width = element.clientWidth;
-    const height = element.clientHeight;
-    if (width > 0 && height > 0) return;
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export class MapService {
   private readonly mapId: string;
   private readonly apiKey: string;
-  private readonly nativeReadyTimeoutMs: number;
-  private readonly layoutPulses: number[];
+  private readonly initialZoom: number;
+  private readonly containerReadyTimeoutMs: number;
 
-  private lifecycle: MapLifecycle = 'idle';
   private provider: MapProvider = 'none';
+  private lifecycle: MapLifecycle = 'idle';
+  private lastError: string | null = null;
 
   private nativeMap: GoogleMap | null = null;
-  private webMap: any | null = null;
-  private webMarker: any | null = null;
-  private webPolyline: any | null = null;
-
+  private nativeContainer: HTMLElement | null = null;
   private nativeMarkerId: string | null = null;
   private nativePolylineId: string | null = null;
 
-  private nativeContainer: HTMLElement | null = null;
-  private fallbackContainer: HTMLDivElement | null = null;
-  private detachLayoutSync: (() => void) | null = null;
-  private layoutTimers: ReturnType<typeof setTimeout>[] = [];
-  private lastLayoutSyncAt = 0;
-
-  private lastCenter: LatLng | null = null;
-  private markerPoint: LatLng | null = null;
+  private lastCenter: LatLng = DEFAULT_CENTER;
+  private lastZoom: number;
+  private userMarkerPoint: LatLng | null = null;
   private routePath: LatLng[] = [];
+
+  private initPromise: Promise<MapInitResult> | null = null;
+  private detachLayoutSync: (() => void) | null = null;
+  private layoutSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  private layoutStabilizerRaf: number | null = null;
 
   constructor(options: MapServiceOptions) {
     this.mapId = options.mapId;
-    this.apiKey = options.apiKey.trim();
-    this.nativeReadyTimeoutMs = options.nativeReadyTimeoutMs ?? 3200;
-    this.layoutPulses = options.layoutPulses ?? DEFAULT_LAYOUT_PULSES;
+    this.apiKey = (options.apiKey || '').trim();
+    this.initialZoom = options.initialZoom ?? DEFAULT_INITIAL_ZOOM;
+    this.lastZoom = this.initialZoom;
+    this.containerReadyTimeoutMs = options.containerReadyTimeoutMs ?? DEFAULT_CONTAINER_TIMEOUT_MS;
   }
 
   getProvider() {
@@ -136,333 +85,529 @@ export class MapService {
     return this.lifecycle;
   }
 
+  getLastError() {
+    return this.lastError;
+  }
+
   async initializeMap(containers: MapContainers, initialCenter: LatLng): Promise<MapInitResult> {
-    this.nativeContainer = containers.nativeContainer;
-    this.fallbackContainer = containers.fallbackContainer;
-    this.lastCenter = initialCenter;
-    this.lifecycle = 'initializing';
-
-    await this.destroy();
-
-    let nativeFailureReason: string | undefined;
-
-    if (Capacitor.isNativePlatform() && this.nativeContainer) {
-      try {
-        await waitForVisibleContainer(this.nativeContainer);
-        await this.initializeNativeMap(initialCenter);
-        this.provider = 'native';
-        this.lifecycle = 'ready';
-        this.attachLayoutSync();
-        this.pulseLayoutSync();
-        return { provider: this.provider, lifecycle: this.lifecycle };
-      } catch (error) {
-        nativeFailureReason = String((error as any)?.message || error || 'NATIVE_MAP_INIT_FAILED');
-        console.error('[MapService] Falha no provider nativo. Tentando fallback web.', error);
-      }
+    if (this.initPromise) {
+      return this.initPromise;
     }
 
-    try {
-      await this.initializeWebFallback(initialCenter);
-      this.provider = 'web';
-      this.lifecycle = nativeFailureReason ? 'degraded' : 'ready';
-      this.attachLayoutSync();
+    this.nativeContainer = containers.nativeContainer;
+    this.lastCenter = initialCenter;
+
+    const canReuse =
+      this.provider === 'native' &&
+      this.lifecycle === 'ready' &&
+      !!this.nativeMap &&
+      !!this.nativeContainer &&
+      this.nativeContainer === containers.nativeContainer;
+
+    if (canReuse) {
+      await this.setCenter(initialCenter.lat, initialCenter.lng, true);
+      this.syncLayout();
       return {
         provider: this.provider,
         lifecycle: this.lifecycle,
-        reason: nativeFailureReason,
       };
-    } catch (error) {
-      this.provider = 'none';
-      this.lifecycle = 'error';
-      const reason = String((error as any)?.message || error || 'WEB_MAP_INIT_FAILED');
-      console.error('[MapService] Falha ao inicializar mapa (nativo e fallback).', error);
-      return { provider: this.provider, lifecycle: this.lifecycle, reason };
     }
+
+    this.initPromise = this.initializeMapInternal().finally(() => {
+      this.initPromise = null;
+    });
+
+    return this.initPromise;
   }
 
   async setCenter(lat: number, lng: number, force = false) {
     this.lastCenter = { lat, lng };
-    if (this.provider === 'native' && this.nativeMap) {
-      try {
-        await this.nativeMap.setCamera({
-          coordinate: this.lastCenter,
-          zoom: 17,
-          animate: !force,
-        });
-        return;
-      } catch (error) {
-        await this.activateWebFallback('Falha ao centralizar mapa nativo.');
-      }
-    }
+    if (!this.nativeMap || this.provider !== 'native') return;
 
-    if (this.provider === 'web' && this.webMap) {
-      if (force) this.webMap.setCenter(this.lastCenter);
-      else this.webMap.panTo(this.lastCenter);
+    try {
+      await this.nativeMap.setCamera({
+        coordinate: this.lastCenter,
+        zoom: this.lastZoom,
+        animate: !force,
+      });
+    } catch (error) {
+      console.error('[MapService] Failed to set center.', error);
+    }
+  }
+
+  async setZoom(zoom: number, force = false) {
+    this.lastZoom = zoom;
+    if (!this.nativeMap || this.provider !== 'native') return;
+
+    try {
+      await this.nativeMap.setCamera({
+        coordinate: this.lastCenter,
+        zoom,
+        animate: !force,
+      });
+    } catch (error) {
+      console.error('[MapService] Failed to set zoom.', error);
+    }
+  }
+
+  async enableCurrentLocation(enabled: boolean) {
+    if (!this.nativeMap || this.provider !== 'native') return;
+    try {
+      await this.nativeMap.enableCurrentLocation(enabled);
+    } catch {
+      // no-op
     }
   }
 
   async updateUserMarker(lat: number, lng: number) {
-    this.markerPoint = { lat, lng };
+    this.userMarkerPoint = { lat, lng };
+    if (!this.nativeMap || this.provider !== 'native') return;
 
-    if (this.provider === 'native' && this.nativeMap) {
-      try {
-        if (this.nativeMarkerId) {
-          await this.nativeMap.removeMarker(this.nativeMarkerId);
-          this.nativeMarkerId = null;
-        }
-        this.nativeMarkerId = await this.nativeMap.addMarker({
-          coordinate: this.markerPoint,
-          title: 'Posicao atual',
-          snippet: 'Rastreamento em tempo real',
-        });
-        return;
-      } catch (error) {
-        await this.activateWebFallback('Falha ao atualizar marcador no mapa nativo.');
+    try {
+      if (this.nativeMarkerId) {
+        await this.nativeMap.removeMarker(this.nativeMarkerId).catch(() => undefined);
+        this.nativeMarkerId = null;
       }
-    }
 
-    if (this.provider === 'web' && this.webMap) {
-      if (!this.webMarker) {
-        this.webMarker = new (window as any).google.maps.Marker({
-          map: this.webMap,
-          position: this.markerPoint,
-          title: 'Posicao atual',
-        });
-      } else {
-        this.webMarker.setMap(this.webMap);
-        this.webMarker.setPosition(this.markerPoint);
-      }
+      this.nativeMarkerId = await this.nativeMap.addMarker({
+        coordinate: this.userMarkerPoint,
+        title: 'Posicao atual',
+        snippet: 'ZenFit',
+      });
+    } catch (error) {
+      console.error('[MapService] Failed to update marker.', error);
     }
   }
 
   async drawRoute(path: LatLng[]) {
-    this.routePath = path;
-    if (this.routePath.length < 1) return;
+    this.routePath = [...path];
+    if (!this.nativeMap || this.provider !== 'native') return;
 
-    if (this.provider === 'native' && this.nativeMap) {
-      try {
-        if (this.nativePolylineId) {
-          await this.nativeMap.removePolylines([this.nativePolylineId]);
-          this.nativePolylineId = null;
-        }
-        if (this.routePath.length > 1) {
-          const ids = await this.nativeMap.addPolylines([
-            {
-              path: this.routePath,
-              strokeColor: '#2EC4B6',
-              strokeWeight: 5,
-              geodesic: true,
-            },
-          ]);
-          this.nativePolylineId = ids[0] || null;
-        }
-        return;
-      } catch (error) {
-        await this.activateWebFallback('Falha ao desenhar rota no mapa nativo.');
-      }
+    if (this.nativePolylineId) {
+      await this.nativeMap.removePolylines([this.nativePolylineId]).catch(() => undefined);
+      this.nativePolylineId = null;
     }
 
-    if (this.provider === 'web' && this.webMap) {
-      if (!this.webPolyline) {
-        this.webPolyline = new (window as any).google.maps.Polyline({
-          map: this.webMap,
-          geodesic: true,
+    if (this.routePath.length < 2) {
+      return;
+    }
+
+    try {
+      const ids = await this.nativeMap.addPolylines([
+        {
+          path: this.routePath,
           strokeColor: '#2EC4B6',
-          strokeOpacity: 1,
-          strokeWeight: 5,
-          path: toGooglePath(this.routePath),
-        });
-      } else {
-        this.webPolyline.setMap(this.webMap);
-        this.webPolyline.setPath(toGooglePath(this.routePath));
-      }
+          strokeWeight: 6,
+          geodesic: true,
+        },
+      ]);
+      this.nativePolylineId = ids[0] || null;
+    } catch (error) {
+      console.error('[MapService] Failed to draw route.', error);
     }
+  }
+
+  async appendRoutePoint(point: LatLng) {
+    const last = this.routePath[this.routePath.length - 1];
+    if (last && Math.abs(last.lat - point.lat) < 0.0000001 && Math.abs(last.lng - point.lng) < 0.0000001) {
+      return;
+    }
+
+    this.routePath = [...this.routePath, point];
+    await this.drawRoute(this.routePath);
   }
 
   async clearRoute() {
     this.routePath = [];
-    if (this.provider === 'native' && this.nativeMap && this.nativePolylineId) {
+    if (!this.nativeMap || this.provider !== 'native') return;
+
+    if (this.nativePolylineId) {
       await this.nativeMap.removePolylines([this.nativePolylineId]).catch(() => undefined);
       this.nativePolylineId = null;
-      return;
-    }
-
-    if (this.provider === 'web' && this.webPolyline) {
-      this.webPolyline.setPath([]);
     }
   }
 
   syncLayout() {
-    this.pulseLayoutSync();
-    if (this.lastCenter) {
-      void this.setCenter(this.lastCenter.lat, this.lastCenter.lng, true);
+    if (!this.nativeMap || this.provider !== 'native') return;
+
+    if (this.layoutSyncTimer) {
+      clearTimeout(this.layoutSyncTimer);
+      this.layoutSyncTimer = null;
     }
+
+    this.layoutSyncTimer = setTimeout(() => {
+      this.layoutSyncTimer = null;
+      this.syncNativeBounds();
+      void this.setCenter(this.lastCenter.lat, this.lastCenter.lng, true);
+    }, 110);
+  }
+
+  refreshLayout(durationMs = LAYOUT_STABILIZER_MS) {
+    if (!this.nativeMap || this.provider !== 'native') return;
+    this.syncNativeBounds();
+    this.syncLayout();
+    this.startLayoutStabilizer(durationMs);
+  }
+
+  async openInGoogleMaps(options: OpenInGoogleMapsOptions): Promise<boolean> {
+    const routePath = options.path?.length ? options.path : this.routePath;
+    const point = { lat: options.latitude, lng: options.longitude };
+    const label = options.label || 'ZenFit';
+
+    const routeUrl = routePath.length > 1 ? this.buildDirectionsUrl(routePath) : null;
+    const placeUrl = this.buildPlaceUrl(point, label);
+
+    const intentUrl = routePath.length > 1
+      ? `google.navigation:q=${point.lat},${point.lng}&mode=w`
+      : `geo:${point.lat},${point.lng}?q=${point.lat},${point.lng}(${encodeURIComponent(label)})`;
+
+    if (this.openExternalUrl(intentUrl)) {
+      return true;
+    }
+
+    return this.openExternalUrl(routeUrl || placeUrl);
   }
 
   async destroy() {
     this.clearLayoutSync();
-
-    if (this.nativeMap) {
-      await this.nativeMap.destroy().catch(() => undefined);
-      this.nativeMap = null;
+    if (this.layoutSyncTimer) {
+      clearTimeout(this.layoutSyncTimer);
+      this.layoutSyncTimer = null;
     }
-
-    this.nativeMarkerId = null;
-    this.nativePolylineId = null;
-
-    if (this.webMarker) {
-      this.webMarker.setMap(null);
-      this.webMarker = null;
-    }
-    if (this.webPolyline) {
-      this.webPolyline.setMap(null);
-      this.webPolyline = null;
-    }
-    this.webMap = null;
-
+    await this.destroyMapInstance();
     this.provider = 'none';
     this.lifecycle = 'idle';
+    this.lastError = null;
   }
 
-  private async initializeNativeMap(initialCenter: LatLng) {
-    const platform = Capacitor.getPlatform();
-    const resolvedApiKey = platform === 'android' ? this.apiKey || 'NATIVE_MANIFEST_KEY' : this.apiKey;
-    if (platform === 'ios' && !looksLikeGoogleMapsApiKey(resolvedApiKey)) {
-      throw new Error('IOS_MAPS_API_KEY_MISSING');
+  private async initializeMapInternal(): Promise<MapInitResult> {
+    this.lifecycle = 'initializing';
+    this.lastError = null;
+
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+      return this.failMapInit('ANDROID_ONLY_FEATURE');
     }
-    if (!this.nativeContainer) throw new Error('NATIVE_CONTAINER_MISSING');
 
-    const map = await GoogleMap.create({
-      id: this.mapId,
-      element: this.nativeContainer,
-      apiKey: resolvedApiKey,
-      forceCreate: true,
-      config: {
-        center: initialCenter,
-        zoom: 17,
-      },
-    });
+    if (!this.nativeContainer) {
+      return this.failMapInit('NATIVE_CONTAINER_MISSING');
+    }
 
-    this.nativeMap = map;
+    try {
+      await this.ensureContainerReady(this.nativeContainer);
+    } catch {
+      return this.failMapInit('NATIVE_CONTAINER_INVALID');
+    }
 
-    let hasIdle = false;
-    await map.setOnCameraIdleListener(() => {
-      hasIdle = true;
-    }).catch(() => undefined);
+    await this.destroyMapInstance();
 
-    await map.enableCurrentLocation(true).catch(() => undefined);
-    await map.setCamera({
-      coordinate: initialCenter,
-      zoom: 17,
-      animate: false,
-    }).catch(() => undefined);
+    let lastError: unknown = null;
 
-    this.pulseLayoutSync();
+    for (let attempt = 0; attempt < MAP_INIT_RETRY_DELAYS_MS.length; attempt += 1) {
+      const delay = MAP_INIT_RETRY_DELAYS_MS[attempt];
+      if (delay > 0) {
+        await sleep(delay);
+      }
 
+      try {
+        this.nativeMap = await GoogleMap.create({
+          id: this.mapId,
+          element: this.nativeContainer,
+          apiKey: this.apiKey,
+          forceCreate: true,
+          config: {
+            center: this.lastCenter,
+            zoom: this.lastZoom,
+          },
+        });
+
+        this.provider = 'native';
+        this.lifecycle = 'ready';
+        this.attachLayoutSync();
+
+        // Immediately sync bounds before anything else — first call after create is critical
+        this.syncNativeBounds();
+
+        this.refreshLayout(LAYOUT_STABILIZER_MS);
+        await this.setCenter(this.lastCenter.lat, this.lastCenter.lng, true);
+
+        // Schedule a post-create burst to ensure the native view is correctly positioned.
+        // The Android Maps SDK often needs several sync calls in the first ~2s after creation.
+        for (const delay of POST_CREATE_SYNC_DELAYS_MS) {
+          setTimeout(() => {
+            if (this.provider === 'native' && this.nativeMap) {
+              this.syncNativeBounds();
+            }
+          }, delay);
+        }
+
+        if (this.userMarkerPoint) {
+          await this.updateUserMarker(this.userMarkerPoint.lat, this.userMarkerPoint.lng);
+        }
+        if (this.routePath.length > 1) {
+          await this.drawRoute(this.routePath);
+        }
+
+        return {
+          provider: this.provider,
+          lifecycle: this.lifecycle,
+        };
+      } catch (error) {
+        lastError = error;
+        console.warn('[MapService] Map init attempt failed.', {
+          attempt: attempt + 1,
+          error,
+        });
+        await this.destroyMapInstance();
+      }
+    }
+
+    return this.failMapInit(this.buildMapInitReason(lastError), lastError);
+  }
+
+  private failMapInit(reason: string, error?: unknown): MapInitResult {
+    this.provider = 'none';
+    this.lifecycle = 'error';
+    this.lastError = reason;
+    if (error) {
+      console.error('[MapService] Native map init failed.', { reason, error });
+    }
+    return {
+      provider: this.provider,
+      lifecycle: this.lifecycle,
+      reason,
+    };
+  }
+
+  private async ensureContainerReady(element: HTMLElement) {
     const startedAt = Date.now();
-    while (Date.now() - startedAt < this.nativeReadyTimeoutMs) {
-      if (hasIdle) return;
-      await new Promise((resolve) => setTimeout(resolve, 140));
+    let stableSamples = 0;
+    let lastRect: DOMRect | null = null;
+
+    while (Date.now() - startedAt < this.containerReadyTimeoutMs) {
+      if (!element.isConnected) {
+        stableSamples = 0;
+        lastRect = null;
+        await sleep(70);
+        continue;
+      }
+
+      const style = window.getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      const visible = style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+      const sized = rect.width >= CONTAINER_MIN_SIZE_PX && rect.height >= CONTAINER_MIN_SIZE_PX;
+
+      if (visible && sized) {
+        if (!lastRect) {
+          lastRect = rect;
+          stableSamples = 0;
+        } else {
+          const stable =
+            Math.abs(lastRect.x - rect.x) <= CONTAINER_STABLE_DELTA_PX &&
+            Math.abs(lastRect.y - rect.y) <= CONTAINER_STABLE_DELTA_PX &&
+            Math.abs(lastRect.width - rect.width) <= CONTAINER_STABLE_DELTA_PX &&
+            Math.abs(lastRect.height - rect.height) <= CONTAINER_STABLE_DELTA_PX;
+
+          stableSamples = stable ? stableSamples + 1 : 0;
+          lastRect = rect;
+
+          if (stableSamples >= CONTAINER_STABLE_SAMPLES) {
+            return;
+          }
+        }
+      } else {
+        stableSamples = 0;
+        lastRect = null;
+      }
+
+      await sleep(70);
     }
-    throw new Error('NATIVE_MAP_IDLE_TIMEOUT');
-  }
 
-  private async initializeWebFallback(initialCenter: LatLng) {
-    if (!this.fallbackContainer) throw new Error('WEB_CONTAINER_MISSING');
-    if (!looksLikeGoogleMapsApiKey(this.apiKey)) {
-      throw new Error('WEB_MAP_API_KEY_INVALID');
-    }
-
-    await waitForVisibleContainer(this.fallbackContainer);
-    const maps = await loadGoogleMapsScript(this.apiKey);
-
-    if (!this.webMap) {
-      this.webMap = new maps.Map(this.fallbackContainer, {
-        center: initialCenter,
-        zoom: 17,
-        disableDefaultUI: true,
-        clickableIcons: false,
-        gestureHandling: 'greedy',
-      });
-    } else {
-      this.webMap.setCenter(initialCenter);
-      this.webMap.setZoom(17);
-    }
-  }
-
-  private async activateWebFallback(reason: string) {
-    if (this.provider === 'web') return;
-    const center = this.lastCenter || this.markerPoint || { lat: -23.55052, lng: -46.633308 };
-
-    if (this.nativeMap) {
-      await this.nativeMap.destroy().catch(() => undefined);
-      this.nativeMap = null;
-      this.nativeMarkerId = null;
-      this.nativePolylineId = null;
-    }
-
-    await this.initializeWebFallback(center);
-    this.provider = 'web';
-    this.lifecycle = 'degraded';
-    console.warn(`[MapService] ${reason} Fallback web ativado.`);
-
-    if (this.markerPoint) {
-      await this.updateUserMarker(this.markerPoint.lat, this.markerPoint.lng);
-    }
-    if (this.routePath.length > 1) {
-      await this.drawRoute(this.routePath);
-    }
-    this.pulseLayoutSync();
+    throw new Error('NATIVE_CONTAINER_INVALID');
   }
 
   private attachLayoutSync() {
     this.clearLayoutSync();
+
     if (typeof window === 'undefined') return;
 
     const handleSync = () => this.syncLayout();
     window.addEventListener('resize', handleSync);
+    window.addEventListener('scroll', handleSync, true);
     window.addEventListener('orientationchange', handleSync);
-    window.addEventListener('scroll', handleSync, { passive: true });
-    window.addEventListener('focus', handleSync);
-    document.addEventListener('visibilitychange', handleSync);
 
     let observer: ResizeObserver | null = null;
-    const host = this.provider === 'native' ? this.nativeContainer : this.fallbackContainer;
-    if (host && typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== 'undefined' && this.nativeContainer) {
       observer = new ResizeObserver(() => this.syncLayout());
-      observer.observe(host);
+      observer.observe(this.nativeContainer);
     }
+
+    this.startLayoutStabilizer(LAYOUT_STABILIZER_MS);
 
     this.detachLayoutSync = () => {
       window.removeEventListener('resize', handleSync);
+      window.removeEventListener('scroll', handleSync, true);
       window.removeEventListener('orientationchange', handleSync);
-      window.removeEventListener('scroll', handleSync);
-      window.removeEventListener('focus', handleSync);
-      document.removeEventListener('visibilitychange', handleSync);
       observer?.disconnect();
+      this.stopLayoutStabilizer();
     };
   }
 
   private clearLayoutSync() {
     this.detachLayoutSync?.();
     this.detachLayoutSync = null;
-    this.layoutTimers.forEach((timerId) => clearTimeout(timerId));
-    this.layoutTimers = [];
+    this.stopLayoutStabilizer();
   }
 
-  private pulseLayoutSync() {
+  private syncNativeBounds() {
+    if (!this.nativeMap || !this.nativeContainer || this.provider !== 'native') return;
+
+    try {
+      this.nativeMap.handleScrollEvent();
+    } catch (error) {
+      console.warn('[MapService] Failed to sync native bounds.', error);
+    }
+  }
+
+  private startLayoutStabilizer(durationMs: number) {
     if (typeof window === 'undefined') return;
+    if (!this.nativeContainer || !this.nativeMap || this.provider !== 'native') return;
 
-    const now = Date.now();
-    if (now - this.lastLayoutSyncAt < 220) return;
-    this.lastLayoutSyncAt = now;
+    this.stopLayoutStabilizer();
 
-    this.layoutTimers.forEach((timerId) => clearTimeout(timerId));
-    this.layoutTimers = this.layoutPulses.map((delay) =>
-      setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
-        window.dispatchEvent(new Event('scroll'));
-      }, delay),
-    );
+    let previousRect = this.nativeContainer.getBoundingClientRect();
+    const endAt = Date.now() + durationMs;
+
+    const tick = () => {
+      if (!this.nativeContainer || !this.nativeMap || this.provider !== 'native') {
+        this.layoutStabilizerRaf = null;
+        return;
+      }
+
+      const rect = this.nativeContainer.getBoundingClientRect();
+      const moved =
+        Math.abs(previousRect.x - rect.x) > CONTAINER_STABLE_DELTA_PX ||
+        Math.abs(previousRect.y - rect.y) > CONTAINER_STABLE_DELTA_PX ||
+        Math.abs(previousRect.width - rect.width) > CONTAINER_STABLE_DELTA_PX ||
+        Math.abs(previousRect.height - rect.height) > CONTAINER_STABLE_DELTA_PX;
+
+      if (moved) {
+        previousRect = rect;
+        this.syncNativeBounds();
+      }
+
+      if (Date.now() < endAt) {
+        this.layoutStabilizerRaf = window.requestAnimationFrame(tick);
+      } else {
+        this.layoutStabilizerRaf = null;
+      }
+    };
+
+    this.layoutStabilizerRaf = window.requestAnimationFrame(tick);
+  }
+
+  private stopLayoutStabilizer() {
+    if (this.layoutStabilizerRaf === null || typeof window === 'undefined') return;
+    window.cancelAnimationFrame(this.layoutStabilizerRaf);
+    this.layoutStabilizerRaf = null;
+  }
+
+  private async destroyMapInstance() {
+    if (!this.nativeMap) return;
+
+    await this.nativeMap.destroy().catch(() => undefined);
+    this.nativeMap = null;
+    this.nativeMarkerId = null;
+    this.nativePolylineId = null;
+  }
+
+  private buildPlaceUrl(point: LatLng, label: string) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${point.lat},${point.lng} (${label})`)}`;
+  }
+
+  private buildDirectionsUrl(path: LatLng[]) {
+    const sampled = this.samplePath(path, 12);
+    const origin = sampled[0];
+    const destination = sampled[sampled.length - 1];
+    const waypoints = sampled
+      .slice(1, -1)
+      .map((point) => `${point.lat},${point.lng}`)
+      .join('|');
+
+    const params = new URLSearchParams({
+      api: '1',
+      origin: `${origin.lat},${origin.lng}`,
+      destination: `${destination.lat},${destination.lng}`,
+      travelmode: 'walking',
+    });
+
+    if (waypoints) {
+      params.set('waypoints', waypoints);
+    }
+
+    return `https://www.google.com/maps/dir/?${params.toString()}`;
+  }
+
+  private samplePath(path: LatLng[], maxPoints: number) {
+    if (path.length <= maxPoints) return path;
+
+    const sampled: LatLng[] = [path[0]];
+    const step = (path.length - 1) / (maxPoints - 1);
+
+    for (let index = 1; index < maxPoints - 1; index += 1) {
+      sampled.push(path[Math.round(index * step)]);
+    }
+
+    sampled.push(path[path.length - 1]);
+    return sampled;
+  }
+
+  private openExternalUrl(url: string) {
+    if (typeof window === 'undefined') return false;
+
+    try {
+      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      if (opened) {
+        opened.opener = null;
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private buildMapInitReason(error: unknown) {
+    const raw = String((error as any)?.message || error || 'NATIVE_MAP_INIT_FAILED').trim();
+    const normalized = raw.toLowerCase();
+
+    if (!this.apiKey) {
+      return 'API_KEY_INVALID_OR_MISSING';
+    }
+    if (normalized.includes('google map is not available')) {
+      return 'GOOGLE_MAP_NOT_AVAILABLE';
+    }
+    if (normalized.includes('authorization') || normalized.includes('request_denied')) {
+      return 'API_KEY_INVALID_OR_MISSING';
+    }
+    if (normalized.includes('api key') || normalized.includes('api_key')) {
+      return 'API_KEY_INVALID_OR_MISSING';
+    }
+    if (normalized.includes('container') || normalized.includes('width') || normalized.includes('height')) {
+      return 'NATIVE_CONTAINER_INVALID';
+    }
+
+    return 'NATIVE_MAP_INIT_FAILED';
   }
 }

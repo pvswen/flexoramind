@@ -212,9 +212,15 @@ export const ThemeController = () => {
         root.style.setProperty('--card-radius', config[2]);
       } else {
         root.removeAttribute('data-theme-style');
-        root.style.setProperty('--glass-blur', '16px');
-        root.style.setProperty('--glass-opacity', '0.1');
-        root.style.setProperty('--card-radius', '18px');
+        if (themeId === 'default') {
+          root.style.setProperty('--glass-blur', '0px');
+          root.style.setProperty('--glass-opacity', '1');
+          root.style.setProperty('--card-radius', '20px');
+        } else {
+          root.style.setProperty('--glass-blur', '16px');
+          root.style.setProperty('--glass-opacity', '0.1');
+          root.style.setProperty('--card-radius', '18px');
+        }
       }
 
       root.setAttribute('data-theme-id', themeId);

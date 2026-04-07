@@ -1,4 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -7,7 +8,7 @@ import { cn } from './lib/utils';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
-import { LEVELS } from './constants';
+import { LEVELS } from './data/core/levels';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { glassCardClass } from './lib/utils';
@@ -34,6 +35,7 @@ const loadNotificacoesAjuda = () => import('./pages/NotificacoesAjuda').then(m =
 const loadChangelog = () => import('./pages/Changelog').then(m => ({ default: m.Changelog }));
 const loadCustomizacao = () => import('./pages/Customizacao');
 const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker }));
+const loadMapTest = () => import('./pages/MapTest').then(m => ({ default: m.MapTest }));
 
 // Lazy load pages for better performance on weak devices
 const Dashboard = lazy(loadDashboard);
@@ -55,17 +57,36 @@ const NotificacoesAjuda = lazy(loadNotificacoesAjuda);
 const Changelog = lazy(loadChangelog);
 const Customizacao = lazy(loadCustomizacao);
 const SleepTrackerPage = lazy(loadSleepTrackerPage);
+const MapTest = lazy(loadMapTest);
+
+const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
+  dashboard: loadDashboard,
+  checklist: loadChecklist,
+  xp: loadXPPage,
+  saude: loadSaude,
+  mental: loadMentalPage,
+  diario: loadMentalPage,
+  meditacao: loadMentalPage,
+  sono: loadSleepTrackerPage,
+  treinos: loadTreinos,
+  refeicoes: loadRefeicoes,
+  calendario: loadCalendario,
+  compartilhar: loadCompartilhar,
+  config: loadConfig,
+  perfil: loadPerfil,
+  sobre: loadSobre,
+  ajuda: loadAjuda,
+  changelog: loadChangelog,
+  'notificacoes-ajuda': loadNotificacoesAjuda,
+  customizacao: loadCustomizacao,
+};
 
 const IDLE_PREFETCHERS = [
   loadSaude,
-  loadPassos,
   loadTreinos,
   loadChecklist,
   loadXPPage,
   loadRefeicoes,
-  loadCalendario,
-  loadConfig,
-  loadPerfil,
 ];
 
 type ConfettiLauncher = (options?: any) => unknown;
@@ -154,7 +175,7 @@ function resolveAdaptiveAnimationMode({
   if (connection?.effectiveType === '3g') pressureScore += 1;
   if (connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') pressureScore += 2;
 
-  return pressureScore >= 3 ? 'lite' : 'full';
+  return pressureScore >= 1 ? 'lite' : 'full';
 }
 
 function triggerLevelUpConfetti(liteMode = false) {
@@ -257,10 +278,10 @@ function LevelUpModal() {
             {levelUpData.icon}
           </motion.div>
           <div>
-            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">✨ Subiu de Nível! ✨</div>
+            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">Subiu de Nivel!</div>
             <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
             <p className="text-sm text-gr dark:text-white/60 mt-2">
-              Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
+              Parabens! Voce evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
               <strong className="text-gm">{levelUpData.to}</strong>.
             </p>
           </div>
@@ -275,7 +296,7 @@ function LevelUpModal() {
             className="mt-2 px-8 py-3 bg-gradient-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
           >
             <Sparkles size={16} className="inline mr-2" />
-            Incrível!
+            Incrivel!
           </button>
           <button
             onClick={() => setLevelUpData(null)}
@@ -310,6 +331,7 @@ const PTITLES: Record<string, string> = {
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
   sono: 'Balanço de Sono',
+  maptest: '🗺️ Map Test',
 };
 
 
@@ -329,6 +351,7 @@ function AppContent() {
   }, [activeTab]);
 
   const handleSetActiveTab = useCallback((tab: string) => {
+    TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     playSound('UI');
     setPreviousTab(activeTabRef.current);
     startTransition(() => {
@@ -348,6 +371,11 @@ function AppContent() {
   );
   const isLiteAnimations = resolvedAnimationMode === 'lite';
   const animationsDisabled = resolvedAnimationMode === 'off';
+  const isAndroidNative = useMemo(
+    () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android',
+    [],
+  );
+  const isAndroidPassosMode = isAndroidNative && activeTab === 'passos';
 
   // 3-state smart render gate:
   //  1. Auth not resolved yet → show loading (brief, ~50ms from SDK cache)
@@ -378,21 +406,28 @@ function AppContent() {
 
   useEffect(() => {
     if (!user || showLoading) return;
-    if (!shouldPrefetchRoutes() || isLiteAnimations) return;
+    if (!shouldPrefetchRoutes() || isLiteAnimations || isMobileViewport) return;
 
     let cancelled = false;
-    const cancelIdle = runWhenIdle(async () => {
-      for (const prefetch of IDLE_PREFETCHERS) {
+    const prefetchers = IDLE_PREFETCHERS.slice(0, 4);
+    const cancelers: Array<() => void> = [];
+
+    prefetchers.forEach((prefetch, index) => {
+      const cancelIdle = runWhenIdle(() => {
         if (cancelled) return;
-        await prefetch().catch(() => undefined);
-      }
+        window.setTimeout(() => {
+          if (cancelled) return;
+          prefetch().catch(() => undefined);
+        }, index * 120);
+      });
+      cancelers.push(cancelIdle);
     });
 
     return () => {
       cancelled = true;
-      cancelIdle();
+      cancelers.forEach((cancel) => cancel());
     };
-  }, [isLiteAnimations, showLoading, user]);
+  }, [isLiteAnimations, isMobileViewport, showLoading, user]);
 
 
   // Global animation/performance classes for adaptive mobile rendering.
@@ -410,6 +445,15 @@ function AppContent() {
       root.removeAttribute('data-motion-mode');
     };
   }, [animationsDisabled, isLiteAnimations, isMobileViewport, resolvedAnimationMode]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('android-passos-map-mode', isAndroidPassosMode);
+
+    return () => {
+      root.classList.remove('android-passos-map-mode');
+    };
+  }, [isAndroidPassosMode]);
 
   // Hydration Reminder Logic
   useEffect(() => {
@@ -490,7 +534,7 @@ function AppContent() {
   }
 
   return (
-    <MotionConfig reducedMotion={animationsDisabled ? "always" : "never"}>
+    <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "never"}>
     <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       
@@ -546,10 +590,15 @@ function AppContent() {
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
-                "flex-1 px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none mx-auto w-full overflow-x-hidden transition-all duration-300",
-                ['treinos', 'sobre'].includes(activeTab) ? "pt-0 md:pt-0" : 
-                activeTab === 'checklist' ? "pt-16 md:pt-24" : 
-                "pt-20 md:pt-32"
+                "flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
+                activeTab === 'passos'
+                  ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
+                  : "px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none",
+                activeTab !== 'passos' && (
+                  ['treinos', 'sobre'].includes(activeTab) ? "pt-0 md:pt-0" :
+                  activeTab === 'checklist' ? "pt-16 md:pt-24" :
+                  "pt-20 md:pt-32"
+                )
               )}>
               {/* Mobile Brand Header */}
               {activeTab === 'dashboard' && (
@@ -574,6 +623,10 @@ function AppContent() {
 
               <ThemeController />
               <AnimatePresence mode="wait">
+                {/*
+                  Native map screens are sensitive to parent translate animations while bounds are calculated.
+                  Keep tab transition on opacity-only for passos to avoid map viewport drifting out of container.
+                */}
                 <motion.div
                   key={activeTab}
                   initial={
@@ -581,7 +634,9 @@ function AppContent() {
                       ? false
                       : isLiteAnimations
                         ? { opacity: 0 }
-                        : { opacity: 0, y: 8 }
+                        : activeTab === 'passos'
+                          ? { opacity: 0, y: 0 }
+                          : { opacity: 0, y: 8 }
                   }
                   animate={{ opacity: 1, y: 0 }}
                   exit={
@@ -589,10 +644,12 @@ function AppContent() {
                       ? { opacity: 1, y: 0 }
                       : isLiteAnimations
                         ? { opacity: 0 }
-                        : { opacity: 0, y: -8 }
+                        : activeTab === 'passos'
+                          ? { opacity: 0, y: 0 }
+                          : { opacity: 0, y: -8 }
                   }
                   transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.1, ease: 'linear' }}
-                  className="w-full"
+                  className={cn("w-full", activeTab === 'passos' && "passos-tab-active")}
                 >
                   <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
@@ -615,6 +672,7 @@ function AppContent() {
                     {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
                     {activeTab === 'notificacoes-ajuda' && <NotificacoesAjuda onBack={() => handleSetActiveTab('config')} />}
                     {activeTab === 'customizacao' && <Customizacao />}
+                    {activeTab === 'maptest' && <MapTest />}
                   </Suspense>
                 </motion.div>
               </AnimatePresence>

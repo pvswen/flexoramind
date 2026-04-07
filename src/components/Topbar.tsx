@@ -1,8 +1,8 @@
 import { Menu, X, Search, ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
-import { BADGES } from '../constants';
+import { BADGES } from '../data/core/badges';
 import { cn } from '../lib/utils';
 import { SearchBar } from './SearchBar';
 
@@ -45,6 +45,10 @@ export function Topbar({
 }) {
   const { state } = useAppContext();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const activeBadge = useMemo(
+    () => BADGES.find((badge) => badge.id === state.customization?.activeBadge),
+    [state.customization?.activeBadge],
+  );
 
   const today = new Date();
   const formattedDate = today.toLocaleDateString('pt-BR', {
@@ -56,7 +60,7 @@ export function Topbar({
   return (
     <div
       className={cn(
-        'fixed top-0 flex items-center justify-between px-4 md:px-6 lg:px-8 h-[64px] md:h-[88px] z-50 backdrop-blur-2xl transition-all duration-700 theme-chrome-surface',
+        'fixed top-0 flex items-center justify-between px-4 md:px-6 lg:px-8 h-[64px] md:h-[88px] z-50 backdrop-blur-lg transition-[left,width,background-color,border-color] duration-250 theme-chrome-surface',
         'bg-cr/80 border-b border-gl/20 shadow-[0_4px_30px_rgba(0,0,0,0.05)]',
         isSidebarCollapsed
           ? 'w-full left-0'
@@ -117,34 +121,15 @@ export function Topbar({
 
               <div className="flex flex-col justify-center h-full min-w-0">
                 <div className="flex items-center overflow-hidden min-w-0">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`title-${title}`}
-                      initial={{ y: 20, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -20, opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      <h2 className="font-serif text-[18px] sm:text-[20px] md:text-[22px] lg:text-[26px] text-dk dark:text-white font-black leading-none tracking-tight truncate max-w-[44vw] min-[430px]:max-w-[52vw] md:max-w-none">
-                        {title}
-                      </h2>
-                    </motion.div>
-                  </AnimatePresence>
+                  <h2 className="font-serif text-[18px] sm:text-[20px] md:text-[22px] lg:text-[26px] text-dk dark:text-white font-black leading-none tracking-tight truncate max-w-[44vw] min-[430px]:max-w-[52vw] md:max-w-none">
+                    {title}
+                  </h2>
                 </div>
 
                 <div className="hidden min-[380px]:flex items-start overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={activeTab === 'dashboard' ? 'date' : `desc-${activeTab}`}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none"
-                    >
-                      {activeTab === 'dashboard' ? `- ${formattedDate}` : TAB_DESCRIPTIONS[activeTab] || 'Bem-vindo de volta ao ZenFit.'}
-                    </motion.p>
-                  </AnimatePresence>
+                  <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none">
+                    {activeTab === 'dashboard' ? `- ${formattedDate}` : TAB_DESCRIPTIONS[activeTab] || 'Bem-vindo de volta ao ZenFit.'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -170,9 +155,9 @@ export function Topbar({
                 aria-label="Ir para o perfil"
               >
                 <div className="flex items-center gap-1 min-w-0">
-                  {state.customization?.activeBadge && (
+                  {activeBadge && (
                     <div className="hidden min-[390px]:flex w-5 h-5 text-gd shrink-0 items-center justify-center">
-                      {BADGES.find((b) => b.id === state.customization.activeBadge)?.icon('currentColor')}
+                      {activeBadge.icon('currentColor')}
                     </div>
                   )}
                   <span className="hidden min-[430px]:inline text-sm font-bold text-dk dark:text-white leading-tight truncate max-w-[84px]">
