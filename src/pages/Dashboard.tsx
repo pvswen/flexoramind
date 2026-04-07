@@ -11,9 +11,9 @@ import { HomeCarousel } from '../components/HomeCarousel';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.35.0', t: 'Refeições Customizadas & Macros', d: 'Agora você pode criar suas próprias refeições com contagem detalhada de Proteínas, Carboidratos e Gorduras com cálculo automático.', type: 'feat' },
-  { v: 'v0.35.0', t: 'Gestão de Sugestões & Tipos', d: 'Oculte sugestões padrão e crie tipos de refeição personalizados (ex: Pós-Treino) para um plano 100% autoral.', type: 'feat' },
-  { v: 'v0.35.0', t: 'Interface de Refeições Premium', d: 'Formulário de adição redesenhado, aviso de sugestão elegante e visualização de macros nos cards de refeição.', type: 'ui' },
+  { v: 'v0.37.0', t: 'Interface Padrão Sem Glass Completo', d: 'O tema padrão agora prioriza superfícies sólidas e limpas para melhor leitura e consistência visual no uso diário.', type: 'ui' },
+  { v: 'v0.37.0', t: 'Loja de Temas com Tema Vidro', d: 'Novo tema Vidro com variações para modo claro e modo escuro para quem quiser visual translúcido sob demanda.', type: 'feat' },
+  { v: 'v0.37.0', t: 'Atalho de Changelog na Dashboard', d: 'Adicionado card dedicado de changelog em Atalhos Diretos para abrir rapidamente o histórico completo de mudanças.', type: 'feat' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
@@ -372,11 +372,12 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </section>
 
       {/* 5. Atalhos Diretos */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { id: 'saude', subId: 'metrics', icon: Scale, title: 'Meu Peso', sub: `${state.weight} kg ${state.weightGoal ? `(Meta: ${state.weightGoal} kg)` : ''}` },
           { id: 'calendario', subId: null, icon: CalendarDays, title: 'Minha Agenda', sub: 'Acompanhe seu registro' },
-          { id: 'compartilhar', subId: null, icon: Share2, title: 'Compartilhar', sub: 'Gere um card visual' }
+          { id: 'compartilhar', subId: null, icon: Share2, title: 'Compartilhar', sub: 'Gere um card visual' },
+          { id: 'changelog', subId: null, icon: RefreshCw, title: 'Changelog', sub: 'Veja as últimas mudanças' }
         ].map((card, idx) => (
           <motion.div 
             key={idx}
@@ -490,7 +491,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           <div className="flex items-center justify-between mb-5 relative z-10">
             <div className="flex items-center gap-2">
               <Zap size={14} className={accent.text} />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas mudanças — v0.35.0</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas mudanças — v0.37.0</span>
             </div>
             <button
               onClick={() => { playSound('UI'); setActiveTab('changelog'); }}

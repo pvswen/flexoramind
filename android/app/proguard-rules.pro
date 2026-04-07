@@ -19,3 +19,15 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor bridge and plugins
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
+
+# Google Maps classes used by Capacitor Google Maps plugin
+-keep class com.google.android.gms.maps.** { *; }
+-keep class com.google.maps.android.** { *; }
+
+# Optional classes referenced by capacitor-firebase-authentication handlers.
+-dontwarn com.facebook.**

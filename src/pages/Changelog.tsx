@@ -9,6 +9,10 @@ interface ChangelogProps {
 
 // Full 121 Commits History
 const ALL_COMMITS = [
+  { v: "v0.37.0", t: "Dashboard: Card de Changelog em Atalhos", d: "Adicionado atalho dedicado para abrir o Changelog diretamente da seção de Atalhos Diretos na Dashboard, acelerando o acesso ao histórico completo de atualizações. (Dashboard.tsx)", type: "feat", icon: RefreshCw, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.37.0", t: "Loja de Temas: Novo Tema Vidro (Claro e Escuro)", d: "Incluído o tema Vidro na loja de temas com variações para modo claro e modo escuro, mantendo a identidade visual translúcida como opção personalizada para quem quiser esse estilo. (Customizacao.tsx, constants.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.37.0", t: "Visual Padrão Sem Glass Completo", d: "A interface padrão foi ajustada para um estilo mais limpo e sólido, removendo o glassmorphism global do tema default para melhorar legibilidade e previsibilidade visual. (index.css, ThemeController.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
+  { v: "v0.37.0", t: "Changelog Atualizado com Release de Temas", d: "Notas de atualização renovadas com os itens da nova release, incluindo tema Vidro, padrão visual sem glass e acesso rápido via dashboard. (Changelog.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.36.0", t: "Release Mobile: Rastreio de Passos Dedicado", d: "Nova página exclusiva de passos para dispositivos móveis, com experiência focada em uso real no celular e bloqueio explícito no desktop para evitar comportamento inconsistente. (Passos.tsx, StepTracker.tsx, App.tsx, Sidebar.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
   { v: "v0.36.0", t: "Pedômetro Anti-Falso Positivo", d: "Refino completo do algoritmo de detecção de passos com filtros dinâmicos de ruído, validação de ritmo e calibração de sequência para impedir contagem por movimentos isolados ou tremores aleatórios. (StepTracker.tsx)", type: "perf", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
   { v: "v0.36.0", t: "Fluidez Mobile e Otimização de Render", d: "Ajustes de carregamento no mobile e otimizações de desempenho com memoização de cálculos pesados nas páginas de Dashboard, Saúde e Treinos, reduzindo trabalho por render e melhorando a suavidade geral. (App.tsx, Dashboard.tsx, Saude.tsx, Treinos.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
@@ -210,7 +214,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
         <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
           <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 06 de Abril de 2026</span>
+          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 07 de Abril de 2026</span>
         </div>
       </div>
 
@@ -228,16 +232,15 @@ export function Changelog({ onBack }: ChangelogProps) {
         <div className="space-y-12 pb-10">
           {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
             let date = "23 de Março de 2026";
-            if (idx <= 2) date = "03 de Abril de 2026";
-            else if (idx <= 8) date = "02 de Abril de 2026";
-            else if (idx <= 12) date = "02 de Abril de 2026";
-            else if (idx <= 18) date = "01 de Abril de 2026";
-            else if (idx <= 17) date = "31 de Março de 2026";
-            else if (idx <= 20) date = "30 de Março de 2026";
-            else if (idx <= 23) date = "29 de Março de 2026";
-            else if (idx <= 26) date = "28 de Março de 2026";
-            else if (idx <= 28) date = "25 de Março de 2026";
-            else if (idx === 29) date = "24 de Março de 2026";
+            if (idx <= 3) date = "07 de Abril de 2026";
+            else if (idx <= 6) date = "03 de Abril de 2026";
+            else if (idx <= 16) date = "02 de Abril de 2026";
+            else if (idx <= 22) date = "01 de Abril de 2026";
+            else if (idx <= 24) date = "30 de Março de 2026";
+            else if (idx <= 27) date = "29 de Março de 2026";
+            else if (idx <= 30) date = "28 de Março de 2026";
+            else if (idx <= 32) date = "25 de Março de 2026";
+            else if (idx === 33) date = "24 de Março de 2026";
             
             if (!acc[date]) acc[date] = [];
             acc[date].push({ ...curr, originalIdx: idx });

@@ -191,7 +191,7 @@ export const Sidebar = React.memo(({
 
       {/* Mobile Nav (4 Tabs Fixed) — UNCHANGED */}
       <nav className={cn(
-        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-2xl border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] transition-colors duration-700",
+        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-2xl border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] transition-colors duration-700 theme-chrome-surface",
         "bg-sb/80"
       )}>
         {/* Tab 1: Início */}

@@ -361,6 +361,13 @@ export const THEMES = {
     dark: { primary: '#4D94FF', secondary: '#38D9CC', accent: '#FFCC1A', bg: '#0F1117', card: '#1C1E26', text: '#EEF0F4' },
     bgImage: ''
   },
+  vidro: {
+    id: 'vidro',
+    name: 'Vidro',
+    light: { primary: '#2F7CF6', secondary: '#5CC8FF', accent: '#8ED8C3', bg: '#EEF5FF', card: 'rgba(255,255,255,0.68)', text: '#16324F' },
+    dark: { primary: '#7AB6FF', secondary: '#64E1D6', accent: '#C6F6FF', bg: '#08111D', card: 'rgba(11,18,32,0.72)', text: '#EAF4FF' },
+    bgImage: ''
+  },
   'frutiger-aero': {
     id: 'frutiger-aero',
     name: 'Frutiger Aero',
@@ -548,6 +555,11 @@ export const BADGES = [
 
 export const THEME_SFX = {
   default: {
+    UI: SOUNDS.UI,
+    SUCCESS: SOUNDS.SUCCESS,
+    XP: SOUNDS.XP
+  },
+  vidro: {
     UI: SOUNDS.UI,
     SUCCESS: SOUNDS.SUCCESS,
     XP: SOUNDS.XP

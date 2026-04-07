@@ -73,6 +73,73 @@ const LOGO_COLORS = { color1: '#2EC4B6', color2: '#3A86FF' };
 const PRIVATE_FIELDS = ['weight', 'height', 'weightGoal', 'hydrationGoal', 'weightHistory', 'healthHistory', 'supplementLogs', 'diary'];
 const GOOGLE_REDIRECT_PENDING_KEY = 'zenfit_google_redirect_pending';
 
+function isGoogleUserCancelledError(err: any) {
+  const code = String(err?.code || '').toLowerCase();
+  const message = String(err?.message || '').toLowerCase();
+  return code === 'auth/popup-closed-by-user'
+    || code === 'auth/cancelled-popup-request'
+    || message.includes('cancel')
+    || message.includes('canceled')
+    || message.includes('12501');
+}
+
+function getGoogleLoginErrorMessage(err: any, isNativePlatform: boolean) {
+  const code = String(err?.code || '');
+  const message = String(err?.message || '').toLowerCase();
+  const isNativeGoogleConfigError = isNativePlatform
+    && (message.includes('default_web_client_id')
+      || message.includes('developer_error')
+      || message.includes('api exception: 10')
+      || message.includes('12500')
+      || code === '10');
+
+  if (isNativeGoogleConfigError) {
+    return 'Configuracao do Google Login Android incompleta. Confira pacote com.zenfit.life, SHA-1 e google-services.json.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Erro de conexao. Verifique sua internet.';
+  }
+  if (code === 'auth/invalid-credential' || message.includes('invalid credential') || message.includes('invalid id_token')) {
+    return 'Credencial Google invalida. Reabra o app e tente novamente.';
+  }
+  if (code === 'native/google-token-missing') {
+    return 'Nao foi possivel obter token do Google. Verifique configuracao OAuth no Firebase.';
+  }
+  return 'Erro ao fazer login com Google. Tente novamente.';
+}
+
+function sanitizeForFirestore(value: unknown): unknown {
+  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return undefined;
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => sanitizeForFirestore(item))
+      .filter((item) => item !== undefined);
+  }
+
+  if (typeof value === 'object') {
+    if (value && '$$typeof' in (value as Record<string, unknown>)) {
+      return undefined;
+    }
+
+    const next: Record<string, unknown> = {};
+    for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
+      // UI-only field that cannot be persisted to Firestore.
+      if (key === 'icon') continue;
+      const sanitized = sanitizeForFirestore(nestedValue);
+      if (sanitized !== undefined) {
+        next[key] = sanitized;
+      }
+    }
+    return next;
+  }
+
+  return undefined;
+}
+
 // ─────────────────────────────────────────────
 // Sub-components
 // ─────────────────────────────────────────────
@@ -297,6 +364,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       } catch (err: any) {
         if (!isMounted) return;
         localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+        setGlobalError(getGoogleLoginErrorMessage(err, isNativePlatform));
+        setIsLoading(false);
+        return;
         const message = String(err?.message || '').toLowerCase();
         const isNativeGoogleConfigError = isNativePlatform
           && (message.includes('default_web_client_id')
@@ -385,12 +455,20 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   // ── Immediate Firestore Save (bypass 800ms debounce) ──
   const immediatelySaveProfile = async (uid: string, partialState: Record<string, any>) => {
     try {
-      const full = JSON.parse(JSON.stringify({ ...state, ...partialState }));
-      const publicData: Record<string, any> = { ...full };
-      const privateData: Record<string, any> = {};
-      PRIVATE_FIELDS.forEach(f => {
-        if (f in publicData) { privateData[f] = publicData[f]; delete publicData[f]; }
-      });
+      const mergedState: Record<string, unknown> = { ...state, ...partialState };
+      const publicRaw: Record<string, unknown> = {};
+      const privateRaw: Record<string, unknown> = {};
+
+      for (const [field, value] of Object.entries(mergedState)) {
+        if (PRIVATE_FIELDS.includes(field)) {
+          privateRaw[field] = value;
+          continue;
+        }
+        publicRaw[field] = value;
+      }
+
+      const publicData = (sanitizeForFirestore(publicRaw) as Record<string, unknown>) || {};
+      const privateData = (sanitizeForFirestore(privateRaw) as Record<string, unknown>) || {};
       await Promise.all([
         setDoc(doc(db, 'users', uid), publicData, { merge: true }),
         setDoc(doc(db, 'users', uid, 'private', 'data'), privateData, { merge: true }),
@@ -405,17 +483,28 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     try {
       triggerHaptic('medium');
       setIsLoading(true);
+      localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
       if (isNativePlatform) {
-        const nativeResult = await FirebaseAuthentication.signInWithGoogle({
-          skipNativeAuth: true,
-          scopes: ['email', 'profile'],
-          useCredentialManager: true,
-        });
+        let nativeResult: any;
+        try {
+          nativeResult = await FirebaseAuthentication.signInWithGoogle({
+            skipNativeAuth: true,
+            scopes: ['email', 'profile'],
+            useCredentialManager: true,
+          });
+        } catch (firstErr: any) {
+          if (isGoogleUserCancelledError(firstErr)) throw firstErr;
+          nativeResult = await FirebaseAuthentication.signInWithGoogle({
+            skipNativeAuth: true,
+            scopes: ['email', 'profile'],
+            useCredentialManager: false,
+          });
+        }
 
         const idToken = nativeResult.credential?.idToken ?? null;
         const accessToken = nativeResult.credential?.accessToken ?? null;
         if (!idToken && !accessToken) {
-          throw new Error('Google credential token not available.');
+          throw { code: 'native/google-token-missing' };
         }
 
         const credential = GoogleAuthProvider.credential(idToken, accessToken);
@@ -426,6 +515,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       const result = await signInWithPopup(auth, googleProvider);
       completeGoogleAuth(result);
     } catch (err: any) {
+      if (!isGoogleUserCancelledError(err)) {
+        setGlobalError(getGoogleLoginErrorMessage(err, isNativePlatform));
+      }
+      return;
       const code = err?.code || '';
       const message = String(err?.message || '').toLowerCase();
       const isUserCancelled = code === 'auth/popup-closed-by-user'
@@ -530,7 +623,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
       // Step 5: Immediate Firestore save (bypass debounce)
       const uid = auth.currentUser!.uid;
-      await immediatelySaveProfile(uid, profileUpdate);
+      void immediatelySaveProfile(uid, profileUpdate);
 
       onComplete?.();
     } catch (err: any) {
@@ -985,7 +1078,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
         {/* Main Glass Panel */}
         <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }}
-          className="w-full transition-all duration-500 shadow-2xl relative overflow-hidden bg-black/30 backdrop-blur-[40px] border border-white/10 border-b-0 rounded-t-[2.5rem] rounded-b-none md:rounded-[3rem] flex flex-col lg:flex-row">
+          className="w-full transition-all duration-500 shadow-2xl relative overflow-hidden bg-black/30 backdrop-blur-[40px] border border-white/10 border-b-0 rounded-t-[2.5rem] rounded-b-none md:rounded-[3rem] flex flex-col lg:flex-row theme-frosted-surface">
 
           {/* Desktop Left Panel */}
           <div className="hidden lg:flex w-1/2 p-12 lg:p-16 flex-col justify-center border-r border-white/10 space-y-10 relative">

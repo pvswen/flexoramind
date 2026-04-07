@@ -8,9 +8,26 @@ export interface AppSettings {
   notificationSound?: boolean;
   notificationVibration?: boolean;
   allAnimations: boolean;
+  animationProfile: 'auto' | 'full' | 'lite' | 'off';
+  stepTrackingBackgroundMode: 'pause' | 'continue';
 }
 
-export type ThemeId = 'default' | 'zen' | 'frutiger-aero' | 'y2k' | 'moderno' | 'minimalist' | 'forest';
+export type ThemeId =
+  | 'default'
+  | 'zen'
+  | 'vidro'
+  | 'frutiger-aero'
+  | 'y2k'
+  | 'moderno'
+  | 'minimalist'
+  | 'forest'
+  | 'dreamcore'
+  | 'gotico'
+  | 'cartoon'
+  | 'retro'
+  | 'cyber-samurai'
+  | 'solarpunk'
+  | 'deep-sea';
 
 export interface CustomizationState {
   themeId: ThemeId;
@@ -204,6 +221,8 @@ const defaultState: AppState = {
     notificationSound: false,
     notificationVibration: true,
     allAnimations: true,
+    animationProfile: 'auto',
+    stepTrackingBackgroundMode: 'pause',
   },
   photoURL: '',
   tutorialCompleted: false,
@@ -221,13 +240,157 @@ const defaultState: AppState = {
   customization: {
     themeId: 'default',
     activeBadge: '',
-    unlockedThemes: ['default', 'zen', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
+    unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
     unlockedBadges: [],
     useThemeSounds: false,
     showThemeBackground: true,
     themeModes: {}
   }
 };
+
+const BOOTSTRAP_CACHE_PREFIX = 'zenfit_bootstrap_v1';
+const BOOTSTRAP_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14;
+
+type BootstrapCachePayload = {
+  uid: string;
+  ts: number;
+  state: Partial<AppState>;
+};
+
+function buildHydratedState(data: Partial<AppState>): AppState {
+  return {
+    ...defaultState,
+    ...data,
+    settings: { ...defaultState.settings, ...(data.settings || {}) },
+    customization: { ...defaultState.customization, ...(data.customization || {}) },
+    days: data.days || {},
+    diary: data.diary || {},
+    shopping: data.shopping || {},
+    challenges: data.challenges || {},
+    workouts: data.workouts || {},
+    customMeals: data.customMeals || {},
+    hiddenSuggestions: data.hiddenSuggestions || {},
+    customWorkouts: { ...defaultState.customWorkouts, ...(data.customWorkouts || {}) },
+    dailyCheckins: data.dailyCheckins || {},
+    supplementLogs: data.supplementLogs || {},
+    reminders: data.reminders || [],
+    weightHistory: data.weightHistory || [],
+    healthHistory: data.healthHistory || [],
+    workoutHistory: data.workoutHistory || [],
+  };
+}
+
+function buildBootstrapState(source: AppState): Partial<AppState> {
+  return {
+    name: source.name,
+    email: source.email,
+    photoURL: source.photoURL,
+    gender: source.gender,
+    xp: source.xp,
+    xpPhysical: source.xpPhysical,
+    xpMental: source.xpMental,
+    settings: source.settings,
+    customization: source.customization,
+    isDeveloper: source.isDeveloper,
+    lastLoginDate: source.lastLoginDate,
+  };
+}
+
+function readBootstrapState(uid: string): Partial<AppState> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as BootstrapCachePayload;
+    if (!parsed || parsed.uid !== uid) return null;
+    if (Date.now() - parsed.ts > BOOTSTRAP_CACHE_TTL_MS) return null;
+    return parsed.state || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBootstrapState(uid: string, state: AppState) {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload: BootstrapCachePayload = {
+      uid,
+      ts: Date.now(),
+      state: buildBootstrapState(state),
+    };
+    localStorage.setItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota/private mode failures.
+  }
+}
+
+const SENSITIVE_FIELDS: Array<keyof AppState> = [
+  'dob',
+  'height',
+  'weight',
+  'gender',
+  'startDate',
+  'weightHistory',
+  'healthHistory',
+  'weightGoal',
+  'hydrationGoal',
+];
+const SENSITIVE_FIELD_SET = new Set<string>(SENSITIVE_FIELDS as string[]);
+const OMITTED_FIRESTORE_KEYS = new Set(['icon']);
+
+function sanitizeForFirestore(value: unknown): unknown {
+  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return undefined;
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => sanitizeForFirestore(item))
+      .filter((item) => item !== undefined);
+  }
+
+  if (typeof value === 'object') {
+    if (value && '$$typeof' in (value as Record<string, unknown>)) {
+      return undefined;
+    }
+
+    const next: Record<string, unknown> = {};
+    for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
+      if (OMITTED_FIRESTORE_KEYS.has(key)) continue;
+      const sanitized = sanitizeForFirestore(nestedValue);
+      if (sanitized !== undefined) {
+        next[key] = sanitized;
+      }
+    }
+    return next;
+  }
+
+  return undefined;
+}
+
+function splitPersistencePayload(state: AppState) {
+  const publicRaw: Record<string, unknown> = {};
+  const privateRaw: Record<string, unknown> = {};
+
+  for (const [field, value] of Object.entries(state as unknown as Record<string, unknown>)) {
+    if (SENSITIVE_FIELD_SET.has(field)) {
+      privateRaw[field] = value;
+      continue;
+    }
+    publicRaw[field] = value;
+  }
+
+  const publicSnapshot = JSON.stringify(sanitizeForFirestore(publicRaw) ?? {});
+  const privateSnapshot = JSON.stringify(sanitizeForFirestore(privateRaw) ?? {});
+
+  return {
+    publicSnapshot,
+    privateSnapshot,
+    publicData: JSON.parse(publicSnapshot) as Record<string, unknown>,
+    privateData: JSON.parse(privateSnapshot) as Record<string, unknown>,
+  };
+}
 
 interface AppContextType {
   state: AppState;
@@ -323,8 +486,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isDataLoadedPrivate, setIsDataLoadedPrivate] = useState(false);
   const isDeveloper = !!state.isDeveloper;
 
-  const SENSITIVE_FIELDS = ['dob', 'height', 'weight', 'gender', 'startDate', 'weightHistory', 'healthHistory', 'weightGoal', 'hydrationGoal'];
-
   // Auth Listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -347,9 +508,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (user) {
       const docRef = doc(db, 'users', user.uid);
       const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
+      let didResolvePublicSnapshot = false;
+      let publicFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const clearPublicFallback = () => {
+        if (publicFallbackTimer) {
+          clearTimeout(publicFallbackTimer);
+          publicFallbackTimer = null;
+        }
+      };
+
+      // Fast bootstrap: unlock UI quickly with a tiny cached profile snapshot.
+      const cachedBootstrap = readBootstrapState(user.uid);
+      if (cachedBootstrap) {
+        setState((prev) => ({
+          ...prev,
+          ...cachedBootstrap,
+          settings: { ...prev.settings, ...(cachedBootstrap.settings || {}) },
+          customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) },
+        }));
+        setIsDataLoaded(true);
+      }
+
+      // Safety timeout: avoid long blocking spinner when network/cache is slow.
+      publicFallbackTimer = setTimeout(() => {
+        if (didResolvePublicSnapshot) return;
+        const currentUser = auth.currentUser;
+        setState((prev) => ({
+          ...prev,
+          name: prev.name || currentUser?.displayName || '',
+          email: prev.email || currentUser?.email || '',
+          photoURL: prev.photoURL || currentUser?.photoURL || '',
+        }));
+        setIsDataLoaded(true);
+      }, 2500);
 
       // Listen to Public Data
       const unsubscribePublic = onSnapshot(docRef, (docSnap) => {
+        didResolvePublicSnapshot = true;
+        clearPublicFallback();
+
         if (docSnap.exists()) {
           const data = docSnap.data() as AppState;
           
@@ -375,29 +573,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             data.lastLoginDate = today;
           }
           
-          setState(prev => ({ 
-            ...prev, 
-            ...data,
-            settings: { ...prev.settings, ...(data.settings || {}) },
-            customization: { ...prev.customization, ...(data.customization || {}) },
-            days: { ...prev.days, ...(data.days || {}) },
-            diary: { ...prev.diary, ...(data.diary || {}) },
-            shopping: { ...prev.shopping, ...(data.shopping || {}) },
-            challenges: { ...prev.challenges, ...(data.challenges || {}) },
-            workouts: { ...prev.workouts, ...(data.workouts || {}) },
-            customMeals: { ...prev.customMeals, ...(data.customMeals || {}) },
-            hiddenSuggestions: { ...prev.hiddenSuggestions, ...(data.hiddenSuggestions || {}) },
-            customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) },
-            dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
-            supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
-          }));
+          // First hydrate for this uid can be merged from defaults directly
+          // to avoid expensive deep copies from previous in-memory state.
+          if (loadedUid.current !== user.uid) {
+            const hydrated = buildHydratedState(data);
+            setState(hydrated);
+            writeBootstrapState(user.uid, hydrated);
+          } else {
+            setState((prev) => ({
+              ...prev,
+              ...data,
+              settings: { ...prev.settings, ...(data.settings || {}) },
+              customization: { ...prev.customization, ...(data.customization || {}) },
+              days: { ...prev.days, ...(data.days || {}) },
+              diary: { ...prev.diary, ...(data.diary || {}) },
+              shopping: { ...prev.shopping, ...(data.shopping || {}) },
+              challenges: { ...prev.challenges, ...(data.challenges || {}) },
+              workouts: { ...prev.workouts, ...(data.workouts || {}) },
+              customMeals: { ...prev.customMeals, ...(data.customMeals || {}) },
+              hiddenSuggestions: { ...prev.hiddenSuggestions, ...(data.hiddenSuggestions || {}) },
+              customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) },
+              dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
+              supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
+            }));
+            writeBootstrapState(user.uid, buildHydratedState(data));
+          }
           loadedUid.current = user.uid;
           setIsDataLoaded(true);
         } else {
           if (isDeletingAccount.current) return;
-          const sanitizedDefaultState = JSON.parse(JSON.stringify(defaultState));
           // Filter sensitivity out for new root doc
-          const publicOnly: any = { ...sanitizedDefaultState };
+          const publicOnly: Record<string, unknown> = { ...defaultState };
           SENSITIVE_FIELDS.forEach(f => delete publicOnly[f]);
 
           // Seed profile from Firebase Auth (important for Google login: name, email, photo)
@@ -408,12 +614,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (currentUser.photoURL) publicOnly.photoURL = currentUser.photoURL;
           }
           
-          setDoc(docRef, publicOnly).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
-          setState(prev => ({ ...prev, ...publicOnly }));
+          const sanitizedSeed = (sanitizeForFirestore(publicOnly) as Partial<AppState>) || {};
+          setDoc(docRef, sanitizedSeed).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
+          const next = buildHydratedState(sanitizedSeed);
+          setState(next);
           loadedUid.current = user.uid;
+          writeBootstrapState(user.uid, next);
           setIsDataLoaded(true);
         }
       }, (error) => {
+        didResolvePublicSnapshot = true;
+        clearPublicFallback();
         handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
         setIsDataLoaded(true);
       });
@@ -431,6 +642,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
 
       return () => {
+        clearPublicFallback();
         unsubscribePublic();
         unsubscribePrivate();
       };
@@ -456,22 +668,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const timeoutId = setTimeout(() => {
       const docRef = doc(db, 'users', user.uid);
       const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
-
-      const sanitizedState = JSON.parse(JSON.stringify(state));
-
-      // Split public and private data
-      const privateData: any = {};
-      const publicData: any = { ...sanitizedState };
-
-      SENSITIVE_FIELDS.forEach((field) => {
-        if (field in publicData) {
-          privateData[field] = publicData[field];
-          delete publicData[field];
-        }
-      });
-
-      const publicSnapshot = JSON.stringify(publicData);
-      const privateSnapshot = JSON.stringify(privateData);
+      const {
+        publicSnapshot,
+        privateSnapshot,
+        publicData,
+        privateData,
+      } = splitPersistencePayload(state);
 
       // First fully-loaded render comes from Firestore hydration.
       // Skip an immediate write-back and just cache the payload.
@@ -497,6 +699,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         .then(() => {
           lastSavedPublicSnapshotRef.current = publicSnapshot;
           lastSavedPrivateSnapshotRef.current = privateSnapshot;
+          writeBootstrapState(user.uid, state);
         })
         .catch((err) => {
           handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
@@ -548,7 +751,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...(prev.customization || {
           themeId: 'default',
           activeBadge: '',
-          unlockedThemes: ['default', 'zen', 'frutiger-aero', 'y2k'],
+          unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k'],
           unlockedBadges: []
         }),
         ...updates
@@ -1019,7 +1222,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return {
         ...prev,
         customization: {
-          ...(prev.customization || { themeId: 'default', activeBadge: '', unlockedThemes: ['default'], unlockedBadges: [], useThemeSounds: false, showThemeBackground: true }),
+          ...(prev.customization || { themeId: 'default', activeBadge: '', unlockedThemes: ['default', 'vidro'], unlockedBadges: [], useThemeSounds: false, showThemeBackground: true }),
           unlockedBadges: [...current, badgeId]
         }
       };

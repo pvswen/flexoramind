@@ -37,7 +37,7 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
       ) : (
         <>
           <div className={cn(
-            "backdrop-blur-xl rounded-full shadow-lg border px-4 py-2 z-50 transition-all duration-300 w-full relative",
+            "backdrop-blur-xl rounded-full shadow-lg border px-4 py-2 z-50 transition-all duration-300 w-full relative theme-chrome-surface",
             variant === 'default' 
               ? "bg-white/20 dark:bg-black/20 border-white/30 dark:border-white/10"
               : "bg-sb border-cd dark:border-white/10"
@@ -74,7 +74,7 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 className={cn(
-                  "absolute top-full left-0 right-0 mt-4 backdrop-blur-2xl rounded-2xl shadow-2xl border p-2 z-[60] space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar",
+                  "absolute top-full left-0 right-0 mt-4 backdrop-blur-2xl rounded-2xl shadow-2xl border p-2 z-[60] space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar theme-chrome-surface",
                   variant === 'default'
                     ? "bg-white/90 dark:bg-black/90 border-white/20 dark:border-white/10"
                     : "bg-sb border-cd dark:border-white/10"

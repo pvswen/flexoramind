@@ -4,6 +4,7 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
+import { useAppContext } from '../context/AppContext';
 
 interface DatePickerProps {
   value: string;
@@ -180,6 +181,7 @@ function DrumColumn({ items, selectedIndex, onSelect, itemHeight = 56 }: DrumCol
 
 // ── Main DatePicker ────────────────────────────────────────────────────────────
 export function DatePicker({ value, onChange, className, placeholder = 'Selecionar data' }: DatePickerProps) {
+  const { state } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -197,6 +199,8 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
   const [yearIdx,  setYearIdx]  = useState(initYear);
 
   const years = getYearsArray();
+  const currentThemeId = state.customization?.themeId || 'default';
+  const isSolidDefaultTheme = currentThemeId === 'default';
 
   // Recompute days when month/year changes
   const selectedYear  = years[yearIdx]  ?? today.getFullYear();
@@ -260,7 +264,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-md"
+              className="absolute inset-0 bg-black/60 backdrop-blur-md theme-overlay-backdrop"
             />
 
             {/* Card */}
@@ -269,13 +273,13 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 40 }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="relative w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden"
+              className="relative w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden theme-frosted-surface"
               style={{
-                background: 'rgba(0,0,0,0.30)',
-                backdropFilter: 'blur(40px)',
-                WebkitBackdropFilter: 'blur(40px)',
-                border: '1px solid rgba(255,255,255,0.10)',
-                boxShadow: '0 32px 80px rgba(0,0,0,0.5)',
+                background: isSolidDefaultTheme ? undefined : 'rgba(0,0,0,0.30)',
+                backdropFilter: isSolidDefaultTheme ? 'none' : 'blur(40px)',
+                WebkitBackdropFilter: isSolidDefaultTheme ? 'none' : 'blur(40px)',
+                border: isSolidDefaultTheme ? undefined : '1px solid rgba(255,255,255,0.10)',
+                boxShadow: isSolidDefaultTheme ? undefined : '0 32px 80px rgba(0,0,0,0.5)',
               }}
             >
               {/* Handle */}

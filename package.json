@@ -12,12 +12,16 @@
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
     "android:run": "npm run build && npx cap run android",
+    "android:apk:debug": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "android:apk:release": "npm run build && npx cap sync android && cd android && gradlew.bat assembleRelease",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.2.0",
     "@capacitor/android": "^8.3.0",
     "@capacitor/core": "^8.3.0",
+    "@capacitor/geolocation": "^8.2.0",
+    "@capacitor/google-maps": "^8.0.1",
     "@tailwindcss/vite": "^4.1.14",
     "@types/howler": "^2.2.12",
     "@vitejs/plugin-react": "^5.0.4",

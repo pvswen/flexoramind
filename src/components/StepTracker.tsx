@@ -23,7 +23,11 @@ const DAILY_GOAL = 6000;
 type MotionPermissionState = 'unknown' | 'granted' | 'denied' | 'unsupported';
 
 function getTodayKey() {
-  return new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 function detectMobileDevice() {
@@ -33,8 +37,27 @@ function detectMobileDevice() {
   return byUA || byTouch;
 }
 
-export const StepTracker = React.memo(() => {
+type StepTrackerProps = {
+  embedded?: boolean;
+  hideControls?: boolean;
+  onTrackingChange?: (tracking: boolean) => void;
+};
+
+export type StepTrackerHandle = {
+  startTracking: () => Promise<boolean>;
+  stopTracking: (message?: string) => void;
+  reset: () => void;
+  isTracking: () => boolean;
+  getSteps: () => number;
+};
+
+export const StepTracker = React.memo(React.forwardRef<StepTrackerHandle, StepTrackerProps>(function StepTracker(
+  { embedded = false, hideControls = false, onTrackingChange }: StepTrackerProps,
+  ref,
+) {
   const { state, saveCheckin } = useAppContext();
+  const configuredBackgroundMode = state.settings.stepTrackingBackgroundMode === 'continue' ? 'continue' : 'pause';
+  const backgroundModeRef = React.useRef<'pause' | 'continue'>(configuredBackgroundMode);
   const [todayKey, setTodayKey] = React.useState(getTodayKey);
   const [steps, setSteps] = React.useState(() => state.dailyCheckins?.[getTodayKey()]?.steps || 0);
   const [isTracking, setIsTracking] = React.useState(false);
@@ -50,6 +73,9 @@ export const StepTracker = React.memo(() => {
   const peakAtRef = React.useRef(0);
   const validStrideStreakRef = React.useRef(0);
   const lastStepAtRef = React.useRef(0);
+  const trackedDayRef = React.useRef(todayKey);
+  const stepsRef = React.useRef(steps);
+  const trackingRef = React.useRef(isTracking);
 
   const progress = Math.min(100, Math.round((steps / DAILY_GOAL) * 100));
 
@@ -153,10 +179,10 @@ export const StepTracker = React.memo(() => {
         window.removeEventListener('devicemotion', handleMotion as EventListener);
       }
       setIsTracking(false);
-      persistSteps(steps);
+      persistSteps(stepsRef.current);
       setStatusText(message || 'Rastreamento pausado');
     },
-    [handleMotion, persistSteps, steps],
+    [handleMotion, persistSteps],
   );
 
   const requestMotionPermission = React.useCallback(async () => {
@@ -188,20 +214,20 @@ export const StepTracker = React.memo(() => {
     return true;
   }, []);
 
-  const startTracking = React.useCallback(async () => {
+  const startTracking = React.useCallback(async (): Promise<boolean> => {
     if (!isMobileDevice) {
       setStatusText('Disponivel apenas em dispositivos moveis');
-      return;
+      return false;
     }
 
     if (!hasMotionSupport) {
       setPermissionState('unsupported');
       setStatusText('Sensor de movimento indisponivel neste aparelho');
-      return;
+      return false;
     }
 
     const allowed = await requestMotionPermission();
-    if (!allowed) return;
+    if (!allowed) return false;
 
     gravityRef.current = 9.81;
     smoothSignalRef.current = 0;
@@ -214,12 +240,39 @@ export const StepTracker = React.memo(() => {
     window.addEventListener('devicemotion', handleMotion as EventListener, { passive: true });
     setIsTracking(true);
     setStatusText('Calibrando... de alguns passos em sequencia');
+    return true;
   }, [handleMotion, hasMotionSupport, isMobileDevice, requestMotionPermission]);
 
   React.useEffect(() => {
     setIsMobileDevice(detectMobileDevice());
     setHasMotionSupport(typeof window !== 'undefined' && 'DeviceMotionEvent' in window);
   }, []);
+
+  React.useEffect(() => {
+    stepsRef.current = steps;
+  }, [steps]);
+
+  React.useEffect(() => {
+    trackingRef.current = isTracking;
+    onTrackingChange?.(isTracking);
+  }, [isTracking, onTrackingChange]);
+
+  React.useEffect(() => {
+    backgroundModeRef.current = configuredBackgroundMode;
+  }, [configuredBackgroundMode]);
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'hidden') return;
+      if (!isTracking) return;
+      if (backgroundModeRef.current === 'continue') return;
+      stopTracking('Rastreamento pausado em segundo plano para economizar bateria.');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [isTracking, stopTracking]);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
@@ -237,9 +290,14 @@ export const StepTracker = React.memo(() => {
   }, [isTracking, state.dailyCheckins, todayKey]);
 
   React.useEffect(() => {
+    if (trackedDayRef.current === todayKey) return;
+
+    trackedDayRef.current = todayKey;
+
     if (isTracking) {
       stopTracking('Novo dia detectado. Reinicie para continuar.');
     }
+
     setSteps(state.dailyCheckins?.[todayKey]?.steps || 0);
   }, [todayKey, isTracking, state.dailyCheckins, stopTracking]);
 
@@ -258,19 +316,33 @@ export const StepTracker = React.memo(() => {
     };
   }, [handleMotion]);
 
-  const resetSteps = () => {
+  const resetSteps = React.useCallback(() => {
     if (isTracking) stopTracking();
     setSteps(0);
     persistSteps(0);
     setStatusText('Contagem reiniciada');
-  };
+  }, [isTracking, persistSteps, stopTracking]);
+
+  React.useImperativeHandle(ref, () => ({
+    startTracking,
+    stopTracking,
+    reset: resetSteps,
+    isTracking: () => trackingRef.current,
+    getSteps: () => stepsRef.current,
+  }), [resetSteps, startTracking, stopTracking]);
 
   const isDesktopBlocked = !isMobileDevice;
   const hasPermissionError = permissionState === 'denied' || permissionState === 'unsupported';
 
   return (
-    <div className={cn(glassCardClass, 'p-6 flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10')}>
-      <CardGlow />
+    <div
+      className={cn(
+        embedded
+          ? 'flex flex-col gap-5'
+          : cn(glassCardClass, 'p-6 flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10'),
+      )}
+    >
+      {!embedded && <CardGlow />}
 
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -310,7 +382,7 @@ export const StepTracker = React.memo(() => {
           <Smartphone size={18} />
           Abra o ZenFit no celular para usar o rastreamento de passos.
         </div>
-      ) : (
+      ) : (!hideControls && (
         <div className="relative z-10 flex flex-wrap gap-2">
           {!isTracking ? (
             <button
@@ -338,7 +410,7 @@ export const StepTracker = React.memo(() => {
             Zerar
           </button>
         </div>
-      )}
+      ))}
 
       {!isDesktopBlocked && !hasMotionSupport && (
         <div className="relative z-10 p-3 rounded-xl bg-yellow-500/10 text-yellow-700 text-xs font-bold flex items-center gap-2">
@@ -348,4 +420,4 @@ export const StepTracker = React.memo(() => {
       )}
     </div>
   );
-});
+}));

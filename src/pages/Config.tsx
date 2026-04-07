@@ -178,6 +178,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -220,6 +221,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -262,6 +264,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -359,6 +362,37 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
         <SettingRow label="Animações Globais" description="Ativa efeitos visuais e transições em todo o app">
           <Toggle value={!!state.settings.allAnimations} onToggle={() => updateSettings({ allAnimations: !state.settings.allAnimations })} />
         </SettingRow>
+        <SettingRow label="Perfil de desempenho" description="Auto adapta animações para celulares mais lentos, mantendo o mesmo layout.">
+          <div
+            className={cn(
+              "flex items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1",
+              !state.settings.allAnimations && "opacity-60"
+            )}
+          >
+            {([
+              { value: 'auto', label: 'Auto' },
+              { value: 'lite', label: 'Leve' },
+              { value: 'full', label: 'Completo' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                disabled={!state.settings.allAnimations}
+                onClick={() => {
+                  triggerHaptic('light');
+                  updateSettings({ animationProfile: option.value });
+                }}
+                className={cn(
+                  'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors disabled:cursor-not-allowed',
+                  (state.settings.animationProfile || 'auto') === option.value
+                    ? 'bg-gd text-white'
+                    : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </SettingRow>
       </div>
     </div>
   );
@@ -389,6 +423,38 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       </SettingRow>
       <SettingRow label="Vibração" description="Feedback tátil nas notificações">
         <Toggle value={!!state.settings.notificationVibration} onToggle={() => updateSettings({ notificationVibration: !state.settings.notificationVibration })} />
+      </SettingRow>
+      <SettingRow label="Rastreio em segundo plano" description="Define se passos e rota devem pausar ou tentar continuar quando o app fica em segundo plano.">
+        <div className="flex items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+          <button
+            onClick={() => {
+              triggerHaptic('light');
+              updateSettings({ stepTrackingBackgroundMode: 'pause' });
+            }}
+            className={cn(
+              'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors',
+              (state.settings.stepTrackingBackgroundMode || 'pause') === 'pause'
+                ? 'bg-gd text-white'
+                : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
+            )}
+          >
+            Pausar
+          </button>
+          <button
+            onClick={() => {
+              triggerHaptic('light');
+              updateSettings({ stepTrackingBackgroundMode: 'continue' });
+            }}
+            className={cn(
+              'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors',
+              state.settings.stepTrackingBackgroundMode === 'continue'
+                ? 'bg-gd text-white'
+                : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
+            )}
+          >
+            Continuar
+          </button>
+        </div>
       </SettingRow>
     </div>
   );

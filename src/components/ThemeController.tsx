@@ -15,9 +15,11 @@ export const ThemeController = () => {
   const settingsTheme = state.settings?.theme || 'light';
   const showBg = state.customization?.showThemeBackground !== false;
   const themeMode = state.customization?.themeModes?.[themeId] || '';
+  const animationProfile = state.settings?.animationProfile || 'auto';
+  const allAnimationsEnabled = state.settings?.allAnimations !== false;
 
   // Build a stable key to detect actual changes and skip no-op DOM writes
-  const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}`;
+  const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}|${animationProfile}|${allAnimationsEnabled}`;
 
   const themeData = useMemo(() => {
     const systemAppearance = (settingsTheme === 'system'
@@ -53,6 +55,11 @@ export const ThemeController = () => {
     const { theme, appearance, isDefault, modeColors, bgImage } = themeData;
     const root = document.documentElement;
     const requestId = ++lastRequestIdRef.current;
+    const isLiteMotion =
+      animationProfile === 'lite' ||
+      root.classList.contains('perf-lite') ||
+      root.classList.contains('no-animations');
+    const shouldAnimateThemeSwitch = allAnimationsEnabled && animationProfile !== 'off' && !isLiteMotion;
 
     // --- Dynamic Image Preloading / Prefetching ---
     // We preload the image and ONLY apply it to the CSS variable once it's ready.
@@ -78,21 +85,30 @@ export const ThemeController = () => {
         const prevBg = prevBgRef.current;
 
         if (prevBg !== bgValue) {
-          root.style.setProperty('--theme-bg-image-prev', prevBg);
           root.style.setProperty('--theme-bg-image', bgValue);
-          
-          root.classList.remove('bg-image-transitioning');
-          void root.offsetHeight; // force reflow
-          root.classList.add('bg-image-transitioning');
-          prevBgRef.current = bgValue;
 
-          const bgTimer = setTimeout(() => {
-            if (requestId === lastRequestIdRef.current) {
-              root.classList.remove('bg-image-transitioning');
-              root.style.removeProperty('--theme-bg-image-prev');
-            }
-          }, 450);
-          (root as any).__bgTimer = bgTimer;
+          if (shouldAnimateThemeSwitch) {
+            root.style.setProperty('--theme-bg-image-prev', prevBg);
+            root.classList.remove('bg-image-transitioning');
+            void root.offsetHeight; // force reflow
+            root.classList.add('bg-image-transitioning');
+
+            const previousTimer = (root as any).__bgTimer as ReturnType<typeof setTimeout> | undefined;
+            if (previousTimer) clearTimeout(previousTimer);
+
+            const bgTimer = setTimeout(() => {
+              if (requestId === lastRequestIdRef.current) {
+                root.classList.remove('bg-image-transitioning');
+                root.style.removeProperty('--theme-bg-image-prev');
+              }
+            }, 360);
+            (root as any).__bgTimer = bgTimer;
+          } else {
+            root.classList.remove('bg-image-transitioning');
+            root.style.removeProperty('--theme-bg-image-prev');
+          }
+
+          prevBgRef.current = bgValue;
         }
       } else {
         // No background image (either disabled or not present)
@@ -108,7 +124,11 @@ export const ThemeController = () => {
     };
 
     // Add the transition class BEFORE changes so CSS picks it up
-    root.classList.add('theme-switching');
+    if (shouldAnimateThemeSwitch) {
+      root.classList.add('theme-switching');
+    } else {
+      root.classList.remove('theme-switching');
+    }
 
     // Use requestAnimationFrame to batch all DOM writes in one frame
     requestAnimationFrame(() => {
@@ -153,6 +173,7 @@ export const ThemeController = () => {
 
       // Theme-specific style attributes
       const themesWithStyles: Record<string, string> = {
+        'vidro': 'frosted',
         'frutiger-aero': 'aero',
         'y2k': 'cyber',
         'moderno': 'editorial',
@@ -171,6 +192,7 @@ export const ThemeController = () => {
       if (styleName) {
         root.setAttribute('data-theme-style', styleName);
         const configs: Record<string, [string, string, string]> = {
+          'vidro': ['24px', '0.58', '26px'],
           'frutiger-aero': ['20px', '0.65', '24px'],
           'y2k': ['4px', '0.35', '0px'],
           'moderno': ['8px', '0.5', '12px'],
@@ -202,13 +224,13 @@ export const ThemeController = () => {
       // Remove the transitioning class after the animation completes
       const timer = setTimeout(() => {
         root.classList.remove('theme-switching');
-      }, 200);
+      }, shouldAnimateThemeSwitch ? 200 : 0);
 
       // Cleanup in case component unmounts mid-transition
       return () => clearTimeout(timer);
     });
 
-  }, [propsKey, themeData]);
+  }, [allAnimationsEnabled, animationProfile, propsKey, themeData]);
 
   return null;
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense, useRef, useCallback } from 'react';
+import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -8,7 +8,6 @@ import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
 import { LEVELS } from './constants';
-import confetti from 'canvas-confetti';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { glassCardClass } from './lib/utils';
@@ -16,26 +15,167 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
 
+const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
+const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
+const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage }));
+const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
+const loadPassos = () => import('./pages/Passos').then(m => ({ default: m.Passos }));
+const loadMentalPage = () => import('./pages/MentalPage').then(m => ({ default: m.MentalPage }));
+const loadTreinos = () => import('./pages/Treinos').then(m => ({ default: m.Treinos }));
+const loadRefeicoes = () => import('./pages/Refeicoes').then(m => ({ default: m.Refeicoes }));
+const loadCalendario = () => import('./pages/Calendario').then(m => ({ default: m.Calendario }));
+const loadCompartilhar = () => import('./pages/Compartilhar').then(m => ({ default: m.Compartilhar }));
+const loadConfig = () => import('./pages/Config').then(m => ({ default: m.Config }));
+const loadPerfil = () => import('./pages/Perfil').then(m => ({ default: m.Perfil }));
+const loadOnboarding = () => import('./pages/Onboarding').then(m => ({ default: m.Onboarding }));
+const loadSobre = () => import('./pages/Sobre').then(m => ({ default: m.Sobre }));
+const loadAjuda = () => import('./pages/Ajuda').then(m => ({ default: m.Ajuda }));
+const loadNotificacoesAjuda = () => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda }));
+const loadChangelog = () => import('./pages/Changelog').then(m => ({ default: m.Changelog }));
+const loadCustomizacao = () => import('./pages/Customizacao');
+const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker }));
+
 // Lazy load pages for better performance on weak devices
-const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
-const Checklist = lazy(() => import('./pages/Checklist').then(m => ({ default: m.Checklist })));
-const XPPage = lazy(() => import('./pages/XPPage').then(m => ({ default: m.XPPage })));
-const Saude = lazy(() => import('./pages/Saude').then(m => ({ default: m.Saude })));
-const Passos = lazy(() => import('./pages/Passos').then(m => ({ default: m.Passos })));
-const MentalPage = lazy(() => import('./pages/MentalPage').then(m => ({ default: m.MentalPage })));
-const Treinos = lazy(() => import('./pages/Treinos').then(m => ({ default: m.Treinos })));
-const Refeicoes = lazy(() => import('./pages/Refeicoes').then(m => ({ default: m.Refeicoes })));
-const Calendario = lazy(() => import('./pages/Calendario').then(m => ({ default: m.Calendario })));
-const Compartilhar = lazy(() => import('./pages/Compartilhar').then(m => ({ default: m.Compartilhar })));
-const Config = lazy(() => import('./pages/Config').then(m => ({ default: m.Config })));
-const Perfil = lazy(() => import('./pages/Perfil').then(m => ({ default: m.Perfil })));
-const Onboarding = lazy(() => import('./pages/Onboarding').then(m => ({ default: m.Onboarding })));
-const Sobre = lazy(() => import('./pages/Sobre').then(m => ({ default: m.Sobre })));
-const Ajuda = lazy(() => import('./pages/Ajuda').then(m => ({ default: m.Ajuda })));
-const NotificacoesAjuda = lazy(() => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda })));
-const Changelog = lazy(() => import('./pages/Changelog').then(m => ({ default: m.Changelog })));
-const Customizacao = lazy(() => import('./pages/Customizacao'));
-const SleepTrackerPage = lazy(() => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker })));
+const Dashboard = lazy(loadDashboard);
+const Checklist = lazy(loadChecklist);
+const XPPage = lazy(loadXPPage);
+const Saude = lazy(loadSaude);
+const Passos = lazy(loadPassos);
+const MentalPage = lazy(loadMentalPage);
+const Treinos = lazy(loadTreinos);
+const Refeicoes = lazy(loadRefeicoes);
+const Calendario = lazy(loadCalendario);
+const Compartilhar = lazy(loadCompartilhar);
+const Config = lazy(loadConfig);
+const Perfil = lazy(loadPerfil);
+const Onboarding = lazy(loadOnboarding);
+const Sobre = lazy(loadSobre);
+const Ajuda = lazy(loadAjuda);
+const NotificacoesAjuda = lazy(loadNotificacoesAjuda);
+const Changelog = lazy(loadChangelog);
+const Customizacao = lazy(loadCustomizacao);
+const SleepTrackerPage = lazy(loadSleepTrackerPage);
+
+const IDLE_PREFETCHERS = [
+  loadSaude,
+  loadPassos,
+  loadTreinos,
+  loadChecklist,
+  loadXPPage,
+  loadRefeicoes,
+  loadCalendario,
+  loadConfig,
+  loadPerfil,
+];
+
+type ConfettiLauncher = (options?: any) => unknown;
+let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
+type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
+type ResolvedAnimationMode = 'full' | 'lite' | 'off';
+
+function runWhenIdle(task: () => void) {
+  if (typeof window === 'undefined') return () => undefined;
+  const w = window as Window & {
+    requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number;
+    cancelIdleCallback?: (id: number) => void;
+  };
+
+  if (typeof w.requestIdleCallback === 'function') {
+    const idleId = w.requestIdleCallback(() => task(), { timeout: 1800 });
+    return () => w.cancelIdleCallback?.(idleId);
+  }
+
+  const timeoutId = window.setTimeout(task, 350);
+  return () => window.clearTimeout(timeoutId);
+}
+
+function shouldPrefetchRoutes() {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+
+  if (nav.connection?.saveData) return false;
+  if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return false;
+  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2) return false;
+  return true;
+}
+
+function resolveAdaptiveAnimationMode({
+  allAnimations,
+  animationProfile,
+  isMobileViewport,
+}: {
+  allAnimations: boolean;
+  animationProfile?: AnimationProfile;
+  isMobileViewport: boolean;
+}): ResolvedAnimationMode {
+  if (!allAnimations) return 'off';
+
+  const profile = animationProfile || 'auto';
+  if (profile === 'off') return 'off';
+  if (profile === 'full') return 'full';
+  if (profile === 'lite') return 'lite';
+
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return isMobileViewport ? 'lite' : 'full';
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return 'off';
+  }
+
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    hardwareConcurrency?: number;
+    userAgentData?: { mobile?: boolean };
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+
+  const isMobileDevice =
+    isMobileViewport ||
+    !!nav.userAgentData?.mobile ||
+    /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (!isMobileDevice) return 'full';
+
+  const memory = nav.deviceMemory ?? 4;
+  const cores = nav.hardwareConcurrency ?? 8;
+  const connection = nav.connection;
+  let pressureScore = 0;
+
+  if (memory <= 6) pressureScore += 1;
+  if (memory <= 4) pressureScore += 1;
+  if (memory <= 2) pressureScore += 2;
+  if (cores <= 6) pressureScore += 1;
+  if (cores <= 4) pressureScore += 1;
+  if (connection?.saveData) pressureScore += 2;
+  if (connection?.effectiveType === '3g') pressureScore += 1;
+  if (connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') pressureScore += 2;
+
+  return pressureScore >= 3 ? 'lite' : 'full';
+}
+
+function triggerLevelUpConfetti(liteMode = false) {
+  if (!confettiModulePromise) {
+    confettiModulePromise = import('canvas-confetti').then((mod: any) => (mod?.default ?? mod) as ConfettiLauncher);
+  }
+
+  void confettiModulePromise.then((confetti) => {
+    confetti({
+      particleCount: liteMode ? 70 : 150,
+      spread: 90,
+      origin: { y: 0.4 },
+      colors: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
+    });
+
+    setTimeout(() => {
+      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.2 } });
+      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.8 } });
+    }, 300);
+  }).catch(() => undefined);
+}
 
 
 // ──────────────────────────────────────────────────────────────
@@ -71,22 +211,16 @@ function LevelUpModal() {
         icon: toLevel.icon
       });
       playSound('SUCCESS');
-      // Confetti burst
-      confetti({
-        particleCount: 150,
-        spread: 90,
-        origin: { y: 0.4 },
-        colors: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
-      });
-      // Second burst
-      setTimeout(() => {
-        confetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.2 } });
-        confetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.8 } });
-      }, 300);
+      if (state.settings.allAnimations !== false && state.settings.animationProfile !== 'off') {
+        const liteMode =
+          state.settings.animationProfile === 'lite' ||
+          (typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite'));
+        triggerLevelUpConfetti(liteMode);
+      }
     }
 
     prevLevelIdx.current = newIdx;
-  }, [state.xp]);
+  }, [state.settings.allAnimations, state.settings.animationProfile, state.xp]);
 
   if (!levelUpData) return null;
 
@@ -97,7 +231,7 @@ function LevelUpModal() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[500] flex items-center justify-center p-4"
+        className="fixed inset-0 z-[500] flex items-center justify-center p-4 theme-overlay-backdrop"
         style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)' }}
         onClick={() => setLevelUpData(null)}
       >
@@ -197,10 +331,23 @@ function AppContent() {
   const handleSetActiveTab = useCallback((tab: string) => {
     playSound('UI');
     setPreviousTab(activeTabRef.current);
-    setActiveTab(tab);
+    startTransition(() => {
+      setActiveTab(tab);
+    });
   }, [playSound]);
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const resolvedAnimationMode = useMemo(
+    () =>
+      resolveAdaptiveAnimationMode({
+        allAnimations: state.settings.allAnimations !== false,
+        animationProfile: state.settings.animationProfile,
+        isMobileViewport,
+      }),
+    [isMobileViewport, state.settings.allAnimations, state.settings.animationProfile],
+  );
+  const isLiteAnimations = resolvedAnimationMode === 'lite';
+  const animationsDisabled = resolvedAnimationMode === 'off';
 
   // 3-state smart render gate:
   //  1. Auth not resolved yet → show loading (brief, ~50ms from SDK cache)
@@ -229,15 +376,40 @@ function AppContent() {
     return () => clearTimeout(timer);
   }, [isMobileViewport, showLoading]);
 
-
-  // Handle global no-animations class
   useEffect(() => {
-    if (state.settings.allAnimations === false) {
-      document.documentElement.classList.add('no-animations');
-    } else {
-      document.documentElement.classList.remove('no-animations');
-    }
-  }, [state.settings.allAnimations]);
+    if (!user || showLoading) return;
+    if (!shouldPrefetchRoutes() || isLiteAnimations) return;
+
+    let cancelled = false;
+    const cancelIdle = runWhenIdle(async () => {
+      for (const prefetch of IDLE_PREFETCHERS) {
+        if (cancelled) return;
+        await prefetch().catch(() => undefined);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      cancelIdle();
+    };
+  }, [isLiteAnimations, showLoading, user]);
+
+
+  // Global animation/performance classes for adaptive mobile rendering.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('no-animations', animationsDisabled);
+    root.classList.toggle('perf-lite', isLiteAnimations);
+    root.classList.toggle('perf-mobile', isMobileViewport);
+    root.setAttribute('data-motion-mode', resolvedAnimationMode);
+
+    return () => {
+      root.classList.remove('no-animations');
+      root.classList.remove('perf-lite');
+      root.classList.remove('perf-mobile');
+      root.removeAttribute('data-motion-mode');
+    };
+  }, [animationsDisabled, isLiteAnimations, isMobileViewport, resolvedAnimationMode]);
 
   // Hydration Reminder Logic
   useEffect(() => {
@@ -308,17 +480,17 @@ function AppContent() {
 
 
 
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => !prev);
+  }, []);
+
   if (showLoading) {
     if (showLoadingOverlay) return <Loading isMobile={isMobileViewport} />;
     return <div className="w-full min-h-screen bg-cr" />;
   }
 
-  const toggleSidebar = useCallback(() => {
-    setIsSidebarCollapsed((prev) => !prev);
-  }, []);
-
   return (
-    <MotionConfig reducedMotion={state.settings.allAnimations === false ? "always" : "never"}>
+    <MotionConfig reducedMotion={animationsDisabled ? "always" : "never"}>
     <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       
@@ -331,10 +503,10 @@ function AppContent() {
         {(!user && !isDeveloper) || (isDataLoaded && !state.name) ? (
         <motion.div
           key="onboarding"
-          initial={{ opacity: 0 }}
+          initial={animationsDisabled ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          exit={animationsDisabled ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.1 : 0.15 }}
           className="w-full h-screen"
         >
           <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
@@ -344,10 +516,10 @@ function AppContent() {
       ) : (
         <motion.div
           key="main-app"
-          initial={{ opacity: 0 }}
+          initial={animationsDisabled ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          exit={animationsDisabled ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.1 : 0.15 }}
           className={cn(
             "flex min-h-screen text-dk font-sans transition-colors duration-700 bg-transparent relative z-0",
           )}
@@ -404,10 +576,22 @@ function AppContent() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTab}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={
+                    animationsDisabled
+                      ? false
+                      : isLiteAnimations
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 8 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.1, ease: 'linear' }}
+                  exit={
+                    animationsDisabled
+                      ? { opacity: 1, y: 0 }
+                      : isLiteAnimations
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -8 }
+                  }
+                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.1, ease: 'linear' }}
                   className="w-full"
                 >
                   <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
