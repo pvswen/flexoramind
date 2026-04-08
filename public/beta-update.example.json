@@ -1,4 +1,4 @@
-{
+﻿{
   "version": "0.41.0-beta.2",
   "channel": "beta",
   "title": "Nova build beta do ZenFit",
@@ -7,7 +7,9 @@
     "Publique este JSON via Google Apps Script para checagem automatica de versao.",
     "Aponte downloadUrl para o link direto do APK no Google Drive."
   ],
-  "downloadUrl": "https://drive.google.com/uc?export=download&id=COLE_AQUI_O_DRIVE_FILE_ID",
+  "downloadUrl": "https://drive.google.com/uc?export=download&id=1QdWszPalUSYHbJyRaYF5wu5r19RMdKIJ",
   "force": false,
   "publishedAt": "2026-04-07T21:00:00-03:00"
 }
+
+
