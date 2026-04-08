@@ -626,14 +626,13 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         <div className="border-t border-black/5 dark:border-white/5 px-5 pb-5 pt-5">
           {healthMetrics ? (
             <>
-            <SectionHeader icon={Heart} label="MÃ©tricas de SaÃºde" iconColor="text-red-500" iconBg="bg-red-500/10" />
+            <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
             <button
               onClick={() => setShowMetricsInfo(!showMetricsInfo)}
               className="text-gr/50 hover:text-gd transition-colors -mt-4"
             >
               <Info size={15} />
             </button>
-          </div>
 
           <div className="grid grid-cols-3 gap-3 mb-3">
             <div className="p-3 rounded-2xl bg-gp/40 border border-gd/15 text-center">
