@@ -126,11 +126,13 @@ export function Topbar({
                   </h2>
                 </div>
 
-                <div className="hidden min-[380px]:flex items-start overflow-hidden">
-                  <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none">
-                    {activeTab === 'dashboard' ? `- ${formattedDate}` : TAB_DESCRIPTIONS[activeTab] || 'Bem-vindo de volta.'}
-                  </p>
-                </div>
+                {activeTab === 'dashboard' && (
+                  <div className="hidden min-[380px]:flex items-start overflow-hidden">
+                    <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none">
+                      {`- ${formattedDate}`}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
