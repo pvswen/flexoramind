@@ -37,6 +37,8 @@ export interface CustomizationState {
   useThemeSounds: boolean;
   showThemeBackground: boolean;
   themeModes?: Record<string, 'light' | 'dark'>;
+  bgOpacity?: number;
+  glassBlur?: 'none' | 'soft' | 'strong';
 }
 
 export interface PomodoroState {
@@ -244,7 +246,9 @@ const defaultState: AppState = {
     unlockedBadges: [],
     useThemeSounds: false,
     showThemeBackground: true,
-    themeModes: {}
+    themeModes: {},
+    bgOpacity: 0.35,
+    glassBlur: 'soft'
   }
 };
 
@@ -752,7 +756,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           themeId: 'default',
           activeBadge: '',
           unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k'],
-          unlockedBadges: []
+          unlockedBadges: [],
+          useThemeSounds: false,
+          showThemeBackground: true,
+          themeModes: {},
+          bgOpacity: 0.35,
+          glassBlur: 'soft'
         }),
         ...updates
       }
@@ -1222,7 +1231,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return {
         ...prev,
         customization: {
-          ...(prev.customization || { themeId: 'default', activeBadge: '', unlockedThemes: ['default', 'vidro'], unlockedBadges: [], useThemeSounds: false, showThemeBackground: true }),
+          ...(prev.customization || {
+            themeId: 'default',
+            activeBadge: '',
+            unlockedThemes: ['default', 'vidro'],
+            unlockedBadges: [],
+            useThemeSounds: false,
+            showThemeBackground: true,
+            themeModes: {},
+            bgOpacity: 0.35,
+            glassBlur: 'soft'
+          }),
           unlockedBadges: [...current, badgeId]
         }
       };

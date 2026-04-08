@@ -15,11 +15,13 @@ export const ThemeController = () => {
   const settingsTheme = state.settings?.theme || 'light';
   const showBg = state.customization?.showThemeBackground !== false;
   const themeMode = state.customization?.themeModes?.[themeId] || '';
+  const bgOpacity = state.customization?.bgOpacity;
+  const glassBlur = state.customization?.glassBlur || 'soft';
   const animationProfile = state.settings?.animationProfile || 'auto';
   const allAnimationsEnabled = state.settings?.allAnimations !== false;
 
   // Build a stable key to detect actual changes and skip no-op DOM writes
-  const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}|${animationProfile}|${allAnimationsEnabled}`;
+  const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}|${bgOpacity}|${glassBlur}|${animationProfile}|${allAnimationsEnabled}`;
 
   const themeData = useMemo(() => {
     const systemAppearance = (settingsTheme === 'system'
@@ -227,6 +229,22 @@ export const ThemeController = () => {
 
       root.setAttribute('data-theme-appearance', appearance);
 
+      // Apply user-controlled bgOpacity
+      if (bgOpacity !== undefined) {
+        root.style.setProperty('--bg-opacity', String(bgOpacity));
+      } else {
+        root.style.removeProperty('--bg-opacity');
+      }
+
+      // Apply user-controlled glass blur override
+      if (glassBlur === 'none') {
+        root.setAttribute('data-glass-blur', 'none');
+      } else if (glassBlur === 'strong') {
+        root.setAttribute('data-glass-blur', 'strong');
+      } else {
+        root.removeAttribute('data-glass-blur');
+      }
+
       // Remove the transitioning class after the animation completes
       const timer = setTimeout(() => {
         root.classList.remove('theme-switching');
@@ -236,7 +254,7 @@ export const ThemeController = () => {
       return () => clearTimeout(timer);
     });
 
-  }, [allAnimationsEnabled, animationProfile, propsKey, themeData]);
+  }, [allAnimationsEnabled, animationProfile, propsKey, themeData, bgOpacity, glassBlur]);
 
   return null;
 };

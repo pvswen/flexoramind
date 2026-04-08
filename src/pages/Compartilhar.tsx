@@ -1,356 +1,598 @@
 import { useAppContext, DayData } from '../context/AppContext';
-import { LEVELS } from '../constants';
+import { LEVELS, THEMES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
-import { CardGlow } from '../components/CardGlow';
 import { useSoundContext } from '../context/SoundContext';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
-import { Download, Share2, Sparkles, Flame, Zap } from 'lucide-react';
+import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon } from 'lucide-react';
 
+// ── Types ───────────────────────────────────────────────────────────────────
+type CardFormat = 'story' | 'square';
+type CardMode = 'dark' | 'light';
+
+const THEME_KEYS = Object.keys(THEMES) as (keyof typeof THEMES)[];
+
+const QUICK_MESSAGES = [
+  'A disciplina me trouxe até aqui. O foco me levará adiante! 🚀',
+  'Cada dia mais forte, mais focado, mais eu! 💪',
+  'Sem atalhos, só constância. #ZenFit 🌱',
+  'O resultado é consequência da rotina. 🎯',
+];
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function computeStreak(days: Record<string, DayData>): number {
+  const sorted = Object.keys(days).sort().reverse();
+  let streak = 0;
+  for (const k of sorted) {
+    if (days[k]?.completed) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  if (hex.startsWith('rgba')) {
+    const m = hex.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (m) return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
+  }
+  const c = hex.replace('#', '');
+  const r = parseInt(c.substring(0, 2), 16);
+  const g = parseInt(c.substring(2, 4), 16);
+  const b = parseInt(c.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function solidHex(color: string): string {
+  if (color.startsWith('rgba')) {
+    const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (m) {
+      const toHex = (n: number) => n.toString(16).padStart(2, '0');
+      return `#${toHex(+m[1])}${toHex(+m[2])}${toHex(+m[3])}`;
+    }
+  }
+  return color;
+}
+
+// ── Component ───────────────────────────────────────────────────────────────
 export function Compartilhar() {
   const { state } = useAppContext();
   const { playSound } = useSoundContext();
   const [msg, setMsg] = useState('Estou transformando minha vida! 🌱');
-  const [style, setStyle] = useState<'dark' | 'light' | 'forest' | 'pink' | 'physical' | 'mental' | 'blue' | 'frutiger'>('dark');
+  const activeThemeId = state.customization?.themeId || 'default';
+  const [selectedTheme, setSelectedTheme] = useState<keyof typeof THEMES>(
+    activeThemeId in THEMES ? activeThemeId as keyof typeof THEMES : 'default'
+  );
+  const [format, setFormat] = useState<CardFormat>('story');
+  const [cardMode, setCardMode] = useState<CardMode>('dark');
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
 
-  const today = new Date();
-  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-  const startDate = new Date(state.startDate + 'T00:00:00');
-  const diffTime = Math.abs(today.getTime() - startDate.getTime());
-  const currentDay = Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
+  // ── Derived stats ────────────────────────────────────────────────────
+  const stats = useMemo(() => {
+    const today = new Date();
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const startDate = new Date(state.startDate + 'T00:00:00');
+    const diffTime = Math.abs(today.getTime() - startDate.getTime());
+    const currentDay = Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
+    const overallCompleted = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
+    const overallPct = Math.round((overallCompleted / daysInMonth) * 100);
+    const streak = computeStreak(state.days);
+    const lIdx = (() => { for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i; return 0; })();
+    const lv = LEVELS[lIdx];
+    const workoutCount = state.workoutHistory?.length ?? 0;
+    const diaryCount = Object.keys(state.diary || {}).length;
+    return { currentDay, daysInMonth, overallCompleted, overallPct, streak, lIdx, lv, workoutCount, diaryCount };
+  }, [state]);
 
-  const overallCompleted = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
-  const overallPct = Math.round((overallCompleted / daysInMonth) * 100);
-  const streak = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
-
-  const lIdx = (() => {
-    for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i;
-    return 0;
-  })();
-  const lv = LEVELS[lIdx];
-
+  // ── Load theme bg image ──────────────────────────────────────────────
   useEffect(() => {
-    document.fonts.ready.then(() => {
-      renderCard();
-    });
-  }, [msg, style, state.xp]);
+    const theme = THEMES[selectedTheme] as any;
+    const imgSrc = cardMode === 'dark'
+      ? (theme.bgImageDark || theme.bgImage)
+      : (theme.bgImageLight || theme.bgImage);
 
-  const renderCard = () => {
+    if (imgSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { bgImgRef.current = img; };
+      img.onerror = () => { bgImgRef.current = null; };
+      img.src = imgSrc;
+    } else {
+      bgImgRef.current = null;
+    }
+  }, [selectedTheme, cardMode]);
+
+  // ── Render canvas ────────────────────────────────────────────────────
+  const renderCard = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 1080, H = 1920;
+    const isStory = format === 'story';
+    const W = 1080;
+    const H = isStory ? 1920 : 1080;
     canvas.width = W; canvas.height = H;
 
-    const ST = {
-      dark: { bg1: '#0a0a0a', bg2: '#1a1a1a', ac: '#3a86ff', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(58,134,255,0.15)', accent2: '#2563eb' },
-      light: { bg1: '#f5f5f5', bg2: '#e5e5e5', ac: '#3a86ff', tx: '#171717', sub: '#737373', bd: 'rgba(58,134,255,0.08)', accent2: '#2563eb' },
-      forest: { bg1: '#0c1a08', bg2: '#1a3a10', ac: '#a8d55a', tx: '#ffffff', sub: 'rgba(255,255,255,0.55)', bd: 'rgba(168,213,90,0.12)', accent2: '#3a6b1a' },
-      pink: { bg1: '#2d0a1a', bg2: '#500a2a', ac: '#ff69b4', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(255,105,180,0.15)', accent2: '#ff1493' },
-      physical: { bg1: '#0a1a2d', bg2: '#0a2a50', ac: '#3a86ff', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(58,134,255,0.15)', accent2: '#4d94ff' },
-      mental: { bg1: '#1e1b4b', bg2: '#2e1065', ac: '#3b82f6', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(59,130,246,0.15)', accent2: '#60a5fa' },
-      blue: { bg1: '#0a1a2d', bg2: '#0a2a50', ac: '#3b82f6', tx: '#ffffff', sub: 'rgba(255,255,255,0.6)', bd: 'rgba(59,130,246,0.15)', accent2: '#1d4ed8' },
-      frutiger: { bg1: '#0077be', bg2: '#00d2ff', ac: '#ffffff', tx: '#ffffff', sub: 'rgba(255,255,255,0.8)', bd: 'rgba(255,255,255,0.3)', accent2: '#70e1f5' }
-    };
-    const st = ST[style];
+    const theme = THEMES[selectedTheme];
+    const colors = cardMode === 'dark' ? theme.dark : theme.light;
+    const ac = colors.primary;
+    const ac2 = colors.secondary;
+    const tx = colors.text;
+    const bg = solidHex(colors.bg);
+    const cardBg = solidHex(colors.card);
+    const sub = hexToRgba(tx, 0.55);
+    const bd = hexToRgba(ac, 0.12);
 
-    // Background
+    // ── Background gradient
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, st.bg1); g.addColorStop(1, st.bg2);
+    g.addColorStop(0, bg); g.addColorStop(1, cardBg);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // Decorative elements
-    if (style === 'frutiger') {
-      // Add bubbles/lens flares
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-      ctx.beginPath(); ctx.arc(W * 0.2, H * 0.2, 150, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(W * 0.8, H * 0.8, 200, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.5, 300, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.fillStyle = st.bd;
-      ctx.beginPath(); ctx.arc(W * 0.9, H * 0.1, 400, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(W * 0.1, H * 0.9, 300, 0, Math.PI * 2); ctx.fill();
+    // ── Background image
+    if (bgImgRef.current) {
+      ctx.globalAlpha = 0.2;
+      const img = bgImgRef.current;
+      const scale = Math.max(W / img.width, H / img.height);
+      const iw = img.width * scale, ih = img.height * scale;
+      ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+      ctx.globalAlpha = 1;
     }
 
-    // Header
-    ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.ac; ctx.textAlign = 'center';
-    ctx.letterSpacing = '10px';
-    ctx.fillText('ZENFIT', W / 2, 140);
-    ctx.letterSpacing = '0px';
+    // ── Soft glow circles
+    ctx.fillStyle = bd;
+    ctx.beginPath(); ctx.arc(W * 0.85, H * 0.08, 350, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W * 0.15, H * 0.92, 280, 0, Math.PI * 2); ctx.fill();
 
-    // Day Badge
-    const rw = 280, rh = 80, rr = 40;
-    const rx = W / 2 - rw / 2, ry = 200;
-    ctx.fillStyle = st.ac;
-    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, rr); ctx.fill();
-    ctx.font = 'bold 38px "DM Sans", sans-serif'; ctx.fillStyle = st.bg1;
-    ctx.fillText('DIA ' + currentDay + ' DE ' + daysInMonth, W / 2, ry + 52);
+    // ── Secondary accent glow
+    ctx.fillStyle = hexToRgba(ac2, 0.06);
+    ctx.beginPath(); ctx.arc(W * 0.25, H * 0.18, 180, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W * 0.75, H * 0.82, 220, 0, Math.PI * 2); ctx.fill();
 
-    // Main Progress Ring (Editorial Style)
-    const cx = W / 2, cy = 750, r = 320;
-    
-    // Outer glow/shadow
-    ctx.shadowBlur = 60; ctx.shadowColor = 'rgba(0,0,0,0.3)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 40;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.shadowBlur = 0;
+    // ── Subtle grid
+    ctx.strokeStyle = hexToRgba(ac, 0.03);
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-    // Progress
-    ctx.strokeStyle = st.ac; ctx.lineWidth = 40; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * overallPct / 100)); ctx.stroke();
+    ctx.textAlign = 'center';
 
-    // Percentage Text
-    ctx.font = '900 220px "Playfair Display", serif'; ctx.fillStyle = st.tx;
-    ctx.fillText(overallPct + '%', cx, cy + 60);
-    ctx.font = 'bold 48px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
-    ctx.letterSpacing = '4px';
-    ctx.fillText('CONCLUÍDO', cx, cy + 140);
-    ctx.letterSpacing = '0px';
+    if (isStory) {
+      // ════════════════════════════════════════════════════════════════
+      // STORY FORMAT (1080×1920)
+      // ════════════════════════════════════════════════════════════════
 
-    // Stats Grid
-    const stats = [
-      { v: streak.toString(), l: 'STREAK' },
-      { v: state.xp.toString(), l: 'XP TOTAL' },
-      { v: (lIdx + 1).toString(), l: 'LEVEL' }
-    ];
-    
-    stats.forEach((s, i) => {
-      const sx = 220 + i * 320, sy = 1250;
-      // Card for stat
-      ctx.fillStyle = 'rgba(255,255,255,0.03)';
-      ctx.beginPath(); ctx.roundRect(sx - 140, sy - 100, 280, 200, 32); ctx.fill();
-      
-      ctx.font = 'bold 72px "Playfair Display", serif'; ctx.fillStyle = st.tx;
-      ctx.fillText(s.v, sx, sy + 10);
-      ctx.font = 'bold 26px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
-      ctx.letterSpacing = '2px';
-      ctx.fillText(s.l, sx, sy + 60);
+      // ── Header badge
+      ctx.font = '700 28px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = ac;
+      ctx.letterSpacing = '12px';
+      ctx.fillText('ZENFIT', W / 2, 120);
       ctx.letterSpacing = '0px';
-    });
 
-    // Level Name
-    ctx.font = 'italic 52px "Playfair Display", serif'; ctx.fillStyle = st.ac;
-    ctx.fillText(lv.name, W / 2, 1450);
+      // ── Accent line
+      const lineGrd = ctx.createLinearGradient(W / 2 - 30, 0, W / 2 + 30, 0);
+      lineGrd.addColorStop(0, ac); lineGrd.addColorStop(1, ac2);
+      ctx.fillStyle = lineGrd;
+      ctx.fillRect(W / 2 - 30, 145, 60, 3);
 
-    // Message (Editorial Quote style)
-    ctx.font = 'italic 54px "Playfair Display", serif'; ctx.fillStyle = st.tx;
-    const words = ('"' + msg + '"').split(' ');
-    let line = '', y = 1610;
-    words.forEach(w => {
-      const test = line + w + ' ';
-      if (ctx.measureText(test).width > 800) {
-        ctx.fillText(line, W / 2, y);
-        line = w + ' '; y += 75;
-      } else line = test;
-    });
-    ctx.fillText(line, W / 2, y);
+      // ── Day pill
+      const pillText = `DIA ${stats.currentDay} DE ${stats.daysInMonth}`;
+      ctx.font = '800 32px "DM Sans", system-ui, sans-serif';
+      const pillW = ctx.measureText(pillText).width + 60;
+      const pillH = 64, pillX = W / 2 - pillW / 2, pillY = 180;
+      ctx.fillStyle = hexToRgba(ac, 0.1);
+      ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 32); ctx.fill();
+      ctx.strokeStyle = hexToRgba(ac, 0.18);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 32); ctx.stroke();
+      ctx.fillStyle = ac;
+      ctx.fillText(pillText, W / 2, pillY + 43);
 
-    // Footer
-    ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
-    ctx.letterSpacing = '2px';
-    ctx.fillText('GERADO EM ZENFIT.APP', W / 2, 1840);
-  };
+      // ── Main progress ring
+      const cx = W / 2, cy = 620, r = 260;
+      ctx.strokeStyle = hexToRgba(ac, 0.07);
+      ctx.lineWidth = 36; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      const ringGrd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      ringGrd.addColorStop(0, ac); ringGrd.addColorStop(1, ac2);
+      ctx.strokeStyle = ringGrd;
+      ctx.lineWidth = 36; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * stats.overallPct / 100)); ctx.stroke();
+      // Percent
+      ctx.font = '900 180px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = tx;
+      ctx.fillText(`${stats.overallPct}%`, cx, cy + 55);
+      ctx.font = '600 36px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = sub;
+      ctx.letterSpacing = '6px';
+      ctx.fillText('CONCLUÍDO', cx, cy + 120);
+      ctx.letterSpacing = '0px';
 
-  const download = () => {
+      // ── Stats row
+      const statItems = [
+        { v: `${stats.streak}`, l: 'STREAK' },
+        { v: `${state.xp}`, l: 'XP' },
+        { v: `${stats.lIdx + 1}`, l: 'NÍVEL' },
+        { v: `${stats.workoutCount}`, l: 'TREINOS' },
+      ];
+      const statCardW = 210, statCardH = 150, statGap = 24;
+      const totalStatsW = statItems.length * statCardW + (statItems.length - 1) * statGap;
+      const statStartX = W / 2 - totalStatsW / 2;
+      const statY = 1020;
+
+      statItems.forEach((s, i) => {
+        const sx = statStartX + i * (statCardW + statGap);
+        ctx.fillStyle = hexToRgba(ac, 0.06);
+        ctx.beginPath(); ctx.roundRect(sx, statY, statCardW, statCardH, 24); ctx.fill();
+        ctx.strokeStyle = hexToRgba(ac, 0.1);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(sx, statY, statCardW, statCardH, 24); ctx.stroke();
+        ctx.font = '800 52px "DM Sans", system-ui, sans-serif';
+        ctx.fillStyle = tx;
+        ctx.fillText(s.v, sx + statCardW / 2, statY + 72);
+        ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
+        ctx.fillStyle = sub;
+        ctx.letterSpacing = '3px';
+        ctx.fillText(s.l, sx + statCardW / 2, statY + 115);
+        ctx.letterSpacing = '0px';
+      });
+
+      // ── Level badge
+      ctx.font = '700 40px "DM Sans", system-ui, sans-serif';
+      const lvText = stats.lv.name.toUpperCase();
+      const lvW = ctx.measureText(lvText).width + 48;
+      ctx.fillStyle = hexToRgba(ac, 0.06);
+      ctx.beginPath(); ctx.roundRect(W / 2 - lvW / 2, 1220, lvW, 56, 28); ctx.fill();
+      ctx.fillStyle = ac;
+      ctx.font = '800 28px "DM Sans", system-ui, sans-serif';
+      ctx.letterSpacing = '4px';
+      ctx.fillText(lvText, W / 2, 1256);
+      ctx.letterSpacing = '0px';
+
+      // ── Message
+      ctx.font = '500 44px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = hexToRgba(tx, 0.8);
+      const words = (`"${msg}"`).split(' ');
+      let line = '', y = 1400;
+      words.forEach(w => {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > W - 160) {
+          ctx.fillText(line.trim(), W / 2, y);
+          line = w + ' '; y += 64;
+        } else line = test;
+      });
+      if (line.trim()) ctx.fillText(line.trim(), W / 2, y);
+
+      // ── Footer
+      ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = hexToRgba(ac, 0.4);
+      ctx.letterSpacing = '6px';
+      ctx.fillText('ZENFIT.APP', W / 2, H - 80);
+      ctx.letterSpacing = '0px';
+
+    } else {
+      // ════════════════════════════════════════════════════════════════
+      // SQUARE FORMAT (1080×1080)
+      // ════════════════════════════════════════════════════════════════
+
+      const cx = 340, cy = 400, r = 180;
+      ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = ac;
+      ctx.letterSpacing = '10px';
+      ctx.fillText('ZENFIT', cx, 100);
+      ctx.letterSpacing = '0px';
+
+      const lineGrd = ctx.createLinearGradient(cx - 25, 0, cx + 25, 0);
+      lineGrd.addColorStop(0, ac); lineGrd.addColorStop(1, ac2);
+      ctx.fillStyle = lineGrd;
+      ctx.fillRect(cx - 25, 118, 50, 2);
+
+      ctx.font = '800 26px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = ac;
+      ctx.fillText(`DIA ${stats.currentDay}/${stats.daysInMonth}`, cx, 165);
+
+      ctx.strokeStyle = hexToRgba(ac, 0.07);
+      ctx.lineWidth = 28; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      const ringGrd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      ringGrd.addColorStop(0, ac); ringGrd.addColorStop(1, ac2);
+      ctx.strokeStyle = ringGrd;
+      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * stats.overallPct / 100)); ctx.stroke();
+
+      ctx.font = '900 120px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = tx;
+      ctx.fillText(`${stats.overallPct}%`, cx, cy + 35);
+      ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = sub;
+      ctx.letterSpacing = '4px';
+      ctx.fillText('CONCLUÍDO', cx, cy + 80);
+      ctx.letterSpacing = '0px';
+
+      ctx.font = '800 24px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = ac;
+      ctx.letterSpacing = '3px';
+      ctx.fillText(stats.lv.name.toUpperCase(), cx, 650);
+      ctx.letterSpacing = '0px';
+
+      // ── Right: stats + message
+      const rightX = 790;
+      const statItemsSq = [
+        { v: `${stats.streak}`, l: 'STREAK' },
+        { v: `${state.xp}`, l: 'XP' },
+        { v: `${stats.lIdx + 1}`, l: 'NÍVEL' },
+        { v: `${stats.workoutCount}`, l: 'TREINOS' },
+      ];
+      const sqCardW = 180, sqCardH = 120, sqGap = 20, cols = 2;
+      statItemsSq.forEach((s, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        const sx = rightX - cols * (sqCardW + sqGap) / 2 + col * (sqCardW + sqGap);
+        const sy = 100 + row * (sqCardH + sqGap);
+        ctx.fillStyle = hexToRgba(ac, 0.06);
+        ctx.beginPath(); ctx.roundRect(sx, sy, sqCardW, sqCardH, 20); ctx.fill();
+        ctx.strokeStyle = hexToRgba(ac, 0.1);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(sx, sy, sqCardW, sqCardH, 20); ctx.stroke();
+        ctx.font = '800 40px "DM Sans", system-ui, sans-serif';
+        ctx.fillStyle = tx;
+        ctx.fillText(s.v, sx + sqCardW / 2, sy + 55);
+        ctx.font = '700 14px "DM Sans", system-ui, sans-serif';
+        ctx.fillStyle = sub;
+        ctx.letterSpacing = '3px';
+        ctx.fillText(s.l, sx + sqCardW / 2, sy + 90);
+        ctx.letterSpacing = '0px';
+      });
+
+      ctx.font = '500 34px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = hexToRgba(tx, 0.8);
+      ctx.textAlign = 'center';
+      const wordsQ = (`"${msg}"`).split(' ');
+      let lineQ = '', yQ = 440;
+      wordsQ.forEach(w => {
+        const test = lineQ + w + ' ';
+        if (ctx.measureText(test).width > 380) {
+          ctx.fillText(lineQ.trim(), rightX, yQ);
+          lineQ = w + ' '; yQ += 50;
+        } else lineQ = test;
+      });
+      if (lineQ.trim()) ctx.fillText(lineQ.trim(), rightX, yQ);
+
+      ctx.font = '700 20px "DM Sans", system-ui, sans-serif';
+      ctx.fillStyle = hexToRgba(ac, 0.35);
+      ctx.letterSpacing = '6px';
+      ctx.textAlign = 'center';
+      ctx.fillText('ZENFIT.APP', W / 2, H - 60);
+      ctx.letterSpacing = '0px';
+    }
+  }, [msg, selectedTheme, cardMode, format, state, stats]);
+
+  useEffect(() => {
+    document.fonts.ready.then(() => renderCard());
+  }, [renderCard]);
+
+  const download = useCallback(() => {
     const link = document.createElement('a');
-    link.download = `zenfit-dia${currentDay}.png`;
+    link.download = `zenfit-dia${stats.currentDay}.png`;
     link.href = canvasRef.current?.toDataURL('image/png') || '';
     link.click();
-  };
+  }, [stats.currentDay]);
 
-  const share = async () => {
+  const share = useCallback(async () => {
     if (!canvasRef.current) return;
     try {
       const blob = await new Promise<Blob | null>(res => canvasRef.current?.toBlob(res));
       if (!blob) return;
-      const file = new File([blob], `dia-${currentDay}.png`, { type: 'image/png' });
+      const file = new File([blob], `zenfit-dia${stats.currentDay}.png`, { type: 'image/png' });
       if (navigator.share) {
-        await navigator.share({
-          files: [file],
-          title: 'Meu Progresso - ZenFit',
-          text: msg
-        });
+        await navigator.share({ files: [file], title: 'Meu Progresso - ZenFit', text: msg });
       } else {
         download();
       }
-    } catch (e) {
-      download();
-    }
-  };
-
-
+    } catch { download(); }
+  }, [stats.currentDay, msg, download]);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 30 }}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -30 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 space-y-6 md:space-y-10 pb-24 lg:pb-8 lg:px-4"
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 space-y-6 pb-24 lg:pb-8 lg:px-4"
     >
-      <div className="w-full flex flex-col items-center justify-center text-center space-y-3 mb-4 md:mb-8 pt-4">
-        <div className="h-14 w-14 bg-gradient-to-tr from-gd to-gm rounded-2xl flex items-center justify-center shadow-lg shadow-gd/30 mb-2 transform hover:scale-110 transition-transform">
-          <Share2 className="text-white w-7 h-7" />
+      {/* ── Hero ──────────────────────────────────────────────────────── */}
+      <div className="text-center space-y-2 pt-4 mb-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gd/10 text-gd text-[10px] font-black uppercase tracking-[3px] mb-2">
+          <Share2 size={12} /> Compartilhar
         </div>
-        <h1 className="text-3xl md:text-5xl font-serif font-black text-dk dark:text-white tracking-tight">
+        <h1 className="text-2xl md:text-4xl font-black text-dk dark:text-white tracking-tight">
           Inspire o Mundo
         </h1>
-        <p className="text-sm md:text-base font-medium text-gr max-w-lg mx-auto leading-relaxed px-4">
-          Compartilhe sua evolução e motive outras pessoas. Seu esforço contínuo merece ser celebrado e reconhecido.
+        <p className="text-xs md:text-sm text-gr font-medium max-w-md mx-auto">
+          Gere um card visual com seu progresso e compartilhe nas redes
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start px-4 sm:px-0">
-        {/* Painel do Canvas (Preview) */}
-        <div className="col-span-1 lg:col-span-5 w-full flex flex-col items-center order-1 lg:order-none">
-          <div className="w-full max-w-[400px] relative group">
-            <div className="absolute inset-0 bg-gd/10 blur-[40px] rounded-full scale-90 group-hover:scale-105 transition-transform duration-700" />
-            <div className="bg-cd rounded-[2.5rem] p-4 md:p-6 shadow-2xl border border-gl/20 relative z-10 backdrop-blur-xl transition-all duration-300 hover:border-gd/40">
-              <div className="flex items-center justify-between mb-5 px-2">
-                <span className="text-[10px] md:text-xs font-black tracking-widest uppercase text-gm flex items-center gap-2">
-                  <Sparkles size={14} className="text-gd" /> Seu Cartão
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start px-4 sm:px-0">
+        {/* ── Preview Panel ───────────────────────────────────────────── */}
+        <div className="col-span-1 lg:col-span-5 flex flex-col items-center order-1 lg:order-none">
+          <div className="w-full max-w-[380px] relative">
+            <div className="absolute inset-0 bg-gd/8 blur-[50px] rounded-full scale-90" />
+            <div className={cn(glassCardClass, "p-4 relative z-10")}>
+              {/* Top bar */}
+              <div className="flex items-center justify-between mb-3 px-1">
+                <span className="text-[9px] font-black tracking-[3px] uppercase text-gr flex items-center gap-1.5">
+                  <Sparkles size={11} className="text-gd" /> Preview
                 </span>
-                <div className="flex gap-1.5 opacity-50 hover:opacity-100 transition-opacity">
-                  <div className="w-3 h-3 rounded-full bg-red-400" />
-                  <div className="w-3 h-3 rounded-full bg-amber-400" />
-                  <div className="w-3 h-3 rounded-full bg-green-400" />
+
+                <div className="flex items-center gap-2">
+                  {/* Dark/Light card toggle */}
+                  <button
+                    onClick={() => { playSound('UI'); setCardMode(m => m === 'dark' ? 'light' : 'dark'); }}
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-black/4 dark:bg-white/5 text-[9px] font-bold text-gr hover:text-gd transition-all"
+                    title={cardMode === 'dark' ? 'Modo escuro' : 'Modo claro'}
+                  >
+                    {cardMode === 'dark' ? <Moon size={10} /> : <Sun size={10} />}
+                    {cardMode === 'dark' ? 'Escuro' : 'Claro'}
+                  </button>
+
+                  {/* Format toggle */}
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-black/4 dark:bg-white/5">
+                    <button
+                      onClick={() => { playSound('UI'); setFormat('story'); }}
+                      className={cn(
+                        "flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold transition-all",
+                        format === 'story' ? "bg-gd text-white shadow-sm" : "text-gr hover:text-dk"
+                      )}
+                    >
+                      <RectangleVertical size={10} /> Story
+                    </button>
+                    <button
+                      onClick={() => { playSound('UI'); setFormat('square'); }}
+                      className={cn(
+                        "flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold transition-all",
+                        format === 'square' ? "bg-gd text-white shadow-sm" : "text-gr hover:text-dk"
+                      )}
+                    >
+                      <Square size={10} /> Feed
+                    </button>
+                  </div>
                 </div>
               </div>
-              
-              <div className="w-full aspect-[9/16] rounded-3xl overflow-hidden shadow-inner bg-sb relative transform transition-all duration-500 ease-out group-hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] cursor-crosshair">
+
+              <div className={cn(
+                "w-full rounded-2xl overflow-hidden shadow-inner bg-sb relative",
+                format === 'story' ? "aspect-[9/16]" : "aspect-square"
+              )}>
                 <canvas ref={canvasRef} className="w-full h-full object-contain" />
               </div>
             </div>
           </div>
-          
-          <div className="flex flex-col sm:flex-row w-full max-w-[400px] gap-3 mt-6 lg:mt-8">
-            <button 
-              onClick={() => { playSound('SUCCESS'); download(); }} 
-              className="flex-1 bg-cd border-2 border-gl/20 hover:border-gd hover:bg-gd/5 text-dk dark:text-white font-bold py-4 px-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm md:text-base active:scale-95 group"
+
+          {/* Action buttons */}
+          <div className="flex w-full max-w-[380px] gap-2.5 mt-5">
+            <button
+              onClick={() => { playSound('SUCCESS'); download(); }}
+              className="flex-1 bg-cd border border-gl/20 hover:border-gd text-dk dark:text-white font-bold py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 text-sm active:scale-95"
             >
-              <Download size={20} className="text-gm group-hover:text-gd transition-colors" /> Baixar
+              <Download size={18} className="text-gm" /> Baixar
             </button>
-            <button 
-              onClick={() => { playSound('UI'); share(); }} 
-              className="flex-[1.5] bg-gradient-to-r from-gd to-gm hover:from-gm hover:to-gd text-white font-black py-4 px-4 rounded-2xl shadow-lg shadow-gd/25 transition-all flex items-center justify-center gap-2 text-sm md:text-base active:scale-95 hover:-translate-y-1"
+            <button
+              onClick={() => { playSound('UI'); share(); }}
+              className="flex-[1.6] bg-gradient-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5"
             >
-              <Share2 size={20} /> Compartilhar Agora
+              <Share2 size={18} /> Compartilhar
             </button>
           </div>
         </div>
 
-        {/* Painel de Configurações */}
-        <div className="col-span-1 lg:col-span-7 w-full order-2 lg:order-none space-y-6 md:space-y-8">
-          <div className={cn(glassCardClass, "p-6 md:p-10 relative overflow-hidden")}>
-             {/* Efeitos de fundo do cartão */}
-             <div className="absolute top-0 right-0 w-64 h-64 bg-gd/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-             
-             <div className="relative z-10 space-y-10">
-               {/* Mensagem Heroica */}
-               <div className="space-y-5">
-                 <div className="flex items-center justify-between">
-                   <label className="text-xs md:text-sm font-black text-dk dark:text-white uppercase tracking-wider flex items-center gap-2">
-                     <Flame size={16} className="text-gd" /> O Que Você Quer Dizer?
-                   </label>
-                 </div>
-                 <div className="relative group">
-                   <textarea 
-                     rows={3}
-                     className="w-full p-5 md:p-6 pb-14 border-2 border-gl/20 rounded-3xl font-sans text-base md:text-lg text-dk bg-cr focus:border-gd focus:bg-white dark:focus:bg-dk outline-none transition-all resize-none shadow-inner group-hover:border-gl/40 leading-relaxed font-medium"
-                     value={msg}
-                     onChange={e => setMsg(e.target.value)}
-                     placeholder="Escreva algo épico para inspirar..."
-                   />
-                   <button 
-                     onClick={() => {
-                       playSound('UI');
-                       setMsg('A disciplina me trouxe até aqui. O foco me levará adiante! 🚀 #ZenFit');
-                     }}
-                     className="absolute bottom-5 right-5 text-[10px] md:text-xs bg-cd text-gd font-black px-4 py-2.5 rounded-xl hover:bg-gd hover:text-white transition-all shadow-sm flex items-center gap-1.5 border border-gl/10 active:scale-95"
-                   >
-                     <Zap size={14} /> Inspiração Automática
-                   </button>
-                 </div>
-               </div>
+        {/* ── Settings Panel ──────────────────────────────────────────── */}
+        <div className="col-span-1 lg:col-span-7 space-y-5 order-2 lg:order-none">
+          {/* Message */}
+          <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4 relative overflow-hidden")}>
+            <div className="absolute top-0 right-0 w-48 h-48 bg-gd/4 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+            <div className="relative z-10 space-y-4">
+              <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+                <Type size={13} className="text-gd" /> Sua Mensagem
+              </label>
+              <textarea
+                rows={3}
+                className="w-full p-4 border border-gl/20 rounded-2xl text-sm text-dk dark:text-white bg-cr dark:bg-dk/50 focus:border-gd outline-none transition-all resize-none leading-relaxed font-medium placeholder:text-gr/40"
+                value={msg}
+                onChange={e => setMsg(e.target.value)}
+                maxLength={120}
+                placeholder="Escreva algo para inspirar..."
+              />
+              <div className="flex items-center justify-between">
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_MESSAGES.map((qm, i) => (
+                    <button
+                      key={i}
+                      onClick={() => { playSound('UI'); setMsg(qm); }}
+                      className="text-[9px] font-bold text-gr hover:text-gd px-2.5 py-1 rounded-lg bg-black/3 dark:bg-white/5 hover:bg-gd/10 transition-all"
+                    >
+                      <Zap size={8} className="inline mr-0.5 -mt-0.5" /> {i + 1}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[9px] text-gr font-medium">{msg.length}/120</span>
+              </div>
+            </div>
+          </div>
 
-               {/* Seletor de Tema Premium */}
-               <div className="space-y-6">
-                 <label className="text-xs md:text-sm font-black text-dk dark:text-white uppercase tracking-wider flex items-center gap-2">
-                   <Sparkles size={16} className="text-gd" /> Identidade Visual do Card
-                 </label>
-                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                   {(['dark', 'light', 'forest', 'pink', 'physical', 'mental', 'blue', 'frutiger'] as const).map(s => (
-                      <button 
-                        key={s}
-                        onClick={() => {
-                          playSound('UI');
-                          setStyle(s);
-                        }}
-                        className={cn(
-                          "group relative flex flex-col items-center gap-3 p-4 rounded-[1.5rem] border-2 transition-all duration-300 active:scale-95 overflow-hidden",
-                          style === s 
-                            ? "bg-gd/10 border-gd shadow-md" 
-                            : "bg-cr border-transparent hover:border-gl/30 hover:bg-cd shadow-sm"
-                        )}
-                      >
-                        <div className={cn(
-                          "w-full aspect-[4/3] rounded-2xl shadow-inner transform transition-transform duration-300 group-hover:scale-[1.03] overflow-hidden",
-                          s === 'dark' ? "bg-gradient-to-br from-[#1a1a1a] via-[#111] to-[#0a0a0a]" : 
-                          s === 'light' ? "bg-gradient-to-br from-[#f9f9f9] via-[#f1f1f1] to-[#e5e5e5]" : 
-                          s === 'forest' ? "bg-gradient-to-br from-[#1a3a10] via-[#15250c] to-[#0c1a08]" :
-                          s === 'pink' ? "bg-gradient-to-br from-[#500a2a] via-[#3d0a1d] to-[#2d0a1a]" :
-                          s === 'physical' ? "bg-gradient-to-br from-[#0a2a50] via-[#092240] to-[#0a1a2d]" :
-                          s === 'mental' ? "bg-gradient-to-br from-[#2e1065] via-[#241550] to-[#1e1b4b]" : 
-                          s === 'blue' ? "bg-gradient-to-br from-[#0a2a50] via-[#092240] to-[#0a1a2d]" : "bg-gradient-to-br from-[#00d2ff] via-[#00a8e8] to-[#0077be]"
-                        )}>
-                           {style === s && (
-                             <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[1px]">
-                                <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-xl">
-                                  <div className="w-3.5 h-3.5 bg-gd rounded-full" />
-                                </div>
-                             </div>
-                           )}
+          {/* Theme selector */}
+          <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4")}>
+            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+              <Sparkles size={13} className="text-gd" /> Tema do Card
+            </label>
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[340px] overflow-y-auto pr-1 scrollbar-thin">
+              {THEME_KEYS.map(id => {
+                const t = THEMES[id];
+                const colors = cardMode === 'dark' ? t.dark : t.light;
+                const isActive = selectedTheme === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => { playSound('UI'); setSelectedTheme(id); }}
+                    className={cn(
+                      "group relative flex flex-col items-center gap-2 p-2.5 rounded-2xl border-2 transition-all duration-200 active:scale-95",
+                      isActive
+                        ? "border-gd bg-gd/8 shadow-md"
+                        : "border-transparent hover:border-gl/30 bg-black/2 dark:bg-white/3"
+                    )}
+                  >
+                    <div
+                      className="w-full aspect-[3/2] rounded-xl shadow-inner overflow-hidden relative"
+                      style={{ background: `linear-gradient(135deg, ${solidHex(colors.bg)}, ${solidHex(colors.card)})` }}
+                    >
+                      {/* Accent dots */}
+                      <div
+                        className="absolute bottom-1.5 right-1.5 w-3 h-3 rounded-full shadow-sm"
+                        style={{ backgroundColor: colors.primary }}
+                      />
+                      <div
+                        className="absolute bottom-1.5 right-5 w-2 h-2 rounded-full shadow-sm opacity-60"
+                        style={{ backgroundColor: colors.secondary }}
+                      />
+                      {isActive && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/15">
+                          <div className="w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-lg">
+                            <Check size={10} className="text-gd" strokeWidth={3} />
+                          </div>
                         </div>
-                        <span className={cn(
-                          "text-[10px] md:text-xs font-black uppercase tracking-widest w-full text-center transition-colors",
-                           style === s ? "text-gd" : "text-gr"
-                        )}>
-                          {s === 'dark' ? 'Moderno' : 
-                           s === 'light' ? 'Claro' : 
-                           s === 'forest' ? 'Natura' :
-                           s === 'pink' ? 'Sakura' :
-                           s === 'physical' ? 'Físico' :
-                           s === 'mental' ? 'Zen' : 
-                           s === 'blue' ? 'Oceano' : 'Frutiger'}
-                        </span>
-                      </button>
-                   ))}
-                 </div>
-               </div>
-             </div>
-          </div>
-          
-          {/* Banner de Dica Dinâmico */}
-          <div className={cn(glassCardClass, "bg-gradient-to-r from-gd/10 via-gm/10 to-transparent p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 relative overflow-hidden group")}>
-             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white shrink-0 shadow-lg shadow-gd/30 transform transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
-               <Zap size={26} className="text-white fill-white/20" />
-             </div>
-             <div className="flex-1">
-               <h4 className="text-sm md:text-base font-black text-dk dark:text-white uppercase tracking-wide mb-2 flex items-center gap-2">
-                 Dica de Engajamento
-               </h4>
-               <p className="text-xs md:text-sm font-medium text-gr leading-relaxed">
-                 Compartilhar seus resultados aumenta suas métricas em até 65%. 
-                 Use a hashtag <span className="inline-block bg-gd text-white px-2 py-0.5 rounded-lg font-bold text-xs shadow-sm mx-1">#ZenFit</span> nas redes para entrar na nossa parede de inspirações!
-               </p>
-             </div>
-             <div className="absolute top-0 right-0 w-[200%] h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out skew-x-12" />
+                      )}
+                    </div>
+                    <span className={cn(
+                      "text-[8px] font-black uppercase tracking-wider transition-colors truncate w-full text-center",
+                      isActive ? "text-gd" : "text-gr"
+                    )}>
+                      {t.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
+          {/* Stats preview */}
+          <div className={cn(glassCardClass, "p-5 md:p-7 bg-gradient-to-r from-gd/6 to-transparent")}>
+            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2 mb-4">
+              <Flame size={13} className="text-gd" /> Stats no Card
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { icon: Flame, label: 'Streak', value: `${stats.streak} dias` },
+                { icon: Zap, label: 'XP Total', value: `${state.xp}` },
+                { icon: Dumbbell, label: 'Treinos', value: `${stats.workoutCount}` },
+                { icon: BookOpen, label: 'Diário', value: `${stats.diaryCount} entradas` },
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-2.5 p-3 rounded-xl bg-black/3 dark:bg-white/4">
+                  <item.icon size={14} className="text-gd shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[9px] text-gr font-bold uppercase tracking-wider">{item.label}</p>
+                    <p className="text-xs font-black text-dk dark:text-white truncate">{item.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </motion.div>

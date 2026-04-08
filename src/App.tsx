@@ -631,7 +631,7 @@ function AppContent() {
                   Keep tab transition on opacity-only for passos to avoid map viewport drifting out of container.
                 */}
                 <motion.div
-                  key={activeTab}
+                  key={activeTab + (animationsDisabled ? '-na' : '')}
                   initial={
                     animationsDisabled
                       ? false
