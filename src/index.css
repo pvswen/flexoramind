@@ -96,7 +96,7 @@
   --theme-gp: #eff6ff; /* Blue 50 */
   --theme-gxp: #dbeafe; /* Blue 100 */
 
-  /* Physical section color â€” teal base, varies per theme */
+  /* Physical section color — teal base, varies per theme */
   --color-phys: #2EC4B6;
 }
 
@@ -125,7 +125,7 @@
 
 /* --- THEME SPECIFIC CARDS --- */
 
-/* 1. PadrÃ£o â€” sÃ³lido e sem efeito de vidro */
+/* 1. Padrão — sólido e sem efeito de vidro */
 [data-theme-id="default"] .glass {
   background: #FFFFFF;
   border: 1px solid rgba(17, 24, 39, 0.08);
@@ -234,7 +234,7 @@
   backdrop-filter: blur(12px);
 }
 
-/* 6. OrgÃ¢nico Floresta (Natural) */
+/* 6. Organico Floresta (Natural) */
 [data-theme-id="forest"] .glass {
   border-radius: 20px;
   border: 1.5px solid rgba(126,200,80,0.35);
@@ -268,7 +268,7 @@
   backdrop-filter: blur(24px);
 }
 
-/* 8. GÃ³tico Sombrio */
+/* 8. Gótico Sombrio */
 [data-theme-id="gotico"] .glass {
   border-radius: 8px;
   border: 3px double #333333;
@@ -559,7 +559,7 @@
 }
 
 /* --- PHYSICAL SECTION PAGES: teal color override --- */
-/* Apply .phys-page to any page that belongs to SaÃºde FÃ­sica.
+/* Apply .phys-page to any page that belongs to Saúde Física.
    Overrides both --theme-* and --color-* chains so all Tailwind
    utilities (text-gd, bg-gd, border-gd, from-gd, shadow-gd, etc.)
    resolve to the physical teal color (#2EC4B6 by default). */
@@ -1236,7 +1236,7 @@
   transition: opacity 0.25s ease;
 }
 
-/* Previous image layer for cross-fade â€” rendered on ::before */
+/* Previous image layer for cross-fade — rendered on ::before */
 #bg-layer::before {
   content: "";
   position: absolute;
@@ -1402,9 +1402,9 @@
 
 /* ============================================================
    THEME-SPECIFIC PAGE ADAPTATIONS
-   Purely visual â€” no functionality changes.
-   Targets: Dashboard, SaÃºde, Treinos, RefeiÃ§Ãµes, XP, Agenda,
-            Perfil, Mente, DiÃ¡rio, MeditaÃ§Ã£o, Config.
+   Purely visual — no functionality changes.
+   Targets: Dashboard, Saúde, Treinos, Refeições, XP, Agenda,
+            Perfil, Mente, Diário, Meditação, Config.
    ============================================================ */
 
 /* ---- Shared variables used across all theme sections ---- */
@@ -1416,7 +1416,7 @@
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   FRUTIGER AERO â€” Glossy, bubbly, pastel
+   FRUTIGER AERO — Glossy, bubbly, pastel
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /* Page headings */
@@ -1459,16 +1459,16 @@
   border-radius: 9999px !important;
 }
 
-/* Horizontal dividers & separators â€” use rgba, never opacity on full elements */
+/* Horizontal dividers & separators — use rgba, never opacity on full elements */
 [data-theme-id="frutiger-aero"] hr {
   border-color: rgba(255,255,255,0.4) !important;
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   Y2K CYBER â€” Neon, sharp, terminal
+   Y2K CYBER — Neon, sharp, terminal
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* Page headings â€” neon glow */
+/* Page headings — neon glow */
 [data-theme-id="y2k"] h1,
 [data-theme-id="y2k"] h2 {
   color: var(--color-gd) !important;
@@ -1482,7 +1482,7 @@
   letter-spacing: 0.04em;
 }
 
-/* Inputs â€” terminal look */
+/* Inputs — terminal look */
 [data-theme-id="y2k"] input:not(.search-input),
 [data-theme-id="y2k"] textarea:not(.search-input),
 [data-theme-id="y2k"] select:not(.search-input) {
@@ -1500,7 +1500,7 @@
   opacity: 0.6;
 }
 
-/* Progress bars â€” neon bar (only actual tracks have overflow-hidden) */
+/* Progress bars — neon bar (only actual tracks have overflow-hidden) */
 [data-theme-id="y2k"] .h-2.overflow-hidden > div,
 [data-theme-id="y2k"] .h-3.overflow-hidden > div {
   box-shadow: 0 0 8px var(--color-gd), 0 0 16px var(--color-gm);
@@ -1525,7 +1525,7 @@
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   EDITORIAL MODERNO â€” Clean, typographic, minimal
+   EDITORIAL MODERNO — Clean, typographic, minimal
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /* Page headings */
@@ -1558,28 +1558,28 @@
   box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
 }
 
-/* Progress bars â€” thin editorial (only tracks) */
+/* Progress bars — thin editorial (only tracks) */
 [data-theme-id="moderno"] .h-2.overflow-hidden,
 [data-theme-id="moderno"] .h-3.overflow-hidden {
   border-radius: 2px !important;
   background: var(--color-cd) !important;
 }
 
-/* Tabs & pills â€” use underline style */
+/* Tabs & pills — use underline style */
 [data-theme-id="moderno"] [class*="rounded-full"][class*="bg-gd"] {
   border-radius: 4px !important;
 }
 
-/* Dividers â€” hairline */
+/* Dividers — hairline */
 [data-theme-id="moderno"] hr {
   border-color: rgba(26, 32, 16, 0.12) !important;
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   MINIMALIST EDITORIAL â€” Brutalist, bold, raw
+   MINIMALIST EDITORIAL — Brutalist, bold, raw
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* Page headings â€” heavy */
+/* Page headings — heavy */
 [data-theme-id="minimalist"] h1 {
   font-weight: 900;
   letter-spacing: -0.05em;
@@ -1594,7 +1594,7 @@
   letter-spacing: -0.02em;
 }
 
-/* Inputs â€” raw box */
+/* Inputs — raw box */
 [data-theme-id="minimalist"] input:not(.search-input),
 [data-theme-id="minimalist"] textarea:not(.search-input),
 [data-theme-id="minimalist"] select:not(.search-input) {
@@ -1611,7 +1611,7 @@
   outline: none;
 }
 
-/* Progress bars â€” thick, hard (only actual tracks) */
+/* Progress bars — thick, hard (only actual tracks) */
 [data-theme-id="minimalist"] .h-2.overflow-hidden,
 [data-theme-id="minimalist"] .h-3.overflow-hidden {
   border-radius: 0 !important;
@@ -1623,7 +1623,7 @@
   border-radius: 0 !important;
 }
 
-/* Rounded pills â†’ sharp */
+/* Rounded pills → sharp */
 [data-theme-id="minimalist"] [class*="rounded-full"]:not([class*="w-4"]):not([class*="w-3"]):not([class*="w-2"]) {
   border-radius: 0 !important;
 }
@@ -1640,7 +1640,7 @@
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   ORGÃ‚NICO FLORESTA â€” Earthy, natural, soft
+   ORGANICO FLORESTA - Earthy, natural, soft
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /* Page headings */
@@ -1654,7 +1654,7 @@
   color: var(--color-gd) !important;
 }
 
-/* Inputs â€” rounded, earthy */
+/* Inputs — rounded, earthy */
 [data-theme-id="forest"] input:not(.search-input),
 [data-theme-id="forest"] textarea:not(.search-input),
 [data-theme-id="forest"] select:not(.search-input) {
@@ -1675,7 +1675,7 @@
   outline: none;
 }
 
-/* Progress bars â€” organic, slightly rounded (only actual tracks) */
+/* Progress bars — organic, slightly rounded (only actual tracks) */
 [data-theme-id="forest"] .h-2.overflow-hidden,
 [data-theme-id="forest"] .h-3.overflow-hidden {
   border-radius: 8px !important;
@@ -1699,11 +1699,11 @@
 }
 
 /* ============================================================
-   HOME CAROUSEL â€” Theme-specific contrast fixes
+   HOME CAROUSEL — Theme-specific contrast fixes
    Ensures h2 title and p description are always readable
    ============================================================ */
 
-/* Frutiger Aero â€” Fixes the "invisible" title caused by global h2 rules */
+/* Frutiger Aero — Fixes the "invisible" title caused by global h2 rules */
 [data-theme-id="frutiger-aero"] .home-carousel-card h2,
 [data-theme-id="frutiger-aero"] .home-carousel-card p {
   color: #fff !important;
@@ -1712,7 +1712,7 @@
   text-shadow: 0 1px 4px rgba(0,0,0,0.3);
 }
 
-/* Y2K â€” light text on dark card, add neon glow to title */
+/* Y2K — light text on dark card, add neon glow to title */
 [data-theme-id="y2k"] .home-carousel-card h2 {
   color: var(--color-gl) !important;
   text-shadow: 0 0 10px var(--color-gd);
@@ -1723,7 +1723,7 @@
   color: rgba(255,255,255,0.85) !important;
 }
 
-/* Editorial Moderno â€” primary is light color, card bg is light */
+/* Editorial Moderno — primary is light color, card bg is light */
 /* Force dark bg + dark text for good contrast */
 [data-theme-id="moderno"] .home-carousel-card {
   background: linear-gradient(135deg, #1a2010, #3a6b1a) !important;
@@ -1735,7 +1735,7 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-/* Minimalist â€” primary is dark green, but bg can be light */
+/* Minimalist — primary is dark green, but bg can be light */
 /* Use solid dark card */
 [data-theme-id="minimalist"] .home-carousel-card {
   background: linear-gradient(135deg, #1a2010, #3a6b1a) !important;
@@ -1749,7 +1749,7 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-/* OrgÃ¢nico Floresta â€” dark card, text is fine but amplify legibility */
+/* Orgânico Floresta — dark card, text is fine but amplify legibility */
 [data-theme-id="forest"] .home-carousel-card h2 {
   color: var(--color-gm) !important;
   text-shadow: 0 1px 8px rgba(0,0,0,0.4);

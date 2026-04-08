@@ -652,7 +652,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
         </div>
       )}
 
-      {/* ══════════════ TAB: MEDITAÇÃO ══════════════ */}
+      {/* ============== TAB: MEDITACAO ============== */}
       {activeTab === 'meditacao' && (
         <div className="space-y-4">
 
