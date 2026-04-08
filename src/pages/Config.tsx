@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { useAppContext } from '../context/AppContext';
+import { useBetaUpdate } from '../context/BetaUpdateContext';
 import { cn, glassCardClass } from '../lib/utils';
-import { Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut, ChevronRight, Palette, BellOff } from 'lucide-react';
+import { Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut, ChevronRight, Palette, BellOff, Download, RefreshCw, Smartphone } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
@@ -10,6 +11,7 @@ import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
   const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
+  const { status, manifest, currentVersion, channel, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
 
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -166,6 +168,16 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
   const SectionLabel = ({ children }: { children: React.ReactNode }) => (
     <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em] mb-3">{children}</p>
   );
+
+  const formatCheckedAt = (value: number | null) => {
+    if (!value) return 'Ainda nao verificado';
+    return new Date(value).toLocaleString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   // ── Confirmation Overlays ─────────────────────────────────────────────────
   // Rendered via ReactDOM.createPortal so parent motion.div transforms do NOT
@@ -459,6 +471,92 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     </div>
   );
 
+  const BetaUpdatesSection = () => (
+    <div className={cn(glassCardClass, "p-5")}>
+      <SectionLabel>Atualizacoes Beta</SectionLabel>
+
+      <div className="rounded-2xl border border-black/6 bg-black/5 p-4 dark:border-white/8 dark:bg-white/5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/20 bg-[#3A86FF]/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#3A86FF]">
+              <Smartphone size={12} />
+              Canal {channel}
+            </div>
+            <h3 className="mt-3 text-base font-black text-dk dark:text-white">Atualizacao para beta-testers</h3>
+            <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/60">
+              O app verifica builds beta por manifesto remoto e abre o link de atualizacao sem exigir instalacao do zero.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void checkForUpdates()}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-dk transition hover:border-[#3A86FF]/20 hover:bg-[#3A86FF]/5 dark:border-white/10 dark:bg-white/5 dark:text-white"
+          >
+            <RefreshCw size={14} />
+            Verificar
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <div className="rounded-xl border border-black/6 bg-white/60 px-3 py-3 dark:border-white/8 dark:bg-black/20">
+            <div className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/70 dark:text-white/35">Versao atual</div>
+            <div className="mt-1 text-sm font-bold text-dk dark:text-white">{currentVersion}</div>
+          </div>
+          <div className="rounded-xl border border-black/6 bg-white/60 px-3 py-3 dark:border-white/8 dark:bg-black/20">
+            <div className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/70 dark:text-white/35">Ultima checagem</div>
+            <div className="mt-1 text-sm font-bold text-dk dark:text-white">{formatCheckedAt(checkedAt)}</div>
+          </div>
+        </div>
+
+        {!isNativeAndroid && (
+          <p className="mt-4 rounded-xl bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+            Esta area funciona apenas no app Android beta.
+          </p>
+        )}
+
+        {status === 'disabled' && isNativeAndroid && (
+          <p className="mt-4 rounded-xl bg-black/5 px-3 py-3 text-xs font-semibold text-gr dark:bg-white/5 dark:text-white/55">
+            Configure `VITE_MOBILE_UPDATE_MANIFEST_URL` e um `downloadUrl` no manifesto para liberar a atualizacao beta.
+          </p>
+        )}
+
+        {updateError && (
+          <p className="mt-4 rounded-xl bg-red-50 px-3 py-3 text-xs font-semibold text-red-600 dark:bg-red-900/20 dark:text-red-300">
+            {updateError}
+          </p>
+        )}
+
+        {manifest && (
+          <div className="mt-4 rounded-2xl border border-[#3A86FF]/12 bg-[#3A86FF]/5 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#3A86FF]">
+                  {isUpdateAvailable ? 'Nova build encontrada' : 'Beta atual em dia'}
+                </div>
+                <h4 className="mt-1 text-sm font-black text-dk dark:text-white">
+                  {manifest.title || `Build ${manifest.version}`}
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/60">
+                  {manifest.summary || manifest.notes?.[0] || 'Sem observacoes adicionais nesta build.'}
+                </p>
+              </div>
+              {isUpdateAvailable && (
+                <button
+                  type="button"
+                  onClick={() => void openUpdate()}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_28px_rgba(58,134,255,0.2)] transition hover:opacity-95"
+                >
+                  Atualizar
+                  <Download size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   const SecuritySection = () => (
     <div className={cn(glassCardClass, "p-5")}>
       <SectionLabel>Segurança — Alterar Senha</SectionLabel>
@@ -558,6 +656,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       >
         {/* ── Mobile layout: single column ─────────────────────────────── */}
         <div className="md:hidden space-y-6">
+          <BetaUpdatesSection />
           <AppearanceSection />
           <NotificationsSection />
           <SecuritySection />
@@ -569,6 +668,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
         <div className="hidden md:grid md:grid-cols-2 md:gap-6 md:items-start">
           {/* Left column */}
           <div className="space-y-6">
+            <BetaUpdatesSection />
             <AppearanceSection />
             <NotificationsSection />
           </div>

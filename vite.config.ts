@@ -1,9 +1,16 @@
+import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
 
+const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_UPDATE_CHANNEL__: JSON.stringify(process.env.VITE_MOBILE_UPDATE_CHANNEL || 'beta'),
+  },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

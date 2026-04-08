@@ -1,0 +1,13 @@
+{
+  "version": "0.41.0-beta.2",
+  "channel": "beta",
+  "title": "Nova build beta do ZenFit",
+  "summary": "Ajustes de Treinos mobile-only no web e centro de atualizacao beta dentro do app.",
+  "notes": [
+    "Use este manifesto em um host remoto para avisar os beta-testers.",
+    "Aponte downloadUrl para o link do APK ou para a pagina do Firebase App Distribution."
+  ],
+  "downloadUrl": "https://SEU-LINK-DE-BUILD-AQUI.apk",
+  "force": false,
+  "publishedAt": "2026-04-07T21:00:00-03:00"
+}

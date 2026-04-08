@@ -15,6 +15,8 @@ import { glassCardClass } from './lib/utils';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
+import { BetaUpdateBanner } from './components/BetaUpdateBanner';
+import { BetaUpdateProvider } from './context/BetaUpdateContext';
 
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
@@ -622,6 +624,7 @@ function AppContent() {
               )}
 
               <ThemeController />
+              <BetaUpdateBanner onOpenConfig={() => handleSetActiveTab('config')} />
               <AnimatePresence mode="wait">
                 {/*
                   Native map screens are sensitive to parent translate animations while bounds are calculated.
@@ -690,11 +693,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppProvider>
-        <SoundProvider>
-          <TimerProvider>
-            <AppContent />
-          </TimerProvider>
-        </SoundProvider>
+        <BetaUpdateProvider>
+          <SoundProvider>
+            <TimerProvider>
+              <AppContent />
+            </TimerProvider>
+          </SoundProvider>
+        </BetaUpdateProvider>
       </AppProvider>
     </ErrorBoundary>
   );
