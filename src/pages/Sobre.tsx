@@ -58,10 +58,10 @@ const JOURNEY_STEPS: JourneyStep[] = [
     id: 'inicio',
     eyebrow: 'PASSO 01',
     title: 'Abra o app e entenda seu dia em segundos',
-    desc: 'O Inicio funciona como painel central. Ali voce ve rotina, progresso, hidratacao, sono e atalhos para o que precisa fazer agora.',
+    desc: 'O Início funciona como painel central. Ali você vê rotina, progresso, hidratação, sono e atalhos para o que precisa fazer agora.',
     icon: Home,
     tab: 'dashboard',
-    cta: 'Abrir Inicio',
+    cta: 'Abrir Início',
     accent: 'from-[#3A86FF]/18 via-[#3A86FF]/6 to-transparent',
     pill: 'text-[#3A86FF] bg-[#3A86FF]/10',
   },
@@ -69,18 +69,18 @@ const JOURNEY_STEPS: JourneyStep[] = [
     id: 'foco',
     eyebrow: 'PASSO 02',
     title: 'Escolha seu foco sem se perder em menus',
-    desc: 'Quer cuidar do corpo? Va para Saude. Quer organizar a mente? Va para Mente. Quer ver evolucao? O progresso gamificado fica no XP.',
+    desc: 'Quer cuidar do corpo? Vá para Saúde. Quer organizar a mente? Vá para Mente. Quer ver evolução? O progresso gamificado fica no XP.',
     icon: Target,
     tab: 'saude',
-    cta: 'Ir para Saude',
+    cta: 'Ir para Saúde',
     accent: 'from-[#2EC4B6]/18 via-[#2EC4B6]/6 to-transparent',
     pill: 'text-[#2EC4B6] bg-[#2EC4B6]/10',
   },
   {
     id: 'constancia',
     eyebrow: 'PASSO 03',
-    title: 'Transforme pequenas acoes em constancia real',
-    desc: 'O ZenFit junta rotina, passos, refeicoes, diario e sono para mostrar progresso ao longo dos dias, nao so em momentos isolados.',
+    title: 'Transforme pequenas ações em constância real',
+    desc: 'O ZenFit junta rotina, passos, refeições, diário e sono para mostrar progresso ao longo dos dias, não só em momentos isolados.',
     icon: Zap,
     tab: 'xp',
     cta: 'Ver meu progresso',
@@ -93,24 +93,24 @@ const FOCUS_CARDS: FocusCard[] = [
   {
     id: 'corpo',
     title: 'Corpo',
-    subtitle: 'Treino, refeicoes, rotina e metricas.',
-    desc: 'Use esta area para montar base fisica consistente, acompanhar alimentacao e manter seu plano visivel durante a semana.',
+    subtitle: 'Treino, refeições, rotina e métricas.',
+    desc: 'Use esta área para montar base física consistente, acompanhar alimentação e manter seu plano visível durante a semana.',
     icon: Heart,
     tab: 'saude',
-    cta: 'Explorar Saude',
+    cta: 'Explorar Saúde',
     chipColor: 'text-[#2EC4B6] border-[#2EC4B6]/20 bg-[#2EC4B6]/10',
-    chips: ['Treinos', 'Refeicoes', 'Rotina', 'Metricas'],
+    chips: ['Treinos', 'Refeições', 'Rotina', 'Métricas'],
   },
   {
     id: 'mente',
     title: 'Mente',
-    subtitle: 'Diario, meditacao e balanco do sono.',
-    desc: 'Aqui voce registra humor, descarrega o dia, faz pausas guiadas e observa padroes que afetam foco e energia.',
+    subtitle: 'Diário, meditação e balanço do sono.',
+    desc: 'Aqui você registra humor, descarrega o dia, faz pausas guiadas e observa padrões que afetam foco e energia.',
     icon: Brain,
     tab: 'mental',
     cta: 'Explorar Mente',
     chipColor: 'text-[#3A86FF] border-[#3A86FF]/20 bg-[#3A86FF]/10',
-    chips: ['Mente', 'Diario', 'Meditacao', 'Sono'],
+    chips: ['Mente', 'Diário', 'Meditação', 'Sono'],
   },
   {
     id: 'movimento',
@@ -126,24 +126,24 @@ const FOCUS_CARDS: FocusCard[] = [
   {
     id: 'progresso',
     title: 'Progresso',
-    subtitle: 'XP, streak e senso de evolucao.',
-    desc: 'Cada acao registrada volta para voce como feedback visual. O objetivo e deixar a disciplina mais clara, tangivel e motivadora.',
+    subtitle: 'XP, streak e senso de evolução.',
+    desc: 'Cada ação registrada volta para você como feedback visual. O objetivo é deixar a disciplina mais clara, tangível e motivadora.',
     icon: Trophy,
     tab: 'xp',
     cta: 'Abrir XP',
     chipColor: 'text-amber-400 border-amber-400/20 bg-amber-400/10',
-    chips: ['XP', 'Streak', 'Metas', 'Historico'],
+    chips: ['XP', 'Streak', 'Metas', 'Histórico'],
   },
 ];
 
 const QUICK_ACCESS = [
-  { label: 'Inicio', icon: Home, tab: 'dashboard' as TabId },
+  { label: 'Início', icon: Home, tab: 'dashboard' as TabId },
   { label: 'Agenda', icon: CalendarDays, tab: 'calendario' as TabId },
   { label: 'Rotina', icon: CheckSquare, tab: 'checklist' as TabId },
   { label: 'Passos', icon: Footprints, tab: 'passos' as TabId },
   { label: 'Treinos', icon: Dumbbell, tab: 'saude' as TabId },
-  { label: 'Refeicoes', icon: Utensils, tab: 'saude' as TabId },
-  { label: 'Diario', icon: BookOpen, tab: 'mental' as TabId },
+  { label: 'Refeições', icon: Utensils, tab: 'saude' as TabId },
+  { label: 'Diário', icon: BookOpen, tab: 'mental' as TabId },
   { label: 'Sono', icon: Moon, tab: 'mental' as TabId },
 ];
 
@@ -154,7 +154,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.24 }}
-      className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 md:pt-5"
+      className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-0 md:pt-0"
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden rounded-[32px] px-5 py-6 sm:px-6 sm:py-7')}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(58,134,255,0.22),transparent_38%),radial-gradient(circle_at_bottom_left,rgba(46,196,182,0.18),transparent_36%)]" />
@@ -169,10 +169,10 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
 
           <div className="space-y-3">
             <h1 className="max-w-sm font-serif text-[34px] font-black leading-[0.98] tracking-[-0.04em] text-dk dark:text-white">
-              O que e o ZenFit?
+              O que é o ZenFit?
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-gr dark:text-white/65">
-              O ZenFit e um app para organizar corpo, mente e constancia em um unico fluxo. Em vez de espalhar sua rotina em varios lugares, voce acompanha tudo em uma experiencia pensada para o celular.
+              O ZenFit é um app para organizar corpo, mente e constância em um único fluxo. Em vez de espalhar sua rotina em vários lugares, você acompanha tudo em uma experiência pensada para o celular.
             </p>
           </div>
 
@@ -194,7 +194,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             onClick={() => setActiveTab('dashboard')}
             className="inline-flex w-full items-center justify-center gap-2 rounded-[22px] bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-4 text-sm font-black uppercase tracking-[0.18em] text-white shadow-[0_18px_40px_rgba(58,134,255,0.22)] transition hover:opacity-95"
           >
-            Comecar pelo Inicio
+            Começar pelo Início
             <ArrowRight size={16} />
           </button>
         </div>
@@ -299,9 +299,9 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <section className={cn(glassCardClass, 'rounded-[30px] p-5 sm:p-6')}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">Acesso rapido</div>
+            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">Acesso rápido</div>
             <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
-              O que voce encontra aqui dentro
+              O que você encontra aqui dentro
             </h2>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-[18px] bg-amber-400/10 text-amber-400">
@@ -335,7 +335,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               O ZenFit existe para reduzir atrito
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">
-              Em vez de abrir varios apps para lembrar treino, registrar humor, acompanhar alimentacao e medir constancia, voce faz tudo em um unico lugar e enxerga o impacto da semana inteira.
+              Em vez de abrir vários apps para lembrar treino, registrar humor, acompanhar alimentação e medir constância, você faz tudo em um único lugar e enxerga o impacto da semana inteira.
             </p>
           </div>
 

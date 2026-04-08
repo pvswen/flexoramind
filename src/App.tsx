@@ -597,7 +597,7 @@ function AppContent() {
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
                   : "px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none",
                 activeTab !== 'passos' && (
-                  ['treinos', 'sobre'].includes(activeTab) ? "pt-0 md:pt-0" :
+                  activeTab === 'treinos' ? "pt-0 md:pt-0" :
                   activeTab === 'checklist' ? "pt-16 md:pt-24" :
                   "pt-20 md:pt-32"
                 )
