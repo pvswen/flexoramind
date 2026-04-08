@@ -9,6 +9,8 @@ interface ChangelogProps {
 
 // Full 121 Commits History
 const ALL_COMMITS = [
+  { v: "v0.41.0", t: "Atualizacao Beta via Pagina Web", d: "A secao de atualizacao do app mobile passou a abrir uma pagina oficial de release com versao e notas da build, mantendo o fluxo simples para beta-testers. (BetaUpdateContext.tsx, Config.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
+  { v: "v0.41.0", t: "Distribuicao de APK no Google Drive", d: "O canal de instalacao beta foi ajustado para usar Google Drive como origem do APK, sem dependencia de upload de executaveis no Firebase Hosting. (.env, Config.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
   { v: "v0.39.0", t: "Sobre Mobile: Pagina O que e o ZenFit? Refeita", d: "A pagina Sobre foi redesenhada com foco total em dispositivos moveis, trocando a antiga grade tecnica por uma jornada guiada, mais clara e muito mais facil de tocar e entender no celular. (Sobre.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
   { v: "v0.39.0", t: "Sobre Mobile: Jornada Guiada e Blocos Touch-First", d: "A nova experiencia organiza o app em passos de uso, focos do dia, acessos rapidos e CTAs grandes para reduzir atrito e explicar o ecossistema ZenFit de forma mais natural. (Sobre.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
   { v: "v0.39.0", t: "Changelog Atualizado com a Nova Tela Sobre", d: "As notas de atualizacao passaram a registrar a nova versao mobile da pagina O que e o ZenFit?, mantendo o historico recente alinhado com a release atual. (Changelog.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },

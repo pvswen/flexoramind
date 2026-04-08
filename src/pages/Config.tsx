@@ -11,7 +11,7 @@ import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
   const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
-  const { status, manifest, currentVersion, channel, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
+  const { status, manifest, currentVersion, channel, hasDirectDownload, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
 
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -484,7 +484,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
             </div>
             <h3 className="mt-3 text-base font-black text-dk dark:text-white">Atualizacao para beta-testers</h3>
             <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/60">
-              O app verifica builds beta por manifesto remoto e abre o link de atualizacao sem exigir instalacao do zero.
+              O app abre a pagina oficial de atualizacao beta e, de la, voce baixa o APK mais recente no Google Drive.
             </p>
           </div>
           <button
@@ -516,8 +516,30 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
 
         {status === 'disabled' && isNativeAndroid && (
           <p className="mt-4 rounded-xl bg-black/5 px-3 py-3 text-xs font-semibold text-gr dark:bg-white/5 dark:text-white/55">
-            Configure `VITE_MOBILE_UPDATE_MANIFEST_URL` e um `downloadUrl` no manifesto para liberar a atualizacao beta.
+            Configure `VITE_MOBILE_UPDATE_PAGE_URL` para abrir a pagina de atualizacao ou `VITE_MOBILE_UPDATE_DOWNLOAD_URL` para fallback direto de APK.
           </p>
+        )}
+
+        {isNativeAndroid && !manifest && hasDirectDownload && (
+          <div className="mt-4 rounded-2xl border border-[#3A86FF]/12 bg-[#3A86FF]/5 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#3A86FF]">Pagina de atualizacao ativa</div>
+                <h4 className="mt-1 text-sm font-black text-dk dark:text-white">Canal beta com Google Drive</h4>
+                <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/60">
+                  Sem manifesto remoto, o app nao compara versoes automaticamente, mas abre uma pagina web com a versao atual e botao de download.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void openUpdate()}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_28px_rgba(58,134,255,0.2)] transition hover:opacity-95"
+              >
+                Abrir atualizacao
+                <Download size={14} />
+              </button>
+            </div>
+          </div>
         )}
 
         {updateError && (

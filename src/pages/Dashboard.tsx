@@ -11,9 +11,9 @@ import { HomeCarousel } from '../components/HomeCarousel';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.38.0', t: 'Passos com mapa nativo isolado', d: 'A tela de Passos foi reorganizada para manter o mapa nativo fixo dentro do container, sem interferencia no restante da interface Android.', type: 'feat' },
-  { v: 'v0.38.0', t: 'Layout edge-to-edge no Passos', d: 'O mapa agora entra logo abaixo da topbar e os cards receberam novo espacamento lateral para melhorar leitura e centralizacao no mobile.', type: 'ui' },
-  { v: 'v0.38.0', t: 'Fundos dos temas restaurados', d: 'As imagens de fundo dos temas voltaram a aparecer corretamente na pagina de Passos, sem mexer no mapa nativo.', type: 'ui' },
+  { v: 'v0.41.0', t: 'Atualizacao beta via pagina web', d: 'A secao de atualizacoes agora abre uma pagina oficial com versao da build e botao de download, sem depender de Firebase Hosting.', type: 'feat' },
+  { v: 'v0.41.0', t: 'Google Drive como canal de APK', d: 'Fluxo de beta passou a usar Google Drive para distribuir o APK, mantendo o app leve e simples para beta-testers.', type: 'ref' },
+  { v: 'v0.41.0', t: 'Fallback direto de download mantido', d: 'Mesmo sem manifesto remoto, o app continua oferecendo botao de atualizacao por link direto quando necessario.', type: 'ui' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {

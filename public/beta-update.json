@@ -1,0 +1,13 @@
+{
+  "version": "0.41.0-beta.2",
+  "channel": "beta",
+  "title": "Nova build beta do ZenFit",
+  "summary": "Ajustes de Treinos mobile-only no web e centro de atualizacao beta dentro do app.",
+  "notes": [
+    "Publique este JSON via Google Apps Script para checagem automatica de versao.",
+    "Aponte downloadUrl para o link direto do APK no Google Drive."
+  ],
+  "downloadUrl": "https://drive.google.com/uc?export=download&id=COLE_AQUI_O_DRIVE_FILE_ID",
+  "force": false,
+  "publishedAt": "2026-04-07T21:00:00-03:00"
+}

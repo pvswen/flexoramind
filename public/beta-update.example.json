@@ -4,10 +4,10 @@
   "title": "Nova build beta do ZenFit",
   "summary": "Ajustes de Treinos mobile-only no web e centro de atualizacao beta dentro do app.",
   "notes": [
-    "Use este manifesto em um host remoto para avisar os beta-testers.",
-    "Aponte downloadUrl para o link do APK ou para a pagina do Firebase App Distribution."
+    "Publique este JSON via Google Apps Script para checagem automatica de versao.",
+    "Aponte downloadUrl para o link direto do APK no Google Drive."
   ],
-  "downloadUrl": "https://SEU-LINK-DE-BUILD-AQUI.apk",
+  "downloadUrl": "https://drive.google.com/uc?export=download&id=COLE_AQUI_O_DRIVE_FILE_ID",
   "force": false,
   "publishedAt": "2026-04-07T21:00:00-03:00"
 }
