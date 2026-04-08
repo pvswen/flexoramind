@@ -4,7 +4,7 @@ import { cn, glassCardClass } from '../lib/utils';
 import { useBetaUpdate } from '../context/BetaUpdateContext';
 
 function formatCheckedAt(value: number | null) {
-  if (!value) return 'Ainda nao verificado';
+  if (!value) return 'Ainda n\u00e3o verificado';
   return new Date(value).toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -18,7 +18,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
 
   const summary = useMemo(() => {
     if (!manifest) return '';
-    return manifest.summary || manifest.notes?.[0] || 'Existe uma nova build beta pronta para os testers.';
+    return manifest.summary || manifest.notes?.[0] || 'Nova vers\u00e3o beta dispon\u00edvel para teste.';
   }, [manifest]);
 
   if (!isBannerVisible || !manifest) return null;
@@ -29,7 +29,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/20 bg-[#3A86FF]/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#3A86FF]">
             <RefreshCw size={12} />
-            Atualizacao beta disponivel
+            Atualiza\u00e7\u00e3o beta dispon\u00edvel
           </div>
           <div>
             <h3 className="text-lg font-black text-dk dark:text-white">
@@ -38,7 +38,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
             <p className="mt-1 text-sm leading-relaxed text-gr dark:text-white/60">{summary}</p>
           </div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-gr/70 dark:text-white/35">
-            Ultima checagem: {formatCheckedAt(checkedAt)}
+            \u00daltima checagem: {formatCheckedAt(checkedAt)}
           </p>
         </div>
 
@@ -48,7 +48,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
             onClick={() => void openUpdate()}
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(58,134,255,0.24)] transition hover:opacity-95"
           >
-            Atualizar agora
+            Atualizar
             <Download size={15} />
           </button>
           <button
@@ -65,7 +65,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
               onClick={dismissUpdate}
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-gr transition hover:bg-black/5 hover:text-dk dark:text-white/50 dark:hover:bg-white/5 dark:hover:text-white"
             >
-              Agora nao
+              Agora n\u00e3o
               <X size={14} />
             </button>
           )}

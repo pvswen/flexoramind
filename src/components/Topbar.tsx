@@ -7,25 +7,25 @@ import { cn } from '../lib/utils';
 import { SearchBar } from './SearchBar';
 
 const TAB_DESCRIPTIONS: Record<string, string> = {
-  passos: 'Monitore sua caminhada com sensor de movimento mobile.',
-  checklist: 'Acompanhe e conclua sua rotina diaria.',
-  xp: 'Veja sua evolucao e marcos alcancados.',
-  saude: 'Gerencie seu bem-estar fisico e metricas.',
-  mental: 'Cuide do seu equilibrio e clareza mental.',
-  diario: 'Registre seus pensamentos e emocoes.',
-  meditacao: 'Pratique a atencao plena e relaxamento.',
-  sono: 'Monitore a qualidade do seu descanso.',
-  treinos: 'Execute e acompanhe suas sessoes de treino.',
-  refeicoes: 'Controle sua alimentacao e nutricao.',
-  calendario: 'Planeje suas atividades e compromissos.',
-  config: 'Ajuste as configuracoes do seu ZenFit.',
-  perfil: 'Visualize seu historico e estatisticas.',
-  customizacao: 'Escolha o tema que mais combina com voce.',
-  sobre: 'Saiba mais sobre o proposito do ZenFit.',
-  ajuda: 'Tire suas duvidas e conheca seus direitos.',
-  changelog: 'Acompanhe a evolucao constante do app.',
-  'notificacoes-ajuda': 'Configure como deseja ser lembrado.',
-  compartilhar: 'Divulgue seu progresso com seus amigos.',
+  passos: 'Passos e caminhada.',
+  checklist: 'Rotina do dia.',
+  xp: 'Sua evolu\u00e7\u00e3o.',
+  saude: 'Sa\u00fade e m\u00e9tricas.',
+  mental: 'Bem-estar mental.',
+  diario: 'Seus registros.',
+  meditacao: 'Pausa guiada.',
+  sono: 'Qualidade do sono.',
+  treinos: 'Sess\u00f5es de treino.',
+  refeicoes: 'Alimenta\u00e7\u00e3o.',
+  calendario: 'Seus compromissos.',
+  config: 'Configura\u00e7\u00f5es do app.',
+  perfil: 'Seu perfil.',
+  customizacao: 'Tema e apar\u00eancia.',
+  sobre: 'Vis\u00e3o geral do ZenFit.',
+  ajuda: 'Suporte e privacidade.',
+  changelog: '\u00daltimas mudan\u00e7as.',
+  'notificacoes-ajuda': 'Lembretes do app.',
+  compartilhar: 'Compartilhar progresso.',
 };
 
 export function Topbar({
@@ -128,7 +128,7 @@ export function Topbar({
 
                 <div className="hidden min-[380px]:flex items-start overflow-hidden">
                   <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none">
-                    {activeTab === 'dashboard' ? `- ${formattedDate}` : TAB_DESCRIPTIONS[activeTab] || 'Bem-vindo de volta ao ZenFit.'}
+                    {activeTab === 'dashboard' ? `- ${formattedDate}` : TAB_DESCRIPTIONS[activeTab] || 'Bem-vindo de volta.'}
                   </p>
                 </div>
               </div>

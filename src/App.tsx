@@ -313,7 +313,7 @@ function LevelUpModal() {
 }
 
 const PTITLES: Record<string, string> = {
-  passos: 'Rastreio de Passos',
+  passos: 'Passos',
   dashboard: 'Início',
   checklist: 'Rotina',
   xp: 'Progresso (XP)',

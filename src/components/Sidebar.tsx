@@ -301,7 +301,7 @@ export const Sidebar = React.memo(({
                         <Footprints size={19} />
                       </div>
                       <div className="text-left min-w-0">
-                        <p className="text-sm font-black truncate">Rastreio de Passos</p>
+                        <p className="text-sm font-black truncate">Passos</p>
                         <p className="text-[11px] font-medium opacity-80 truncate">Abrir monitoramento com mapa</p>
                       </div>
                     </div>

@@ -108,7 +108,7 @@ export const NAV_ITEMS = [
   { id: 'checklist', icon: 'CheckSquare', label: 'Rotina' },
   { id: 'xp', icon: 'Trophy', label: 'Saúde Geral' },
   { id: 'saude', icon: 'Calendar', label: 'Agenda' },
-  { id: 'passos', icon: 'Activity', label: 'Rastreio de Passos' },
+  { id: 'passos', icon: 'Activity', label: 'Passos' },
   { id: 'mental', icon: 'Book', label: 'Mental' },
   { id: 'treinos', icon: 'Dumbbell', label: 'Treinos' },
   { id: 'desafios', icon: 'Target', label: 'Desafios' },

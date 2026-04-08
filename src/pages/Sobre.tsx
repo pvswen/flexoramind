@@ -57,8 +57,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'inicio',
     eyebrow: 'PASSO 01',
-    title: 'Abra o app e entenda seu dia em segundos',
-    desc: 'O Início funciona como painel central. Ali você vê rotina, progresso, hidratação, sono e atalhos para o que precisa fazer agora.',
+    title: 'Abra o ZenFit e veja seu dia em um só lugar',
+    desc: 'No Início você acompanha rotina, progresso, hidratação e sono com atalhos rápidos.',
     icon: Home,
     tab: 'dashboard',
     cta: 'Abrir Início',
@@ -68,8 +68,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'foco',
     eyebrow: 'PASSO 02',
-    title: 'Escolha seu foco sem se perder em menus',
-    desc: 'Quer cuidar do corpo? Vá para Saúde. Quer organizar a mente? Vá para Mente. Quer ver evolução? O progresso gamificado fica no XP.',
+    title: 'Escolha o foco do momento',
+    desc: 'Para corpo, use Saúde. Para mente, use Diário, Meditação e Sono.',
     icon: Target,
     tab: 'saude',
     cta: 'Ir para Saúde',
@@ -79,8 +79,8 @@ const JOURNEY_STEPS: JourneyStep[] = [
   {
     id: 'constancia',
     eyebrow: 'PASSO 03',
-    title: 'Transforme pequenas ações em constância real',
-    desc: 'O ZenFit junta rotina, passos, refeições, diário e sono para mostrar progresso ao longo dos dias, não só em momentos isolados.',
+    title: 'Mantenha constância com ações simples',
+    desc: 'Passos, refeições, humor e treino se conectam para mostrar seu progresso diário.',
     icon: Zap,
     tab: 'xp',
     cta: 'Ver meu progresso',
@@ -93,8 +93,8 @@ const FOCUS_CARDS: FocusCard[] = [
   {
     id: 'corpo',
     title: 'Corpo',
-    subtitle: 'Treino, refeições, rotina e métricas.',
-    desc: 'Use esta área para montar base física consistente, acompanhar alimentação e manter seu plano visível durante a semana.',
+    subtitle: 'Treinos, alimentação e métricas.',
+    desc: 'Planeje treinos, registre refeições e acompanhe os principais indicadores do dia.',
     icon: Heart,
     tab: 'saude',
     cta: 'Explorar Saúde',
@@ -104,8 +104,8 @@ const FOCUS_CARDS: FocusCard[] = [
   {
     id: 'mente',
     title: 'Mente',
-    subtitle: 'Diário, meditação e balanço do sono.',
-    desc: 'Aqui você registra humor, descarrega o dia, faz pausas guiadas e observa padrões que afetam foco e energia.',
+    subtitle: 'Diário, meditação e sono.',
+    desc: 'Registre como você está, faça pausas guiadas e acompanhe sua recuperação.',
     icon: Brain,
     tab: 'mental',
     cta: 'Explorar Mente',
@@ -115,19 +115,19 @@ const FOCUS_CARDS: FocusCard[] = [
   {
     id: 'movimento',
     title: 'Movimento',
-    subtitle: 'Passos e deslocamento do dia.',
-    desc: 'O rastreio de passos foi pensado para o celular e ajuda a visualizar caminhada, tempo ativo e ritmo sem sair do app.',
+    subtitle: 'Passos e deslocamento no dia.',
+    desc: 'A tela Passos mostra caminhada, tempo ativo e ritmo usando sensores do celular.',
     icon: Footprints,
     tab: 'passos',
     cta: 'Abrir Passos',
     chipColor: 'text-indigo-300 border-indigo-300/20 bg-indigo-400/10',
-    chips: ['Mapa', 'Passos', 'Tempo', 'Pace'],
+    chips: ['Mapa', 'Passos', 'Tempo', 'Ritmo'],
   },
   {
     id: 'progresso',
     title: 'Progresso',
-    subtitle: 'XP, streak e senso de evolução.',
-    desc: 'Cada ação registrada volta para você como feedback visual. O objetivo é deixar a disciplina mais clara, tangível e motivadora.',
+    subtitle: 'XP, metas e sequência.',
+    desc: 'Cada atividade registrada vira evolução visível para manter sua rotina.',
     icon: Trophy,
     tab: 'xp',
     cta: 'Abrir XP',
@@ -164,7 +164,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
         <div className="relative z-10 space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/20 bg-[#3A86FF]/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-[#3A86FF]">
             <Sparkles size={12} />
-            Guia mobile ZenFit
+            ZenFit no celular
           </div>
 
           <div className="space-y-3">
@@ -172,7 +172,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               O que é o ZenFit?
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-gr dark:text-white/65">
-              O ZenFit é um app para organizar corpo, mente e constância em um único fluxo. Em vez de espalhar sua rotina em vários lugares, você acompanha tudo em uma experiência pensada para o celular.
+              O ZenFit reúne corpo, mente e constância em um app simples para usar todo dia no celular.
             </p>
           </div>
 
@@ -180,7 +180,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             {[
               { label: '1 app', value: 'Tudo junto' },
               { label: '2 pilares', value: 'Corpo + mente' },
-              { label: 'Uso real', value: 'Feito p/ mobile' },
+              { label: 'Uso real', value: 'Feito para mobile' },
             ].map((item) => (
               <div key={item.label} className="rounded-[22px] border border-black/5 bg-black/5 px-3 py-3 text-center dark:border-white/10 dark:bg-white/5">
                 <div className="text-[10px] font-black uppercase tracking-[0.18em] text-gr">{item.label}</div>
