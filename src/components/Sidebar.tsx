@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Map, Menu as MenuIcon, X, LogOut } from 'lucide-react';
-import { Capacitor } from '@capacitor/core';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
@@ -262,19 +261,6 @@ export const Sidebar = React.memo(({
               </div>
 
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 pb-12">
-                {/* Map Test button — only on Android native, for debugging */}
-                {Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' && (
-                  <button
-                    onClick={() => {
-                      setActiveTab('maptest');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all hover:bg-amber-500/20"
-                  >
-                    <Map size={14} />
-                    🗺️ Map Test (Debug)
-                  </button>
-                )}
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest px-2 mb-3 text-gd">
                     Acesso Rapido

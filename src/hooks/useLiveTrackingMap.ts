@@ -159,7 +159,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
     // The SDK calculates the native View position during create().
     // All ancestor backgrounds must be transparent at that moment,
     // otherwise the native view renders correctly but is hidden behind opaque layers.
-    // This mirrors MapTest which calls forceBgTransparent() before create() and works.
+    // All ancestor backgrounds must be transparent before create().
     restoreAncestors(savedStylesRef.current);
     savedStylesRef.current = forceTransparentAncestors(container);
 

@@ -37,7 +37,6 @@ const loadNotificacoesAjuda = () => import('./pages/NotificacoesAjuda').then(m =
 const loadChangelog = () => import('./pages/Changelog').then(m => ({ default: m.Changelog }));
 const loadCustomizacao = () => import('./pages/Customizacao');
 const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker }));
-const loadMapTest = () => import('./pages/MapTest').then(m => ({ default: m.MapTest }));
 
 // Lazy load pages for better performance on weak devices
 const Dashboard = lazy(loadDashboard);
@@ -59,7 +58,6 @@ const NotificacoesAjuda = lazy(loadNotificacoesAjuda);
 const Changelog = lazy(loadChangelog);
 const Customizacao = lazy(loadCustomizacao);
 const SleepTrackerPage = lazy(loadSleepTrackerPage);
-const MapTest = lazy(loadMapTest);
 
 const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   dashboard: loadDashboard,
@@ -333,7 +331,6 @@ const PTITLES: Record<string, string> = {
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
   sono: 'Balanço de Sono',
-  maptest: '🗺️ Map Test',
 };
 
 
@@ -675,7 +672,6 @@ function AppContent() {
                     {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
                     {activeTab === 'notificacoes-ajuda' && <NotificacoesAjuda onBack={() => handleSetActiveTab('config')} />}
                     {activeTab === 'customizacao' && <Customizacao />}
-                    {activeTab === 'maptest' && <MapTest />}
                   </Suspense>
                 </motion.div>
               </AnimatePresence>
