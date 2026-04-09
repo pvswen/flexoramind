@@ -565,19 +565,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     </span>
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
-                  className={cn(
-                    'flex flex-col items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all',
-                    state.customization?.themeId && state.customization.themeId !== 'default'
-                      ? 'border-gd bg-gp text-gd'
-                      : 'border-transparent bg-cr dark:bg-white/5 text-gr',
-                  )}
-                >
-                  <Palette size={16} />
-                  <span className="text-[9px] font-bold uppercase tracking-wide">Exclusivo</span>
-                </button>
               </div>
             </div>
             {/* Edit themes CTA */}

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { TOTAL_TASKS } from '../data/core/tasks';
+import { setVibrationLevel } from '../utils/haptic';
 
 export interface AppSettings {
   theme: 'light' | 'dark' | 'system';
@@ -479,6 +480,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(timer);
     }
   }, [error]);
+
+  // Keep haptic module in sync with user's vibration setting
+  useEffect(() => {
+    setVibrationLevel(state.settings.notificationVibration || 'light');
+  }, [state.settings.notificationVibration]);
 
   useEffect(() => {
     const handleAppError = (e: any) => {

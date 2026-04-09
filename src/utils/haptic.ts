@@ -1,26 +1,42 @@
-export const triggerHaptic = (type: 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error' = 'light') => {
-  if (!navigator.vibrate) return;
+import { Capacitor } from '@capacitor/core';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
+// Module-level vibration setting — synced from AppContext settings
+let vibrationLevel: 'off' | 'light' | 'strong' = 'light';
+
+export const setVibrationLevel = (level: 'off' | 'light' | 'strong') => {
+  vibrationLevel = level;
+};
+
+export const triggerHaptic = (type: 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error' = 'light'): void => {
+  if (vibrationLevel === 'off') return;
+
+  if (Capacitor.isNativePlatform()) {
+    // Map vibration level + type to ImpactStyle
+    const useHeavy = vibrationLevel === 'strong' && (type === 'heavy' || type === 'medium');
+    const style = useHeavy ? ImpactStyle.Heavy : vibrationLevel === 'strong' ? ImpactStyle.Medium : ImpactStyle.Light;
+
+    if (type === 'success') {
+      void Haptics.notification({ type: NotificationType.Success });
+    } else if (type === 'error') {
+      void Haptics.notification({ type: NotificationType.Error });
+    } else if (type === 'warning') {
+      void Haptics.notification({ type: NotificationType.Warning });
+    } else {
+      void Haptics.impact({ style });
+    }
+    return;
+  }
+
+  // Web fallback (navigator.vibrate not available in Android WebView, but works in browsers)
+  if (!navigator.vibrate) return;
   switch (type) {
-    case 'light':
-      navigator.vibrate(10);
-      break;
-    case 'medium':
-      navigator.vibrate(20);
-      break;
-    case 'heavy':
-      navigator.vibrate(50);
-      break;
-    case 'success':
-      navigator.vibrate([20, 50, 20]);
-      break;
-    case 'warning':
-      navigator.vibrate([50, 100, 50]);
-      break;
-    case 'error':
-      navigator.vibrate([100, 50, 100, 50, 100]);
-      break;
-    default:
-      navigator.vibrate(10);
+    case 'light': navigator.vibrate(10); break;
+    case 'medium': navigator.vibrate(20); break;
+    case 'heavy': navigator.vibrate(50); break;
+    case 'success': navigator.vibrate([20, 50, 20]); break;
+    case 'warning': navigator.vibrate([50, 100, 50]); break;
+    case 'error': navigator.vibrate([100, 50, 100, 50, 100]); break;
+    default: navigator.vibrate(10);
   }
 };
