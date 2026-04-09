@@ -2,17 +2,17 @@ import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn, glassCardClass } from '../lib/utils';
-import { CardGlow } from '../components/CardGlow';
-import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../context/AppContext';
-import { useTimerContext } from '../context/TimerContext';
-import { useSoundContext } from '../context/SoundContext';
-import { Desafios } from './Desafios';
-import { getExerciseImage } from '../utils/exerciseImages';
-import { translateToEnglish } from '../utils/translations';
-import { EXERCISE_MAPPING } from '../constants';
+import { cn, glassCardClass } from '../../lib/utils';
+import { CardGlow } from '../../components/CardGlow';
+import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../../context/AppContext';
+import { useTimerContext } from '../../context/TimerContext';
+import { useSoundContext } from '../../context/SoundContext';
+import { Desafios } from '../Desafios';
+import { getExerciseImage } from '../../utils/exerciseImages';
+import { translateToEnglish } from '../../utils/translations';
+import { EXERCISE_MAPPING } from '../../constants';
 
-import { triggerHaptic } from '../utils/haptic';
+import { triggerHaptic } from '../../utils/haptic';
 
 
 
@@ -1838,3 +1838,4 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     </motion.div>
   );
 });
+

@@ -1,13 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Smile, Heart, Wind, Play, Pause, Book, CheckCircle2, Square, Phone, Eye, Ear, Hand, Flower2, Coffee, Quote, Sparkles, ChevronRight, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets } from 'lucide-react';
-import { cn, glassCardClass } from '../lib/utils';
-import { CardGlow } from '../components/CardGlow';
-import { useAppContext } from '../context/AppContext';
-import { useTimerContext } from '../context/TimerContext';
-import { DIARY_TAGS, MOOD_DATA, AFFIRMATIONS, JOURNALING_PROMPTS } from '../constants';
-import { calculateWeeklySummary } from '../utils/summary';
-import { POSITIVE_THOUGHTS } from '../data/positiveThoughts';
+import { cn, glassCardClass } from '../../lib/utils';
+import { CardGlow } from '../../components/CardGlow';
+import { useAppContext } from '../../context/AppContext';
+import { useTimerContext } from '../../context/TimerContext';
+import { DIARY_TAGS, MOOD_DATA, AFFIRMATIONS, JOURNALING_PROMPTS } from '../../constants';
+import { calculateWeeklySummary } from '../../utils/summary';
+import { POSITIVE_THOUGHTS } from '../../data/positiveThoughts';
 
 // ── Accent tokens ─────────────────────────────────────────────────────────────
 const A = '#3A86FF';

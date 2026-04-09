@@ -39,6 +39,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [showPasswordSheet, setShowPasswordSheet] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -366,6 +367,87 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           loading={isDeactivating}
         />
       )}
+      {showPasswordSheet && (
+        <motion.div
+          key="pw-sheet"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          style={{
+            position: 'fixed', inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.62)',
+            backdropFilter: 'blur(14px)',
+            zIndex: 9998,
+            display: 'flex',
+            alignItems: 'flex-end',
+          }}
+          onClick={() => setShowPasswordSheet(false)}
+        >
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: '480px', margin: '0 auto' }}
+            className="bg-white dark:bg-zinc-900 rounded-t-[2.5rem] p-6 pb-10 border-t border-black/8 dark:border-white/8"
+          >
+            <div className="w-10 h-1 bg-black/15 dark:bg-white/15 rounded-full mx-auto mb-6" />
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+                <Lock size={16} className="text-emerald-500" />
+              </div>
+              <div>
+                <p className="text-[13.5px] font-bold text-dk dark:text-white">Alterar senha</p>
+                <p className="text-[11px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
+              </div>
+            </div>
+            <form onSubmit={handleChangePassword} className="space-y-3">
+              <div className="relative">
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
+                  placeholder="Nova senha"
+                />
+                <button type="button" onClick={() => setShowNewPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
+                  {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
+                  placeholder="Confirmar nova senha"
+                />
+                <button type="button" onClick={() => setShowConfirmPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
+                  {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+              {passwordMessage.text && (
+                <p className={cn(
+                  'text-xs font-bold text-center p-2.5 rounded-xl',
+                  passwordMessage.type === 'success' ? 'bg-gp text-gd' : 'bg-red-50 dark:bg-red-900/20 text-red-500',
+                )}>
+                  {passwordMessage.text}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={isChangingPassword || !newPassword}
+                onClick={() => triggerHaptic('medium')}
+                className="w-full bg-gd disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
+              >
+                <Save size={15} />
+                {isChangingPassword ? 'Alterando...' : 'Salvar nova senha'}
+              </button>
+            </form>
+          </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 
@@ -384,6 +466,18 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     status === 'error'     ? 'Falha' :
     'Canal beta';
 
+  // ── Quick-nav helper ───────────────────────────────────────────────────────
+  const QuickLink = ({ icon: Icon, label, tab }: { icon: React.ElementType; label: string; tab: string }) => (
+    <button
+      type="button"
+      onClick={() => { triggerHaptic('light'); setActiveTab(tab); }}
+      className="flex flex-col items-center gap-1.5 py-3.5 transition-colors active:bg-white/10 flex-1"
+    >
+      <Icon size={16} className="text-white/70" />
+      <span className="text-[10px] font-bold text-white/60">{label}</span>
+    </button>
+  );
+
   // ── JSX ────────────────────────────────────────────────────────────────────
   return (
     <>
@@ -393,55 +487,51 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18 }}
-        className="pb-24 space-y-5"
+        className="pb-28 space-y-6"
       >
 
-        {/* ── 1. Profile card ─────────────────────────────────────────────── */}
-        <Card>
-          <div className="flex items-center gap-4 p-5">
-            {/* Avatar */}
+        {/* ── 1. Profile hero ──────────────────────────────────────────────── */}
+        <div className="relative overflow-hidden rounded-3xl">
+          <div className="absolute inset-0 bg-gradient-to-br from-gd via-gm/70 to-gd/60" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.10),transparent_65%)]" />
+          <div className="relative p-5 flex items-center gap-4">
             <div className="relative shrink-0">
               {state.photoURL ? (
-                <img
-                  src={state.photoURL}
-                  alt="avatar"
-                  className="w-16 h-16 rounded-2xl object-cover"
-                />
+                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-3xl object-cover ring-4 ring-white/25" />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-gd flex items-center justify-center">
-                  <span className="text-xl font-black text-white">{userInitials}</span>
+                <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-sm flex items-center justify-center ring-4 ring-white/20">
+                  <span className="text-2xl font-black text-white">{userInitials}</span>
                 </div>
               )}
             </div>
-            {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className="text-base font-black text-dk dark:text-white truncate">
-                {state.name || 'Usuário'}
-              </p>
-              <p className="text-xs text-gr dark:text-white/40 truncate mt-0.5">
-                {state.email || '—'}
-              </p>
-              <div className="mt-2 flex items-center gap-1.5">
+              <p className="text-lg font-black text-white truncate">{state.name || 'Usuário'}</p>
+              <p className="text-xs text-white/55 truncate mt-0.5">{state.email || '—'}</p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 {isNativeAndroid && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#3A86FF]/10 text-[#3A86FF] px-2 py-0.5 rounded-full border border-[#3A86FF]/20">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-white/15 text-white px-2 py-0.5 rounded-full border border-white/20">
                     <Smartphone size={9} /> Android
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-gp text-gd px-2 py-0.5 rounded-full border border-gd/10">
-                  <Rocket size={9} /> Beta
+                <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-white/15 text-white px-2 py-0.5 rounded-full border border-white/20">
+                  <Rocket size={9} /> Beta {currentVersion}
                 </span>
               </div>
             </div>
-            {/* Edit profile button */}
             <button
               type="button"
               onClick={() => { triggerHaptic('light'); setActiveTab('perfil'); }}
-              className="shrink-0 w-9 h-9 rounded-xl bg-cr dark:bg-white/5 flex items-center justify-center border border-black/5 dark:border-white/10"
+              className="shrink-0 w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 self-start"
             >
-              <User size={15} className="text-gr dark:text-white/40" />
+              <User size={16} className="text-white" />
             </button>
           </div>
-        </Card>
+          <div className="relative border-t border-white/10 flex divide-x divide-white/10">
+            <QuickLink icon={User} label="Perfil" tab="perfil" />
+            <QuickLink icon={Palette} label="Temas" tab="customizacao" />
+            <QuickLink icon={HelpCircle} label="Ajuda" tab="ajuda" />
+          </div>
+        </div>
 
         {/* ── 2. Aparência ────────────────────────────────────────────────── */}
         <div>
@@ -627,70 +717,16 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         <div>
           <SectionLabel label="Segurança" />
           <Card>
-            <div className="p-4">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
-                  <Lock size={16} className="text-emerald-500" />
-                </div>
-                <div>
-                  <p className="text-[13.5px] font-bold text-dk dark:text-white">Alterar senha</p>
-                  <p className="text-[11px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
-                </div>
-              </div>
-              <form onSubmit={handleChangePassword} className="space-y-3">
-                <div className="relative">
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
-                    placeholder="Nova senha"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50"
-                  >
-                    {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
-                    placeholder="Confirmar nova senha"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50"
-                  >
-                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                {passwordMessage.text && (
-                  <p className={cn(
-                    'text-xs font-bold text-center p-2.5 rounded-xl',
-                    passwordMessage.type === 'success'
-                      ? 'bg-gp text-gd'
-                      : 'bg-red-50 dark:bg-red-900/20 text-red-500',
-                  )}>
-                    {passwordMessage.text}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={isChangingPassword || !newPassword}
-                  onClick={() => triggerHaptic('medium')}
-                  className="w-full bg-gd disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
-                >
-                  <Save size={15} />
-                  {isChangingPassword ? 'Alterando...' : 'Salvar nova senha'}
-                </button>
-              </form>
-            </div>
+            <Row
+              icon={Lock}
+              iconBg="bg-emerald-500/10"
+              iconColor="text-emerald-500"
+              label="Alterar senha"
+              description="Toque para definir uma nova senha"
+              onPress={() => setShowPasswordSheet(true)}
+            >
+              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+            </Row>
           </Card>
         </div>
 

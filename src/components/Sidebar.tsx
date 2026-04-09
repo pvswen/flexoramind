@@ -183,9 +183,9 @@ export const Sidebar = React.memo(({
         </div>
       </aside>
 
-      {/* Mobile Nav (4 Tabs Fixed) — UNCHANGED */}
+      {/* Mobile Nav (5 Tabs Fixed) */}
       <nav className={cn(
-        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-lg border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-2 sm:px-4 z-[110] shadow-[0_-10px_28px_rgba(0,0,0,0.05)] transition-colors duration-300 theme-chrome-surface",
+        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-lg border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-1 z-[110] shadow-[0_-10px_28px_rgba(0,0,0,0.05)] transition-colors duration-300 theme-chrome-surface",
         "bg-sb/80"
       )}>
         {/* Tab 1: Início */}
@@ -196,8 +196,8 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'dashboard' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <Home size={22} className={cn("transition-transform", activeTab === 'dashboard' && "-translate-y-1")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide">Início</span>
+          <Home size={21} className={cn("transition-transform", activeTab === 'dashboard' && "-translate-y-1")} />
+          <span className="text-[8px] font-bold mt-1 tracking-wide">Início</span>
         </button>
 
         {/* Tab 2: Treinos */}
@@ -208,11 +208,23 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'treinos' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <BicepsFlexed size={22} className={cn("transition-transform", activeTab === 'treinos' && "-translate-y-1")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide">Treinos</span>
+          <BicepsFlexed size={21} className={cn("transition-transform", activeTab === 'treinos' && "-translate-y-1")} />
+          <span className="text-[8px] font-bold mt-1 tracking-wide">Treinos</span>
         </button>
 
-        {/* Tab 3: Mente */}
+        {/* Tab 3: Rotina (Checklist) */}
+        <button
+          onClick={() => {
+            setActiveTab('checklist');
+            setIsMobileMenuOpen(false);
+          }}
+          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'checklist' ? "text-gd" : "text-gr/60 dark:text-white/40")}
+        >
+          <CheckSquare size={21} className={cn("transition-transform", activeTab === 'checklist' && "-translate-y-1")} />
+          <span className="text-[8px] font-bold mt-1 tracking-wide">Rotina</span>
+        </button>
+
+        {/* Tab 4: Mente */}
         <button
           onClick={() => {
             setActiveTab('mental');
@@ -220,17 +232,17 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'mental' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <Brain size={22} className={cn("transition-transform", activeTab === 'mental' && "-translate-y-1")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide">Mente</span>
+          <Brain size={21} className={cn("transition-transform", activeTab === 'mental' && "-translate-y-1")} />
+          <span className="text-[8px] font-bold mt-1 tracking-wide">Mente</span>
         </button>
 
-        {/* Tab 4: Menu */}
+        {/* Tab 5: Mais ··· */}
         <button
           onClick={() => setIsMobileMenuOpen(true)}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", isMobileMenuOpen ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <MenuIcon size={22} className={cn("transition-transform", isMobileMenuOpen && "-translate-y-1")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide">Menu</span>
+          <MenuIcon size={21} className={cn("transition-transform", isMobileMenuOpen && "-translate-y-1")} />
+          <span className="text-[8px] font-bold mt-1 tracking-wide">Mais</span>
         </button>
       </nav>
 
