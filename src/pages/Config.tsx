@@ -11,7 +11,7 @@ import { triggerHaptic } from '../utils/haptic';
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
   const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
-  const { status, manifest, currentVersion, channel, hasDirectDownload, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
+  const { status, manifest, currentVersion, channel, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
 
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -612,17 +612,17 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
             </div>
           )}
 
-          {/* Direct download (no manifest) */}
-          {isNativeAndroid && !manifest && hasDirectDownload && (
+          {/* No manifest fallback */}
+          {isNativeAndroid && !manifest && (
             <div className="rounded-2xl bg-[#3A86FF]/5 p-4 ring-1 ring-[#3A86FF]/12">
               <p className="text-xs leading-relaxed text-gr dark:text-white/55">
-                Sem manifesto configurado. O link abaixo abre sempre a versão mais recente disponível.
+                Sem manifesto de atualização disponível. Verifique sua conexão ou tente novamente.
               </p>
             </div>
           )}
 
           {/* CTA button */}
-          {isNativeAndroid && (hasDirectDownload || isUpdateAvailable || (manifest && !isUpdateAvailable)) && (
+          {isNativeAndroid && (isUpdateAvailable || (manifest && !isUpdateAvailable)) && (
             <button
               type="button"
               onClick={() => void openUpdate()}

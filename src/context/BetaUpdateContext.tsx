@@ -20,7 +20,6 @@ type BetaUpdateContextValue = {
   manifest: UpdateManifest | null;
   currentVersion: string;
   channel: string;
-  hasDirectDownload: boolean;
   error: string | null;
   checkedAt: number | null;
   isNativeAndroid: boolean;
@@ -33,8 +32,6 @@ type BetaUpdateContextValue = {
 
 const DISMISSED_UPDATE_KEY = 'zenfit-beta-update-dismissed-version';
 const MANIFEST_URL = (import.meta.env.VITE_MOBILE_UPDATE_MANIFEST_URL || '').trim();
-const UPDATE_PAGE_URL = (import.meta.env.VITE_MOBILE_UPDATE_PAGE_URL || '').trim();
-const FALLBACK_DOWNLOAD_URL = (import.meta.env.VITE_MOBILE_UPDATE_DOWNLOAD_URL || '').trim();
 const CURRENT_VERSION = __APP_VERSION__;
 const CURRENT_CHANNEL = __APP_UPDATE_CHANNEL__;
 
@@ -97,14 +94,12 @@ async function openUpdateUrl(url: string) {
 }
 
 export function BetaUpdateProvider({ children }: { children: React.ReactNode }) {
-  const hasDirectDownload = UPDATE_PAGE_URL.length > 0 || FALLBACK_DOWNLOAD_URL.length > 0;
   const isNativeAndroid = useMemo(
     () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android',
     [],
   );
   const [status, setStatus] = useState<UpdateStatus>(() => {
     if (!isNativeAndroid) return 'disabled';
-    if (!MANIFEST_URL && hasDirectDownload) return 'current';
     if (!MANIFEST_URL) return 'disabled';
     return 'idle';
   });
@@ -135,12 +130,6 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
       }
 
       if (!MANIFEST_URL) {
-        if (hasDirectDownload) {
-          setStatus('current');
-          setError(null);
-          setCheckedAt(Date.now());
-          return;
-        }
         setStatus('disabled');
         return;
       }
@@ -185,7 +174,7 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
         setError(caughtError instanceof Error ? caughtError.message : 'Falha ao consultar atualizacao beta');
       }
     },
-    [dismissedVersion, hasDirectDownload, isNativeAndroid],
+    [dismissedVersion, isNativeAndroid],
   );
 
   const dismissUpdate = useCallback(() => {
@@ -195,9 +184,9 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
   }, [manifest]);
 
   const openUpdate = useCallback(async () => {
-    const targetUrl = manifest?.downloadUrl || UPDATE_PAGE_URL || FALLBACK_DOWNLOAD_URL;
+    const targetUrl = manifest?.downloadUrl;
     if (!targetUrl) {
-      setError('Nenhum link de atualizacao beta foi configurado.');
+      setError('Nenhum link de download encontrado no manifesto de atualização.');
       return;
     }
 
@@ -240,7 +229,6 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
       manifest,
       currentVersion: CURRENT_VERSION,
       channel: CURRENT_CHANNEL,
-      hasDirectDownload,
       error,
       checkedAt,
       isNativeAndroid,
@@ -250,7 +238,7 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
       openUpdate,
       dismissUpdate,
     }),
-    [checkForUpdates, checkedAt, dismissUpdate, error, hasDirectDownload, isBannerVisible, isNativeAndroid, isUpdateAvailable, manifest, openUpdate, status],
+    [checkForUpdates, checkedAt, dismissUpdate, error, isBannerVisible, isNativeAndroid, isUpdateAvailable, manifest, openUpdate, status],
   );
 
   return <BetaUpdateContext.Provider value={value}>{children}</BetaUpdateContext.Provider>;
