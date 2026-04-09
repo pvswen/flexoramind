@@ -12,7 +12,6 @@ export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(({ className
     <motion.div
       ref={ref}
       className={cn(glassCardClass, className)}
-      style={{ willChange: "transform, opacity", ...props.style }}
       {...props}
     >
       {children}
@@ -32,7 +31,6 @@ export const StaticGlassCard = forwardRef<HTMLDivElement, StaticGlassCardProps>(
     <div
       ref={ref}
       className={cn(glassCardClass, className)}
-      style={{ willChange: "transform, opacity", ...props.style }}
       {...props}
     >
       {children}

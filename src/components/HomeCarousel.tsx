@@ -101,7 +101,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             'from-gd to-gm',
             'h-[220px] flex flex-col justify-between cursor-grab active:cursor-grabbing',
           )}
-          style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
+          style={{ transform: 'translateZ(0)' }}
         >
           <div className="absolute w-[300px] h-[300px] bg-[radial-gradient(circle,rgba(255,255,255,0.15),transparent_70%)] -top-[100px] -right-[100px] rounded-full pointer-events-none" />
           <div className="relative z-10 flex flex-col gap-3 h-full">

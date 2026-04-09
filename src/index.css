@@ -1331,6 +1331,15 @@
   }
 }
 
+@keyframes badgeProgress {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+.badge-toast-progress {
+  animation: badgeProgress 4s linear forwards;
+}
+
 .animate-fade-up {
   animation: fadeUp 0.35s ease both;
 }

@@ -241,7 +241,7 @@ function LevelUpModal() {
     }
 
     prevLevelIdx.current = newIdx;
-  }, [state.settings.allAnimations, state.settings.animationProfile, state.xp]);
+  }, [state.xp, playSound]);
 
   if (!levelUpData) return null;
 
@@ -495,9 +495,9 @@ function AppContent() {
       }, 15 * 60 * 1000);
     };
 
-    window.addEventListener('mousemove', resetInactivityTimer);
-    window.addEventListener('keypress', resetInactivityTimer);
-    window.addEventListener('touchstart', resetInactivityTimer);
+    window.addEventListener('mousemove', resetInactivityTimer, { passive: true });
+    window.addEventListener('keypress', resetInactivityTimer, { passive: true });
+    window.addEventListener('touchstart', resetInactivityTimer, { passive: true });
     resetInactivityTimer();
     
     if (state.lastLoginDate) {
@@ -595,7 +595,6 @@ function AppContent() {
                   : "px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none",
                 activeTab !== 'passos' && (
                   activeTab === 'treinos' ? "pt-0 md:pt-0" :
-                  activeTab === 'checklist' ? "pt-16 md:pt-24" :
                   "pt-20 md:pt-32"
                 )
               )}>

@@ -79,12 +79,9 @@ export function BadgeToast() {
             <X size={13} />
           </button>
 
-          {/* Progress bar */}
-          <motion.div
-            className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] rounded-full"
-            initial={{ width: '100%' }}
-            animate={{ width: '0%' }}
-            transition={{ duration: 4, ease: 'linear' }}
+          {/* Progress bar — CSS animation, immune a MotionConfig reducedMotion */}
+          <div
+            className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] rounded-full badge-toast-progress"
           />
         </motion.div>
       )}

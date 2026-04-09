@@ -97,11 +97,13 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
         )}
       </div>
 
+      <AnimatePresence mode="wait">
       <motion.div 
         key={step}
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.12 }}
         className="flex flex-col items-center w-full"
       >
         <div className={cn("p-4 rounded-full mb-6", steps[step].color)}>
@@ -196,6 +198,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           )}
         </div>
       </motion.div>
+      </AnimatePresence>
 
       <div className="mt-auto w-full pt-8">
         <div className="flex gap-2 mb-4">

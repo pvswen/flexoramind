@@ -11,9 +11,9 @@ import { HomeCarousel } from '../components/HomeCarousel';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.41.0', t: 'Atualizacao beta via pagina web', d: 'A secao de atualizacoes agora abre uma pagina oficial com versao da build e botao de download, sem depender de Firebase Hosting.', type: 'feat' },
-  { v: 'v0.41.0', t: 'Google Drive como canal de APK', d: 'Fluxo de beta passou a usar Google Drive para distribuir o APK, mantendo o app leve e simples para beta-testers.', type: 'ref' },
-  { v: 'v0.41.0', t: 'Fallback direto de download mantido', d: 'Mesmo sem manifesto remoto, o app continua oferecendo botao de atualizacao por link direto quando necessario.', type: 'ui' },
+  { v: 'v0.43.0', t: 'Config mobile redesenhada do zero', d: 'Novo card de perfil, seções reorganizadas e área exclusiva de Beta Tester para Android.', type: 'ui' },
+  { v: 'v0.43.0', t: 'Fix: banner de atualização beta', d: 'O banner não aparece mais para quem já está na versão atual — status "current" agora descarta dismisses obsoletos.', type: 'feat' },
+  { v: 'v0.43.0', t: 'APK disponível via Firebase Storage', d: 'Download direto do APK via Storage (sem limite de tamanho) substituiu o Hosting.', type: 'ref' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
