@@ -3,17 +3,30 @@ import ReactDOM from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import { useBetaUpdate } from '../context/BetaUpdateContext';
 import { cn, glassCardClass } from '../lib/utils';
-import { Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut, ChevronRight, Palette, BellOff, Download, RefreshCw, Smartphone, Bell, Lock, Shield, Zap, HelpCircle, Eye, EyeOff } from 'lucide-react';
+import {
+  Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
+  ChevronRight, Palette, BellOff, Download, RefreshCw, Smartphone, Bell,
+  Lock, Shield, Zap, HelpCircle, Eye, EyeOff, User, Rocket, CheckCircle2,
+  XCircle, Vibrate, Activity, WifiOff, Package,
+} from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
-// ✓ Reformulação portada da versão web (v0.43.0)
 
-export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
-  const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
-  const { status, manifest, currentVersion, channel, error: updateError, checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate } = useBetaUpdate();
+// ✓ Config mobile — redesign completo (v0.43.0)
 
+export function Config({ subTab, setActiveTab }: { subTab?: string | null; setActiveTab: (tab: string) => void }) {
+  const {
+    state, updateSettings, updateCustomization, logout,
+    clearHistory, setError, deleteAccount, deactivateAccount,
+  } = useAppContext();
+  const {
+    status, manifest, currentVersion, channel, error: updateError,
+    checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate, dismissUpdate,
+  } = useBetaUpdate();
+
+  // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
@@ -22,6 +35,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -38,8 +55,9 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     }
   }, [subTab]);
 
-  const handleToggleGeneralNotif = async () => {
-    const newState = !state.settings.notifications;
+  // ── Notification helpers ───────────────────────────────────────────────────
+  const requestAndToggleNotif = async (key: 'notifications' | 'hydrationReminders') => {
+    const newState = !state.settings[key];
     if (newState && typeof window !== 'undefined' && 'Notification' in window) {
       if (Notification.permission === 'default') {
         const permission = await Notification.requestPermission();
@@ -50,40 +68,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
         return;
       }
     }
-    updateSettings({ notifications: newState });
+    updateSettings({ [key]: newState });
   };
 
-  const handleToggleHydrationNotif = async () => {
-    const newState = !state.settings.hydrationReminders;
-    if (newState && typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'default') {
-        const permission = await Notification.requestPermission();
-        setNotifPermission(permission);
-        if (permission !== 'granted') return;
-      } else if (Notification.permission === 'denied') {
-        setActiveTab('notificacoes-ajuda');
-        return;
-      }
-    }
-    updateSettings({ hydrationReminders: newState });
-  };
-
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-
-  const handleClearHistory = async () => {
-    try {
-      triggerHaptic('medium');
-      await clearHistory();
-      setShowClearHistoryConfirm(false);
-      setActiveTab('dashboard');
-    } catch (error: any) {
-      setError('Erro ao apagar histórico: ' + error.message);
-    }
-  };
-
+  // ── Password change ────────────────────────────────────────────────────────
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
@@ -113,6 +101,18 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
       }
     } finally {
       setIsChangingPassword(false);
+    }
+  };
+
+  // ── Destructive actions ────────────────────────────────────────────────────
+  const handleClearHistory = async () => {
+    try {
+      triggerHaptic('medium');
+      await clearHistory();
+      setShowClearHistoryConfirm(false);
+      setActiveTab('dashboard');
+    } catch (error: any) {
+      setError('Erro ao apagar histórico: ' + error.message);
     }
   };
 
@@ -149,631 +149,768 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
     }
   };
 
-  const Toggle = ({ value, onToggle }: { value: boolean; onToggle: () => void }) => (
-    <button
-      onClick={() => { triggerHaptic('light'); onToggle(); }}
-      className={cn('w-11 h-6 rounded-full transition-colors relative shrink-0', value ? 'bg-gd' : 'bg-dk/10 dark:bg-white/10')}
-    >
-      <div className={cn('w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm', value ? 'translate-x-6' : 'translate-x-1')} />
-    </button>
-  );
-
-  const SectionHeader = ({
-    icon: Icon,
-    label,
-    iconColor = 'text-gd',
-    iconBg = 'bg-gd/10',
-  }: {
-    icon: React.ElementType;
-    label: string;
-    iconColor?: string;
-    iconBg?: string;
-  }) => (
-    <div className="flex items-center gap-2.5 mb-4">
-      <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', iconBg)}>
-        <Icon size={14} className={iconColor} />
-      </div>
-      <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">{label}</p>
-    </div>
-  );
-
-  const SettingRow = ({
-    label,
-    description,
-    icon: Icon,
-    children,
-  }: {
-    label: string;
-    description?: string;
-    icon?: React.ElementType;
-    children: React.ReactNode;
-  }) => (
-    <div className="flex items-center justify-between py-3.5 border-b border-black/5 dark:border-white/5 last:border-0 gap-3">
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        {Icon && (
-          <div className="w-8 h-8 rounded-xl bg-cr dark:bg-white/[0.03] flex items-center justify-center shrink-0">
-            <Icon size={14} className="text-gr/70 dark:text-white/30" />
-          </div>
-        )}
-        <div className="flex-1 min-w-0">
-          <p className="text-[13.5px] font-semibold text-dk dark:text-white leading-tight">{label}</p>
-          {description && <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5 leading-snug">{description}</p>}
-        </div>
-      </div>
-      {children}
-    </div>
-  );
-
+  // ── Utility ────────────────────────────────────────────────────────────────
   const formatCheckedAt = (value: number | null) => {
-    if (!value) return 'Ainda nao verificado';
+    if (!value) return 'Ainda não verificado';
     return new Date(value).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
     });
   };
 
-  // ── Confirmation Overlays ─────────────────────────────────────────────────
-  // Rendered via ReactDOM.createPortal so parent motion.div transforms do NOT
-  // create a new CSS "containing block" that breaks position:fixed centering.
-  const overlays = (
-    <AnimatePresence>
-      {showClearHistoryConfirm && (
-        <motion.div
-          key="clear-history-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={{
-            position: 'fixed', inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(12px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-          }}
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 10 }}
-            className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/10 dark:border-white/10"
-          >
-            <div className="w-16 h-16 bg-gp rounded-2xl flex items-center justify-center text-gd mb-6 mx-auto">
-              <Trash2 size={28} />
-            </div>
-            <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Apagar histórico?</h2>
-            <p className="text-sm text-gr dark:text-white/60 text-center mb-8 leading-relaxed">
-              Todos os seus dados de treinos, refeições e métricas serão removidos permanentemente.
-            </p>
-            <div className="flex flex-col gap-3">
-              <button onClick={handleClearHistory} className="w-full bg-gd text-white font-bold py-3.5 rounded-2xl hover:opacity-90 transition-all">
-                Sim, apagar tudo
-              </button>
-              <button onClick={() => setShowClearHistoryConfirm(false)} className="w-full bg-black/5 dark:bg-white/5 text-dk dark:text-white font-bold py-3.5 rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all">
-                Cancelar
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
+  const userInitials = (() => {
+    const name = state.name || state.email || '?';
+    return name
+      .split(' ')
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('');
+  })();
 
-      {showDeleteConfirm && (
-        <motion.div
-          key="delete-account-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={{
-            position: 'fixed', inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(12px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-          }}
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 10 }}
-            className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-red-200 dark:border-red-900/40"
-          >
-            <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center text-red-500 mb-6 mx-auto">
-              <AlertTriangle size={28} />
-            </div>
-            <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Excluir Conta?</h2>
-            <p className="text-sm text-gr dark:text-white/60 text-center mb-8 leading-relaxed">
-              Isso apagará permanentemente todo o seu progresso. Esta ação é irreversível.
-            </p>
-            <div className="flex flex-col gap-3">
-              <button onClick={handleDeleteAccount} disabled={isDeleting} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition-all disabled:opacity-50">
-                {isDeleting ? 'Excluindo...' : 'Sim, excluir permanentemente'}
-              </button>
-              <button onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting} className="w-full bg-black/5 dark:bg-white/5 text-dk dark:text-white font-bold py-3.5 rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all">
-                Cancelar
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
+  // ── Micro-components ───────────────────────────────────────────────────────
+  const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => { triggerHaptic('light'); onToggle(); }}
+      className={cn(
+        'w-12 h-6.5 rounded-full transition-colors relative shrink-0',
+        value ? 'bg-gd' : 'bg-black/10 dark:bg-white/10',
+        disabled && 'opacity-40 cursor-not-allowed',
       )}
-
-      {showDeactivateConfirm && (
-        <motion.div
-          key="deactivate-account-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={{
-            position: 'fixed', inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(12px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-          }}
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 10 }}
-            className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/10 dark:border-white/10"
-          >
-            <div className="w-16 h-16 bg-gp rounded-2xl flex items-center justify-center text-gd mb-6 mx-auto">
-              <ShieldOff size={28} />
-            </div>
-            <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">Desativar conta?</h2>
-            <p className="text-sm text-gr dark:text-white/60 text-center mb-8 leading-relaxed">
-              Sua conta ficará inativa por 30 dias. Você poderá reativá-la fazendo login novamente.
-            </p>
-            <div className="flex flex-col gap-3">
-              <button onClick={handleDeactivateAccount} disabled={isDeactivating} className="w-full bg-gd text-white font-bold py-3.5 rounded-2xl hover:opacity-90 transition-all disabled:opacity-50">
-                {isDeactivating ? 'Desativando...' : 'Sim, desativar agora'}
-              </button>
-              <button onClick={() => setShowDeactivateConfirm(false)} disabled={isDeactivating} className="w-full bg-black/5 dark:bg-white/5 text-dk dark:text-white font-bold py-3.5 rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all">
-                Cancelar
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    >
+      <div className={cn(
+        'w-5 h-5 bg-white rounded-full absolute top-[3px] transition-transform shadow',
+        value ? 'translate-x-[26px]' : 'translate-x-[3px]',
+      )} />
+    </button>
   );
 
-  // ── Shared Section Components ─────────────────────────────────────────────
+  const SectionLabel = ({ label, color = 'text-gr/50 dark:text-white/25' }: { label: string; color?: string }) => (
+    <p className={cn('text-[10px] font-extrabold uppercase tracking-[0.18em] mb-3 px-1', color)}>
+      {label}
+    </p>
+  );
 
-  const AppearanceSection = () => (
-    <div className={cn(glassCardClass, "p-5")}>
-      <SectionHeader icon={Palette} label="Aparência" />
-      <div className="grid grid-cols-4 gap-2 mb-4">
-        {(['light', 'dark', 'system'] as const).map(t => (
-          <button
-            key={t}
-            onClick={() => {
-              triggerHaptic('light');
-              updateSettings({ theme: t });
-              if (state.customization?.themeId !== 'default') updateCustomization({ themeId: 'default' });
-            }}
-            className={cn(
-              "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all",
-              state.settings.theme === t && state.customization?.themeId === 'default'
-                ? "border-gd bg-gp text-gd"
-                : "border-transparent bg-cr dark:bg-white/5 text-gr hover:bg-cd dark:hover:bg-white/10"
-            )}
-          >
-            {t === 'light' && <Sun size={18} />}
-            {t === 'dark' && <Moon size={18} />}
-            {t === 'system' && <Monitor size={18} />}
-            <span className="text-[9px] font-bold uppercase tracking-wide">
-              {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
-            </span>
-          </button>
-        ))}
+  const Row = ({
+    icon: Icon,
+    iconBg = 'bg-black/5 dark:bg-white/5',
+    iconColor = 'text-gr dark:text-white/40',
+    label,
+    description,
+    children,
+    onPress,
+    danger = false,
+  }: {
+    icon: React.ElementType;
+    iconBg?: string;
+    iconColor?: string;
+    label: string;
+    description?: string;
+    children?: React.ReactNode;
+    onPress?: () => void;
+    danger?: boolean;
+  }) => {
+    const content = (
+      <div className="flex items-center gap-3 min-h-[52px]">
+        <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', iconBg)}>
+          <Icon size={16} className={iconColor} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className={cn('text-[13.5px] font-semibold leading-tight', danger ? 'text-red-500' : 'text-dk dark:text-white')}>
+            {label}
+          </p>
+          {description && (
+            <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5 leading-snug">{description}</p>
+          )}
+        </div>
+        {children}
+      </div>
+    );
+
+    if (onPress) {
+      return (
         <button
-          onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
+          type="button"
+          onClick={() => { triggerHaptic('light'); onPress(); }}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all",
-            state.customization?.themeId && state.customization.themeId !== 'default'
-              ? "border-gd bg-gp text-gd"
-              : "border-transparent bg-cr dark:bg-white/5 text-gr hover:bg-cd dark:hover:bg-white/10"
+            'w-full text-left px-4 py-1.5 border-b border-black/5 dark:border-white/5 last:border-0',
+            'transition-colors active:bg-black/5 dark:active:bg-white/5',
+            danger && 'hover:bg-red-50 dark:hover:bg-red-500/5',
           )}
         >
-          <Palette size={18} />
-          <span className="text-[9px] font-bold uppercase tracking-wide">Exclusivo</span>
+          {content}
         </button>
-      </div>
-
-      <button
-        onClick={() => { triggerHaptic('medium'); setActiveTab('customizacao'); }}
-        className="w-full flex items-center justify-between p-3.5 bg-gp/50 hover:bg-gp rounded-xl border border-gd/10 hover:border-gd/30 transition-all group mb-5"
-      >
-        <div className="flex items-center gap-3">
-          <Palette size={16} className="text-gd" />
-          <span className="text-sm font-bold text-gd">Editar Temas e Badges</span>
-        </div>
-        <ChevronRight size={16} className="text-gd/40 group-hover:translate-x-0.5 transition-transform" />
-      </button>
-
-      <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5">
-        <SectionHeader icon={Zap} label="Animações" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
-        <SettingRow label="Animações Globais" description="Ativa efeitos visuais e transições em todo o app" icon={Zap}>
-          <Toggle value={!!state.settings.allAnimations} onToggle={() => updateSettings({ allAnimations: !state.settings.allAnimations })} />
-        </SettingRow>
-        <SettingRow label="Perfil de desempenho" description="Auto adapta animações para celulares mais lentos, mantendo o mesmo layout." icon={Smartphone}>
-          <div
-            className={cn(
-              "flex items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1",
-              !state.settings.allAnimations && "opacity-60"
-            )}
-          >
-            {([
-              { value: 'auto', label: 'Auto' },
-              { value: 'lite', label: 'Leve' },
-              { value: 'full', label: 'Completo' },
-            ] as const).map((option) => (
-              <button
-                key={option.value}
-                disabled={!state.settings.allAnimations}
-                onClick={() => {
-                  triggerHaptic('light');
-                  updateSettings({ animationProfile: option.value });
-                }}
-                className={cn(
-                  'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors disabled:cursor-not-allowed',
-                  (state.settings.animationProfile || 'auto') === option.value
-                    ? 'bg-gd text-white'
-                    : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </SettingRow>
-      </div>
-    </div>
-  );
-
-  const NotificationsSection = () => (
-    <div id="notifications-section" className={cn(glassCardClass, "p-5")}>
-      <SectionHeader icon={Bell} label="Notificações" iconColor="text-blue-500" iconBg="bg-blue-500/10" />
-
-      {notifPermission === 'denied' && (
-        <button
-          onClick={() => setActiveTab('notificacoes-ajuda')}
-          className="w-full flex items-center gap-3 p-3.5 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-xl text-left group hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all"
-        >
-          <BellOff size={18} className="text-amber-500 shrink-0" />
-          <div className="flex-1">
-            <p className="text-sm font-bold text-amber-900 dark:text-amber-100">Notificações bloqueadas</p>
-            <p className="text-[11px] text-amber-700 dark:text-amber-300/70">Toque aqui para ver como ativar</p>
-          </div>
-          <ChevronRight size={16} className="text-amber-400 group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      )}
-
-      <SettingRow label="Lembrete diário" description="Notificação para registrar tarefas do dia" icon={Bell}>
-        <Toggle value={!!state.settings.notifications} onToggle={handleToggleGeneralNotif} />
-      </SettingRow>
-      <SettingRow label="Lembrete de Hidratação" description="Alertas periódicos para beber água" icon={Bell}>
-        <Toggle value={!!state.settings.hydrationReminders} onToggle={handleToggleHydrationNotif} />
-      </SettingRow>
-      {isNativeAndroid && (
-        <SettingRow label="Vibração" description="Feedback tátil nas notificações">
-          <Toggle value={!!state.settings.notificationVibration} onToggle={() => updateSettings({ notificationVibration: !state.settings.notificationVibration })} />
-        </SettingRow>
-      )}
-      <SettingRow label="Rastreio em segundo plano" description="Define se passos e rota devem pausar ou tentar continuar quando o app fica em segundo plano.">
-        <div className="flex items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-          <button
-            onClick={() => {
-              triggerHaptic('light');
-              updateSettings({ stepTrackingBackgroundMode: 'pause' });
-            }}
-            className={cn(
-              'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors',
-              (state.settings.stepTrackingBackgroundMode || 'pause') === 'pause'
-                ? 'bg-gd text-white'
-                : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-            )}
-          >
-            Pausar
-          </button>
-          <button
-            onClick={() => {
-              triggerHaptic('light');
-              updateSettings({ stepTrackingBackgroundMode: 'continue' });
-            }}
-            className={cn(
-              'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors',
-              state.settings.stepTrackingBackgroundMode === 'continue'
-                ? 'bg-gd text-white'
-                : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-            )}
-          >
-            Continuar
-          </button>
-        </div>
-      </SettingRow>
-    </div>
-  );
-
-  const BetaUpdatesSection = () => {
-    const statusDot = status === 'available'
-      ? 'bg-emerald-400 animate-pulse'
-      : status === 'checking'
-      ? 'bg-amber-400 animate-pulse'
-      : status === 'error'
-      ? 'bg-rose-400'
-      : 'bg-white/20';
-
-    const statusLabel = status === 'available'
-      ? 'Nova versão disponível'
-      : status === 'checking'
-      ? 'Verificando...'
-      : status === 'current'
-      ? 'App atualizado'
-      : status === 'error'
-      ? 'Falha ao verificar'
-      : 'Canal beta';
-
+      );
+    }
     return (
-      <div className={cn(glassCardClass, 'overflow-hidden p-0')}>
-        {/* Header gradient */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#0d1117] via-[#0f1623] to-[#0d1829] px-5 py-5">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#3A86FF]/10 blur-3xl" />
-          <div className="relative flex items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#3A86FF]/12 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#3A86FF] ring-1 ring-[#3A86FF]/20">
-                  <Smartphone size={11} />
-                  Canal {channel}
-                </div>
-                <div className="flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
-                  <span className={`size-1.5 rounded-full ${statusDot}`} />
-                  <span className="text-[10px] font-semibold text-white/60">{statusLabel}</span>
-                </div>
-              </div>
-              <h3 className="text-base font-black text-white">Atualizações Beta</h3>
-              <p className="text-xs leading-relaxed text-white/50">
-                Receba as versões mais recentes do app diretamente pelo Firebase Hosting. Atualizações automáticas para beta-testers.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void checkForUpdates()}
-              disabled={status === 'checking'}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/8 px-3 py-2 text-[11px] font-bold text-white/70 ring-1 ring-white/10 transition hover:bg-white/12 disabled:opacity-50"
-            >
-              <RefreshCw size={13} className={status === 'checking' ? 'animate-spin' : ''} />
-              Verificar
-            </button>
-          </div>
-
-          {/* Version row */}
-          <div className="relative mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
-              <div className="text-[10px] font-black uppercase tracking-widest text-white/35">Versão instalada</div>
-              <div className="mt-0.5 text-sm font-black text-white">{currentVersion}</div>
-            </div>
-            <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
-              <div className="text-[10px] font-black uppercase tracking-widest text-white/35">Última verificação</div>
-              <div className="mt-0.5 text-sm font-black text-white">{formatCheckedAt(checkedAt)}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="space-y-3 p-5">
-          {/* Not on Android */}
-          {!isNativeAndroid && (
-            <div className="flex items-start gap-3 rounded-2xl bg-amber-400/8 p-4 ring-1 ring-amber-400/15">
-              <span className="mt-0.5 text-base">⚠️</span>
-              <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-300">
-                Esta área funciona apenas no app Android instalado.
-              </p>
-            </div>
-          )}
-
-          {/* Error */}
-          {updateError && (
-            <div className="flex items-start gap-3 rounded-2xl bg-rose-500/8 p-4 ring-1 ring-rose-500/15">
-              <Download size={14} className="mt-0.5 shrink-0 text-rose-400" />
-              <p className="text-xs leading-relaxed text-rose-400">{updateError}</p>
-            </div>
-          )}
-
-          {/* Manifest info */}
-          {manifest && (
-            <div className="rounded-2xl bg-black/5 p-4 dark:bg-white/5">
-              <div className={cn(
-                'mb-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest',
-                isUpdateAvailable
-                  ? 'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20'
-                  : 'bg-white/6 text-white/40 ring-1 ring-white/10',
-              )}>
-                {isUpdateAvailable ? '✦ Nova build disponível' : '✓ Em dia'}
-              </div>
-              <div className="text-sm font-black text-dk dark:text-white">
-                {manifest.title || `Build ${manifest.version}`}
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">
-                {manifest.summary || manifest.notes?.[0] || 'Sem observações nesta build.'}
-              </p>
-            </div>
-          )}
-
-          {/* No manifest fallback */}
-          {isNativeAndroid && !manifest && (
-            <div className="rounded-2xl bg-[#3A86FF]/5 p-4 ring-1 ring-[#3A86FF]/12">
-              <p className="text-xs leading-relaxed text-gr dark:text-white/55">
-                Sem manifesto de atualização disponível. Verifique sua conexão ou tente novamente.
-              </p>
-            </div>
-          )}
-
-          {/* CTA button */}
-          {isNativeAndroid && (isUpdateAvailable || (manifest && !isUpdateAvailable)) && (
-            <button
-              type="button"
-              onClick={() => void openUpdate()}
-              className={cn(
-                'flex w-full items-center justify-center gap-2.5 rounded-[18px] py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_12px_32px_rgba(58,134,255,0.22)] transition active:scale-[0.98]',
-                isUpdateAvailable
-                  ? 'bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] hover:opacity-95'
-                  : 'bg-gradient-to-r from-[#2563eb] to-[#3b82f6] hover:opacity-95',
-              )}
-            >
-              <Download size={16} />
-              {isUpdateAvailable ? 'Baixar atualização' : 'Baixar APK'}
-            </button>
-          )}
-        </div>
+      <div className="px-4 py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
+        {content}
       </div>
     );
   };
 
-  const SecuritySection = () => (
-    <div className={cn(glassCardClass, "p-5")}>
-      <SectionHeader icon={Lock} label="Segurança — Alterar Senha" iconColor="text-emerald-500" iconBg="bg-emerald-500/10" />
-      <form onSubmit={handleChangePassword} className="space-y-3">
-        <div className="relative">
-          <input
-            type={showNewPassword ? 'text' : 'password'}
-            value={newPassword}
-            onChange={e => setNewPassword(e.target.value)}
-            className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40"
-            placeholder="Nova senha (mínimo 6 caracteres)"
-          />
-          <button
-            type="button"
-            onClick={() => setShowNewPassword(v => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50 hover:text-gr transition-colors"
-          >
-            {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
-        </div>
-        <div className="relative">
-          <input
-            type={showConfirmPassword ? 'text' : 'password'}
-            value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
-            className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40"
-            placeholder="Confirmar nova senha"
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirmPassword(v => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50 hover:text-gr transition-colors"
-          >
-            {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
-        </div>
-        {passwordMessage.text && (
-          <p className={cn("text-xs font-bold text-center p-2.5 rounded-xl", passwordMessage.type === 'success' ? "bg-gp text-gd" : "bg-red-50 dark:bg-red-900/20 text-red-500")}>
-            {passwordMessage.text}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={isChangingPassword}
-          onClick={() => triggerHaptic('medium')}
-          className="w-full bg-gd disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
-        >
-          <Save size={16} /> {isChangingPassword ? 'Alterando...' : 'Atualizar Senha'}
-        </button>
-      </form>
+  const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+    <div className={cn(glassCardClass, 'overflow-hidden', className)}>
+      {children}
     </div>
   );
 
-  const SupportSection = () => (
-    <div className={cn(glassCardClass, "p-5")}>
-      <SectionHeader icon={HelpCircle} label="Suporte" iconColor="text-violet-500" iconBg="bg-violet-500/10" />
-      <button
-        onClick={() => setActiveTab('ajuda')}
-        className="w-full flex items-center justify-between p-3.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-all group"
+  // ── Confirmation overlays (portaled) ───────────────────────────────────────
+  const Overlay = ({
+    id,
+    icon: Icon,
+    iconBg,
+    iconColor,
+    title,
+    body,
+    confirmLabel,
+    confirmClass,
+    onConfirm,
+    onCancel,
+    loading,
+  }: {
+    id: string;
+    icon: React.ElementType;
+    iconBg: string;
+    iconColor: string;
+    title: string;
+    body: string;
+    confirmLabel: string;
+    confirmClass: string;
+    onConfirm: () => void;
+    onCancel: () => void;
+    loading?: boolean;
+  }) => (
+    <motion.div
+      key={id}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      style={{
+        position: 'fixed', inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.65)',
+        backdropFilter: 'blur(14px)',
+        zIndex: 9999,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '1.5rem',
+      }}
+    >
+      <motion.div
+        initial={{ scale: 0.92, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.92, opacity: 0, y: 12 }}
+        className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/8 dark:border-white/8"
       >
-        <span className="text-[13.5px] font-semibold text-dk dark:text-white">Ajuda e Privacidade</span>
-        <ChevronRight size={16} className="text-gr group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
-      </button>
-      <div className="border-t border-black/5 dark:border-white/5 pt-4 mt-1">
-        <SupportSections initialSection="bugs" hideOtherSections={true} />
-      </div>
-    </div>
-  );
-
-  const AccountSection = () => (
-    <div className={cn(glassCardClass, "p-5")}>
-      <SectionHeader icon={Shield} label="Conta" iconColor="text-gr dark:text-white/40" iconBg="bg-black/5 dark:bg-white/5" />
-      <div className="space-y-1">
-        <button
-          onClick={() => logout()}
-          className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
-        >
-          <div className="w-8 h-8 rounded-xl bg-cr dark:bg-white/[0.03] flex items-center justify-center shrink-0">
-            <LogOut size={15} />
-          </div>
-          <span className="text-[13.5px] font-semibold">Sair da conta</span>
-        </button>
-        <button
-          onClick={() => setShowClearHistoryConfirm(true)}
-          className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
-        >
-          <div className="w-8 h-8 rounded-xl bg-cr dark:bg-white/[0.03] flex items-center justify-center shrink-0">
-            <Trash2 size={15} />
-          </div>
-          <span className="text-[13.5px] font-semibold">Apagar histórico de dados</span>
-        </button>
-        <button
-          onClick={() => setShowDeactivateConfirm(true)}
-          className="w-full flex items-center gap-3 p-3.5 rounded-xl text-gr dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-left"
-        >
-          <div className="w-8 h-8 rounded-xl bg-cr dark:bg-white/[0.03] flex items-center justify-center shrink-0">
-            <ShieldOff size={15} />
-          </div>
-          <span className="text-[13.5px] font-semibold">Desativar conta temporariamente</span>
-        </button>
-        <div className="pt-2 mt-1 border-t border-red-500/10">
-          <button
-            onClick={() => setShowDeleteConfirm(true)}
-            className="w-full flex items-center gap-3 p-3.5 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all text-left"
-          >
-            <div className="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center shrink-0">
-              <Trash2 size={15} className="text-red-500" />
-            </div>
-            <span className="text-[13.5px] font-bold">Excluir conta permanentemente</span>
+        <div className={cn('w-16 h-16 rounded-2xl flex items-center justify-center mb-6 mx-auto', iconBg)}>
+          <Icon size={28} className={iconColor} />
+        </div>
+        <h2 className="text-xl font-bold text-center mb-2 text-dk dark:text-white">{title}</h2>
+        <p className="text-sm text-gr dark:text-white/60 text-center mb-8 leading-relaxed">{body}</p>
+        <div className="flex flex-col gap-3">
+          <button onClick={onConfirm} disabled={loading} className={cn('w-full font-bold py-3.5 rounded-2xl transition-all disabled:opacity-50', confirmClass)}>
+            {loading ? 'Aguarde...' : confirmLabel}
+          </button>
+          <button onClick={onCancel} disabled={loading} className="w-full bg-black/5 dark:bg-white/5 text-dk dark:text-white font-bold py-3.5 rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all">
+            Cancelar
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 
+  const overlays = (
+    <AnimatePresence>
+      {showClearHistoryConfirm && (
+        <Overlay
+          id="clear-history"
+          icon={Trash2}
+          iconBg="bg-gp"
+          iconColor="text-gd"
+          title="Apagar histórico?"
+          body="Todos os seus dados de treinos, refeições e métricas serão removidos permanentemente."
+          confirmLabel="Sim, apagar tudo"
+          confirmClass="bg-gd text-white hover:opacity-90"
+          onConfirm={handleClearHistory}
+          onCancel={() => setShowClearHistoryConfirm(false)}
+        />
+      )}
+      {showDeleteConfirm && (
+        <Overlay
+          id="delete-account"
+          icon={AlertTriangle}
+          iconBg="bg-red-100 dark:bg-red-900/30"
+          iconColor="text-red-500"
+          title="Excluir Conta?"
+          body="Isso apagará permanentemente todo o seu progresso. Esta ação é irreversível."
+          confirmLabel="Sim, excluir permanentemente"
+          confirmClass="bg-red-600 hover:bg-red-700 text-white"
+          onConfirm={handleDeleteAccount}
+          onCancel={() => setShowDeleteConfirm(false)}
+          loading={isDeleting}
+        />
+      )}
+      {showDeactivateConfirm && (
+        <Overlay
+          id="deactivate-account"
+          icon={ShieldOff}
+          iconBg="bg-gp"
+          iconColor="text-gd"
+          title="Desativar conta?"
+          body="Sua conta ficará inativa por 30 dias. Você poderá reativá-la fazendo login novamente."
+          confirmLabel="Sim, desativar agora"
+          confirmClass="bg-gd text-white hover:opacity-90"
+          onConfirm={handleDeactivateAccount}
+          onCancel={() => setShowDeactivateConfirm(false)}
+          loading={isDeactivating}
+        />
+      )}
+    </AnimatePresence>
+  );
+
+  // ── Beta status helpers ────────────────────────────────────────────────────
+  const betaStatusDot =
+    status === 'available' ? 'bg-emerald-400 animate-pulse' :
+    status === 'checking'  ? 'bg-amber-400 animate-pulse' :
+    status === 'error'     ? 'bg-rose-400' :
+    status === 'current'   ? 'bg-emerald-400' :
+    'bg-white/25';
+
+  const betaStatusLabel =
+    status === 'available' ? 'Nova versão' :
+    status === 'checking'  ? 'Verificando...' :
+    status === 'current'   ? 'Atualizado' :
+    status === 'error'     ? 'Falha' :
+    'Canal beta';
+
+  // ── JSX ────────────────────────────────────────────────────────────────────
   return (
     <>
       {ReactDOM.createPortal(overlays, document.body)}
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.15 }}
-        className="pb-20"
+        transition={{ duration: 0.18 }}
+        className="pb-24 space-y-5"
       >
-        <div className="space-y-6">
-          <AppearanceSection />
-          <NotificationsSection />
-          <SecuritySection />
-          <BetaUpdatesSection />
-          <SupportSection />
-          <AccountSection />
+
+        {/* ── 1. Profile card ─────────────────────────────────────────────── */}
+        <Card>
+          <div className="flex items-center gap-4 p-5">
+            {/* Avatar */}
+            <div className="relative shrink-0">
+              {state.photoURL ? (
+                <img
+                  src={state.photoURL}
+                  alt="avatar"
+                  className="w-16 h-16 rounded-2xl object-cover"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-gd flex items-center justify-center">
+                  <span className="text-xl font-black text-white">{userInitials}</span>
+                </div>
+              )}
+            </div>
+            {/* Info */}
+            <div className="flex-1 min-w-0">
+              <p className="text-base font-black text-dk dark:text-white truncate">
+                {state.name || 'Usuário'}
+              </p>
+              <p className="text-xs text-gr dark:text-white/40 truncate mt-0.5">
+                {state.email || '—'}
+              </p>
+              <div className="mt-2 flex items-center gap-1.5">
+                {isNativeAndroid && (
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-[#3A86FF]/10 text-[#3A86FF] px-2 py-0.5 rounded-full border border-[#3A86FF]/20">
+                    <Smartphone size={9} /> Android
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-gp text-gd px-2 py-0.5 rounded-full border border-gd/10">
+                  <Rocket size={9} /> Beta
+                </span>
+              </div>
+            </div>
+            {/* Edit profile button */}
+            <button
+              type="button"
+              onClick={() => { triggerHaptic('light'); setActiveTab('perfil'); }}
+              className="shrink-0 w-9 h-9 rounded-xl bg-cr dark:bg-white/5 flex items-center justify-center border border-black/5 dark:border-white/10"
+            >
+              <User size={15} className="text-gr dark:text-white/40" />
+            </button>
+          </div>
+        </Card>
+
+        {/* ── 2. Aparência ────────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel label="Aparência" />
+          <Card>
+            {/* Theme picker */}
+            <div className="p-4 border-b border-black/5 dark:border-white/5">
+              <p className="text-[11px] font-bold text-gr dark:text-white/40 mb-3">Tema</p>
+              <div className="grid grid-cols-4 gap-2">
+                {(['light', 'dark', 'system'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      updateSettings({ theme: t });
+                      if (state.customization?.themeId !== 'default') updateCustomization({ themeId: 'default' });
+                    }}
+                    className={cn(
+                      'flex flex-col items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all',
+                      state.settings.theme === t && state.customization?.themeId === 'default'
+                        ? 'border-gd bg-gp text-gd'
+                        : 'border-transparent bg-cr dark:bg-white/5 text-gr',
+                    )}
+                  >
+                    {t === 'light' && <Sun size={16} />}
+                    {t === 'dark' && <Moon size={16} />}
+                    {t === 'system' && <Monitor size={16} />}
+                    <span className="text-[9px] font-bold uppercase tracking-wide">
+                      {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
+                  className={cn(
+                    'flex flex-col items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all',
+                    state.customization?.themeId && state.customization.themeId !== 'default'
+                      ? 'border-gd bg-gp text-gd'
+                      : 'border-transparent bg-cr dark:bg-white/5 text-gr',
+                  )}
+                >
+                  <Palette size={16} />
+                  <span className="text-[9px] font-bold uppercase tracking-wide">Exclusivo</span>
+                </button>
+              </div>
+            </div>
+            {/* Edit themes CTA */}
+            <button
+              type="button"
+              onClick={() => { triggerHaptic('medium'); setActiveTab('customizacao'); }}
+              className="w-full flex items-center justify-between px-4 py-3.5 transition-colors active:bg-black/5 dark:active:bg-white/5 border-b border-black/5 dark:border-white/5"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gp flex items-center justify-center">
+                  <Palette size={16} className="text-gd" />
+                </div>
+                <div className="text-left">
+                  <p className="text-[13.5px] font-semibold text-gd">Editar Temas e Badges</p>
+                  <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Personalizar cores e conquistas</p>
+                </div>
+              </div>
+              <ChevronRight size={15} className="text-gd/50" />
+            </button>
+            {/* Animations */}
+            <Row
+              icon={Zap}
+              iconBg="bg-amber-500/10"
+              iconColor="text-amber-500"
+              label="Animações Globais"
+              description="Ativa efeitos visuais e transições em todo o app"
+            >
+              <Toggle value={!!state.settings.allAnimations} onToggle={() => updateSettings({ allAnimations: !state.settings.allAnimations })} />
+            </Row>
+            {/* Animation profile */}
+            <Row
+              icon={Smartphone}
+              iconBg="bg-violet-500/10"
+              iconColor="text-violet-500"
+              label="Perfil de desempenho"
+              description="Adapta animações ao hardware do dispositivo"
+            >
+              <div className={cn('flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1', !state.settings.allAnimations && 'opacity-50')}>
+                {(['auto', 'lite', 'full'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    disabled={!state.settings.allAnimations}
+                    onClick={() => { triggerHaptic('light'); updateSettings({ animationProfile: v }); }}
+                    className={cn(
+                      'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
+                      (state.settings.animationProfile || 'auto') === v ? 'bg-gd text-white' : 'text-gr',
+                    )}
+                  >
+                    {v === 'auto' ? 'Auto' : v === 'lite' ? 'Leve' : 'Full'}
+                  </button>
+                ))}
+              </div>
+            </Row>
+          </Card>
         </div>
+
+        {/* ── 3. Notificações ─────────────────────────────────────────────── */}
+        <div id="notifications-section">
+          <SectionLabel label="Notificações" />
+          <Card>
+            {notifPermission === 'denied' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('notificacoes-ajuda')}
+                className="w-full flex items-center gap-3 mx-auto px-4 py-3 mb-1 mt-1 bg-amber-50 dark:bg-amber-900/15 border-b border-amber-200/50 dark:border-amber-800/20 text-left group active:bg-amber-100 dark:active:bg-amber-900/30 transition-colors"
+              >
+                <BellOff size={16} className="text-amber-500 shrink-0" />
+                <div className="flex-1">
+                  <p className="text-[12.5px] font-bold text-amber-900 dark:text-amber-100">Notificações bloqueadas</p>
+                  <p className="text-[11px] text-amber-700/70 dark:text-amber-300/60">Toque para ver como ativar</p>
+                </div>
+                <ChevronRight size={14} className="text-amber-400" />
+              </button>
+            )}
+            <Row
+              icon={Bell}
+              iconBg="bg-blue-500/10"
+              iconColor="text-blue-500"
+              label="Lembrete diário"
+              description="Notificação para registrar tarefas do dia"
+            >
+              <Toggle value={!!state.settings.notifications} onToggle={() => requestAndToggleNotif('notifications')} />
+            </Row>
+            <Row
+              icon={Bell}
+              iconBg="bg-cyan-500/10"
+              iconColor="text-cyan-500"
+              label="Lembrete de Hidratação"
+              description="Alertas periódicos para beber água"
+            >
+              <Toggle value={!!state.settings.hydrationReminders} onToggle={() => requestAndToggleNotif('hydrationReminders')} />
+            </Row>
+            {/* Mobile exclusive: vibração */}
+            {isNativeAndroid && (
+              <Row
+                icon={Vibrate}
+                iconBg="bg-indigo-500/10"
+                iconColor="text-indigo-500"
+                label="Vibração"
+                description="Feedback tátil nas notificações e interações"
+              >
+                <Toggle
+                  value={!!state.settings.notificationVibration}
+                  onToggle={() => updateSettings({ notificationVibration: !state.settings.notificationVibration })}
+                />
+              </Row>
+            )}
+            {/* Mobile exclusive: background tracking */}
+            <Row
+              icon={Activity}
+              iconBg="bg-rose-500/10"
+              iconColor="text-rose-500"
+              label="Rastreio em segundo plano"
+              description="Comportamento do tracker de passos quando o app fica em background"
+            >
+              <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+                {(['pause', 'continue'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => { triggerHaptic('light'); updateSettings({ stepTrackingBackgroundMode: v }); }}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
+                      (state.settings.stepTrackingBackgroundMode || 'pause') === v ? 'bg-gd text-white' : 'text-gr',
+                    )}
+                  >
+                    {v === 'pause' ? 'Pausar' : 'Continuar'}
+                  </button>
+                ))}
+              </div>
+            </Row>
+          </Card>
+        </div>
+
+        {/* ── 4. Segurança ────────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel label="Segurança" />
+          <Card>
+            <div className="p-4">
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <Lock size={16} className="text-emerald-500" />
+                </div>
+                <div>
+                  <p className="text-[13.5px] font-bold text-dk dark:text-white">Alterar senha</p>
+                  <p className="text-[11px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
+                </div>
+              </div>
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
+                    placeholder="Nova senha"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50"
+                  >
+                    {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
+                    placeholder="Confirmar nova senha"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50"
+                  >
+                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                {passwordMessage.text && (
+                  <p className={cn(
+                    'text-xs font-bold text-center p-2.5 rounded-xl',
+                    passwordMessage.type === 'success'
+                      ? 'bg-gp text-gd'
+                      : 'bg-red-50 dark:bg-red-900/20 text-red-500',
+                  )}>
+                    {passwordMessage.text}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={isChangingPassword || !newPassword}
+                  onClick={() => triggerHaptic('medium')}
+                  className="w-full bg-gd disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
+                >
+                  <Save size={15} />
+                  {isChangingPassword ? 'Alterando...' : 'Salvar nova senha'}
+                </button>
+              </form>
+            </div>
+          </Card>
+        </div>
+
+        {/* ── 5. Beta Tester — mobile exclusive ───────────────────────────── */}
+        {isNativeAndroid && (
+          <div>
+            <SectionLabel label="Beta Tester" color="text-[#3A86FF]/70" />
+            <Card className="overflow-hidden">
+              {/* Dark gradient header */}
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#0d1117] via-[#0f1623] to-[#0d1829] px-5 pt-5 pb-4">
+                <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-[#3A86FF]/10 blur-3xl" />
+                <div className="pointer-events-none absolute -left-4 bottom-0 h-24 w-24 rounded-full bg-[#2EC4B6]/8 blur-2xl" />
+
+                {/* Header row */}
+                <div className="relative flex items-start justify-between gap-3 mb-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#3A86FF]/12 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#3A86FF] ring-1 ring-[#3A86FF]/20">
+                        <Smartphone size={10} />
+                        Canal {channel}
+                      </div>
+                      <div className="flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
+                        <span className={cn('size-1.5 rounded-full', betaStatusDot)} />
+                        <span className="text-[10px] font-semibold text-white/60">{betaStatusLabel}</span>
+                      </div>
+                    </div>
+                    <h3 className="text-[15px] font-black text-white">Atualizações Beta</h3>
+                    <p className="text-[11px] leading-relaxed text-white/45 max-w-[220px]">
+                      Receba builds diretamente pelo Firebase Hosting, exclusivo para beta-testers.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { triggerHaptic('light'); void checkForUpdates(); }}
+                    disabled={status === 'checking'}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white/8 px-3 py-2 text-[11px] font-bold text-white/70 ring-1 ring-white/10 transition hover:bg-white/12 disabled:opacity-50 active:scale-95"
+                  >
+                    <RefreshCw size={12} className={status === 'checking' ? 'animate-spin' : ''} />
+                    Verificar
+                  </button>
+                </div>
+
+                {/* Version row */}
+                <div className="relative grid grid-cols-2 gap-2">
+                  <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
+                    <div className="text-[9px] font-black uppercase tracking-widest text-white/35 mb-0.5">
+                      Versão instalada
+                    </div>
+                    <div className="text-sm font-black text-white">{currentVersion}</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
+                    <div className="text-[9px] font-black uppercase tracking-widest text-white/35 mb-0.5">
+                      Última verificação
+                    </div>
+                    <div className="text-sm font-black text-white">{formatCheckedAt(checkedAt)}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-3">
+                {/* Error */}
+                {updateError && (
+                  <div className="flex items-start gap-3 rounded-2xl bg-rose-500/8 p-3.5 ring-1 ring-rose-500/15">
+                    <XCircle size={15} className="mt-0.5 shrink-0 text-rose-400" />
+                    <p className="text-xs leading-relaxed text-rose-400">{updateError}</p>
+                  </div>
+                )}
+
+                {/* Current / available manifest card */}
+                {manifest ? (
+                  <div className="rounded-2xl bg-black/5 dark:bg-white/[0.04] p-4 ring-1 ring-black/5 dark:ring-white/8">
+                    <div className={cn(
+                      'mb-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest',
+                      isUpdateAvailable
+                        ? 'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20'
+                        : 'bg-white/6 text-white/40 ring-1 ring-white/10',
+                    )}>
+                      {isUpdateAvailable ? (
+                        <><Download size={9} /> Nova build disponível</>
+                      ) : (
+                        <><CheckCircle2 size={9} /> App em dia</>
+                      )}
+                    </div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-black text-dk dark:text-white leading-tight">
+                          {manifest.title || `Build ${manifest.version}`}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">
+                          {manifest.summary || manifest.notes?.[0] || 'Sem observações nesta build.'}
+                        </p>
+                      </div>
+                      <div className="shrink-0 bg-white/5 rounded-xl px-2.5 py-1.5 ring-1 ring-white/10">
+                        <p className="text-[9px] font-black uppercase tracking-widest text-white/35">Build</p>
+                        <p className="text-[11px] font-black text-white/70">{manifest.version}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-[#3A86FF]/5 p-4 ring-1 ring-[#3A86FF]/12">
+                    <div className="flex items-center gap-2.5">
+                      <WifiOff size={14} className="text-[#3A86FF]/60 shrink-0" />
+                      <p className="text-xs leading-relaxed text-gr dark:text-white/55">
+                        Sem manifesto disponível. Verifique sua conexão ou aguarde a próxima verificação automática.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* CTA: download */}
+                {(isUpdateAvailable || (manifest && !isUpdateAvailable)) && (
+                  <button
+                    type="button"
+                    onClick={() => { triggerHaptic('medium'); void openUpdate(); }}
+                    className={cn(
+                      'flex w-full items-center justify-center gap-2.5 rounded-[18px] py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_10px_28px_rgba(58,134,255,0.20)] transition active:scale-[0.97]',
+                      isUpdateAvailable
+                        ? 'bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF]'
+                        : 'bg-gradient-to-r from-[#2563eb] to-[#3b82f6]',
+                    )}
+                  >
+                    <Package size={16} />
+                    {isUpdateAvailable ? 'Baixar atualização' : 'Baixar APK atual'}
+                  </button>
+                )}
+
+                {/* Dismiss button — only when update is available and not forced */}
+                {isUpdateAvailable && manifest && !manifest.force && (
+                  <button
+                    type="button"
+                    onClick={() => { triggerHaptic('light'); dismissUpdate(); }}
+                    className="w-full text-center text-[11px] font-bold text-gr dark:text-white/35 py-2 hover:text-dk dark:hover:text-white transition-colors"
+                  >
+                    Lembrar mais tarde
+                  </button>
+                )}
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* ── 6. Suporte ──────────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel label="Suporte" />
+          <Card>
+            <Row
+              icon={HelpCircle}
+              iconBg="bg-violet-500/10"
+              iconColor="text-violet-500"
+              label="Ajuda e Privacidade"
+              description="Perguntas frequentes e política de dados"
+              onPress={() => setActiveTab('ajuda')}
+            >
+              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+            </Row>
+            <div className="px-4 pb-4 pt-3 border-t border-black/5 dark:border-white/5">
+              <SupportSections initialSection="bugs" hideOtherSections={true} />
+            </div>
+          </Card>
+        </div>
+
+        {/* ── 7. Conta ────────────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel label="Conta" />
+          <Card>
+            <Row
+              icon={LogOut}
+              iconBg="bg-black/5 dark:bg-white/5"
+              iconColor="text-gr dark:text-white/40"
+              label="Sair da conta"
+              onPress={() => logout()}
+            >
+              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+            </Row>
+            <Row
+              icon={Trash2}
+              iconBg="bg-black/5 dark:bg-white/5"
+              iconColor="text-gr dark:text-white/40"
+              label="Apagar histórico de dados"
+              description="Remove treinos, refeições e métricas"
+              onPress={() => setShowClearHistoryConfirm(true)}
+            >
+              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+            </Row>
+            <Row
+              icon={ShieldOff}
+              iconBg="bg-black/5 dark:bg-white/5"
+              iconColor="text-gr dark:text-white/40"
+              label="Desativar conta temporariamente"
+              description="Fica inativa por 30 dias"
+              onPress={() => setShowDeactivateConfirm(true)}
+            >
+              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+            </Row>
+            {/* Danger zone */}
+            <div className="border-t border-red-500/10 mt-1 pt-1">
+              <Row
+                icon={Trash2}
+                iconBg="bg-red-50 dark:bg-red-500/10"
+                iconColor="text-red-500"
+                label="Excluir conta permanentemente"
+                description="Ação irreversível — todos os dados serão apagados"
+                onPress={() => setShowDeleteConfirm(true)}
+                danger
+              >
+                <ChevronRight size={15} className="text-red-300 dark:text-red-500/40" />
+              </Row>
+            </div>
+          </Card>
+        </div>
+
+        {/* App version footnote */}
+        <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
+          ZenFit {currentVersion} · canal {channel}
+        </p>
+
       </motion.div>
     </>
   );
 }
+
+

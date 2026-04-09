@@ -1,14 +1,15 @@
 {
-  "version": "0.42.0-beta.2",
+  "version": "0.43.0-beta.1",
   "channel": "beta",
-  "title": "Nova build beta do ZenFit",
-  "summary": "Nova versão beta disponível com melhorias de estabilidade.",
+  "title": "ZenFit 0.43.0-beta.1",
+  "summary": "Config mobile redesenhada do zero + correção do banner de atualização.",
   "notes": [
-    "Config: reformulação portada da versão web — layout mobile-only, BetaUpdater entre Segurança e Suporte",
-    "Fix: CORS headers no Firebase Hosting para o updater mobile funcionar",
-    "Chore: bump versionCode 43"
+    "Fix: banner de atualização beta não aparece mais para quem já tem a versão atual",
+    "Config: redesign completo mobile-first — novo card de perfil, seções reorganizadas, Beta Tester exclusivo Android",
+    "BetaUpdateContext: status 'current' agora descarta state de dismiss obsoleto e guarda extra em isBannerVisible",
+    "Chore: bump versionCode 44"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-09T03:06:26.081Z"
+  "publishedAt": "2026-04-09T04:00:00.000Z"
 }

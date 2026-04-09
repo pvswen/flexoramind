@@ -117,10 +117,12 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
   }, [manifest]);
 
   const isBannerVisible = useMemo(() => {
+    // Only show banner when the update check explicitly resolved to 'available'
+    if (status !== 'available') return false;
     if (!isUpdateAvailable || !manifest?.version) return false;
     if (manifest.force) return true;
     return dismissedVersion !== manifest.version;
-  }, [dismissedVersion, isUpdateAvailable, manifest]);
+  }, [dismissedVersion, isUpdateAvailable, manifest, status]);
 
   const checkForUpdates = useCallback(
     async ({ silent = false }: { silent?: boolean } = {}) => {
@@ -167,6 +169,8 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
             window.localStorage.removeItem(DISMISSED_UPDATE_KEY);
           }
         } else {
+          // User is on the current (or newer) version — clean up any stale dismiss record
+          window.localStorage.removeItem(DISMISSED_UPDATE_KEY);
           setStatus('current');
         }
       } catch (caughtError) {
