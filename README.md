@@ -1,89 +1,104 @@
-# ZenFit 🚀
-### Ecossistema Premium de Performance Humana: Físico, Mental e Estético.
+# ZenFit — App Mobile
+
+> Branch `app-mobile` · Aplicativo Android completo (React + Vite + Capacitor).
 
 <div align="center">
-  <img src="src/assets/logo.svg" width="120" height="120" alt="ZenFit Logo">
-  <p><i>Transformando disciplina em arte através de tecnologia e design minimalista.</i></p>
+  <img src="src/assets/logo.svg" width="100" height="100" alt="ZenFit Logo">
 </div>
 
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Capacitor](https://img.shields.io/badge/Capacitor-119EFF?style=for-the-badge&logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
 
 ---
 
-## 🌟 O que é o ZenFit?
+## Sobre esta branch
 
-O **ZenFit** (anteriormente FitRoutine) é uma aplicação de alta performance que redefine a gestão do bem-estar. Diferente de apps convencionais, o ZenFit utiliza uma filosofia de **Dualidade Digital**: um equilíbrio perfeito entre o rigor atlético (**Modo Saúde**) e a clareza contemplativa (**Modo Mente**).
+Esta branch contém o **aplicativo principal do ZenFit** — um app de bem-estar que unifica corpo, mente e constância em um único fluxo mobile, empacotado para Android via Capacitor.
 
-Com uma interface baseada em *Glassmorphism* refinado e animações orgânicas, o ZenFit centraliza sua vida saudável em um único hub, eliminando a fadiga de múltiplos aplicativos.
-
----
-
-## ✨ Funcionalidades Core (v0.30.0)
-
-### 👤 Identidade Visual & Perfil Premium
-- **Card de Identidade**: Um cabeçalho dinâmico que exibe sua badge ativa como uma patente de conquista.
-- **Sistema de Badges**: Colete e exiba troféus visuais baseados em sua constância e marcos alcançados.
-- **Métricas Biométricas**: Cálculo automático de **IMC**, **TMB** e análise de composição corporal integrada.
-
-### 🏋️ Performance Física (Modo Saúde)
-- **Rotina Inteligente**: Checklist diário categorizado com gamificação de XP.
-- **Treinos Especializados**: Biblioteca de exercícios com foco técnico e acompanhamento de progresso.
-- **Jejum Intermitente**: Tracker de jejum com suporte a protocolos 16:8, 18:6 e Oscilante, com cronômetro circular em tempo real.
-- **Gestão de Refeições**: Controle nutricional simplificado e intuitivo.
-
-### 🧠 Equilíbrio Mental (Modo Mente)
-- **Sleep Tracker**: Monitoramento qualitativo de sono integrado à Agenda Geral.
-- **Diário de Humor**: Registro emocional com análise de tendências e padrões.
-- **Meditação & Respiração**: Temporizadores de autocuidado com paisagens sonoras imersivas (Howler.js).
-- **Biblioteca de Sabedoria**: Mais de 200 pensamentos positivos e lições de estoicismo/bem-estar.
-
-### 📅 Agenda & Gamificação
-- **Calendário Unificado**: Visualize treinos, sono e humor em uma linha do tempo coesa.
-- **Sistema de XP & Níveis**: Evolua de "Iniciante" até patentes lendárias conforme sua disciplina.
-- **Compartilhamento de Evolução**: Gere cards estéticos da sua evolução para redes sociais via Canvas API.
+> O site de apresentação está na branch [`landing-page`](../../tree/landing-page).
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Módulos
 
-O ZenFit foi construído para ser **Jank-Free** (livre de travamentos) e extremamente responsivo:
-
-- **Core**: [React 18](https://reactjs.org/) + [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool**: [Vite](https://vitejs.dev/) (Otimização de ativos e carregamento instantâneo)
-- **Design System**: [Tailwind CSS](https://tailwindcss.com/) (Tokens customizados e utilitários premium)
-- **Animações**: [Motion](https://www.framer.com/motion/) (Transições de layout fluidas)
-- **Backend & Auth**: [Firebase](https://firebase.google.com/) (Cloud Firestore e Google Authentication)
-- **Áudio**: [Howler.js](https://howlerjs.com/) (Gerenciamento de canais de áudio imersivos)
+| Módulo | Descrição |
+|---|---|
+| **Rotina** | Checklist diário com gamificação de XP e streak |
+| **Treino** | Biblioteca de exercícios e registro de treinos |
+| **Diário** | Registro de humor, gratidões e reflexões |
+| **Saúde** | Peso, hidratação, IMC e suplementos |
+| **Sono** | Qualidade e duração do sono com histórico |
+| **Calendário** | Visão mensal com abas Calendário · Lembretes · Resumo |
+| **Passos** | Rastreio de caminhada via sensor do aparelho |
+| **XP / Streak** | Sistema de progressão e ranking por constância |
+| **Configurações** | Perfil, aparência, notificações e segurança |
 
 ---
 
-## 🚀 Como Executar Localmente
+## Stack
 
-Garanta que você tenha o [Node.js](https://nodejs.org/) instalado.
+- **Core**: React 19 + TypeScript
+- **Build**: Vite
+- **Estilo**: Tailwind CSS (tokens customizados: `gd`, `gm`, `gl`, `cr`, `cd`, `dk`)
+- **Animações**: Motion (framer-motion v11)
+- **Mobile**: Capacitor 6 (Android)
+- **Backend / Auth**: Firebase (Firestore + Auth)
+- **Áudio**: Howler.js
+
+---
+
+## Estrutura do projeto
+
+```
+src/
+  pages/          # Páginas principais (Calendario, Config, Treino, Diario…)
+  components/     # Componentes reutilizáveis (CardGlow, ShareModal, CheckinGrid…)
+  context/        # AppContext (estado global + Firebase sync)
+  hooks/          # Hooks customizados
+  lib/            # Utilitários (cn, glassCardClass…)
+  utils/          # haptic, formatters…
+  data/           # MODULES, WORKOUTS, MOODS…
+android/          # Projeto Android nativo (Capacitor)
+```
+
+---
+
+## Como rodar localmente (web)
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/pvswen/zenfit-app.git
-
-# 2. Instale as dependências
+git clone -b app-mobile https://github.com/pvswen/zenfit-app.git
+cd zenfit-app
 npm install
-
-# 3. Inicie o motor de desenvolvimento
 npm run dev
 ```
 
 ---
 
-## 🎨 Filosofia de Design: *Natural Flow*
+## Como gerar o APK (Android)
 
-A estética do ZenFit segue o princípio do **"Fluxo Natural"**. Cada clique é acompanhado por um micro-feedback sonoro ou visual. A paleta de cores transita entre o **Teal Energético** (`#2EC4B6`) para ações físicas e o **Azul Premium** (`#3A86FF`) para momentos de foco e descanso, proporcionando uma experiência sinestésica completa.
+```bash
+npm run build
+npx cap copy android
+npx cap run android        # abre no Android Studio / dispositivo conectado
+```
+
+Para gerar o APK de release:
+
+```bash
+# Android Studio → Build → Generate Signed Bundle / APK
+```
+
+---
+
+## Atualizações OTA (beta)
+
+O arquivo `public/beta-update.json` expõe a versão atual para o banner de atualização interno do app. Para publicar uma nova versão beta, atualize `versionCode`, `version` e `apkUrl` nesse arquivo e faça o deploy no Firebase Hosting da branch `landing-page`.
 
 ---
 
 <div align="center">
-  <p><b>ZenFit: Onde a disciplina encontra a paz.</b></p>
-  <p>Desenvolvido com excelência por <a href="https://github.com/pvswen">Pedro Vinicius</a></p>
+  <p>Desenvolvido por <a href="https://github.com/pvswen">Pedro Vinicius</a></p>
 </div>
