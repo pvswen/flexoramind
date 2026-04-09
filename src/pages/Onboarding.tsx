@@ -7,14 +7,14 @@ import {
   auth, googleProvider, signInWithPopup, getRedirectResult, signOut,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile as updateFirebaseProfile, getAdditionalUserInfo,
-  sendPasswordResetEmail, sendEmailVerification, db
+  sendPasswordResetEmail, db
 } from '../firebase';
 import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   Camera, Mail, Lock, Eye, EyeOff,
-  ArrowLeft, Trash2, CheckCircle2, ShieldCheck, RefreshCcw, AlertTriangle,
+  ArrowLeft, Trash2, CheckCircle2, RefreshCcw, AlertTriangle,
   Smartphone, Dumbbell, Heart, Brain, TrendingUp,
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
@@ -73,7 +73,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
 const SIGNUP_FILL_MIN_MS = 2500;
 
-type AuthAction = 'google' | 'login' | 'forgot' | 'signup' | 'verify';
+type AuthAction = 'google' | 'login' | 'forgot' | 'signup';
 
 const normalizeEmail = (value: string) => value.trim().toLowerCase();
 const normalizeName = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -144,7 +144,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const { updateState, user, state, isDataLoaded, setError: setGlobalError } = useAppContext();
   const isNativePlatform = Capacitor.isNativePlatform();
 
-  const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot' | 'verify'>('welcome');
+  const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot'>('welcome');
   const [step, setStep] = useState(1);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -223,10 +223,6 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   useEffect(() => {
     if (!user || !isDataLoaded) return;
-    if (!user.emailVerified && !isGoogleUser) {
-      setMode('verify');
-      return;
-    }
     if (!state.name && mode !== 'signup') {
       if (user.displayName && !name) setName(normalizeName(user.displayName));
       if (user.photoURL && !photoBase64) setPhotoBase64(user.photoURL);
@@ -359,12 +355,6 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       registerAuthSuccess('login');
       setEmail(normalizedEmail);
 
-      const isGoogle = cred.user.providerData.some((p) => p.providerId === 'google.com');
-      if (!cred.user.emailVerified && !isGoogle) {
-        setMode('verify');
-        setInfoFeedback('Confirme seu email para continuar.');
-        return;
-      }
       onComplete?.();
     } catch (err: any) {
       handleAuthFailure('login', err, 'Falha ao fazer login.');
@@ -489,12 +479,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       setIsLoading(true);
 
       if (!auth.currentUser) {
-        const cred = await createUserWithEmailAndPassword(auth, normEmail, password);
-        await sendEmailVerification(cred.user);
-        registerAuthSuccess('signup');
-        setMode('verify');
-        setInfoFeedback('Conta criada. Verifique seu email.');
-        return;
+        await createUserWithEmailAndPassword(auth, normEmail, password);
       }
 
       const finalPhoto = isGoogleUser ? (auth.currentUser?.photoURL || '') : photoBase64;
@@ -529,48 +514,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     }
   }, [securityTrap, signupStartedAt, email, password, confirmPassword, acceptedTerms, name, dob, height, weight, targetWeight, level, gender, photoBase64, isGoogleUser, clearMessages, setErrorFeedback, canAttempt, registerAuthSuccess, setInfoFeedback, updateState, immediatelySaveProfile, handleAuthFailure, onComplete]);
 
-  const handleVerifyEmail = useCallback(async () => {
-    clearMessages();
-    if (!canAttempt('verify')) return;
-    try {
-      setIsLoading(true);
-      if (!auth.currentUser) {
-        setErrorFeedback('Sessão expirada.');
-        return;
-      }
-      await auth.currentUser.reload();
-      if (!auth.currentUser.emailVerified && !isGoogleUser) {
-        setErrorFeedback('Email ainda não confirmado.');
-        return;
-      }
-      registerAuthSuccess('verify');
-      setInfoFeedback('Email confirmado com sucesso!');
-      onComplete?.();
-    } catch (err: any) {
-      handleAuthFailure('verify', err, 'Falha ao verificar email.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [clearMessages, canAttempt, isGoogleUser, setErrorFeedback, registerAuthSuccess, setInfoFeedback, handleAuthFailure, onComplete]);
 
-  const handleResendVerification = useCallback(async () => {
-    clearMessages();
-    if (!canAttempt('verify')) return;
-    try {
-      setIsLoading(true);
-      if (!auth.currentUser) {
-        setErrorFeedback('Sessão expirada.');
-        return;
-      }
-      await sendEmailVerification(auth.currentUser);
-      registerAuthSuccess('verify');
-      setInfoFeedback('Email reenviado com sucesso.');
-    } catch (err: any) {
-      handleAuthFailure('verify', err, 'Falha ao reenviar email.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [clearMessages, canAttempt, setErrorFeedback, registerAuthSuccess, setInfoFeedback, handleAuthFailure]);
 
   const handlePhotoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     clearMessages();
@@ -893,46 +837,6 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
               <button onClick={() => { clearMessages(); setMode('login'); }} className="text-xs text-white/40 hover:text-white/70 transition">
                 ← Voltar ao login
-              </button>
-            </motion.div>
-          )}
-
-          {/* Verify mode */}
-          {mode === 'verify' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              <div className="text-center space-y-2">
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-400/30">
-                  <ShieldCheck size={32} className="text-blue-400" />
-                </div>
-                <h2 className="text-xl font-black text-white">Confirme seu email</h2>
-                <p className="text-xs text-white/60">
-                  Enviamos um link de verificação para
-                </p>
-                <p className="text-sm font-semibold text-blue-300">{auth.currentUser?.email}</p>
-                <p className="text-xs text-white/40">Verifique também a pasta de spam.</p>
-              </div>
-
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-400" /><span>{infoMsg}</span></div>}
-
-              <button
-                onClick={handleVerifyEmail}
-                disabled={isLoading}
-                className={cn('flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60', GRADIENT_COLOR)}
-              >
-                <RefreshCcw size={14} className={isLoading ? 'animate-spin' : ''} />
-                {isLoading ? 'Verificando...' : 'Já confirmei meu email'}
-              </button>
-
-              <button onClick={handleResendVerification} disabled={isLoading} className={SECONDARY_BTN_CLASS}>
-                {isLoading ? 'Enviando...' : 'Reenviar email de verificação'}
-              </button>
-
-              <button
-                onClick={async () => { await signOut(auth); clearMessages(); setMode('welcome'); setPassword(''); setConfirmPassword(''); setCurrentSlide(0); }}
-                className="text-xs text-white/40"
-              >
-                Sair
               </button>
             </motion.div>
           )}
