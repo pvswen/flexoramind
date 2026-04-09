@@ -86,14 +86,14 @@ export const Sidebar = React.memo(({
           "w-full flex items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-2.5 rounded-xl cursor-pointer transition-all duration-200 group relative overflow-hidden text-left",
           isActive
             ? isPhys
-              ? "bg-[color:var(--color-phys)]/10 text-[color:var(--color-phys)] shadow-md font-bold"
-              : "bg-gd text-white shadow-md font-bold"
+              ? "bg-[color:var(--color-phys)]/10 text-[color:var(--color-phys)] font-bold"
+              : "bg-gd/10 text-gd font-bold"
             : "text-gr hover:bg-black/5 hover:text-dk dark:text-white/40 dark:hover:bg-white/5 dark:hover:text-white/80 font-medium"
         )}
       >
         <item.icon size={17} className={cn("shrink-0 transition-transform duration-200",
           isActive
-            ? isPhys ? "text-[color:var(--color-phys)]" : "text-white"
+            ? isPhys ? "text-[color:var(--color-phys)]" : "text-gd"
             : isPhys ? "group-hover:text-[color:var(--color-phys)]" : "group-hover:text-gd"
         )} />
         <span className="text-[13px] lg:text-[13.5px] tracking-tight leading-tight">{item.label}</span>
@@ -196,8 +196,9 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'dashboard' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <Home size={21} className={cn("transition-transform", activeTab === 'dashboard' && "-translate-y-1")} />
-          <span className="text-[8px] font-bold mt-1 tracking-wide">Início</span>
+          {activeTab === 'dashboard' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
+          <Home size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'dashboard' ? "scale-110 -translate-y-0.5" : "")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Início</span>
         </button>
 
         {/* Tab 2: Treinos */}
@@ -208,8 +209,9 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'treinos' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <BicepsFlexed size={21} className={cn("transition-transform", activeTab === 'treinos' && "-translate-y-1")} />
-          <span className="text-[8px] font-bold mt-1 tracking-wide">Treinos</span>
+          {activeTab === 'treinos' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
+          <BicepsFlexed size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'treinos' ? "scale-110 -translate-y-0.5" : "")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Treinos</span>
         </button>
 
         {/* Tab 3: Rotina (Checklist) */}
@@ -220,8 +222,9 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'checklist' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <CheckSquare size={21} className={cn("transition-transform", activeTab === 'checklist' && "-translate-y-1")} />
-          <span className="text-[8px] font-bold mt-1 tracking-wide">Rotina</span>
+          {activeTab === 'checklist' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
+          <CheckSquare size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'checklist' ? "scale-110 -translate-y-0.5" : "")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Rotina</span>
         </button>
 
         {/* Tab 4: Mente */}
@@ -232,8 +235,9 @@ export const Sidebar = React.memo(({
           }}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'mental' ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <Brain size={21} className={cn("transition-transform", activeTab === 'mental' && "-translate-y-1")} />
-          <span className="text-[8px] font-bold mt-1 tracking-wide">Mente</span>
+          {activeTab === 'mental' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
+          <Brain size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'mental' ? "scale-110 -translate-y-0.5" : "")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Mente</span>
         </button>
 
         {/* Tab 5: Mais ··· */}
@@ -241,8 +245,9 @@ export const Sidebar = React.memo(({
           onClick={() => setIsMobileMenuOpen(true)}
           className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", isMobileMenuOpen ? "text-gd" : "text-gr/60 dark:text-white/40")}
         >
-          <MenuIcon size={21} className={cn("transition-transform", isMobileMenuOpen && "-translate-y-1")} />
-          <span className="text-[8px] font-bold mt-1 tracking-wide">Mais</span>
+          {isMobileMenuOpen && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
+          <MenuIcon size={21} className={cn("transition-all duration-300 relative z-10", isMobileMenuOpen ? "scale-110 -translate-y-0.5" : "")} />
+          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Mais</span>
         </button>
       </nav>
 
