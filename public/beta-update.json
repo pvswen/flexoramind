@@ -1,16 +1,14 @@
 {
-  "version": "0.45.0-beta.1",
+  "version": "0.45.0-beta.2",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.1",
-  "summary": "Fix mapa de passos, segurança Firebase em .env e redesign da navegação.",
+  "title": "ZenFit 0.45.0-beta.2",
+  "summary": "Hotfix: corrige crash crítico ao inicializar o app.",
   "notes": [
-    "Fix: mapa de passos (Google Maps) inicializando corretamente no Android",
-    "Segurança: config Firebase movida para variáveis de ambiente",
-    "Novo: pill indicator na nav inferior — aba ativa tem destaque visual",
-    "Novo: sidebar desktop com estado ativo mais sutil e legível",
-    "Chave Google Maps restrita por SHA-1 + pacote Android no GCP"
+    "Fix crítico: erro 'Cannot access before initialization' ao abrir o app",
+    "Causa: useEffect em AppContext referenciando 'state' antes da sua declaração (TDZ)",
+    "Correção: useEffect movido para após a declaração do useState"
   ],
   "downloadUrl": "https://storage.googleapis.com/zenfit-app-2732f.firebasestorage.app/downloads/zenfit-beta.apk",
-  "force": false,
-  "publishedAt": "2026-04-10T12:00:00.000Z"
+  "force": true,
+  "publishedAt": "2026-04-09T19:45:00.000Z"
 }

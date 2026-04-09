@@ -481,11 +481,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [error]);
 
-  // Keep haptic module in sync with user's vibration setting
-  useEffect(() => {
-    setVibrationLevel(state.settings.notificationVibration || 'light');
-  }, [state.settings.notificationVibration]);
-
   useEffect(() => {
     const handleAppError = (e: any) => {
       setError(e.detail || 'Ocorreu um erro inesperado');
@@ -501,6 +496,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const lastSavedPrivateSnapshotRef = React.useRef('');
   const [isDataLoadedPrivate, setIsDataLoadedPrivate] = useState(false);
   const isDeveloper = !!state.isDeveloper;
+
+  // Keep haptic module in sync with user's vibration setting
+  useEffect(() => {
+    setVibrationLevel(state.settings.notificationVibration || 'light');
+  }, [state.settings.notificationVibration]);
 
   // Auth Listener
   useEffect(() => {
