@@ -4,9 +4,11 @@
   "title": "Nova build beta do ZenFit",
   "summary": "Nova versão beta disponível com melhorias de estabilidade.",
   "notes": [
-    "Config: reformulação portada da versão web — layout mobile-only, updater reposicionado entre Segurança e Suporte, overlays sem backdrop class"
+    "Config: reformulação portada da versão web — layout mobile-only, BetaUpdater entre Segurança e Suporte",
+    "Fix: CORS headers no Firebase Hosting para o updater mobile funcionar",
+    "Chore: bump versionCode 43"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-09T02:53:29.261Z"
+  "publishedAt": "2026-04-09T03:06:26.081Z"
 }
