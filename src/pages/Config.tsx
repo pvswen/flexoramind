@@ -8,6 +8,7 @@ import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
+// ✓ Reformulação portada da versão web (v0.43.0)
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null, setActiveTab: (tab: string) => void }) {
   const { state, updateSettings, updateCustomization, logout, clearHistory, setError, deleteAccount, deactivateAccount } = useAppContext();
@@ -224,7 +225,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -267,7 +267,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -310,7 +309,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="theme-overlay-backdrop"
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(0,0,0,0.6)',
@@ -767,31 +765,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
         transition={{ duration: 0.15 }}
         className="pb-20"
       >
-        {/* ── Mobile layout: single column ─────────────────────────────── */}
-        <div className="md:hidden space-y-6">
-          <BetaUpdatesSection />
+        <div className="space-y-6">
           <AppearanceSection />
           <NotificationsSection />
           <SecuritySection />
+          <BetaUpdatesSection />
           <SupportSection />
           <AccountSection />
-        </div>
-
-        {/* ── Desktop / Tablet layout: two columns ─────────────────────── */}
-        <div className="hidden md:grid md:grid-cols-2 md:gap-6 md:items-start">
-          {/* Left column */}
-          <div className="space-y-6">
-            <BetaUpdatesSection />
-            <AppearanceSection />
-            <NotificationsSection />
-          </div>
-
-          {/* Right column */}
-          <div className="space-y-6">
-            <SecuritySection />
-            <SupportSection />
-            <AccountSection />
-          </div>
         </div>
       </motion.div>
     </>
