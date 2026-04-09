@@ -311,7 +311,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           finalPhotoURL = await getDownloadURL(photoRef);
           setPhotoBase64(finalPhotoURL);
         } catch {
-          // Photo upload failed â€” keep existing photo, don't block profile save
+          // Photo upload failed "" keep existing photo, don't block profile save
           finalPhotoURL = state.photoURL;
         }
       } else if (!photoBase64.startsWith('data:')) {
@@ -473,7 +473,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 <div className="px-2 py-0.5 rounded-full bg-white/8 border border-white/10 flex items-center gap-1">
                   <Star size={9} className="text-gd" />
                   <span className="text-[9px] font-bold text-white/60 uppercase tracking-tighter">
-                    {experienceLevel === 'beginner' ? 'Iniciante' : experienceLevel === 'intermediate' ? 'IntermediÃ¡rio' : 'AvanÃ§ado'}
+                    {experienceLevel === 'beginner' ? 'Iniciante' : experienceLevel === 'intermediate' ? 'Intermediário' : 'Avançado'}
                   </span>
                 </div>
               </div>
@@ -574,7 +574,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
           {/* Gender */}
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo BiolÃ³gico</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo Biológico</p>
             <div className="grid grid-cols-3 gap-2">
               {(['male', 'female', 'other'] as const).map(g => (
                 <button
@@ -594,7 +594,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
           {/* Experience level */}
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">NÃ­vel de ExperiÃªncia</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Nível de Experiência</p>
             <div className="grid grid-cols-3 gap-2">
               {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
                 <button
@@ -606,7 +606,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     experienceLevel === lv ? 'bg-gp border-gd text-gd' : 'bg-cr dark:bg-white/5 border-transparent text-gr hover:bg-cd'
                   )}
                 >
-                  {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'IntermediÃ¡rio' : 'AvanÃ§ado'}
+                  {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
                 </button>
               ))}
             </div>
@@ -618,7 +618,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             className="w-full bg-gd hover:bg-gm text-white rounded-2xl font-black py-3.5 text-sm transition-all shadow-lg shadow-gd/20 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Save size={16} />
-            {isLoading ? 'Salvando...' : 'Salvar AlteraÃ§Ãµes'}
+            {isLoading ? 'Salvando...' : 'Salvar Alterações'}
           </button>
         </form>
         </div>
@@ -660,14 +660,14 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 exit={{ opacity: 0, height: 0 }}
                 className="text-[11px] text-gr dark:text-white/40 leading-relaxed pt-2 border-t border-black/5 dark:border-white/5"
               >
-                Sua TMB Ã© a quantidade de calorias que seu corpo queima apenas para se manter vivo em repouso. O IMC Ã© um indicador internacional de gordura corporal.
+                Sua TMB é a quantidade de calorias que seu corpo queima apenas para se manter vivo em repouso. O IMC é um indicador internacional de gordura corporal.
               </motion.p>
             )}
           </AnimatePresence>
             </>
           ) : (
             <>
-          <SectionHeader icon={Heart} label="MÃ©tricas de SaÃºde" iconColor="text-red-500" iconBg="bg-red-500/10" />
+          <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
           <div className="flex items-center gap-3 py-2">
             <Info size={16} className="text-gr/40 shrink-0" />
             <p className="text-xs text-gr dark:text-white/40">Complete seus dados acima para calcular IMC, TMB e idade.</p>
@@ -677,7 +677,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         </div>
       </div>
 
-      {/* â”€â”€ Badges â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Badges ────────────────────────────────────────────────────────── */}
       <div className={cn(glassCardClass, 'p-5')}>
         <SectionHeader icon={Award} label="Badge Ativo" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
         <div className="grid grid-cols-4 gap-2.5">
@@ -714,7 +714,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         </div>
       </div>
 
-      {/* â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Toast ─────────────────────────────────────────────────────────── */}
       <AnimatePresence>
         {(message || error) && (
           <motion.div

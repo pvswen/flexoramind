@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   Activity,
@@ -255,7 +255,7 @@ export const Passos = React.memo(() => {
 
   const isPermissionDenied = Boolean(
     liveMap.locationError &&
-      (liveMap.locationError.toLowerCase().includes('ermissÃ£o') ||
+      (liveMap.locationError.toLowerCase().includes('ermissão') ||
         liveMap.locationError.toLowerCase().includes('ermission')),
   );
   const isMapLoading =
@@ -264,7 +264,7 @@ export const Passos = React.memo(() => {
 
   return (
     <div className="passos-page-shell passos-theme-page w-full">
-      {/* â”€â”€ Map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Map ───────────────────────────────────────────────── */}
       <section className="w-full">
         {isAndroidNative ? (
           <div className="passos-map-isolated relative w-full">
@@ -291,9 +291,9 @@ export const Passos = React.memo(() => {
                   <MapPinOff size={32} className="text-rose-400" />
                 </div>
                 <div>
-                  <p className="text-base font-black text-white">PermissÃ£o negada</p>
+                  <p className="text-base font-black text-white">Permissão negada</p>
                   <p className="mt-1 text-sm leading-relaxed text-white/60">
-                    Habilite o acesso Ã  localizaÃ§Ã£o nas configuraÃ§Ãµes do sistema para usar o rastreamento GPS.
+                    Habilite o acesso à localização nas configurações do sistema para usar o rastreamento GPS.
                   </p>
                 </div>
               </div>
@@ -322,7 +322,7 @@ export const Passos = React.memo(() => {
       <div className="passos-theme-bg-clone relative w-full">
         <div className="passos-content-shell mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 min-[430px]:px-5 md:px-8 lg:px-10 xl:px-12 pb-[calc(7.75rem+env(safe-area-inset-bottom))] pt-4">
 
-          {/* â”€â”€ Tracking card â”€â”€ */}
+          {/* ── Tracking card ── */}
           <section className="relative z-20 -mt-12 min-[430px]:-mt-14 md:-mt-18">
             <div className={cn(glassCardClass, 'overflow-hidden rounded-3xl')}>
 
@@ -353,7 +353,7 @@ export const Passos = React.memo(() => {
                       {isTracking ? 'EM ANDAMENTO' : 'PRONTO PARA INICIAR'}
                     </h2>
                     <p className="text-sm text-gr">
-                      {isTracking ? stepTracking.statusText : 'Aguardando inÃ­cio da atividade.'}
+                      {isTracking ? stepTracking.statusText : 'Aguardando início da atividade.'}
                     </p>
                     {liveMap.locationError && (
                       <p className="flex items-center gap-1.5 text-xs font-semibold text-rose-400">
@@ -364,7 +364,7 @@ export const Passos = React.memo(() => {
                     {!liveMap.locationError && liveMap.mapLifecycle !== 'error' && (
                       <p className="flex items-center gap-1.5 text-xs font-semibold text-gr">
                         <MapPin size={12} />
-                        LocalizaÃ§Ã£o pronta para uso
+                        Localização pronta para uso
                       </p>
                     )}
                   </div>
@@ -435,7 +435,7 @@ export const Passos = React.memo(() => {
             </div>
           </section>
 
-          {/* â”€â”€ Daily stats â”€â”€ */}
+          {/* ── Daily stats ── */}
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
               <p className="text-[10px] font-black uppercase tracking-widest text-gr">Hoje</p>
@@ -443,7 +443,7 @@ export const Passos = React.memo(() => {
               <p className="mt-1.5 text-xs font-semibold text-gr">passos registrados</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">MÃ©dia</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Média</p>
               <p className="mt-2.5 text-[36px] font-black leading-none text-dk">{weeklyAverage.toLocaleString('pt-BR')}</p>
               <p className="mt-1.5 text-xs font-semibold text-gr">por dia na semana</p>
             </div>
@@ -462,16 +462,16 @@ export const Passos = React.memo(() => {
             </div>
           </section>
 
-          {/* â”€â”€ Chart + Challenges â”€â”€ */}
+          {/* ── Chart + Challenges ── */}
           <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
             <div className={cn(glassCardClass, 'p-5 md:p-6')}>
               <div className="mb-5 flex items-start justify-between gap-3">
                 <div>
                   <h3 className="flex items-center gap-2 font-serif text-lg font-black text-dk">
                     <BarChart3 size={17} className="text-gd" />
-                    EvoluÃ§Ã£o semanal
+                    Evolução semanal
                   </h3>
-                  <p className="mt-1 text-sm text-gr">Ãšltimos 7 dias</p>
+                  <p className="mt-1 text-sm text-gr">Últimos 7 dias</p>
                 </div>
                 <span className="rounded-full bg-black/5 px-3 py-1 text-xs font-black uppercase tracking-widest text-gr dark:bg-white/5">
                   {weeklyTotal.toLocaleString('pt-BR')}
@@ -543,7 +543,7 @@ export const Passos = React.memo(() => {
             </div>
           </section>
 
-          {/* â”€â”€ Extra stats â”€â”€ */}
+          {/* ── Extra stats ── */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className={cn(glassCardClass, 'flex items-center gap-4 p-4 sm:p-5')}>
               <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gd/10">
@@ -562,7 +562,7 @@ export const Passos = React.memo(() => {
               <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-widest text-gr">Rota atual</p>
                 <p className="mt-1 text-2xl font-black leading-none text-dk">{liveMap.path.length}</p>
-                <p className="mt-1 text-xs font-semibold text-gr">pontos nesta sessÃ£o</p>
+                <p className="mt-1 text-xs font-semibold text-gr">pontos nesta sessão</p>
               </div>
             </div>
             <div className={cn(glassCardClass, 'flex items-center gap-4 p-4 sm:p-5')}>
@@ -577,7 +577,7 @@ export const Passos = React.memo(() => {
             </div>
           </section>
 
-          {/* â”€â”€ Tips â”€â”€ */}
+          {/* ── Tips ── */}
           <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {tips.map((tip) => (
               <div key={tip.title} className={cn(glassCardClass, 'p-5')}>

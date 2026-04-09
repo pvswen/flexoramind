@@ -1,4 +1,4 @@
-﻿import type { LatLng, TrackingPoint } from './types';
+import type { LatLng, TrackingPoint } from './types';
 
 export type TrackPointRejectReason =
   | 'duplicate'
