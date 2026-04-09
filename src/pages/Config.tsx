@@ -613,7 +613,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-violet-500/10"
               iconColor="text-violet-500"
               label="Perfil de desempenho"
-              description="Adapta animações ao hardware do dispositivo"
+              description="Auto-ajusta ao hardware"
             >
               <div className={cn('flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1', !state.settings.allAnimations && 'opacity-50')}>
                 {(['auto', 'lite', 'full'] as const).map((v) => (
@@ -680,10 +680,25 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 label="Vibração"
                 description="Feedback tátil nas notificações e interações"
               >
-                <Toggle
-                  value={!!state.settings.notificationVibration}
-                  onToggle={() => updateSettings({ notificationVibration: !state.settings.notificationVibration })}
-                />
+                <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+                  {(['off', 'light', 'strong'] as const).map((v) => {
+                    const raw = state.settings.notificationVibration;
+                    const current = (typeof raw === 'boolean' ? (raw ? 'light' : 'off') : raw || 'light') as 'off' | 'light' | 'strong';
+                    return (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => { triggerHaptic('light'); updateSettings({ notificationVibration: v }); }}
+                        className={cn(
+                          'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
+                          current === v ? 'bg-gd text-white' : 'text-gr',
+                        )}
+                      >
+                        {v === 'off' ? 'Desligada' : v === 'light' ? 'Leve' : 'Forte'}
+                      </button>
+                    );
+                  })}
+                </div>
               </Row>
             )}
             {/* Mobile exclusive: background tracking */}
@@ -692,7 +707,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-rose-500/10"
               iconColor="text-rose-500"
               label="Rastreio em segundo plano"
-              description="Comportamento do tracker de passos quando o app fica em background"
+              description="Comportamento do tracker de passos quando o app fica em fundo"
             >
               <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
                 {(['pause', 'continue'] as const).map((v) => (
@@ -928,7 +943,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 icon={Trash2}
                 iconBg="bg-red-50 dark:bg-red-500/10"
                 iconColor="text-red-500"
-                label="Excluir conta permanentemente"
+                label="Excluir conta"
                 description="Ação irreversível — todos os dados serão apagados"
                 onPress={() => setShowDeleteConfirm(true)}
                 danger

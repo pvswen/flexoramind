@@ -132,6 +132,18 @@ export const ThemeController = () => {
       root.classList.remove('theme-switching');
     }
 
+    // Inject <link rel="preload"> so the browser fetches the image at highest priority
+    if (showBg && themeData.bgImage) {
+      const existingPreload = document.head.querySelector<HTMLLinkElement>('link[data-theme-preload]');
+      if (existingPreload) existingPreload.remove();
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = themeData.bgImage;
+      link.dataset.themePreload = '1';
+      document.head.appendChild(link);
+    }
+
     // Use requestAnimationFrame to batch all DOM writes in one frame
     requestAnimationFrame(() => {
       // --- Appearance classes ---

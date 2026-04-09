@@ -323,7 +323,7 @@ export const Passos = React.memo(() => {
         <div className="passos-content-shell mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 min-[430px]:px-5 md:px-8 lg:px-10 xl:px-12 pb-[calc(7.75rem+env(safe-area-inset-bottom))] pt-4">
 
           {/* ── Tracking card ── */}
-          <section className="relative z-20 -mt-12 min-[430px]:-mt-14 md:-mt-18">
+          <section className="relative z-20">
             <div className={cn(glassCardClass, 'overflow-hidden rounded-3xl')}>
 
               {/* Status bar */}

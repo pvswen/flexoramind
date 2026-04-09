@@ -1,15 +1,18 @@
 {
-  "version": "0.43.0-beta.1",
+  "version": "0.44.0-beta.1",
   "channel": "beta",
-  "title": "ZenFit 0.43.0-beta.1",
-  "summary": "Config mobile redesenhada do zero + correção do banner de atualização.",
+  "title": "ZenFit 0.44.0-beta.1",
+  "summary": "Redesign completo de paletas, WebP -93%, rastreio em segundo plano e correções de UI.",
   "notes": [
-    "Fix: banner de atualização beta não aparece mais para quem já tem a versão atual",
-    "Config: redesign completo mobile-first — novo card de perfil, seções reorganizadas, Beta Tester exclusivo Android",
-    "BetaUpdateContext: status 'current' agora descarta state de dismiss obsoleto e guarda extra em isBannerVisible",
-    "Chore: bump versionCode 44"
+    "Novo: 14 paletas de cores redesenhadas com contraste WCAG AA",
+    "Novo: imagens de fundo convertidas para WebP — carregamento 93% mais rápido",
+    "Novo: vibração com 3 intensidades (Desligada / Leve / Forte)",
+    "Novo: rastreio de passos pausa automaticamente quando o app vai para o fundo",
+    "Fix: updater beta agora detecta versão corretamente",
+    "Fix: mapa e card de passos não se sobrepõem mais",
+    "Fix: favoritos de exercícios agora sincronizados na nuvem"
   ],
-  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
+  "downloadUrl": "https://storage.googleapis.com/zenfit-app-2732f.firebasestorage.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-09T04:00:00.000Z"
+  "publishedAt": "2026-04-09T12:00:00.000Z"
 }

@@ -6,7 +6,7 @@ export interface AppSettings {
   notifications: boolean;
   hydrationReminders?: boolean;
   notificationSound?: boolean;
-  notificationVibration?: boolean;
+  notificationVibration?: 'off' | 'light' | 'strong';
   allAnimations: boolean;
   animationProfile: 'auto' | 'full' | 'lite' | 'off';
   stepTrackingBackgroundMode: 'pause' | 'continue';
@@ -124,6 +124,7 @@ export interface AppState {
   calendarMigrationDone?: boolean;
   customization?: CustomizationState;
   isDeveloper?: boolean;
+  favoriteExercises?: string[];
 }
 
 export interface HealthMetrics {
@@ -221,7 +222,7 @@ const defaultState: AppState = {
     notifications: true,
     hydrationReminders: true,
     notificationSound: false,
-    notificationVibration: true,
+    notificationVibration: 'light',
     allAnimations: true,
     animationProfile: 'auto',
     stepTrackingBackgroundMode: 'pause',

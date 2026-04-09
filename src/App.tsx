@@ -471,7 +471,7 @@ function AppContent() {
             body: 'Mantenha-se hidratado para alcançar sua meta diária.',
             icon: '/droplet-icon.png',
             silent: !state.settings?.notificationSound,
-            vibrate: (state.settings?.notificationVibration ? [200, 100, 200] : undefined) as any
+            vibrate: (state.settings?.notificationVibration === 'strong' ? [300, 100, 300, 100, 300] : (state.settings?.notificationVibration && state.settings?.notificationVibration !== 'off') ? [100, 50, 100] : undefined) as any
           } as any);
         }
       }, 2 * 60 * 60 * 1000);
@@ -489,7 +489,7 @@ function AppContent() {
             body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no ZenFit!',
             icon: '/logo.svg',
             silent: !state.settings?.notificationSound,
-            vibrate: (state.settings?.notificationVibration ? [200, 100, 200] : undefined) as any
+            vibrate: (state.settings?.notificationVibration === 'strong' ? [300, 100, 300, 100, 300] : (state.settings?.notificationVibration && state.settings?.notificationVibration !== 'off') ? [100, 50, 100] : undefined) as any
           } as any);
         }
       }, 15 * 60 * 1000);

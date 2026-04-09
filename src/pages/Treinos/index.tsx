@@ -198,16 +198,18 @@ const COACH_TIPS = {
 };
 
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
-  const { state, toggleWorkout, setExperienceLevel, setEvolutionPhase, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge } = useAppContext();
+  const { state, updateState, toggleWorkout, setExperienceLevel, setEvolutionPhase, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
   const { playSound } = useSoundContext();
   const [workoutType, setWorkoutType] = useState<'casa' | 'academia'>('casa');
   const [reminderTime, setReminderTime] = useState('08:00');
   const [reminderDays, setReminderDays] = useState<number[]>([]);
   const [reminderSaved, setReminderSaved] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>(() => JSON.parse(localStorage.getItem('favorites') || '[]'));
+  const [favorites, setFavorites] = useState<string[]>(() => state.favoriteExercises || JSON.parse(localStorage.getItem('favorites') || '[]'));
 
-  useEffect(() => localStorage.setItem('favorites', JSON.stringify(favorites)), [favorites]);
+  useEffect(() => {
+    updateState({ favoriteExercises: favorites });
+  }, [favorites]);
 
   const toggleFavorite = (exerciseId: string) => {
     triggerHaptic('light');

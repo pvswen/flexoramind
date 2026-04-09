@@ -37,6 +37,12 @@ export function useDeviceSteps(): UseDeviceStepsApi {
   const [isTracking, setIsTracking] = React.useState(false);
   const [statusText, setStatusText] = React.useState('Aguardando inicio...');
 
+  // Refs for stable access inside event handlers
+  const isTrackingRef = React.useRef(false);
+  const bgModeRef = React.useRef(state.settings.stepTrackingBackgroundMode);
+  React.useEffect(() => { isTrackingRef.current = isTracking; }, [isTracking]);
+  React.useEffect(() => { bgModeRef.current = state.settings.stepTrackingBackgroundMode; }, [state.settings.stepTrackingBackgroundMode]);
+
   // signal processing refs
   const gravityRef = React.useRef(9.81);
   const smoothRef = React.useRef(0);
@@ -141,6 +147,17 @@ export function useDeviceSteps(): UseDeviceStepsApi {
   React.useEffect(() => () => {
     window.removeEventListener('devicemotion', handleMotion as EventListener);
   }, [handleMotion]);
+
+  // Pause/continue tracking based on app visibility (background mode)
+  React.useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && bgModeRef.current === 'pause' && isTrackingRef.current) {
+        stopTracking('Pausado — app em fundo');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [stopTracking]);
 
   return { isTracking, steps, statusText, startTracking, stopTracking, resetSteps };
 }
