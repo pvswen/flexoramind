@@ -545,7 +545,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
               </div>
               <h3 className="text-base font-black text-white">Atualizações Beta</h3>
               <p className="text-xs leading-relaxed text-white/50">
-                O APK é sempre o mesmo link — substitua o arquivo no Google Drive para distribuir novas versões.
+                Receba as versões mais recentes do app diretamente pelo Firebase Hosting. Atualizações automáticas para beta-testers.
               </p>
             </div>
             <button
@@ -616,7 +616,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null, setAc
           {isNativeAndroid && !manifest && hasDirectDownload && (
             <div className="rounded-2xl bg-[#3A86FF]/5 p-4 ring-1 ring-[#3A86FF]/12">
               <p className="text-xs leading-relaxed text-gr dark:text-white/55">
-                Sem manifesto configurado. O link abaixo abre sempre a versão mais recente no Google Drive.
+                Sem manifesto configurado. O link abaixo abre sempre a versão mais recente disponível.
               </p>
             </div>
           )}
