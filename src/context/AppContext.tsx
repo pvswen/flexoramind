@@ -268,7 +268,7 @@ function buildHydratedState(data: Partial<AppState>): AppState {
     ...defaultState,
     ...data,
     settings: { ...defaultState.settings, ...(data.settings || {}) },
-    customization: { ...defaultState.customization, ...(data.customization || {}) },
+    customization: { ...defaultState.customization, ...(data.customization || {}) } as CustomizationState,
     days: data.days || {},
     diary: data.diary || {},
     shopping: data.shopping || {},
@@ -276,7 +276,7 @@ function buildHydratedState(data: Partial<AppState>): AppState {
     workouts: data.workouts || {},
     customMeals: data.customMeals || {},
     hiddenSuggestions: data.hiddenSuggestions || {},
-    customWorkouts: { ...defaultState.customWorkouts, ...(data.customWorkouts || {}) },
+    customWorkouts: { ...defaultState.customWorkouts, ...(data.customWorkouts || {}) } as Record<'casa' | 'academia', CustomWorkout[]>,
     dailyCheckins: data.dailyCheckins || {},
     supplementLogs: data.supplementLogs || {},
     reminders: data.reminders || [],
@@ -408,7 +408,7 @@ interface AppContextType {
   updateState: (updates: Partial<AppState>) => void;
   updateProfile: (updates: { name: string; dob: string; height: number; weight: number; gender: 'male' | 'female' | 'other'; photoURL: string }) => void;
   updateSettings: (updates: Partial<AppSettings>) => void;
-  updateDailyCheckin: (date: string, data: Partial<AppState['dailyCheckins'][string]>) => void;
+  updateDailyCheckin: (date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => void;
   updateCustomization: (updates: Partial<CustomizationState>) => void;
   toggleTask: (day: number, taskIdx: number) => void;
   toggleChallenge: (challengeId: string) => void;
@@ -541,7 +541,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           ...cachedBootstrap,
           settings: { ...prev.settings, ...(cachedBootstrap.settings || {}) },
-          customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) },
+          customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) } as CustomizationState,
         }));
         setIsDataLoaded(true);
       }
@@ -600,7 +600,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ...prev,
               ...data,
               settings: { ...prev.settings, ...(data.settings || {}) },
-              customization: { ...prev.customization, ...(data.customization || {}) },
+              customization: { ...prev.customization, ...(data.customization || {}) } as CustomizationState,
               days: { ...prev.days, ...(data.days || {}) },
               diary: { ...prev.diary, ...(data.diary || {}) },
               shopping: { ...prev.shopping, ...(data.shopping || {}) },
@@ -608,7 +608,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               workouts: { ...prev.workouts, ...(data.workouts || {}) },
               customMeals: { ...prev.customMeals, ...(data.customMeals || {}) },
               hiddenSuggestions: { ...prev.hiddenSuggestions, ...(data.hiddenSuggestions || {}) },
-              customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) },
+              customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) } as Record<'casa' | 'academia', CustomWorkout[]>,
               dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
               supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
             }));
@@ -747,7 +747,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const updateDailyCheckin = React.useCallback((date: string, data: Partial<AppState['dailyCheckins'][string]>) => {
+  const updateDailyCheckin = React.useCallback((date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => {
     setState((prev) => ({
       ...prev,
       dailyCheckins: {
@@ -1320,14 +1320,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user, logout]);
 
   const contextValue = React.useMemo(() => ({ 
-    state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
+    state, updateState, updateProfile, updateSettings, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
-    state, updateState, updateProfile, updateSettings, toggleTask, toggleChallenge, 
+    state, updateState, updateProfile, updateSettings, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
