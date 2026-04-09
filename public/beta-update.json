@@ -1,13 +1,14 @@
 {
-  "version": "0.42.1-beta.1",
+  "version": "0.42.2-beta.1",
   "channel": "beta",
   "title": "Nova build beta do ZenFit",
   "summary": "Nova versão beta disponível com melhorias de estabilidade.",
   "notes": [
-    "Remove verificacao de email do onboarding",
-    "Signup vai direto para perfil apos criar conta"
+    "Correcao de caracteres na interface",
+    "Remocao da verificacao de email do onboarding",
+    "Signup vai direto para o perfil apos criar conta"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-09T00:24:21.478Z"
+  "publishedAt": "2026-04-09T00:34:38.370Z"
 }
