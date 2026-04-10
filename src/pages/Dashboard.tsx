@@ -112,16 +112,16 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
     });
   }, [dayData.tasks]);
 
-  // Premium Accent tokens
+  // Premium Accent tokens — use theme CSS vars so they adapt to chosen palette
   const accent = {
-    text: 'text-[#3A86FF]',
-    textGrad: 'text-transparent bg-clip-text bg-gradient-to-b from-[#3A86FF] to-[#2EC4B6]',
-    bgGrad: 'bg-gradient-to-b from-[#3A86FF] to-[#2EC4B6]',
-    gradH: 'bg-gradient-to-r from-[#3A86FF] to-[#2EC4B6]',
-    border: 'border-[#3A86FF]/30',
-    borderLight: 'border-[#3A86FF]/10',
-    glow: 'shadow-lg shadow-[#3A86FF]/25',
-    iconBg: 'bg-[#3A86FF]/10',
+    text: 'text-gd',
+    textGrad: 'text-transparent bg-clip-text bg-gradient-to-b from-gd to-gm',
+    bgGrad: 'bg-gradient-to-b from-gd to-gm',
+    gradH: 'bg-gradient-to-r from-gd to-gm',
+    border: 'border-gd/30',
+    borderLight: 'border-gd/10',
+    glow: 'shadow-lg shadow-gd/25',
+    iconBg: 'bg-gd/10',
   };
 
   const SectionHeader = ({ icon: Icon, label }: { icon: any; label: string }) => (
@@ -167,7 +167,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         <SectionHeader icon={Target} label="O Que Fazer Agora" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
             className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
           >
@@ -194,7 +194,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab('diario'); }}
             className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
           >
@@ -223,6 +223,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           
           <div className="col-span-2 md:col-span-2">
             <motion.div 
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => { playSound('UI'); setActiveTab('xp'); }}
               className={cn(glassCardClass, "relative overflow-hidden p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group flex flex-col justify-between")}
             >
@@ -257,12 +258,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           </div>
 
           {[
-            { id: 'calendario', title: 'Constancia', icon: <Flame size={32} />, val: streak, sub: 'Dias Seguidos' },
+            { id: 'calendario', title: 'Constância', icon: <Flame size={32} />, val: streak, sub: 'Dias Seguidos' },
             { id: 'xp', title: 'Força', icon: <StrengthXPIcon />, val: state.xpPhysical, sub: 'XP Físico' },
             { id: 'xp', title: 'Paz', icon: <SerenityXPIcon />, val: state.xpMental, sub: 'XP Mental' }
           ].map((item, i) => (
             <div key={i} className="col-span-1">
               <motion.div 
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04, duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => { playSound('UI'); setActiveTab(item.id); }}
                 className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-center items-center text-center group")}
               >
@@ -302,7 +304,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             content: (
               <div className={`mt-2 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-xl p-3 flex items-center justify-between relative z-10 group-hover:${accent.borderLight} transition-all`}>
                 <span className="text-xs font-bold dark:text-white">{nextWorkout ? nextWorkout.title : 'Nenhum treino montado'}</span>
-                <ChevronRight size={14} className="text-gr group-hover:text-[#3A86FF] transition-transform group-hover:translate-x-1" />
+                <ChevronRight size={14} className="text-gr group-hover:text-gd transition-transform group-hover:translate-x-1" />
               </div>
             )
           },
@@ -319,9 +321,10 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               <div className="text-[10px] text-gr/50 font-bold uppercase mt-2 relative z-10">Nenhum suplemento adicionado</div>
             )
           }
-        ].map(card => (
+        ].map((card, i) => (
           <motion.div 
             key={card.id}
+            initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: i * 0.05, duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab(card.nav[0] as string); if (card.nav[1]) setSubTab(card.nav[1] as string); }}
             className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
           >
@@ -342,7 +345,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           </motion.div>
         ))}
 
-        <motion.div className={cn(glassCardClass, "relative overflow-hidden p-5 flex flex-col justify-between group md:col-span-2 lg:col-span-1")}>
+        <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.12, duration: 0.16, ease: [0.22, 1, 0.36, 1] }} className={cn(glassCardClass, "relative overflow-hidden p-5 flex flex-col justify-between group md:col-span-2 lg:col-span-1")}>
           <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <CardGlow />
           <div className="flex items-center gap-3 mb-3 relative z-10">
@@ -356,6 +359,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
         {/* Gráfico de Humor */}
         <motion.div 
+          initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.14, duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => { playSound('UI'); setActiveTab('mental'); }}
           className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
         >
@@ -383,6 +387,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
         {/* Rastreador de Sono */}
         <motion.div 
+          initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.16, duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => { playSound('UI'); setActiveTab('sono'); }}
           className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
         >
@@ -425,6 +430,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         ].map((card, idx) => (
           <motion.div 
             key={idx}
+            initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: idx * 0.05, duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab(card.id); if (card.subId) setSubTab(card.subId); }}
             className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex items-center justify-between group min-h-[100px]")}
           >
@@ -439,7 +445,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                 <p className="text-xs text-gr dark:text-white/60">{card.sub}</p>
               </div>
             </div>
-            <ChevronRight size={18} className="text-gr group-hover:text-[#3A86FF] transition-transform group-hover:translate-x-1 relative z-10" />
+            <ChevronRight size={18} className="text-gr group-hover:text-gd transition-transform group-hover:translate-x-1 relative z-10" />
           </motion.div>
         ))}
       </section>
@@ -449,7 +455,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         <SectionHeader icon={Star} label="Timeline do Dia e Dicas" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <motion.div
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
             className={cn(glassCardClass, 'relative overflow-hidden p-5 cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group')}
           >
@@ -457,7 +463,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             <CardGlow />
             <div className="flex items-center justify-between mb-4 relative z-10">
               <h3 className="text-sm font-bold text-dk dark:text-white flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-[#3A86FF]" /> Timeline de Hábitos
+                <CheckCircle2 size={16} className="text-gd" /> Timeline de Hábitos
               </h3>
               <span className={`text-[10px] font-black ${accent.text}`}>{todayPct}% feito</span>
             </div>
@@ -485,12 +491,12 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </div>
             <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between relative z-10">
               <span className="text-[10px] text-gr font-medium">Ver rotina completa</span>
-              <ChevronRight size={14} className="text-gr group-hover:text-[#3A86FF] group-hover:translate-x-1 transition-all" />
+              <ChevronRight size={14} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.05, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className={cn(glassCardClass, 'relative overflow-hidden p-5')}
           >
             <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
@@ -505,13 +511,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </div>
             <div className="space-y-3 relative z-10">
               {[
-                { icon: <Droplets size={14} />, text: 'Beba agua antes de cada refeicao - a hidratacao melhora a digestao e a saciedade.', color: 'text-blue-500 bg-blue-500/10' },
-                { icon: <Moon size={14} />, text: 'Durma no mesmo horário todos os dias para estabilizar seu ritmo circadiano.', color: 'text-[#2EC4B6] bg-[#2EC4B6]/10' },
-                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda reduzem o cortisol em até 40%.', color: 'text-[#3A86FF] bg-[#3A86FF]/10' },
+                { icon: <Droplets size={14} />, text: 'Beba água antes de cada refeição — ajuda na digestão e evita comer em excesso.', color: 'text-blue-500 bg-blue-500/10' },
+                { icon: <Moon size={14} />, text: 'Durma e acorde no mesmo horário todos os dias para ter um sono mais regular.', color: 'text-gm bg-gm/10' },
+                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda por dia ajudam a reduzir o estresse e a ansiedade.', color: 'text-gd bg-gd/10' },
               ][currentDay % 3] && [
-                { icon: <Droplets size={14} />, text: 'Beba agua antes de cada refeicao - a hidratacao melhora a digestao e a saciedade.', color: 'text-blue-500 bg-blue-500/10' },
-                { icon: <Moon size={14} />, text: 'Durma no mesmo horário todos os dias para estabilizar seu ritmo circadiano.', color: 'text-[#2EC4B6] bg-[#2EC4B6]/10' },
-                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda reduzem o cortisol em até 40%.', color: 'text-[#3A86FF] bg-[#3A86FF]/10' },
+                { icon: <Droplets size={14} />, text: 'Beba água antes de cada refeição — ajuda na digestão e evita comer em excesso.', color: 'text-blue-500 bg-blue-500/10' },
+                { icon: <Moon size={14} />, text: 'Durma e acorde no mesmo horário todos os dias para ter um sono mais regular.', color: 'text-gm bg-gm/10' },
+                { icon: <Brain size={14} />, text: '5 minutos de respiração profunda por dia ajudam a reduzir o estresse e a ansiedade.', color: 'text-gd bg-gd/10' },
               ].map((tip, i) => (
                 <div key={i} className={cn('flex gap-3 p-3 rounded-2xl border border-black/3 dark:border-white/5', tip.color.split(' ')[1])}>
                   <div className={cn('shrink-0 mt-0.5', tip.color.split(' ')[0])}>{tip.icon}</div>
@@ -527,14 +533,14 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       <section>
         <SectionHeader icon={RefreshCw} label="Notas de Atualização" />
         <motion.div
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+          initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}
         >
           <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
           <div className="flex items-center justify-between mb-5 relative z-10">
             <div className="flex items-center gap-2">
               <Zap size={14} className={accent.text} />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Ultimas mudancas - v0.38.0</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas atualizações</span>
             </div>
             <button
               onClick={() => { playSound('UI'); setActiveTab('changelog'); }}
@@ -547,7 +553,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             {RECENT_UPDATES.map((u, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
+                initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: i * 0.05, duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 className={`flex gap-3 p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/8 hover:${accent.borderLight} transition-all`}
               >
                 <div className={cn(

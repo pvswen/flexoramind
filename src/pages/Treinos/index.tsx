@@ -1,5 +1,5 @@
 import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
@@ -7,10 +7,15 @@ import { CardGlow } from '../../components/CardGlow';
 import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
 import { useSoundContext } from '../../context/SoundContext';
+import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseImage';
+import {
+  type ExerciseCatalogPresentation,
+  type ExerciseDbCatalogExercise,
+  fetchExerciseCatalogPage,
+  getExerciseCatalogPresentation,
+  matchesExerciseCatalogSearch,
+} from '../../services/exerciseDb';
 import { Desafios } from '../Desafios';
-import { getExerciseImage } from '../../utils/exerciseImages';
-import { translateToEnglish } from '../../utils/translations';
-import { EXERCISE_MAPPING } from '../../constants';
 
 import { triggerHaptic } from '../../utils/haptic';
 
@@ -151,13 +156,290 @@ export const GYM_WORKOUTS = {
   }
 };
 
+type ExerciseRecommendationOverride = {
+  name: string;
+  desc: string;
+};
+
+const EXERCISE_RECOMMENDATION_OVERRIDES: Record<string, ExerciseRecommendationOverride> = {
+  b1: {
+    name: 'Agachamento livre',
+    desc: 'Afaste os pés na largura dos ombros, sente o quadril para trás e suba empurrando o chão com os calcanhares.',
+  },
+  b2: {
+    name: 'Flexão de braço (joelho)',
+    desc: 'Apoie joelhos e mãos no chão, mantenha o corpo alinhado e desça o peito com controle antes de empurrar de volta.',
+  },
+  b3: {
+    name: 'Ponte Relaxante',
+    desc: 'Deite de barriga para cima, apoie os pés no solo e eleve o quadril apertando glúteos e abdômen no topo do movimento.',
+  },
+  b4: {
+    name: 'Remada com mochila',
+    desc: 'Incline levemente o tronco, segure a mochila junto ao corpo e puxe em direção ao abdômen sem arredondar as costas.',
+  },
+  b5: {
+    name: 'Prancha',
+    desc: 'Apoie os antebraços no solo, alinhe ombros, quadril e tornozelos e segure o tronco firme sem deixar a lombar cair.',
+  },
+  i1: {
+    name: 'Flexão de braço',
+    desc: 'Mantenha o corpo em linha reta, desça o peito entre as mãos e empurre o solo com controle em cada repetição.',
+  },
+  i2: {
+    name: 'Remada com mochila',
+    desc: 'Incline o tronco com costas neutras e puxe a mochila na direção da cintura, apertando as escápulas no final.',
+  },
+  i3: {
+    name: 'Flexão inclinada (pé elevado)',
+    desc: 'Apoie os pés em uma superfície mais alta e execute a flexão controlando a descida para aumentar a exigência no peito e ombros.',
+  },
+  i4: {
+    name: 'Prancha com Toque',
+    desc: 'Em posição de prancha alta, toque um ombro por vez sem balançar demais o quadril e mantendo o abdômen firme.',
+  },
+  i5: {
+    name: 'Agachamento Consciente',
+    desc: 'Desça com controle, mantenha o peito aberto e suba de forma contínua, sentindo quadríceps e glúteos trabalharem juntos.',
+  },
+  i6: {
+    name: 'Passada Alternada',
+    desc: 'Dê um passo à frente, flexione os dois joelhos até perto de 90 graus e retorne alternando as pernas a cada repetição.',
+  },
+  i7: {
+    name: 'Escalador Calmo',
+    desc: 'Na prancha alta, traga um joelho de cada vez em direção ao peito mantendo ritmo constante e tronco estável.',
+  },
+  i8: {
+    name: 'Bicicleta Abdominal',
+    desc: 'Alterne cotovelo e joelho opostos enquanto estende a outra perna, mantendo a lombar próxima do solo.',
+  },
+  a1: {
+    name: 'Flexão declinada',
+    desc: 'Apoie os pés em uma base mais alta e execute a flexão com amplitude completa para exigir mais do peito superior e dos ombros.',
+  },
+  a2: {
+    name: 'Flexão explosiva',
+    desc: 'Desça com controle e suba de forma explosiva, gerando velocidade suficiente para tirar as mãos do apoio sem perder a postura.',
+  },
+  a3: {
+    name: 'Flexão Diamante',
+    desc: 'Una as mãos em formato de diamante abaixo do peito e mantenha os cotovelos próximos ao corpo para enfatizar tríceps e peitoral.',
+  },
+  a4: {
+    name: 'Remada com mochila pesada',
+    desc: 'Use uma carga maior, incline o tronco com firmeza e puxe a mochila em direção à cintura sem perder a estabilidade lombar.',
+  },
+  a5: {
+    name: 'Remada unilateral',
+    desc: 'Apoie uma das mãos, deixe o tronco firme e puxe a carga com o outro braço até a linha do quadril.',
+  },
+  a6: {
+    name: 'Prancha com Toque',
+    desc: 'Toque um ombro por vez em prancha alta sem rodar o quadril, sustentando o core sob tensão contínua.',
+  },
+  a7: {
+    name: 'Agachamento com Salto',
+    desc: 'Agache com boa amplitude e salte de forma explosiva, amortecendo a aterrissagem para iniciar a próxima repetição com controle.',
+  },
+  a8: {
+    name: 'Pistol squat',
+    desc: 'Desça em uma perna só com a outra estendida à frente, mantendo equilíbrio, controle e força para voltar sem impulso.',
+  },
+  a9: {
+    name: 'Burpees de Energia',
+    desc: 'Combine agachamento, apoio no solo, extensão das pernas e retorno rápido em um movimento contínuo e intenso.',
+  },
+  a10: {
+    name: 'Elevação de Pernas',
+    desc: 'Deite no solo, mantenha a lombar firme e eleve as pernas com controle, evitando usar embalo para subir.',
+  },
+  gb1: {
+    name: 'Leg Press',
+    desc: 'Apoie os pés na plataforma, desça com controle até um ângulo confortável e empurre sem tirar o quadril do banco.',
+  },
+  gb2: {
+    name: 'Supino Máquina',
+    desc: 'Ajuste o banco para alinhar as mãos ao peito e empurre as alavancas sem perder o contato das costas com o encosto.',
+  },
+  gb3: {
+    name: 'Puxada Frontal',
+    desc: 'Puxe a barra em direção ao peito com o tronco estável, conduzindo o movimento com as costas e não apenas com os braços.',
+  },
+  gb4: {
+    name: 'Desenvolvimento Máquina',
+    desc: 'Empurre as alavancas acima da cabeça sem travar os cotovelos, mantendo ombros baixos e abdômen firme.',
+  },
+  gb5: {
+    name: 'Abdominal',
+    desc: 'Eleve o tronco com controle focando na contração do abdômen e evitando puxar o pescoço com as mãos.',
+  },
+  gb6: {
+    name: 'Cadeira Extensora',
+    desc: 'Estenda os joelhos até perto do topo, segure um instante e retorne devagar para manter tensão no quadríceps.',
+  },
+  gb7: {
+    name: 'Mesa Flexora',
+    desc: 'Flexione os joelhos puxando o rolo em direção aos glúteos e desça lentamente para trabalhar bem posteriores.',
+  },
+  gb8: {
+    name: 'Remada Baixa',
+    desc: 'Puxe o triângulo em direção ao abdômen com peito aberto, mantendo a lombar neutra e as escápulas ativas.',
+  },
+  gb9: {
+    name: 'Rosca Direta Polia',
+    desc: 'Mantenha os cotovelos ao lado do corpo e flexione os braços sem balançar o tronco para isolar melhor o bíceps.',
+  },
+  gb10: {
+    name: 'Tríceps Pulley',
+    desc: 'Empurre a barra para baixo estendendo os cotovelos por completo e volte devagar sem deixar os ombros subirem.',
+  },
+  gi1: {
+    name: 'Supino Reto',
+    desc: 'Desça a barra com controle até a linha média do peito e empurre mantendo escápulas firmes no banco.',
+  },
+  gi2: {
+    name: 'Supino Inclinado',
+    desc: 'Use um banco inclinado, conduza a carga em direção ao peito superior e suba sem perder estabilidade nos ombros.',
+  },
+  gi3: {
+    name: 'Supino com Halteres',
+    desc: 'Desça os halteres com amplitude controlada ao lado do peito e empurre de volta mantendo o mesmo caminho dos dois braços.',
+  },
+  gi4: {
+    name: 'Tríceps Testa',
+    desc: 'Deitado no banco, flexione apenas os cotovelos para levar a barra próxima da testa e retorne estendendo com controle.',
+  },
+  gi5: {
+    name: 'Tríceps Corda',
+    desc: 'Empurre a corda para baixo separando as pontas no final para aumentar a contração do tríceps.',
+  },
+  gi6: {
+    name: 'Puxada Frontal',
+    desc: 'Traga a barra até a parte alta do peito com peito aberto e cotovelos apontando para baixo.',
+  },
+  gi7: {
+    name: 'Remada Curvada',
+    desc: 'Incline o tronco, mantenha a coluna firme e puxe a barra em direção ao abdômen sem usar embalo.',
+  },
+  gi8: {
+    name: 'Remada Baixa',
+    desc: 'Puxe o triângulo para a cintura com tronco estável e foque em fechar as escápulas no fim de cada repetição.',
+  },
+  gi9: {
+    name: 'Rosca Direta',
+    desc: 'Flexione os braços sem mover os cotovelos para frente, controlando a descida para manter tensão no bíceps.',
+  },
+  gi10: {
+    name: 'Mesa Flexora',
+    desc: 'Puxe o rolo para perto dos glúteos e retorne devagar para enfatizar a parte posterior das coxas.',
+  },
+  gi11: {
+    name: 'Agachamento Livre',
+    desc: 'Posicione a barra com firmeza nas costas, desça com quadril e joelhos alinhados e suba mantendo o tronco forte.',
+  },
+  gi12: {
+    name: 'Leg Press',
+    desc: 'Controle a descida da plataforma e empurre pelo meio do pé sem tirar o quadril do encosto.',
+  },
+  gi13: {
+    name: 'Cadeira Extensora',
+    desc: 'Eleve o rolo até estender os joelhos, segure um instante no topo e volte sem deixar a carga despencar.',
+  },
+  gi14: {
+    name: 'Desenvolvimento',
+    desc: 'Empurre a carga acima da cabeça mantendo punhos neutros, glúteos contraídos e abdômen ativo.',
+  },
+  gi15: {
+    name: 'Elevação Lateral',
+    desc: 'Levante os halteres até a linha dos ombros com leve flexão nos cotovelos e sem usar impulso do tronco.',
+  },
+  ga1: {
+    name: 'Supino Reto',
+    desc: 'Trabalhe com carga alta, desça a barra com controle e empurre mantendo escápulas firmes e trajetória consistente.',
+  },
+  ga2: {
+    name: 'Supino Inclinado Barra',
+    desc: 'No banco inclinado, leve a barra ao peito superior e suba com foco em força e estabilidade de ombros.',
+  },
+  ga3: {
+    name: 'Desenvolvimento Militar',
+    desc: 'Empurre a barra acima da cabeça com o tronco travado, controlando a descida sem perder alinhamento.',
+  },
+  ga4: {
+    name: 'Elevação Lateral',
+    desc: 'Levante os halteres até a altura dos ombros com controle fino para manter tensão contínua nos deltóides.',
+  },
+  ga5: {
+    name: 'Paralelas',
+    desc: 'Incline levemente o tronco, desça até uma boa amplitude e suba com firmeza mantendo ombros estáveis.',
+  },
+  ga6: {
+    name: 'Barra Fixa',
+    desc: 'Puxe o corpo até o queixo passar da barra, controlando a descida completa para maximizar dorsais e bíceps.',
+  },
+  ga7: {
+    name: 'Remada Cavalinho',
+    desc: 'Puxe a pegada em direção ao tronco com coluna firme e foco em contrair costas no final de cada repetição.',
+  },
+  ga8: {
+    name: 'Pulldown',
+    desc: 'Traga a barra em arco até a frente do corpo mantendo braços quase estendidos para enfatizar dorsais.',
+  },
+  ga9: {
+    name: 'Rosca Scott',
+    desc: 'Apoie os braços no banco scott e execute a rosca sem tirar os cotovelos do suporte.',
+  },
+  ga10: {
+    name: 'Rosca Martelo',
+    desc: 'Suba os halteres com pegada neutra e retorne devagar para recrutar bíceps e braquiorradial.',
+  },
+  ga11: {
+    name: 'Agachamento Frontal',
+    desc: 'Sustente a barra à frente dos ombros, desça com tronco ereto e suba pressionando o solo com força.',
+  },
+  ga12: {
+    name: 'Levantamento Terra',
+    desc: 'Mantenha a barra próxima das tíbias, gere tensão no tronco e estenda quadril e joelhos ao mesmo tempo.',
+  },
+  ga13: {
+    name: 'Leg Press',
+    desc: 'Use carga alta com controle total na descida e empurre sem perder a posição do quadril no banco.',
+  },
+  ga14: {
+    name: 'Mesa Flexora',
+    desc: 'Flexione os joelhos com força, segure a contração por um instante e desça lentamente.',
+  },
+  ga15: {
+    name: 'Panturrilha',
+    desc: 'Desça bem os calcanhares, suba até a ponta dos pés e mantenha o ritmo controlado para aumentar o tempo sob tensão.',
+  },
+};
+
+const applyExerciseRecommendationOverrides = (groups: Array<{ exercises: Array<{ id: string; name: string; desc: string }> }>) => {
+  groups.forEach((group) => {
+    group.exercises.forEach((exercise) => {
+      const override = EXERCISE_RECOMMENDATION_OVERRIDES[exercise.id];
+      if (!override) return;
+
+      exercise.name = override.name;
+      exercise.desc = override.desc;
+    });
+  });
+};
+
+applyExerciseRecommendationOverrides([
+  ...Object.values(WORKOUTS),
+  ...Object.values(GYM_WORKOUTS),
+]);
+
 const PHASES_INFO: Record<number, { name: string; focus: string; tip: string; color: string }> = {
   1: { name: 'Despertar', focus: 'Conexão Corpo & Mente', tip: 'Comece devagar. O objetivo hoje é apenas sentir o seu corpo se movimentando.', color: 'from-gd to-gm' },
   2: { name: 'Hábito Doce', focus: 'Consistência Gentil', tip: 'Não se cobre perfeição. O importante é aparecer para você mesmo todos os dias.', color: 'from-gm to-gd' },
   3: { name: 'Fluidez', focus: 'Ritmo & Respiração', tip: 'Tente sincronizar cada movimento com uma respiração profunda e calma.', color: 'from-gd/80 to-gm/80' },
   4: { name: 'Presença', focus: 'Foco no Agora', tip: 'Se a mente divagar, gentilmente traga o foco de volta para a sensação do exercício.', color: 'from-gm/80 to-gd/80' },
   5: { name: 'Fortalecer', focus: 'Resiliência Interna', tip: 'Sinta a força que você já tem. Cada repetição constrói segurança em si mesmo.', color: 'from-gd to-gl' },
-  6: { name: 'Energia Vital', focus: 'Disposicao & Animo', tip: 'Use o exercicio como uma ferramenta para renovar sua energia mental.', color: 'from-gl to-gd' },
+  6: { name: 'Energia Vital', focus: 'Disposição & Ânimo', tip: 'Use o exercício como uma ferramenta para renovar sua energia mental.', color: 'from-gl to-gd' },
   7: { name: 'Superação', focus: 'Pequenas Vitórias', tip: 'Celebre o fato de ter começado. Cada fase vencida é um carinho na sua autoestima.', color: 'from-gd to-gm' },
   8: { name: 'Harmonia', focus: 'Equilíbrio Total', tip: 'Corpo e mente trabalham juntos. Sinta essa integração durante o treino.', color: 'from-gm to-gd' },
   9: { name: 'Vigor', focus: 'Confiança Renovada', tip: 'Você está mais forte do que imagina. Deixe essa confiança transbordar para sua vida.', color: 'from-gd/90 to-gl/90' },
@@ -197,6 +479,241 @@ const COACH_TIPS = {
   }
 };
 
+type SelectedExercise = {
+  id: string;
+  name: string;
+  reps: string;
+  desc: string;
+  icon: React.ReactNode;
+  image?: string;
+};
+
+type CustomExerciseDraft = {
+  name: string;
+  reps: string;
+  desc: string;
+  icon: React.ReactNode;
+  image?: string;
+  exerciseDbId?: string;
+};
+
+type ResolvedExerciseImageProps = {
+  exerciseName: string;
+  exerciseId?: string;
+  alt: string;
+  overrideSrc?: string;
+  className?: string;
+  fallbackClassName?: string;
+  iconSize?: number;
+  emptyLabel?: string;
+  loadingLabel?: string;
+};
+
+type ExerciseCatalogItemProps = {
+  exercise: ExerciseDbCatalogExercise;
+  presentation: ExerciseCatalogPresentation;
+  isSelected: boolean;
+  onSelect: () => void;
+};
+
+type ExerciseCatalogEntry = {
+  exercise: ExerciseDbCatalogExercise;
+  presentation: ExerciseCatalogPresentation;
+};
+
+const createEmptyCustomExercise = (): CustomExerciseDraft => ({
+  name: '',
+  reps: '',
+  desc: '',
+  icon: <Dumbbell size={16} />,
+  image: '',
+  exerciseDbId: '',
+});
+
+const ResolvedExerciseImage = React.memo(({
+  exerciseName,
+  exerciseId,
+  alt,
+  overrideSrc,
+  className = 'h-full w-full object-cover',
+  fallbackClassName,
+  iconSize = 18,
+  emptyLabel,
+  loadingLabel,
+}: ResolvedExerciseImageProps) => {
+  const hasExerciseId = !!exerciseId?.trim();
+  const { imageUrl: imageById, isLoading: imageByIdLoading } = useExerciseImageById(
+    exerciseId || '',
+    hasExerciseId,
+    overrideSrc,
+  );
+  const { imageUrl: imageByName, isLoading: imageByNameLoading } = useExerciseImage(
+    hasExerciseId ? '' : exerciseName,
+    hasExerciseId ? null : overrideSrc,
+  );
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const imageUrl = hasExerciseId ? imageById : imageByName;
+  const isLoading = hasExerciseId ? imageByIdLoading : imageByNameLoading;
+
+  useEffect(() => {
+    setFailedSource(null);
+  }, [imageUrl]);
+
+  const resolvedSource = imageUrl && imageUrl !== failedSource ? imageUrl : null;
+  const label = isLoading ? loadingLabel : emptyLabel;
+
+  if (resolvedSource) {
+    return (
+      <img
+        src={resolvedSource}
+        alt={alt}
+        className={className}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedSource(resolvedSource)}
+      />
+    );
+  }
+
+  return (
+    <div className={cn(
+      'flex h-full w-full flex-col items-center justify-center gap-2 text-grl',
+      fallbackClassName,
+    )}>
+      {isLoading ? (
+        <ImageIcon size={iconSize} className="animate-pulse" />
+      ) : (
+        <ImageOff size={iconSize} />
+      )}
+      {label ? <span>{label}</span> : null}
+    </div>
+  );
+});
+
+ResolvedExerciseImage.displayName = 'ResolvedExerciseImage';
+
+const ExerciseCatalogLoadingState = React.memo(({
+  loadedCount,
+  compact = false,
+}: {
+  loadedCount: number;
+  compact?: boolean;
+}) => (
+  <div className={compact ? '' : 'space-y-3'}>
+    <div className={cn(
+      'rounded-[22px] border border-gd/20 bg-gradient-to-r from-gd/[0.08] via-gd/[0.04] to-transparent px-4 py-4',
+      compact ? 'mt-4' : '',
+    )}>
+      <div className="flex items-center gap-3">
+        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gd/20 bg-gd/10">
+          <motion.div
+            className="absolute inset-1 rounded-full border-2 border-transparent border-r-gd border-t-gd"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+          />
+          <Activity size={16} className="text-gd" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gd">
+            {compact ? 'Atualizando biblioteca' : 'Carregando exercícios'}
+          </p>
+          <p className="mt-1 text-xs font-semibold text-gr dark:text-white/55">
+            {loadedCount > 0
+              ? `${loadedCount} exercícios já estão disponíveis na lista.`
+              : 'Buscando a biblioteca completa da ExerciseDB.'}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-gd/10">
+        <motion.div
+          className="h-full w-24 rounded-full bg-gradient-to-r from-gd via-gm to-gd"
+          animate={{ x: ['-120%', '360%'] }}
+          transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
+    </div>
+
+    {!compact && Array.from({ length: 3 }, (_, index) => (
+      <motion.div
+        key={index}
+        className="flex items-center gap-3 rounded-[20px] border border-black/6 bg-white/70 px-3 py-3 dark:border-white/8 dark:bg-white/[0.04]"
+        animate={{ opacity: [0.42, 1, 0.42] }}
+        transition={{ duration: 1.2, repeat: Infinity, delay: index * 0.12, ease: 'easeInOut' }}
+      >
+        <div className="h-14 w-14 shrink-0 rounded-[18px] bg-gd/12" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-3.5 w-2/3 rounded-full bg-black/8 dark:bg-white/10" />
+          <div className="h-3 w-1/2 rounded-full bg-black/6 dark:bg-white/8" />
+          <div className="h-3 w-1/3 rounded-full bg-black/5 dark:bg-white/7" />
+        </div>
+      </motion.div>
+    ))}
+  </div>
+));
+
+ExerciseCatalogLoadingState.displayName = 'ExerciseCatalogLoadingState';
+
+const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, onSelect }: ExerciseCatalogItemProps) => {
+  const rowRef = useRef<HTMLButtonElement | null>(null);
+  const [shouldLoadImage, setShouldLoadImage] = useState(false);
+  const { imageUrl, isLoading } = useExerciseImageById(exercise.id, shouldLoadImage);
+
+  useEffect(() => {
+    if (!rowRef.current || shouldLoadImage) {
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setShouldLoadImage(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '220px' });
+
+    observer.observe(rowRef.current);
+
+    return () => observer.disconnect();
+  }, [shouldLoadImage]);
+
+  return (
+    <button
+      ref={rowRef}
+      onClick={onSelect}
+      className={cn(
+        'flex w-full items-center gap-3 rounded-[20px] border px-3 py-3 text-left transition-all',
+        isSelected
+          ? 'border-gd/45 bg-gd/10 shadow-[0_16px_32px_rgba(37,99,235,0.12)]'
+          : 'border-black/6 bg-white/70 hover:border-gd/22 hover:bg-gd/[0.05] dark:border-white/8 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
+      )}
+    >
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-black/[0.04] dark:border-white/8 dark:bg-white/[0.05]">
+        {imageUrl ? (
+          <img src={imageUrl} alt={exercise.name} className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+        ) : (
+          <div className="flex flex-col items-center justify-center text-grl">
+            {isLoading ? <ImageIcon size={16} className="animate-pulse" /> : <ImageOff size={16} />}
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <p className="line-clamp-2 text-sm font-black text-dk dark:text-white">{presentation.displayName}</p>
+          {isSelected ? <CheckCircle2 size={16} className="shrink-0 text-gd" /> : null}
+        </div>
+        <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/45">
+          Região: {presentation.bodyPartLabel} • Foco: {presentation.targetLabel}
+        </p>
+        <p className="mt-1 truncate text-[11px] font-medium text-gr dark:text-white/55">
+          Equipamento: {presentation.equipmentLabel}
+        </p>
+      </div>
+    </button>
+  );
+});
+
+ExerciseCatalogItem.displayName = 'ExerciseCatalogItem';
+
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
   const { state, updateState, toggleWorkout, setExperienceLevel, setEvolutionPhase, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
@@ -230,11 +747,17 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showWorkoutSuccess, setShowWorkoutSuccess] = useState(false);
-  const [selectedExercise, setSelectedExercise] = useState<{ id: string; name: string; reps: string; desc: string; icon: React.ReactNode } | null>(null);
+  const [selectedExercise, setSelectedExercise] = useState<SelectedExercise | null>(null);
   const [customTitle, setCustomTitle] = useState('');
-  const [customExercises, setCustomExercises] = useState<{ name: string; reps: string; desc: string; icon: React.ReactNode; image?: string }[]>([
-    { name: '', reps: '', desc: '', icon: <Dumbbell size={16} />, image: '' }
-  ]);
+  const [customExercises, setCustomExercises] = useState<CustomExerciseDraft[]>([createEmptyCustomExercise()]);
+  const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseDbCatalogExercise[]>([]);
+  const [isExerciseCatalogLoading, setIsExerciseCatalogLoading] = useState(false);
+  const [exerciseCatalogError, setExerciseCatalogError] = useState<string | null>(null);
+  const [exerciseCatalogLoadedCount, setExerciseCatalogLoadedCount] = useState(0);
+  const [hasAttemptedExerciseCatalogLoad, setHasAttemptedExerciseCatalogLoad] = useState(false);
+  const [exerciseCatalogSearch, setExerciseCatalogSearch] = useState('');
+  const deferredExerciseCatalogSearch = useDeferredValue(exerciseCatalogSearch);
+  const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
 
   // Workout Tracker State
   const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
@@ -256,51 +779,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const initialLevel = (state.experienceLevel as keyof typeof WORKOUTS) || 'intermediate';
   const [activeWorkout, setActiveWorkout] = useState<string>(initialLevel);
-
-  const [exerciseDb, setExerciseDb] = useState<any[]>([]);
-  const [isLoadingDb, setIsLoadingDb] = useState(false);
-
-  useEffect(() => {
-    const fetchDb = async () => {
-      setIsLoadingDb(true);
-      try {
-        const res = await fetch("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json");
-        const data = await res.json();
-        setExerciseDb(data);
-      } catch (error) {
-        console.error("Error fetching exercise DB:", error);
-      } finally {
-        setIsLoadingDb(false);
-      }
-    };
-    fetchDb();
-  }, []);
-
-  const normalizedExerciseDb = useMemo(
-    () => (exerciseDb || []).map((exercise) => ({ ...exercise, normalizedName: exercise.name.toLowerCase() })),
-    [exerciseDb]
-  );
-
-  const exerciseImagesMemo = useMemo(() => {
-    const map = new Map<string, string>();
-    if (normalizedExerciseDb.length === 0) return map;
-    Object.values(EXERCISE_MAPPING).forEach(searchKey => {
-      const normalizedSearch = searchKey.toLowerCase();
-      const match = normalizedExerciseDb.find(ex => ex.normalizedName.includes(normalizedSearch));
-      if (match && match.images && match.images.length > 0) {
-        map.set(searchKey, `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${match.images[0]}`);
-      }
-    });
-    return map;
-  }, [normalizedExerciseDb]);
-
-  const getExerciseImageFromDb = React.useCallback((exerciseName: string) => {
-    const searchKey = EXERCISE_MAPPING[exerciseName];
-    if (searchKey) {
-      return exerciseImagesMemo.get(searchKey) || null;
-    }
-    return null;
-  }, [exerciseImagesMemo]);
 
   const originalExerciseById = useMemo(() => {
     const map = new Map<string, any>();
@@ -363,6 +841,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       exercises: workoutData.exercises.map((ex: any) => ({
         exerciseId: ex.id,
         name: ex.name,
+        image: ex.image,
         notes: '',
         sets: [
           { id: `set-${Date.now()}-0`, type: 'N', weight: 0, reps: 0, completed: false }
@@ -601,11 +1080,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return workoutType === 'casa' ? WORKOUTS.intermediate : GYM_WORKOUTS.intermediate;
   }, [workoutType, activeWorkout, state.customWorkouts]);
 
-  const [exerciseSuggestions, setExerciseSuggestions] = useState<any[]>([]);
-  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState<number | null>(null);
+  const trackerCompletedExercises = useMemo(() => (
+    activeSession?.exercises.filter((exercise) => exercise.sets.every((set) => set.completed)).length ?? 0
+  ), [activeSession]);
 
   const handleExerciseNameChange = (idx: number, value: string) => {
-    const localImage = value.length > 2 ? getExerciseImageFromDb(value) : null;
     setCustomExercises(prev => {
       const next = [...prev];
       const current = next[idx];
@@ -613,11 +1092,130 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       next[idx] = {
         ...current,
         name: value,
-        image: localImage || current.image
+        exerciseDbId: '',
       };
       return next;
     });
   };
+
+  useEffect(() => {
+    setActiveCustomExerciseIndex((currentIndex) => {
+      if (customExercises.length === 0) return 0;
+      return Math.min(currentIndex, customExercises.length - 1);
+    });
+  }, [customExercises.length]);
+
+  useEffect(() => {
+    if (!showCustomModal || exerciseCatalog.length > 0 || isExerciseCatalogLoading || hasAttemptedExerciseCatalogLoad) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadExerciseCatalog = async () => {
+      setIsExerciseCatalogLoading(true);
+      setExerciseCatalogError(null);
+      setHasAttemptedExerciseCatalogLoad(true);
+
+      try {
+        const pageSize = 10;
+        const pagesPerBatch = 10;
+        const seenIds = new Set<string>();
+        const allExercises: ExerciseDbCatalogExercise[] = [];
+
+        for (let offset = 0; offset < 2000; offset += pageSize * pagesPerBatch) {
+          const offsets = Array.from({ length: pagesPerBatch }, (_, index) => offset + index * pageSize);
+          const pages = await Promise.all(offsets.map((currentOffset) => fetchExerciseCatalogPage(currentOffset, pageSize)));
+
+          let appendedInBatch = 0;
+
+          pages.forEach((page) => {
+            page.forEach((exercise) => {
+              if (seenIds.has(exercise.id)) return;
+              seenIds.add(exercise.id);
+              allExercises.push(exercise);
+              appendedInBatch += 1;
+            });
+          });
+
+          if (isCancelled) return;
+
+          setExerciseCatalog([...allExercises]);
+          setExerciseCatalogLoadedCount(allExercises.length);
+
+          if (pages.some((page) => page.length < pageSize) || appendedInBatch === 0) {
+            break;
+          }
+        }
+
+        if (!allExercises.length && !isCancelled) {
+          setExerciseCatalogError('Não foi possível carregar os exercícios da ExerciseDB.');
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          console.warn('[ExerciseDB] Falha ao montar catálogo completo de exercícios.', error);
+          setExerciseCatalogError('Falha ao carregar a biblioteca de exercícios.');
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsExerciseCatalogLoading(false);
+        }
+      }
+    };
+
+    loadExerciseCatalog();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [exerciseCatalog.length, hasAttemptedExerciseCatalogLoad, isExerciseCatalogLoading, showCustomModal]);
+
+  useEffect(() => {
+    if (!showCustomModal && exerciseCatalog.length === 0) {
+      setHasAttemptedExerciseCatalogLoad(false);
+    }
+  }, [exerciseCatalog.length, showCustomModal]);
+
+  const exerciseCatalogEntries = useMemo<ExerciseCatalogEntry[]>(() => (
+    exerciseCatalog.map((exercise) => ({
+      exercise,
+      presentation: getExerciseCatalogPresentation(exercise),
+    }))
+  ), [exerciseCatalog]);
+
+  const filteredExerciseCatalog = useMemo(() => {
+    const searchQuery = deferredExerciseCatalogSearch.trim();
+    if (!searchQuery) {
+      return exerciseCatalogEntries;
+    }
+
+    return exerciseCatalogEntries.filter(({ presentation }) => (
+      matchesExerciseCatalogSearch(presentation.searchIndex, searchQuery)
+    ));
+  }, [deferredExerciseCatalogSearch, exerciseCatalogEntries]);
+
+  const handleSelectExerciseFromCatalog = React.useCallback((idx: number, catalogEntry: ExerciseCatalogEntry) => {
+    const { exercise, presentation } = catalogEntry;
+
+    triggerHaptic('light');
+    playSound('UI');
+    setActiveCustomExerciseIndex(idx);
+    setCustomExercises((prev) => {
+      const next = [...prev];
+      const current = next[idx];
+      if (!current) return prev;
+
+      next[idx] = {
+        ...current,
+        name: presentation.displayName,
+        desc: exercise.description?.trim() || presentation.description,
+        image: '',
+        exerciseDbId: exercise.id,
+      };
+
+      return next;
+    });
+  }, [playSound]);
 
   const handleAddCustomWorkout = React.useCallback(() => {
     if (!customTitle.trim() || customExercises.some(ex => !ex.name.trim())) {
@@ -629,9 +1227,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       id: `custom-${Date.now()}`,
       title: customTitle,
       exercises: customExercises.map((ex, i) => ({
-        ...ex,
         id: `ex-${Date.now()}-${i}`,
-        image: ex.image
+        name: ex.name,
+        reps: ex.reps,
+        desc: ex.desc,
+        icon: ex.icon,
+        image: ex.image,
       }))
     };
 
@@ -639,7 +1240,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     playSound('SUCCESS');
     setShowCustomModal(false);
     setCustomTitle('');
-    setCustomExercises([{ name: '', reps: '', desc: '', icon: <Dumbbell size={16} />, image: '' }]);
+    setCustomExercises([createEmptyCustomExercise()]);
+    setExerciseCatalogSearch('');
+    setActiveCustomExerciseIndex(0);
     setActiveWorkout(newWorkout.id);
   }, [customTitle, customExercises, addCustomWorkout, workoutType, playSound]);
 
@@ -909,12 +1512,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <p className="text-xl font-black text-dk dark:text-white leading-tight truncate">
+                    <p className="text-xl font-black text-dk dark:text-white leading-tight line-clamp-2">
                       {currentPhaseInfo.name}
                     </p>
                     <div className="flex items-center gap-1.5 mt-1">
                       <Target size={11} className="text-gd shrink-0" />
-                      <p className="text-[10px] font-bold text-gd uppercase tracking-widest truncate">
+                      <p className="text-[10px] font-bold text-gd uppercase tracking-widest line-clamp-1">
                         {currentPhaseInfo.focus}
                       </p>
                     </div>
@@ -1153,69 +1756,71 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="workout-tracker-shell space-y-5 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+          className="workout-tracker-shell space-y-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:space-y-7"
         >
           {/* ── Sticky Status Bar ─────────────────────────────────────────── */}
           <div className="sticky top-[76px] md:top-[100px] z-40">
-            <div className={cn(glassCardClass, 'workout-tracker-status theme-chrome-surface overflow-hidden p-0')}>
-              <div className="p-4 sm:p-5">
+            <div className={cn(glassCardClass, 'workout-tracker-status theme-chrome-surface relative overflow-hidden p-0')}>
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gd/65 to-transparent" />
+              <div className="pointer-events-none absolute -right-8 top-0 h-28 w-28 rounded-full bg-gd/10 blur-3xl" />
+              <div className="relative p-4 lg:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
                       <Activity size={12} />
                       Sessão ativa
                     </div>
-                    <h2 className="mt-3 text-lg font-black leading-none tracking-tight text-dk dark:text-white sm:text-xl">
+                    <h2 className="mt-3 text-lg font-black leading-none tracking-tight text-dk dark:text-white lg:text-xl">
                       {activeSession.workoutTitle}
                     </h2>
-                    <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/55 sm:text-xs">
+                    <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/55 lg:text-xs">
                       {workoutType === 'academia' ? 'Treino de academia' : 'Treino em casa'}
                     </p>
                   </div>
 
                   <button
                     onClick={finishWorkout}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-xs font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.28)] transition-all hover:bg-gm sm:px-5 sm:text-sm"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-xs font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.24)] transition-all hover:opacity-90 active:scale-[0.98] lg:px-5 lg:text-sm"
                   >
                     <Flag size={14} />
                     <span>Finalizar</span>
                   </button>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  <div className="rounded-[20px] border border-gd/18 bg-gd/[0.07] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-gd/16 dark:bg-gd/[0.10]">
                     <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
                       <Timer size={11} className="text-gd" />
                       <span>Tempo</span>
                     </div>
-                    <div className="text-base font-black tabular-nums text-gd sm:text-[1.05rem]">{formatTime(workoutTimer.time)}</div>
+                    <div className="text-base font-black tabular-nums text-gd lg:text-[1.05rem]">{formatTime(workoutTimer.time)}</div>
                   </div>
 
-                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                  <div className="rounded-[20px] border border-[color:var(--color-phys)]/16 bg-[color:var(--color-phys)]/[0.06] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-[color:var(--color-phys)]/14 dark:bg-[color:var(--color-phys)]/[0.08]">
                     <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
                       <Weight size={11} className="text-[color:var(--color-phys)]" />
                       <span>Volume</span>
                     </div>
-                    <div className="text-base font-black tabular-nums text-dk dark:text-white sm:text-[1.05rem]">
+                    <div className="text-base font-black tabular-nums text-dk dark:text-white lg:text-[1.05rem]">
                       {activeSession.totalVolume}
                       <span className="ml-1 text-[10px] font-bold text-gr dark:text-white/45">kg</span>
                     </div>
                   </div>
 
-                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                  <div className="rounded-[20px] border border-gm/16 bg-gm/[0.06] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-gm/14 dark:bg-gm/[0.08]">
                     <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
                       <ListChecks size={11} className="text-gm" />
                       <span>Séries</span>
                     </div>
-                    <div className="text-base font-black tabular-nums text-dk dark:text-white sm:text-[1.05rem]">{activeSession.totalSets}</div>
+                    <div className="text-base font-black tabular-nums text-dk dark:text-white lg:text-[1.05rem]">{activeSession.totalSets}</div>
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-[24px] border border-black/6 bg-black/[0.03] p-3.5 dark:border-white/8 dark:bg-white/[0.04]">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-4 rounded-[26px] border border-black/6 bg-white/55 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:border-white/8 dark:bg-white/[0.04]">
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                       <div className={cn(
-                        'flex h-10 w-10 items-center justify-center rounded-[18px] shrink-0 transition-colors',
+                        'flex h-11 w-11 items-center justify-center rounded-[18px] shrink-0 transition-colors',
                         isResting ? 'bg-rose-500/15 text-rose-500' : 'bg-gd/10 text-gd'
                       )}>
                         <Timer size={18} className={isResting ? 'animate-pulse' : ''} />
@@ -1228,7 +1833,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         </p>
                       </div>
 
-                      <div className="ml-auto flex items-center gap-1.5 rounded-[18px] border border-black/6 bg-white/75 px-2 py-2 dark:border-white/8 dark:bg-white/[0.04] sm:ml-0">
+                      <div className="ml-auto flex items-center gap-1.5 rounded-[18px] border border-black/6 bg-black/[0.03] px-2 py-2 dark:border-white/8 dark:bg-white/[0.04] lg:ml-0">
                         <button
                           onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
                           className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
@@ -1255,7 +1860,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         'tracker-rest-action inline-flex shrink-0 items-center justify-center gap-2 rounded-[20px] px-5 py-3 text-sm font-black text-white transition-all max-[375px]:w-full',
                         isResting
                           ? 'bg-rose-500 shadow-[0_14px_28px_rgba(244,63,94,0.22)] hover:bg-rose-600'
-                          : 'bg-gd shadow-[0_14px_28px_rgba(37,99,235,0.22)] hover:bg-gm'
+                          : 'bg-gd shadow-[0_14px_28px_rgba(37,99,235,0.22)] hover:opacity-90'
                       )}
                     >
                       {isResting ? <Square size={13} className="fill-current" /> : <Play size={13} className="fill-current" />}
@@ -1268,160 +1873,217 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           </div>
 
           {/* ── Exercise Cards ──────────────────────────────────────────────── */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 mt-4">
-            {activeSession.exercises.map((ex) => {
-              const exerciseImage = getExerciseImageFromDb(ex.name);
-              const allDone = ex.sets.every(s => s.completed);
-              return (
-                <motion.div
-                  key={ex.exerciseId}
-                  animate={{ opacity: allDone ? 0.75 : 1, scale: allDone ? 0.99 : 1 }}
-                  className={cn(glassCardClass, 'workout-exercise-card relative overflow-hidden p-0')}
-                >
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gd/70 via-gm/60 to-transparent" />
-                  {/* Exercise Header */}
-                  <div className="flex items-start gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/8">
-                    {/* Thumbnail */}
-                    <div
-                      className="flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[20px] border border-black/5 bg-black/5 dark:border-white/10 dark:bg-white/5 sm:h-[72px] sm:w-[72px]"
-                      onClick={() => {
-                        playSound('UI');
-                        const originalEx = getOriginalExercise(ex.exerciseId);
-                        setSelectedExercise({ id: ex.exerciseId, name: ex.name, reps: originalEx?.reps || '', desc: originalEx?.desc || '', icon: originalEx?.icon || <Dumbbell size={16} /> });
-                      }}
-                    >
-                      {ex.image || exerciseImage ? (
-                        <img src={ex.image || exerciseImage || ''} alt={ex.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center w-full h-full text-grl">
-                          <ImageOff size={18} />
-                        </div>
-                      )}
-                    </div>
-                    {/* Name + actions */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <h3 className="truncate text-base font-black leading-tight tracking-tight text-dk dark:text-white sm:text-[1.05rem]">{ex.name}</h3>
+          <section className="space-y-4 pt-1 lg:pt-2">
+            <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-2 rounded-full border border-black/6 bg-white/70 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:border-white/8 dark:bg-white/[0.04] dark:text-white/45">
+                  <ClipboardList size={12} className="text-gd" />
+                  Exercícios da sessão
+                </div>
+                <p className="mt-2 text-[12px] font-medium leading-relaxed text-gr dark:text-white/55">
+                  Registre cargas, repetições e notas sem misturar a lista com a barra fixa da sessão.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/[0.07] px-3 py-1.5 text-[11px] font-black text-dk dark:border-gd/16 dark:bg-gd/[0.10] dark:text-white/85">
+                <CheckCircle2 size={13} className="text-gd" />
+                <span>{trackerCompletedExercises}/{activeSession.exercises.length} concluídos</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:gap-6 xl:grid-cols-2">
+              {activeSession.exercises.map((ex) => {
+                const allDone = ex.sets.every(s => s.completed);
+                const completedSets = ex.sets.filter((set) => set.completed).length;
+                return (
+                  <motion.div
+                    key={ex.exerciseId}
+                    animate={{ opacity: allDone ? 0.75 : 1, scale: allDone ? 0.99 : 1 }}
+                    className={cn(
+                      glassCardClass,
+                      'workout-exercise-card relative overflow-hidden p-0',
+                      allDone
+                        ? 'shadow-[0_22px_40px_rgba(13,148,136,0.12)]'
+                        : 'shadow-[0_18px_34px_rgba(15,23,42,0.08)] dark:shadow-[0_20px_38px_rgba(0,0,0,0.28)]'
+                    )}
+                  >
+                    <div className={cn(
+                      'absolute inset-x-4 top-0 h-[2px] rounded-full bg-gradient-to-r',
+                      allDone ? 'from-gm via-gd to-transparent' : 'from-gd/80 via-gm/60 to-transparent'
+                    )} />
+                    <div className="pointer-events-none absolute -right-8 top-8 h-24 w-24 rounded-full bg-gd/10 blur-3xl" />
+                    {/* Exercise Header */}
+                    <div className="relative flex items-start gap-4 border-b border-black/5 p-4 lg:p-5 dark:border-white/8">
+                      {/* Thumbnail */}
+                      <div
+                        className={cn(
+                          'relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[22px] border bg-black/5 shadow-[0_18px_30px_rgba(15,23,42,0.14)] dark:bg-white/[0.05] lg:h-[72px] lg:w-[72px]',
+                          allDone ? 'border-gd/24 ring-2 ring-gd/10' : 'border-black/5 dark:border-white/10'
+                        )}
+                        onClick={() => {
+                          playSound('UI');
+                          const originalEx = getOriginalExercise(ex.exerciseId);
+                          setSelectedExercise({
+                            id: ex.exerciseId,
+                            name: ex.name,
+                            reps: originalEx?.reps || '',
+                            desc: originalEx?.desc || '',
+                            icon: originalEx?.icon || <Dumbbell size={16} />,
+                            image: ex.image || originalEx?.image,
+                          });
+                        }}
+                      >
+                        <ResolvedExerciseImage
+                          exerciseName={ex.name}
+                          overrideSrc={ex.image}
+                          alt={ex.name}
+                          className="h-full w-full object-cover"
+                        />
+                        {allDone && (
+                          <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gd text-white shadow-md shadow-gd/25">
+                            <CheckCircle2 size={12} className="fill-current" />
+                          </div>
+                        )}
+                      </div>
+                      {/* Name + actions */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                          <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-dk dark:text-white lg:text-[1.05rem]">{ex.name}</h3>
                           <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] transition-colors', favoriteExerciseIds.has(ex.exerciseId) ? 'bg-rose-500/10 text-rose-500' : 'text-gr hover:bg-black/[0.04] hover:text-rose-500 dark:hover:bg-white/[0.05]')}>
+                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(ex.exerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
                             <Heart size={16} className={favoriteExerciseIds.has(ex.exerciseId) ? "fill-current" : ""} />
                           </button>
-                          <button onClick={() => shareExercise(ex)} className="flex h-9 w-9 items-center justify-center rounded-[16px] text-gr transition-colors hover:bg-black/[0.04] hover:text-sky-500 dark:hover:bg-white/[0.05]">
+                          <button onClick={() => shareExercise(ex)} className="flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 text-gr transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:text-sky-500 dark:border-white/8 dark:bg-white/[0.04]">
                             <Share2 size={16} />
                           </button>
                         </div>
                       </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-black/6 bg-white/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gr shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04] dark:text-white/55">
+                          <ClipboardList size={11} className="text-gd" />
+                          {completedSets}/{ex.sets.length} concluídas
+                        </span>
+                        <span className={cn(
+                          'inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em]',
+                          allDone
+                            ? 'border-gm/20 bg-gm/12 text-gm'
+                            : 'border-amber-500/15 bg-amber-500/10 text-amber-500'
+                        )}>
+                          {allDone ? 'Concluído' : 'Em andamento'}
+                        </span>
+                      </div>
                       {/* Notes input */}
-                      <div className="tracker-note-shell mt-3 flex items-center gap-2 rounded-[20px] border border-black/6 bg-black/[0.03] px-3.5 py-3 transition-all focus-within:border-gd/30 dark:border-white/8 dark:bg-white/[0.04]">
-                        <MessageSquare size={13} className="shrink-0 text-gr" />
+                      <div className="tracker-note-shell mt-3 flex items-center gap-2.5 border-t border-dashed border-black/6 pt-3 text-gr transition-colors focus-within:text-gd dark:border-white/8">
+                        <MessageSquare size={14} className="shrink-0" />
                         <input
                           type="text"
                           placeholder="Notas..."
                           value={ex.notes}
                           onChange={(e) => updateNotes(ex.exerciseId, e.target.value)}
-                          className="tracker-note-input w-full border-none bg-transparent p-0 text-[13px] font-semibold text-dk outline-none placeholder:text-gr/40 focus:ring-0 dark:text-white"
+                          className="tracker-note-input w-full border-none bg-transparent p-0 text-[14px] font-semibold text-dk outline-none placeholder:font-semibold placeholder:text-gr/45 focus:ring-0 dark:text-white"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Sets Table */}
-                  <div className="px-4 sm:px-5 pt-3 pb-2">
-                    {/* Column headers */}
-                    <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-widest px-1 mb-2">
-                      <div className="text-center">#</div>
-                      <div className="text-center">KG</div>
-                      <div className="text-center">Reps</div>
-                      <div className="hidden sm:block text-center">PSE</div>
-                      <div className="text-center">Anterior</div>
-                      <div className="text-center"><CheckCircle2 size={13} className="mx-auto" /></div>
-                    </div>
+                  <div className="px-4 sm:px-5 pt-3 pb-4 sm:pb-5">
+                    <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-3 lg:p-4 dark:border-white/8 dark:bg-white/[0.03]">
+                      {/* Column headers */}
+                      <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 px-1.5 mb-3 text-[9px] lg:text-[10px] font-bold uppercase tracking-widest text-gr">
+                        <div className="text-center">#</div>
+                        <div className="text-center">KG</div>
+                        <div className="text-center">Reps</div>
+                        <div className="hidden lg:block text-center">PSE</div>
+                        <div className="text-center">Anterior</div>
+                        <div className="text-center"><CheckCircle2 size={13} className="mx-auto" /></div>
+                      </div>
 
-                    {/* Set rows */}
-                    <div className="space-y-1.5">
-                      {ex.sets.map((set, idx) => (
-                        <motion.div
-                          key={set.id}
-                          initial={{ opacity: 0, x: -8 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className={cn(
-                            'grid grid-cols-[26px_1fr_1fr_1.5fr_38px] items-center gap-1.5 rounded-[20px] border p-2 transition-all duration-300 sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] sm:p-2.5',
-                            set.completed
-                              ? 'border-gd/18 bg-gd/10 dark:border-gd/20 dark:bg-gd/12'
-                              : 'border-black/6 bg-black/[0.03] dark:border-white/8 dark:bg-white/[0.04]'
-                          )}
-                        >
-                          {/* # */}
-                          <div className="text-center font-black text-xs text-dk dark:text-white/80">
-                            {set.type === 'W' ? 'W' : idx + 1}
-                          </div>
-                          {/* KG */}
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            placeholder="0"
-                            value={set.weight || ''}
-                            onChange={(e) => updateSet(ex.exerciseId, set.id, { weight: parseFloat(e.target.value) || 0 })}
-                            className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
-                          />
-                          {/* Reps */}
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            placeholder="0"
-                            value={set.reps || ''}
-                            onChange={(e) => updateSet(ex.exerciseId, set.id, { reps: parseInt(e.target.value) || 0 })}
-                            className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
-                          />
-                          {/* PSE — hidden on mobile */}
-                          <button
-                            onClick={() => { const nextRpe = ((set.rpe || 0) % 10) + 1; updateSet(ex.exerciseId, set.id, { rpe: nextRpe }); }}
-                            className="tracker-rpe-button hidden w-full py-2 text-[10px] font-black text-gr transition-colors hover:text-gd sm:block"
-                          >
-                            {set.rpe || '—'}
-                          </button>
-                          {/* Anterior */}
-                          <div className="text-center">
-                            <span className="text-[9px] sm:text-[10px] text-gr font-medium block truncate">
-                              {getAnteriorData(ex.name, idx)}
-                            </span>
-                          </div>
-                          {/* Check */}
-                          <button
-                            onClick={() => toggleSetCompletion(ex.exerciseId, set.id)}
+                      {/* Set rows */}
+                      <div className="space-y-2">
+                        {ex.sets.map((set, idx) => (
+                          <motion.div
+                            key={set.id}
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
                             className={cn(
-                              'mx-auto flex h-9 w-9 items-center justify-center rounded-[18px] border transition-all sm:h-10 sm:w-10',
+                              'grid grid-cols-[26px_1fr_1fr_1.5fr_38px] items-center gap-1.5 rounded-[22px] border px-2 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-300 lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] lg:px-2.5',
                               set.completed
-                                ? "bg-gd border-gd text-white shadow-md shadow-gd/25 scale-105"
-                                : "bg-white dark:bg-black/40 border-black/8 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd"
+                                ? 'border-gd/18 bg-gradient-to-r from-gd/[0.14] to-gm/[0.05] dark:border-gd/20 dark:from-gd/[0.16] dark:to-gm/[0.06]'
+                                : 'border-black/6 bg-white/65 dark:border-white/8 dark:bg-white/[0.04]'
                             )}
                           >
-                            <motion.div animate={{ scale: set.completed ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.15 }}>
-                              <CheckCircle2 size={15} className={set.completed ? "fill-current" : ""} />
-                            </motion.div>
-                          </button>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
+                            {/* # */}
+                            <div className="text-center font-black text-xs text-dk dark:text-white/80">
+                              {set.type === 'W' ? 'W' : idx + 1}
+                            </div>
+                            {/* KG */}
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              placeholder="0"
+                              value={set.weight || ''}
+                              onChange={(e) => updateSet(ex.exerciseId, set.id, { weight: parseFloat(e.target.value) || 0 })}
+                              className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
+                            />
+                            {/* Reps */}
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              placeholder="0"
+                              value={set.reps || ''}
+                              onChange={(e) => updateSet(ex.exerciseId, set.id, { reps: parseInt(e.target.value) || 0 })}
+                              className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
+                            />
+                            {/* PSE — hidden on mobile */}
+                            <button
+                              onClick={() => { const nextRpe = ((set.rpe || 0) % 10) + 1; updateSet(ex.exerciseId, set.id, { rpe: nextRpe }); }}
+                              className="tracker-rpe-button hidden w-full rounded-[16px] py-2.5 text-[10px] font-black text-gr transition-colors hover:text-gd lg:block"
+                            >
+                              {set.rpe || '—'}
+                            </button>
+                            {/* Anterior */}
+                            <div className="px-1 text-center">
+                              <span className="block truncate text-[9px] font-medium text-gr lg:text-[10px]">
+                                {getAnteriorData(ex.name, idx)}
+                              </span>
+                            </div>
+                            {/* Check */}
+                            <button
+                              onClick={() => toggleSetCompletion(ex.exerciseId, set.id)}
+                              className={cn(
+                                'mx-auto flex h-9 w-9 items-center justify-center rounded-[16px] border transition-all lg:h-10 lg:w-10',
+                                set.completed
+                                  ? 'bg-gd border-gd text-white shadow-md shadow-gd/25 scale-105'
+                                  : 'bg-white/80 dark:bg-black/30 border-black/8 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd'
+                              )}
+                            >
+                              <motion.div animate={{ scale: set.completed ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.15 }}>
+                                <CheckCircle2 size={15} className={set.completed ? 'fill-current' : ''} />
+                              </motion.div>
+                            </button>
+                          </motion.div>
+                        ))}
+                      </div>
 
-                  {/* Add Set Button */}
-                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2">
-                    <button
-                      onClick={() => addSet(ex.exerciseId)}
-                      className="tracker-add-set-button flex w-full items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-black/10 py-3.5 text-xs font-bold text-gr transition-all hover:border-gd/40 hover:bg-black/5 hover:text-gd dark:border-white/8 dark:hover:bg-white/5"
-                    >
-                      <PlusCircle size={15} />
-                      Adicionar Série
-                    </button>
+                      {/* Add Set Button */}
+                      <button
+                        onClick={() => addSet(ex.exerciseId)}
+                        className="tracker-add-set-button mt-3 flex w-full items-center justify-center gap-2 rounded-[22px] border border-dashed border-black/10 bg-black/[0.02] py-3.5 text-xs font-bold text-gr transition-all hover:border-gd/40 hover:bg-black/5 hover:text-gd dark:border-white/8 dark:bg-white/[0.02] dark:hover:bg-white/5"
+                      >
+                        <PlusCircle size={15} />
+                        Adicionar Série
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               );
             })}
           </div>
+          </section>
 
           {/* Cancel Workout Button */}
           <button
@@ -1544,19 +2206,16 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               className={cn(glassCardClass, "overflow-hidden w-full max-w-lg shadow-2xl")}
             >
               <div className="relative h-64 sm:h-80 w-full bg-black/5 dark:bg-white/5 flex items-center justify-center">
-                {getExerciseImageFromDb(selectedExercise.name) ? (
-                  <img
-                    src={getExerciseImageFromDb(selectedExercise.name) || ''}
-                    alt={selectedExercise.name}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center w-full h-full bg-cd text-grl text-sm p-4 text-center">
-                    <ImageOff size={48} />
-                    <span>Sem imagem</span>
-                  </div>
-                )}
+                <ResolvedExerciseImage
+                  exerciseName={selectedExercise.name}
+                  overrideSrc={selectedExercise.image}
+                  alt={selectedExercise.name}
+                  className="h-full w-full object-cover"
+                  fallbackClassName="bg-cd text-sm p-4 text-center"
+                  iconSize={48}
+                  emptyLabel="Sem imagem"
+                  loadingLabel="Carregando imagem"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <button
                   onClick={() => { playSound('UI'); setSelectedExercise(null); }}
@@ -1647,7 +2306,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 initial={{ scale: 0.9, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                className={cn(glassCardClass, "p-6 w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto relative z-[3000]")}
+                className={cn(glassCardClass, "relative z-[3000] max-h-[90vh] w-full max-w-6xl overflow-y-auto p-6 shadow-2xl")}
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-center mb-6">
@@ -1664,6 +2323,186 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 </div>
 
                 <div className="space-y-6">
+                  <div>
+                    <label className="mb-2 block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Título da Série</label>
+                    <input
+                      type="text"
+                      value={customTitle}
+                      onChange={(e) => setCustomTitle(e.target.value)}
+                      placeholder="Ex: Treino de Feriado"
+                      className="w-full rounded-xl border border-cd bg-cr p-3 text-sm font-bold text-dk transition-colors focus:border-gd focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Exercícios da Série</label>
+                        <span className="rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+                          {customExercises.length} selecionado{customExercises.length > 1 ? 's' : ''}
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {customExercises.map((ex, idx) => (
+                          <div
+                            key={`catalog-builder-${idx}`}
+                            onClick={() => setActiveCustomExerciseIndex(idx)}
+                            className={cn(
+                              'relative rounded-[24px] border p-4 transition-all',
+                              idx === activeCustomExerciseIndex
+                                ? 'border-gd/35 bg-gd/[0.09] shadow-[0_20px_36px_rgba(37,99,235,0.12)]'
+                                : 'border-gd/10 bg-gd/5',
+                            )}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-white/70 dark:border-white/10 dark:bg-black/20">
+                                <ResolvedExerciseImage
+                                  exerciseName={ex.name}
+                                  exerciseId={ex.exerciseDbId}
+                                  overrideSrc={ex.image}
+                                  alt={ex.name || `Exercício ${idx + 1}`}
+                                  className="h-full w-full object-cover"
+                                  fallbackClassName="text-gr/30"
+                                  iconSize={18}
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
+                                  Exercício {idx + 1}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveCustomExerciseIndex(idx)}
+                                  className="mt-1 w-full rounded-[18px] border border-black/6 bg-white/70 px-3 py-3 text-left text-sm font-black text-dk transition hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                                >
+                                  {ex.name || 'Escolha um exercício na biblioteca ao lado'}
+                                </button>
+                              </div>
+                              {customExercises.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    playSound('UI');
+                                    setCustomExercises(customExercises.filter((_, i) => i !== idx));
+                                  }}
+                                  className="shrink-0 rounded-full bg-red-500 p-2 text-white shadow-md"
+                                >
+                                  <X size={12} />
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
+                              <input
+                                type="text"
+                                placeholder="Repetições (ex: 12x ou 30s)"
+                                value={ex.reps}
+                                onChange={(e) => {
+                                  const newExs = [...customExercises];
+                                  newExs[idx] = { ...newExs[idx], reps: e.target.value };
+                                  setCustomExercises(newExs);
+                                }}
+                                className="rounded-lg border border-cd bg-sb p-2 text-xs font-bold dark:border-white/10 dark:bg-black/20"
+                              />
+                              <textarea
+                                rows={3}
+                                placeholder="Descrição ou dica do exercício"
+                                value={ex.desc}
+                                onChange={(e) => {
+                                  const newExs = [...customExercises];
+                                  newExs[idx] = { ...newExs[idx], desc: e.target.value };
+                                  setCustomExercises(newExs);
+                                }}
+                                className="w-full rounded-lg border border-cd bg-white p-2 text-xs dark:border-white/10 dark:bg-black/20"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          playSound('UI');
+                          setCustomExercises([...customExercises, createEmptyCustomExercise()]);
+                          setActiveCustomExerciseIndex(customExercises.length);
+                        }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gd/30 py-3 text-xs font-bold text-gd transition-all hover:bg-gd/5"
+                      >
+                        <Plus size={14} /> Adicionar Exercício
+                      </button>
+                    </div>
+
+                    <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-black uppercase tracking-[0.18em] text-dk dark:text-white">Biblioteca de Exercícios</p>
+                          <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
+                            Escolha um item da lista para preencher o exercício {activeCustomExerciseIndex + 1}.
+                          </p>
+                        </div>
+                        <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+                          {exerciseCatalogSearch.trim()
+                            ? `${filteredExerciseCatalog.length} resultado${filteredExerciseCatalog.length === 1 ? '' : 's'}`
+                            : `${exerciseCatalogLoadedCount} exercício${exerciseCatalogLoadedCount === 1 ? '' : 's'}`}
+                        </div>
+                      </div>
+
+                      <div className="mt-4">
+                        <input
+                          type="text"
+                          value={exerciseCatalogSearch}
+                          onChange={(e) => setExerciseCatalogSearch(e.target.value)}
+                          placeholder="Buscar por nome, região do corpo, músculo ou equipamento"
+                          className="w-full rounded-xl border border-cd bg-white p-3 text-sm font-semibold text-dk focus:border-gd focus:outline-none dark:border-white/10 dark:bg-black/20 dark:text-white"
+                        />
+                      </div>
+
+                      <div className="mt-4 max-h-[56vh] space-y-2 overflow-y-auto pr-1">
+                        {isExerciseCatalogLoading && !filteredExerciseCatalog.length && (
+                          <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
+                        )}
+
+                        {filteredExerciseCatalog.map(({ exercise, presentation }) => (
+                          <ExerciseCatalogItem
+                            key={exercise.id}
+                            exercise={exercise}
+                            presentation={presentation}
+                            isSelected={customExercises[activeCustomExerciseIndex]?.exerciseDbId === exercise.id}
+                            onSelect={() => handleSelectExerciseFromCatalog(activeCustomExerciseIndex, { exercise, presentation })}
+                          />
+                        ))}
+
+                        {!isExerciseCatalogLoading && !exerciseCatalogError && !filteredExerciseCatalog.length && (
+                          <div className="rounded-[20px] border border-dashed border-black/10 px-4 py-8 text-center text-sm font-semibold text-gr dark:border-white/10 dark:text-white/55">
+                            Nenhum exercício encontrado para essa busca.
+                          </div>
+                        )}
+                      </div>
+
+                      {isExerciseCatalogLoading && filteredExerciseCatalog.length > 0 && (
+                        <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} compact />
+                      )}
+
+                      {exerciseCatalogError && (
+                        <div className="mt-4 rounded-[20px] border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm font-semibold text-red-500">
+                          {exerciseCatalogError}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleAddCustomWorkout}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gd py-4 font-black text-white shadow-lg transition-all hover:bg-gm"
+                  >
+                    <CheckCircle2 size={20} />
+                    Criar Série
+                  </button>
+                </div>
+
+                <div className="hidden space-y-6">
                   <div>
                     <label className="block text-sm font-bold text-dk dark:text-white mb-2 uppercase tracking-wider">Título da Série</label>
                     <input
@@ -1716,11 +2555,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             />
                           </div>
                           <div className="w-10 h-10 rounded-lg bg-white dark:bg-black/20 border border-cd dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0">
-                            {ex.image || getExerciseImageFromDb(ex.name) ? (
-                              <img src={ex.image || getExerciseImageFromDb(ex.name) || ''} alt="Preview" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                            ) : (
-                              <ImageOff size={16} className="text-gr/30" />
-                            )}
+                            <ResolvedExerciseImage
+                              exerciseName={ex.name}
+                              overrideSrc={ex.image}
+                              alt="Preview"
+                              className="h-full w-full object-cover"
+                              fallbackClassName="text-gr/30"
+                              iconSize={16}
+                            />
                           </div>
                         </div>
                         <input

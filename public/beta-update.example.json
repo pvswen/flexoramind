@@ -1,14 +1,15 @@
 ﻿{
-  "version": "0.45.0-beta.3",
+  "version": "0.45.0-beta.4",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.3",
-  "summary": "Padronizacao visual, refinamentos no tracker de treino e melhorias de estabilidade.",
+  "title": "ZenFit 0.45.0-beta.4",
+  "summary": "ExerciseDB integrada ao tracker, biblioteca personalizada melhorada e refinamentos gerais da beta.",
   "notes": [
-    "Atualize a versao, o resumo e a lista de notas da release.",
-    "Publique o APK em /downloads/zenfit-beta.apk no Hosting.",
-    "Mantenha o canal e o manifest alinhados com a build Android publicada."
+    "Workout Tracker agora usa a ExerciseDB para imagens e biblioteca de exercicios",
+    "Nova serie personalizada ganhou lista completa da API com busca funcional, nomes amigaveis e loading animado",
+    "Treinos iniciante, intermediario e avancado foram ajustados com exercicios mais coerentes para casa e academia",
+    "Correcoes de textos e refinamentos de estabilidade para a nova beta"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-10T00:00:00.000Z"
+  "publishedAt": "2026-04-10T03:00:00.000Z"
 }

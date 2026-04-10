@@ -45,6 +45,18 @@ const THEME_INFO: Record<string, { summary: string; tone: string; group: ThemeGr
   retro: { summary: 'Vapor e sunset em uma paleta menos cansativa.', tone: 'Cassete', group: 'signature' },
   'cyber-samurai': { summary: 'Tecnológico e sóbrio, sem excesso de ruído.', tone: 'Katana', group: 'signature' },
   'deep-sea': { summary: 'Azuis profundos com contraste respirável.', tone: 'Oceânico', group: 'signature' },
+  ocean: { summary: 'Tonalidades oceânicas com clareza e abertura.', tone: 'Oceano', group: 'signature' },
+  sunset: { summary: 'Quente e vibrante, com o calor do pôr do sol.', tone: 'Crepúsculo', group: 'signature' },
+  berry: { summary: 'Roxo e rosa intensos, cheios de vitalidade.', tone: 'Baga', group: 'signature' },
+  gold: { summary: 'Âmbar e laranja em uma paleta rica e quente.', tone: 'Ouro', group: 'signature' },
+  ice: { summary: 'Azul gelo com toque de índigo, fresco e limpo.', tone: 'Gelo', group: 'signature' },
+  neon: { summary: 'Verde e ciano radiantes para uma interface viva.', tone: 'Neon', group: 'signature' },
+  cyber: { summary: 'Fuschia e roxo intensos, estética cyberpunk.', tone: 'Cyber', group: 'signature' },
+  sakura: { summary: 'Rosa delicado inspirado nas flores de cerejeira.', tone: 'Sakura', group: 'signature' },
+  lava: { summary: 'Vermelho e roxo em uma paleta de alta tensão.', tone: 'Lava', group: 'signature' },
+  matrix: { summary: 'Verde terminal com profundidade e imersão.', tone: 'Matrix', group: 'signature' },
+  void: { summary: 'Índigo profundo, introspectivo e elegante.', tone: 'Vazio', group: 'signature' },
+  carbon: { summary: 'Cinza sóbrio para quem prefere menos distrações.', tone: 'Carbono', group: 'signature' },
 };
 
 const THEME_GROUPS: Array<{ key: ThemeGroupKey; title: string; description: string }> = [
@@ -221,6 +233,17 @@ export default function Customizacao() {
     syncCustomization({ themeId });
   };
 
+  const handleThemeCardKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    themeId: string,
+  ) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+    event.preventDefault();
+    selectTheme(themeId);
+  };
+
   const setThemeMode = (themeId: string, appearance: ThemeAppearance) => {
     playSound('UI');
     const themeModes = {
@@ -250,14 +273,6 @@ export default function Customizacao() {
                 <Palette size={12} />
                 Coleção Visual
               </div>
-              <div>
-                <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-[2rem]">
-                  Temas recalibrados para leitura.
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
-                  A nova base reduz efeitos pesados, segura o contraste e deixa os fundos ilustrados desligados por padrão.
-                </p>
-              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -272,7 +287,7 @@ export default function Customizacao() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="mt-6">
             <div className="rounded-[28px] border border-black/6 bg-white/78 p-4 dark:border-white/8 dark:bg-white/[0.04]">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -315,39 +330,6 @@ export default function Customizacao() {
               </div>
             </div>
 
-            <div className="rounded-[28px] border border-black/6 bg-white/70 p-4 dark:border-white/8 dark:bg-white/[0.04]">
-              <div className="flex items-center gap-2 text-dk dark:text-white">
-                <Wand2 size={16} className="text-gd" />
-                <h3 className="text-sm font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
-                  Estado visual
-                </h3>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                <div className="rounded-2xl border border-black/6 bg-black/[0.03] px-4 py-3 dark:border-white/8 dark:bg-white/[0.04]">
-                  <p className="text-xs font-bold text-dk dark:text-white">Base do app</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/55">
-                    {currentThemeId === 'default'
-                      ? 'Usando a base principal do sistema, sem camada temática extra.'
-                      : 'Aplicando paleta temática com superfícies neutras e sem efeitos antigos.'}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-black/6 bg-black/[0.03] px-4 py-3 dark:border-white/8 dark:bg-white/[0.04]">
-                  <p className="text-xs font-bold text-dk dark:text-white">Fundos ilustrados</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/55">
-                    {activeBackground
-                      ? 'Este tema possui wallpaper opcional, mas ele continua desligado até você ativar.'
-                      : 'Este tema trabalha apenas com cor e contraste, sem imagem de fundo.'}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-black/6 bg-black/[0.03] px-4 py-3 dark:border-white/8 dark:bg-white/[0.04]">
-                  <p className="text-xs font-bold text-dk dark:text-white">Direção</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/55">
-                    {THEME_INFO[currentThemeId]?.tone || 'Padrão'} com foco em contraste, profundidade baixa e leitura estável.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </motion.section>
@@ -377,12 +359,16 @@ export default function Customizacao() {
               );
 
               return (
-                <button
+                <div
                   key={theme.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isActive}
                   onClick={() => selectTheme(theme.id)}
+                  onKeyDown={(event) => handleThemeCardKeyDown(event, theme.id)}
                   className={cn(
                     'group rounded-[30px] border p-4 text-left transition-all duration-200',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gd/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950',
                     isActive
                       ? 'border-gd bg-gd/[0.08] shadow-[0_20px_44px_rgba(37,99,235,0.14)]'
                       : 'border-black/6 bg-white/75 hover:-translate-y-0.5 hover:border-gd/28 hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] dark:border-white/8 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
@@ -454,173 +440,112 @@ export default function Customizacao() {
                       </div>
                     )}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
         </motion.section>
       ))}
 
+      {/* Configurações de Tema */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, delay: 0.18 }}
-        className={cn(glassCardClass, 'theme-frosted-surface p-5 sm:p-6')}
+        transition={{ duration: 0.2, delay: 0.16 }}
+        className="space-y-3"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gd/10 text-gd">
-              <Sparkles size={18} />
-            </div>
-            <div>
-              <h2 className="text-lg font-black text-dk dark:text-white">Atmosfera</h2>
-              <p className="text-[12px] text-gr dark:text-white/50">
-                Ajuste o peso visual do tema sem alterar navegação, layout ou conteúdo.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-dk dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70">
-              {backgroundEnabled ? `Fundo ${currentBackgroundOpacity}%` : 'Fundo limpo'}
-            </span>
-            <span className="rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-dk dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70">
-              Blur {currentBlurLabel}
-            </span>
-          </div>
+        <div className="px-1">
+          <h2 className="text-lg font-black tracking-tight text-dk dark:text-white">Configurações de Tema</h2>
         </div>
 
-        <div className="mt-5 grid gap-4">
+        <div className="space-y-3">
           <AtmosphereOptionCard
             icon={Image}
             title="Imagem de fundo"
-            description="Ative apenas quando quiser dar mais clima ao tema. O padrão continua limpo para proteger a leitura."
-            badge={backgroundEnabled ? 'Ativada' : 'Desligada'}
+            description={activeBackground ? 'Este tema tem uma imagem de fundo personalizada.' : 'Este tema não tem imagem de fundo.'}
+            badge={backgroundEnabled && activeBackground ? 'Ligado' : 'Desligado'}
           >
-            <div className="rounded-[22px] border border-black/8 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="grid grid-cols-2 gap-1">
-                <SegmentedButton
-                  active={!backgroundEnabled}
-                  onClick={() => {
-                    if (!backgroundEnabled) return;
-                    playSound('UI');
-                    syncCustomization({ showThemeBackground: false });
-                  }}
-                >
-                  Fundo limpo
-                </SegmentedButton>
-                <SegmentedButton
-                  active={backgroundEnabled}
-                  onClick={() => {
-                    if (backgroundEnabled) return;
-                    playSound('UI');
-                    syncCustomization({ showThemeBackground: true });
-                  }}
-                >
-                  Fundo ilustrado
-                </SegmentedButton>
-              </div>
-            </div>
-
-            <p className="mt-3 text-[12px] leading-relaxed text-gr dark:text-white/50">
-              {activeBackground
-                ? 'O tema atual possui wallpaper opcional e respeita a intensidade configurada abaixo.'
-                : 'O tema atual não possui imagem própria, então a base continua apenas cromática.'}
-            </p>
-          </AtmosphereOptionCard>
-
-          <AtmosphereOptionCard
-            icon={backgroundEnabled ? Eye : EyeOff}
-            title="Intensidade do fundo"
-            description="Mantive um teto baixo para impedir que o wallpaper concorra com cartões, títulos e indicadores."
-            badge={`${currentBackgroundOpacity}%`}
-          >
-            <div className="rounded-[22px] border border-black/8 bg-black/[0.03] px-4 py-4 dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-gr dark:text-white/40">
-                <span>10%</span>
-                <span>32%</span>
-              </div>
-
-              <input
-                type="range"
-                min={10}
-                max={32}
-                step={2}
-                value={currentBackgroundOpacity}
-                onChange={(event) => syncCustomization({ bgOpacity: Number(event.target.value) / 100 })}
-                onPointerUp={() => playSound('UI')}
-                disabled={!backgroundEnabled}
-                className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full bg-black/10 accent-gd disabled:cursor-not-allowed disabled:opacity-45 dark:bg-white/10 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gd [&::-webkit-slider-thumb]:shadow-[0_10px_18px_rgba(37,99,235,0.28)]"
-              />
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {[12, 18, 24, 30].map((value) => {
-                  const isActive = currentBackgroundOpacity === value;
-                  return (
-                    <SegmentedButton
-                      key={value}
-                      active={isActive}
-                      disabled={!backgroundEnabled}
-                      onClick={() => {
-                        playSound('UI');
-                        syncCustomization({ bgOpacity: value / 100 });
-                      }}
-                      className="min-w-[58px]"
-                    >
-                      {value}%
-                    </SegmentedButton>
-                  );
-                })}
-              </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={!activeBackground}
+                onClick={() => { playSound('UI'); syncCustomization({ showThemeBackground: !backgroundEnabled }); }}
+                className={cn(
+                  'w-12 h-6 rounded-full transition-colors relative shrink-0',
+                  backgroundEnabled && activeBackground ? 'bg-gd' : 'bg-black/10 dark:bg-white/10',
+                  !activeBackground && 'opacity-40 cursor-not-allowed',
+                )}
+              >
+                <div className={cn(
+                  'w-5 h-5 bg-white rounded-full absolute top-0.5 transition-transform shadow',
+                  backgroundEnabled && activeBackground ? 'translate-x-[26px]' : 'translate-x-[3px]',
+                )} />
+              </button>
+              {!activeBackground && (
+                <p className="text-[11px] text-gr dark:text-white/40">Nenhuma imagem disponível para este tema.</p>
+              )}
             </div>
           </AtmosphereOptionCard>
 
           <AtmosphereOptionCard
             icon={Layers}
+            title="Intensidade do fundo"
+            description="Controla a opacidade da imagem de fundo."
+            badge={`${currentBackgroundOpacity}%`}
+          >
+            <div className="space-y-2">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={currentBackgroundOpacity}
+                disabled={!backgroundEnabled || !activeBackground}
+                className={cn(
+                  'w-full accent-gd',
+                  (!backgroundEnabled || !activeBackground) && 'opacity-40 cursor-not-allowed',
+                )}
+                onChange={(e) => syncCustomization({ bgOpacity: Number(e.target.value) / 100 })}
+              />
+              <div className="flex justify-between text-[10px] font-bold text-gr/60 dark:text-white/30">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </AtmosphereOptionCard>
+
+          <AtmosphereOptionCard
+            icon={Wand2}
             title="Profundidade dos cards"
-            description="Ajusta só a sensação de superfície. O conteúdo, espaçamento e tipografia continuam intactos."
+            description="Define o desfoque dos painéis de vidro."
             badge={currentBlurLabel}
           >
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="flex items-center gap-0.5 rounded-[18px] border border-black/6 bg-white/78 p-1 dark:border-white/8 dark:bg-white/[0.04]">
               {([
-                ['none', 'Seco', 'Sem blur e com recorte mais direto.'],
-                ['soft', 'Suave', 'Leve difusão para manter profundidade.'],
-                ['strong', 'Forte', 'Mais brilho e separação entre camadas.'],
-              ] as const).map(([value, label, hint]) => {
-                const isActive = currentGlassBlur === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => {
-                      playSound('UI');
-                      syncCustomization({ glassBlur: value });
-                    }}
-                    className={cn(
-                      'rounded-[22px] border px-4 py-3 text-left transition-all duration-200',
-                      isActive
-                        ? 'border-gd bg-gd/[0.10] shadow-[0_14px_28px_rgba(37,99,235,0.12)]'
-                        : 'border-black/8 bg-black/[0.03] hover:border-gd/28 hover:bg-white/70 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className={cn('text-sm font-black', isActive ? 'text-gd' : 'text-dk dark:text-white')}>
-                        {label}
-                      </span>
-                      {isActive && (
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gd text-white">
-                          <Check size={13} strokeWidth={3} />
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/50">{hint}</p>
-                  </button>
-                );
-              })}
+                { value: 'none', label: 'Seco' },
+                { value: 'soft', label: 'Suave' },
+                { value: 'strong', label: 'Forte' },
+              ] as const).map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => { playSound('UI'); syncCustomization({ glassBlur: value }); }}
+                  className={cn(
+                    'flex-1 rounded-[14px] py-2 text-[11px] font-bold transition-all duration-200',
+                    currentGlassBlur === value
+                      ? 'bg-gd text-white shadow-[0_12px_24px_rgba(37,99,235,0.22)]'
+                      : 'text-gr hover:text-dk dark:text-white/55 dark:hover:text-white',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </AtmosphereOptionCard>
         </div>
       </motion.section>
+
     </motion.div>
   );
 }

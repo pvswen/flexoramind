@@ -282,6 +282,33 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Supino Fechado": "close grip bench",
   "Rosca Scott": "preacher curl",
   "Elevação de Pernas Barra": "hanging leg raise",
+  "Prancha": "plank",
+  "Agachamento livre": "bodyweight squat",
+  "Flexão de braço (joelho)": "knee push-up",
+  "Remada com mochila": "bent over row",
+  "Elevação de joelhos (abdômen)": "knee raise",
+  "Flexão de braço": "push-up",
+  "Flexão inclinada (pé elevado)": "decline push-up",
+  "Afundo": "lunge",
+  "Flexão declinada": "decline push-up",
+  "Flexão explosiva": "clap push up",
+  "Mergulho em cadeira": "bench dip",
+  "Remada com mochila pesada": "bent over row",
+  "Remada unilateral": "one arm row",
+  "Isometria de Remada": "one arm row",
+  "Pistol squat": "pistol squat",
+  "Panturrilha": "standing calf raise",
+  "Supino Reto": "barbell bench press",
+  "Supino Inclinado Halter": "dumbbell incline bench press",
+  "Remada Baixa": "cable seated row",
+  "Rosca Bíceps": "barbell curl",
+  "Supino Inclinado": "barbell incline bench press",
+  "Crucifixo": "dumbbell fly",
+  "Tríceps Testa": "skull crusher",
+  "Rosca Direta": "barbell curl",
+  "Rosca Alternada": "alternate biceps curl",
+  "Desenvolvimento": "shoulder press",
+  "Rosca Martelo": "hammer curl",
   // Added English names
   "Bodyweight Squat": "squat",
   "Push Up": "push-up",
@@ -316,41 +343,15 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Elevação de Quadril": "hip thrust",
   "Escalador Veloz": "mountain climber",
   "Flexão Declinada": "decline push",
-  "Supino Reto": "bench press",
   "Puxada Frontal": "lat pulldown",
   "Abdominal": "crunch",
   "Leg Press": "leg press",
-  "Supino Inclinado Halter": "incline dumbbell press",
-  "Remada Baixa": "seated cable rows",
-  "Rosca Bíceps": "bicep curl",
   "Tríceps Pulley": "triceps pushdown",
-  "Supino Inclinado": "barbell incline bench press",
-  "Crucifixo": "dumbbell flyes",
   "Agachamento": "barbell squat",
-  "Tríceps Testa": "skull crusher",
-  "Rosca Direta": "barbell curl",
-  "Rosca Alternada": "dumbbell curl",
-  "Desenvolvimento": "shoulder press",
   "Pulldown": "lat pulldown",
-  "Rosca Martelo": "hammer curl",
-  "Panturrilha": "calf raise",
-  "Agachamento livre": "bodyweight squat",
-  "Flexão de braço (joelho)": "pushups",
-  "Remada com mochila": "bodyweight mid row",
-  "Elevação de joelhos (abdômen)": "reverse crunch",
-  "Prancha": "plank",
-  "Flexão de braço": "pushups",
-  "Flexão inclinada (pé elevado)": "decline push",
-  "Afundo": "bodyweight walking lunge",
+  "Agachamento com salto": "jump squat",
   "Elevação de panturrilha": "calf stretch",
-  "Flexão declinada": "decline push",
-  "Flexão explosiva": "plyo push",
-  "Mergulho em cadeira": "bench dip",
-  "Remada com mochila pesada": "bodyweight mid row",
-  "Remada unilateral": "one arm dumbbell row",
-  "Isometria de Remada": "plank",
-  "Agachamento com salto": "freehand jump squat",
-  "Pistol squat": "pistol squat"
+  "Flexão diamante": "diamond push"
 };
 
 export const THEMES = {
@@ -482,6 +483,90 @@ export const THEMES = {
     bgImage: '/themes/deepsea_bg.webp',
     bgImageLight: '/themes/deepsea_light_bg.webp',
     bgImageDark: '/themes/deepsea_bg.webp'
+  },
+  ocean: {
+    id: 'ocean',
+    name: 'Oceano',
+    light: { primary: '#0ea5e9', secondary: '#0891b2', accent: '#22d3ee', bg: '#E8F7FD', card: 'rgba(255,255,255,0.90)', text: '#0C2B38' },
+    dark: { primary: '#38bdf8', secondary: '#22d3ee', accent: '#7de8f4', bg: '#081520', card: 'rgba(13,30,44,0.88)', text: '#E0F7FF' },
+    bgImage: ''
+  },
+  sunset: {
+    id: 'sunset',
+    name: 'Pôr do Sol',
+    light: { primary: '#f97316', secondary: '#ef4444', accent: '#fbbf24', bg: '#FFF5EE', card: 'rgba(255,255,255,0.90)', text: '#2D1407' },
+    dark: { primary: '#fb923c', secondary: '#f87171', accent: '#fcd34d', bg: '#1A0F07', card: 'rgba(33,20,14,0.90)', text: '#FFF0E8' },
+    bgImage: ''
+  },
+  berry: {
+    id: 'berry',
+    name: 'Baga',
+    light: { primary: '#a855f7', secondary: '#ec4899', accent: '#f472b6', bg: '#FDF0FF', card: 'rgba(255,255,255,0.88)', text: '#2D1043' },
+    dark: { primary: '#c084fc', secondary: '#f472b6', accent: '#f9a8d4', bg: '#160C24', card: 'rgba(30,22,44,0.88)', text: '#FCE8FF' },
+    bgImage: ''
+  },
+  gold: {
+    id: 'gold',
+    name: 'Ouro',
+    light: { primary: '#f59e0b', secondary: '#ea580c', accent: '#d97706', bg: '#FFFAEC', card: 'rgba(255,255,255,0.90)', text: '#2A1A00' },
+    dark: { primary: '#fbbf24', secondary: '#fb923c', accent: '#fcd34d', bg: '#1A1000', card: 'rgba(35,24,5,0.90)', text: '#FFF8E8' },
+    bgImage: ''
+  },
+  ice: {
+    id: 'ice',
+    name: 'Gelo',
+    light: { primary: '#38bdf8', secondary: '#818cf8', accent: '#a5b4fc', bg: '#EEF6FF', card: 'rgba(255,255,255,0.90)', text: '#0F1D38' },
+    dark: { primary: '#7dd3fc', secondary: '#a5b4fc', accent: '#c7d2fe', bg: '#09111F', card: 'rgba(15,24,42,0.90)', text: '#E0EEFF' },
+    bgImage: ''
+  },
+  neon: {
+    id: 'neon',
+    name: 'Neon',
+    light: { primary: '#16a34a', secondary: '#22d3ee', accent: '#86efac', bg: '#F0FFF4', card: 'rgba(255,255,255,0.88)', text: '#0A1F15' },
+    dark: { primary: '#4ade80', secondary: '#22d3ee', accent: '#a7f3d0', bg: '#071510', card: 'rgba(12,26,18,0.90)', text: '#D1FAE5' },
+    bgImage: ''
+  },
+  cyber: {
+    id: 'cyber',
+    name: 'Ciberpunk',
+    light: { primary: '#c026d3', secondary: '#7c3aed', accent: '#e879f9', bg: '#FDF3FF', card: 'rgba(255,255,255,0.88)', text: '#2D0838' },
+    dark: { primary: '#e879f9', secondary: '#c084fc', accent: '#f0abfc', bg: '#140820', card: 'rgba(28,14,40,0.88)', text: '#FCE4FF' },
+    bgImage: ''
+  },
+  sakura: {
+    id: 'sakura',
+    name: 'Sakura',
+    light: { primary: '#ec4899', secondary: '#fb7185', accent: '#fda4af', bg: '#FFF0F5', card: 'rgba(255,255,255,0.90)', text: '#2D0C1A' },
+    dark: { primary: '#f9a8d4', secondary: '#fda4af', accent: '#fbcfe8', bg: '#1A0810', card: 'rgba(34,14,26,0.90)', text: '#FFE8F0' },
+    bgImage: ''
+  },
+  lava: {
+    id: 'lava',
+    name: 'Lava',
+    light: { primary: '#ef4444', secondary: '#7c3aed', accent: '#dc2626', bg: '#FFF1F1', card: 'rgba(255,255,255,0.88)', text: '#2A0814' },
+    dark: { primary: '#f87171', secondary: '#a78bfa', accent: '#ef4444', bg: '#180808', card: 'rgba(30,10,10,0.90)', text: '#FFE8E8' },
+    bgImage: ''
+  },
+  matrix: {
+    id: 'matrix',
+    name: 'Matrix',
+    light: { primary: '#16a34a', secondary: '#4ade80', accent: '#22c55e', bg: '#F0FFF4', card: 'rgba(255,255,255,0.88)', text: '#052E10' },
+    dark: { primary: '#4ade80', secondary: '#86efac', accent: '#a7f3d0', bg: '#05140A', card: 'rgba(8,22,14,0.92)', text: '#D1FAE5' },
+    bgImage: ''
+  },
+  void: {
+    id: 'void',
+    name: 'Vazio',
+    light: { primary: '#6366f1', secondary: '#4f46e5', accent: '#818cf8', bg: '#F4F4FF', card: 'rgba(255,255,255,0.88)', text: '#1A1840' },
+    dark: { primary: '#818cf8', secondary: '#a5b4fc', accent: '#c7d2fe', bg: '#090918', card: 'rgba(14,14,32,0.92)', text: '#E8E8FF' },
+    bgImage: ''
+  },
+  carbon: {
+    id: 'carbon',
+    name: 'Carbono',
+    light: { primary: '#374151', secondary: '#6b7280', accent: '#4b5563', bg: '#F5F4F2', card: 'rgba(255,255,255,0.90)', text: '#111317' },
+    dark: { primary: '#9ca3af', secondary: '#d1d5db', accent: '#6b7280', bg: '#101214', card: 'rgba(22,24,28,0.92)', text: '#F3F4F6' },
+    bgImage: ''
   }
 };
 

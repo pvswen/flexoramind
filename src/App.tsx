@@ -405,7 +405,7 @@ function AppContent() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const media = window.matchMedia('(max-width: 768px)');
+    const media = window.matchMedia('(max-width: 1179px)');
     const updateViewport = () => setIsMobileViewport(media.matches);
     updateViewport();
     media.addEventListener('change', updateViewport);
@@ -596,8 +596,10 @@ function AppContent() {
             toggleSidebar={toggleSidebar} 
           />
           <main className={cn(
-            "flex-1 pb-20 md:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
-            isSidebarCollapsed ? "md:ml-0 w-full" : "md:ml-[210px] lg:ml-[260px] md:w-[calc(100%-210px)] lg:w-[calc(100%-260px)] w-full"
+            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
+            isSidebarCollapsed
+              ? "min-[1180px]:ml-0 w-full"
+              : "min-[1180px]:ml-[210px] min-[1440px]:ml-[260px] min-[1180px]:w-[calc(100%-210px)] min-[1440px]:w-[calc(100%-260px)] w-full"
           )}>
             <Topbar 
               title={PTITLES[activeTab] || activeTab} 
@@ -624,8 +626,8 @@ function AppContent() {
                   <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
                     <defs>
                       <linearGradient id="logo-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" style={{ stopColor: '#2EC4B6', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: '#3A86FF', stopOpacity: 1 }} />
+                        <stop offset="0%" style={{ stopColor: 'var(--color-gm)', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: 'var(--color-gd)', stopOpacity: 1 }} />
                       </linearGradient>
                     </defs>
                     <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-mobile)"/>
@@ -634,7 +636,7 @@ function AppContent() {
                   </svg>
                   <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px] flex items-center gap-2">
                     <span>Zen<span className="text-routine-gradient">Fit</span></span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#3A86FF]/10 text-[#3A86FF] font-sans tracking-widest uppercase font-black border border-[#3A86FF]/20 mt-1">BETA</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-gd/10 text-gd font-sans tracking-widest uppercase font-black border border-gd/20 mt-1">BETA</span>
                   </div>
                 </div>
               )}
@@ -667,7 +669,7 @@ function AppContent() {
                           ? { opacity: 0, y: 0 }
                           : { opacity: 0, y: -8 }
                   }
-                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.1, ease: 'linear' }}
+                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.14, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
                   className={cn(
                     "w-full app-page-shell",
                     activeTab === 'passos' && "passos-tab-active"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { cn, glassCardClass } from '../lib/utils';
 
 export function PageHero({
@@ -21,7 +22,10 @@ export function PageHero({
   className?: string;
 }) {
   return (
-    <section
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         glassCardClass,
         'theme-frosted-surface relative overflow-hidden rounded-[32px] px-5 py-6 sm:px-6 sm:py-7',
@@ -57,7 +61,7 @@ export function PageHero({
 
         {meta ? <div className="flex flex-wrap gap-2">{meta}</div> : null}
       </div>
-    </section>
+    </motion.section>
   );
 }
 

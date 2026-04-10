@@ -4,30 +4,49 @@ export const EXERCISE_TRANSLATIONS: Record<string, string> = {
   'Alongamento na Parede': 'Calf Stretch',
   'Ponte Relaxante': 'Glute Bridge',
   'Pausa em Prancha': 'Plank',
+  'Prancha': 'Plank',
   'Movimento Lateral': 'Lateral Movement',
   'Abdominal Suave': 'Crunch',
   'Elevação de Braços': 'Lateral Raise',
   'Postura Gato-Vaca': 'Cat Cow',
+  'Agachamento livre': 'Bodyweight Squat',
+  'Flexão de braço (joelho)': 'Knee Push Up',
+  'Remada com mochila': 'Bent Over Row',
+  'Elevação de joelhos (abdômen)': 'Knee Raise',
 
   // Intermediate Home
   'Agachamento Consciente': 'Squat',
   'Flexão de Braço': 'Push Up',
+  'Flexão de braço': 'Push Up',
   'Passada Alternada': 'Lunge',
   'Prancha de Foco': 'Plank',
   'Trote no Lugar': 'High Knees',
   'Tríceps na Cadeira': 'Triceps Dips',
   'Bicicleta Abdominal': 'Bicycle Crunch',
   'Escalador Calmo': 'Mountain Climber',
+  'Flexão inclinada (pé elevado)': 'Decline Push Up',
+  'Agachamento': 'Squat',
+  'Afundo': 'Lunge',
+  'Elevação de panturrilha': 'Standing Calf Raise',
+  'Abdominal': 'Crunch',
 
   // Advanced Home
   'Agachamento com Salto': 'Jump Squat',
   'Flexão Desafiadora': 'Push Up',
+  'Flexão declinada': 'Decline Push Up',
+  'Flexão explosiva': 'Clap Push Up',
+  'Mergulho em cadeira': 'Bench Dip',
+  'Remada com mochila pesada': 'Bent Over Row',
+  'Remada unilateral': 'One Arm Row',
+  'Isometria de Remada': 'One Arm Row',
   'Burpees de Energia': 'Burpee',
   'Prancha com Toque': 'Plank Shoulder Tap',
   'Escalador Veloz': 'Mountain Climber',
   'Salto em Passada': 'Jumping Lunge',
   'Elevação de Pernas': 'Leg Raise',
   'Flexão Diamante': 'Diamond Push Up',
+  'Pistol squat': 'Pistol Squat',
+  'Panturrilha': 'Standing Calf Raise',
 
   // Beginner Gym
   'Leg Press 45°': 'Leg Press',
@@ -38,6 +57,13 @@ export const EXERCISE_TRANSLATIONS: Record<string, string> = {
   'Desenvolvimento Máquina': 'Machine Shoulder Press',
   'Rosca Direta Polia': 'Cable Bicep Curl',
   'Tríceps Corda': 'Cable Triceps Pushdown',
+  'Supino Reto': 'Barbell Bench Press',
+  'Puxada Frontal': 'Lat Pulldown',
+  'Leg Press': 'Leg Press',
+  'Supino Inclinado Halter': 'Dumbbell Incline Bench Press',
+  'Remada Baixa': 'Cable Seated Row',
+  'Rosca Bíceps': 'Barbell Curl',
+  'Tríceps Pulley': 'Cable Triceps Pushdown',
 
   // Intermediate Gym
   'Agachamento Livre': 'Barbell Squat',
@@ -48,6 +74,12 @@ export const EXERCISE_TRANSLATIONS: Record<string, string> = {
   'Afundo com Halteres': 'Dumbbell Lunge',
   'Paralelas': 'Dips',
   'Barra Fixa': 'Pull Up',
+  'Supino Inclinado': 'Incline Bench Press',
+  'Crucifixo': 'Dumbbell Fly',
+  'Tríceps Testa': 'Skull Crusher',
+  'Rosca Direta': 'Barbell Curl',
+  'Rosca Alternada': 'Alternate Biceps Curl',
+  'Desenvolvimento': 'Shoulder Press',
 
   // Advanced Gym
   'Levantamento Terra': 'Deadlift',
@@ -58,6 +90,8 @@ export const EXERCISE_TRANSLATIONS: Record<string, string> = {
   'Supino Fechado': 'Close Grip Bench Press',
   'Rosca Scott': 'Preacher Curl',
   'Elevação de Pernas Barra': 'Hanging Leg Raise',
+  'Pulldown': 'Lat Pulldown',
+  'Rosca Martelo': 'Hammer Curl',
 };
 
 export const translateToEnglish = (portugueseName: string): string => {

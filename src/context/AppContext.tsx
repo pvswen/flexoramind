@@ -232,7 +232,7 @@ const defaultState: AppState = {
     animationProfile: 'auto',
     stepTrackingBackgroundMode: 'pause',
     quickAccess: ['treinos', 'refeicoes', 'mental'],
-    bottomNav: ['treinos', 'calendario'],
+    bottomNav: ['saude', 'treinos'],
   },
   photoURL: '',
   tutorialCompleted: false,

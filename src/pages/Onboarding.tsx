@@ -127,13 +127,13 @@ const isGoogleUserCancelledError = (err: unknown) => {
 function BrandLockup() {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative size-14 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-400/10 to-blue-500/10 p-1.5">
+      <div className="relative size-14 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-400/20 to-blue-500/20 p-1.5 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
         <img src={Logo} alt="ZenFit" className="size-full object-contain" />
         <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-blue-400/40 bg-black/60 px-1 py-0.5 text-[6px] font-black uppercase tracking-wider text-blue-300">
           BETA
         </span>
       </div>
-      <div className="font-serif text-2xl font-black leading-none tracking-tight text-white">
+      <div className="text-[28px] font-black leading-none tracking-tight text-white">
         Zen<span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500 bg-clip-text text-transparent">Fit</span>
       </div>
     </div>
@@ -659,13 +659,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4 }}
-                  className="space-y-6 text-center"
+                  className="space-y-4 text-center"
                 >
+                  <div className={cn('mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br shadow-xl shadow-black/50', WELCOME_SLIDES[currentSlide].color)}>
+                    {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 28, className: 'text-white' })}
+                  </div>
                   <div className="space-y-2">
                     <h2 className="text-2xl font-black tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
                       {WELCOME_SLIDES[currentSlide].title}
                     </h2>
-                    <p className="text-base text-white/95 leading-relaxed [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
+                    <p className="text-sm text-white/85 leading-relaxed [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">
                       {WELCOME_SLIDES[currentSlide].subtitle}
                     </p>
                   </div>
@@ -688,15 +691,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               <div className="space-y-3">
                 <button
                   onClick={() => setMode('choice')}
-                  className={cn('w-full rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}
+                  className={cn('w-full rounded-xl px-4 py-4 text-[15px] font-black uppercase tracking-widest text-black shadow-lg shadow-cyan-500/20 hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}
                 >
-                  Começar
+                  Começar agora
                 </button>
                 <button
                   onClick={() => setMode('login')}
                   className={SECONDARY_BTN_CLASS}
                 >
-                  Já tenho conta
+                  Já tenho uma conta
                 </button>
               </div>
             </motion.div>
@@ -704,7 +707,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* Choice mode */}
           {mode === 'choice' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
               <div className="text-center space-y-1">
                 <h2 className="text-xl font-black text-white">Crie sua conta</h2>
                 <p className="text-xs text-white/60">Escolha como deseja começar sua jornada</p>
@@ -746,7 +749,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* Login mode */}
           {mode === 'login' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
               <div className="text-center space-y-1">
                 <Lock size={20} className="mx-auto mb-1 text-blue-400" />
                 <h2 className="text-xl font-black text-white">Bem-vindo de volta</h2>
@@ -803,7 +806,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* Forgot mode */}
           {mode === 'forgot' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
               <div className="text-center space-y-1">
                 <Mail size={24} className="mx-auto mb-1 text-blue-400" />
                 <h2 className="text-xl font-black text-white">Recuperar senha</h2>
@@ -843,7 +846,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* Signup mode */}
           {mode === 'signup' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
               <div className="text-center space-y-1">
                 <h2 className="text-xl font-black text-white">
                   {step === 1 && 'Acesso e segurança'}
@@ -859,9 +862,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   {step === 4 && 'Usaremos esses dados para calcular seu progresso'}
                   {step === 5 && 'Escolha o nível que melhor descreve você'}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">Etapa {step} de 5</p>
-                <div className="mt-3 flex justify-center gap-1">
-                  {[1, 2, 3, 4, 5].map((i) => <div key={i} className={cn('h-1 rounded-full', step === i ? 'w-5 bg-gradient-to-r from-cyan-400 to-blue-500' : 'w-1.5 bg-white/20')} />)}
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/30">Etapa {step} de 5</span>
+                    <span className="text-[10px] font-bold tabular-nums text-white/40">{step * 20}%</span>
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-500" style={{ width: `${step * 20}%` }} />
+                  </div>
                 </div>
               </div>
 

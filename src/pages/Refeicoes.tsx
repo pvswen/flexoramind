@@ -220,7 +220,7 @@ function MealCard({ meal, isSuggestion, onDelete, onEdit }: { meal: any; isSugge
                 <span className="text-[8px] font-black px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-gr dark:text-white/40 uppercase tracking-tighter">Sugestão</span>
               )}
             </div>
-            <div className="text-sm font-bold text-dk dark:text-white truncate">{meal.name}</div>
+            <div className="text-sm font-bold text-dk dark:text-white line-clamp-2">{meal.name}</div>
           </div>
           <div className="flex flex-col items-end gap-1 shrink-0">
             <span className={cn('text-[10px] font-black px-2 py-0.5 rounded-full', meta.bg, meta.color)}>

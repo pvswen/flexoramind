@@ -252,12 +252,12 @@ export function Changelog({ onBack }: ChangelogProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-20 px-4 lg:px-4 space-y-6"
+      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-28 lg:pb-10 px-4 lg:px-4 space-y-6"
     >
       <PageHero
-        eyebrow="Historico do produto"
         icon={RefreshCw}
-        title="Notas de Atualizacao"
+        eyebrow="Historico do Produto"
+        title="Notas de Atualização"
         description="O changelog passou para a mesma hierarquia visual das telas novas, com leitura mais limpa e agrupamento leve por data."
         actions={(
           <button
@@ -272,7 +272,7 @@ export function Changelog({ onBack }: ChangelogProps) {
           <>
             <PageMetaPill tone="accent">{CHANGELOG_METRICS.latestVersion}</PageMetaPill>
             <PageMetaPill>{CHANGELOG_METRICS.totalCommits} registros</PageMetaPill>
-            <PageMetaPill>{CHANGELOG_METRICS.totalVersions} versoes</PageMetaPill>
+            <PageMetaPill>{CHANGELOG_METRICS.totalVersions} versões</PageMetaPill>
             <PageMetaPill>{CHANGELOG_METRICS.totalDays} datas agrupadas</PageMetaPill>
             <PageMetaPill tone="success">
               <RefreshCw size={11} />
@@ -283,16 +283,7 @@ export function Changelog({ onBack }: ChangelogProps) {
       />
 
       {/* Grid for Commits (Adaptive) */}
-      <div className="relative max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar-changelog">
-        <style>
-          {`
-            .custom-scrollbar-changelog::-webkit-scrollbar { width: 4px; }
-            .custom-scrollbar-changelog::-webkit-scrollbar-track { background: transparent; }
-            .custom-scrollbar-changelog::-webkit-scrollbar-thumb { background: rgba(168, 213, 90, 0.2); border-radius: 10px; }
-            .custom-scrollbar-changelog::-webkit-scrollbar-thumb:hover { background: rgba(168, 213, 90, 0.4); }
-          `}
-        </style>
-        <div className="space-y-12 pb-10">
+      <div className="space-y-12">
           {GROUPED_COMMITS.map(([date, items]) => (
             <div key={date} className="space-y-6">
               <div className="flex items-center gap-4">
@@ -356,7 +347,6 @@ export function Changelog({ onBack }: ChangelogProps) {
               </div>
             </div>
           ))}
-        </div>
       </div>
     </motion.div>
   );

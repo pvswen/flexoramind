@@ -238,10 +238,10 @@ function ProfileHighlightCard({
   valueClassName?: string;
 }) {
   return (
-    <div className="rounded-[22px] border border-white/8 bg-black/[0.16] px-3 py-3 text-center shadow-[0_16px_28px_rgba(0,0,0,0.16)] backdrop-blur-sm">
-      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">{label}</div>
-      <div className={cn('mt-2 text-[1.55rem] leading-none font-black text-white', valueClassName)}>{value}</div>
-      <div className="mt-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/45">{note}</div>
+    <div className="rounded-[18px] border border-gd/22 bg-gd/[0.08] px-3 py-3.5 text-center">
+      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">{label}</div>
+      <div className={cn('mt-1.5 text-[1.65rem] leading-none font-black tracking-tight', valueClassName)}>{value}</div>
+      <div className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{note}</div>
     </div>
   );
 }
@@ -465,7 +465,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', iconBg)}>
         <Icon size={14} className={iconColor} />
       </div>
-      <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">{label}</p>
+      <p className="text-[10px] font-extrabold text-gr/65 dark:text-white/35 uppercase tracking-[0.15em]">{label}</p>
     </div>
   );
 
@@ -490,9 +490,9 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
       {/* Main Card: Hero + Form + Metrics */}
       <div className={cn(glassCardClass, 'overflow-hidden p-0')}>
-        <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_32%),linear-gradient(160deg,#0d1117_0%,#0f1623_45%,#0d1829_100%)] px-5 pt-5 pb-5 sm:px-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gd/12 blur-3xl" />
-          <div className="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-white/5 blur-3xl" />
+        <div className="relative overflow-hidden bg-[linear-gradient(160deg,#0d1117_0%,#0f1623_45%,#0d1829_100%)] px-5 pt-5 pb-5 sm:px-6">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gd/14 blur-3xl" />
+          <div className="pointer-events-none absolute -left-8 bottom-0 h-36 w-36 rounded-full bg-gm/8 blur-3xl" />
 
           <div className="relative space-y-4">
             <div className="flex items-start gap-4">
@@ -500,7 +500,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 <div className="relative">
                   <div
                     className={cn(
-                      'relative h-[84px] w-[84px] rounded-[26px] border border-white/12 bg-white/[0.06] p-1.5 shadow-[0_20px_36px_rgba(0,0,0,0.22)] cursor-pointer',
+                      'relative h-[84px] w-[84px] rounded-[26px] border border-gd/30 bg-gd/[0.08] p-1.5 shadow-[0_20px_36px_rgba(0,0,0,0.28)] cursor-pointer ring-[3px] ring-gd/15',
                       !photoBase64 && 'flex items-center justify-center'
                     )}
                     onClick={() => fileInputRef.current?.click()}
@@ -610,7 +610,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         <div className="p-5 sm:p-6">
         <SectionHeader icon={User} label="Editar Perfil" />
         <form onSubmit={handleSaveProfile} className="space-y-4">
-          <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.03] space-y-3.5">
+          <div className="rounded-[28px] border border-black/5 bg-white/50 p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.04] space-y-3.5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Dados básicos</p>
@@ -676,7 +676,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.03] space-y-3.5">
+          <div className="rounded-[28px] border border-black/5 bg-white/50 p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.04] space-y-3.5">
             <div>
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Preferências de perfil</p>
               <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Defina sexo biológico e nível atual para melhorar a leitura das métricas.</p>
@@ -693,8 +693,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     className={cn(
                       'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
                       gender === g
-                        ? 'bg-gp border-gd text-gd shadow-[0_14px_28px_rgba(37,99,235,0.12)]'
-                        : 'bg-white/60 dark:bg-white/[0.04] border-black/6 dark:border-white/8 text-gr hover:border-gd/28 hover:text-dk dark:hover:text-white'
+                        ? 'bg-gd/10 border-gd text-gd'
+                        : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
                     )}
                   >
                     {g === 'male' ? 'Masculino' : g === 'female' ? 'Feminino' : 'Outro'}
@@ -714,8 +714,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     className={cn(
                       'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
                       experienceLevel === lv
-                        ? 'bg-gp border-gd text-gd shadow-[0_14px_28px_rgba(37,99,235,0.12)]'
-                        : 'bg-white/60 dark:bg-white/[0.04] border-black/6 dark:border-white/8 text-gr hover:border-gd/28 hover:text-dk dark:hover:text-white'
+                        ? 'bg-gd/10 border-gd text-gd'
+                        : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
                     )}
                   >
                     {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
@@ -728,7 +728,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-gd hover:bg-gm text-white rounded-[24px] font-black py-4 text-sm transition-all shadow-[0_22px_42px_rgba(37,99,235,0.24)] flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full bg-gd text-white rounded-[24px] font-black py-4 text-sm transition-all shadow-[0_22px_42px_rgba(37,99,235,0.24)] hover:opacity-90 hover:shadow-[0_26px_50px_rgba(37,99,235,0.32)] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Save size={16} />
             {isLoading ? 'Salvando...' : 'Salvar Alterações'}
@@ -751,17 +751,17 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-3">
-            <div className="rounded-[24px] border border-gd/18 bg-gp/35 p-4 shadow-[0_18px_34px_rgba(37,99,235,0.08)]">
+            <div className="rounded-[24px] border border-gd/22 bg-gd/[0.07] p-4">
               <p className="text-[10px] font-black text-gd uppercase tracking-[0.18em] mb-2">Leitura do IMC</p>
               <p className={cn('text-[1.65rem] font-black leading-none', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
               <p className={cn('mt-2 text-[11px] font-bold leading-relaxed', healthMetrics.bmiColor)}>{healthMetrics.bmiCategory}</p>
             </div>
-            <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.04]">
+            <div className="rounded-[24px] border border-black/5 bg-white/50 p-4 dark:border-white/8 dark:bg-white/[0.04]">
               <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Metabolismo basal</p>
               <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.bmr}</p>
               <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Energia mínima diária em repouso.</p>
             </div>
-            <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.04]">
+            <div className="rounded-[24px] border border-black/5 bg-white/50 p-4 dark:border-white/8 dark:bg-white/[0.04]">
               <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Faixa atual</p>
               <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.age}</p>
               <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Idade usada no cálculo metabólico.</p>
@@ -806,8 +806,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 className={cn(
                   'flex flex-col items-center justify-center py-3 px-1 transition-all duration-200 relative rounded-[18px] border-2',
                   isActive
-                    ? 'bg-gp border-gd shadow-md scale-[1.04] z-10'
-                    : 'bg-cr dark:bg-white/5 border-transparent hover:border-gd/30 hover:bg-cd'
+                    ? 'bg-gd/10 border-gd shadow-sm scale-[1.04] z-10'
+                    : 'bg-cr dark:bg-white/[0.04] border-transparent hover:border-gd/25 hover:bg-gd/5'
                 )}
               >
                 <div className="w-8 h-8 flex items-center justify-center">

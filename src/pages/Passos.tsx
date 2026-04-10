@@ -178,10 +178,10 @@ export const Passos = React.memo(() => {
   const tips = React.useMemo(() => {
     const paceTip =
       todaySteps < 2000
-        ? 'Comece com 3 blocos de 8 a 10 minutos ao longo do dia para sair do zero com constancia.'
+        ? 'Comece com 3 caminhadas curtas de 8 a 10 minutos ao longo do dia.'
         : todaySteps < DAILY_GOAL
-          ? 'Voce esta no caminho. Uma caminhada leve de 15 a 20 minutos ja aproxima da meta.'
-          : 'Excelente ritmo hoje. Mantenha pausas ativas para consolidar consistencia sem sobrecarga.';
+          ? 'Você está no caminho. Uma caminhada leve de 15 a 20 minutos já chega perto da meta.'
+          : 'Excelente ritmo hoje. Mantenha pausas ativas para não sobrecarregar.';
 
     return [
       {
@@ -189,12 +189,12 @@ export const Passos = React.memo(() => {
         description: paceTip,
       },
       {
-        title: 'Estrategia pratica',
-        description: 'Use lembretes a cada 60 minutos para levantar, caminhar e reduzir longos periodos sentado.',
+        title: 'Estratégia prática',
+        description: 'Use lembretes a cada hora para levantar e caminhar um pouco.',
       },
       {
         title: 'Meta sugerida',
-        description: `Com media semanal de ${weeklyAverage.toLocaleString('pt-BR')} passos, sua meta recomendada hoje e ${recommendedTarget.toLocaleString('pt-BR')} passos.`,
+        description: `Com média semanal de ${weeklyAverage.toLocaleString('pt-BR')} passos, sua meta recomendada hoje é ${recommendedTarget.toLocaleString('pt-BR')} passos.`,
       },
     ];
   }, [recommendedTarget, todaySteps, weeklyAverage]);

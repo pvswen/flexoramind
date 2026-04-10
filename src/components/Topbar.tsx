@@ -64,7 +64,7 @@ export function Topbar({
         'bg-cr/80 border-b border-gl/20 shadow-[0_4px_30px_rgba(0,0,0,0.05)]',
         isSidebarCollapsed
           ? 'w-full left-0'
-          : 'w-full md:w-[calc(100%-210px)] lg:w-[calc(100%-260px)] left-0 md:left-[210px] lg:left-[260px]',
+          : 'w-full min-[1180px]:w-[calc(100%-210px)] min-[1440px]:w-[calc(100%-260px)] left-0 min-[1180px]:left-[210px] min-[1440px]:left-[260px]',
       )}
     >
       <AnimatePresence mode="wait">
@@ -93,7 +93,7 @@ export function Topbar({
             exit={{ opacity: 0, x: 20 }}
             className="flex items-center justify-between w-full h-full min-w-0 gap-2"
           >
-            <div className={cn('flex items-center gap-2 md:gap-4 h-full min-w-0 flex-1 md:flex-none', isMobileSearchOpen && 'hidden md:flex')}>
+            <div className={cn('flex items-center gap-2 md:gap-4 h-full min-w-0 flex-1 md:flex-none', isMobileSearchOpen && 'hidden min-[1180px]:flex')}>
               <div className="flex items-center gap-1 sm:gap-2 min-w-0">
                 {activeTab !== 'dashboard' && (
                   <button
@@ -104,7 +104,7 @@ export function Topbar({
                         setActiveTab(previousTab !== activeTab ? previousTab : 'dashboard');
                       }
                     }}
-                    className="md:hidden p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-all active:scale-95"
+                    className="min-[1180px]:hidden p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-all active:scale-95"
                     aria-label="Voltar"
                   >
                     <ArrowLeft size={20} />
@@ -113,7 +113,7 @@ export function Topbar({
 
                 <button
                   onClick={toggleSidebar}
-                  className="hidden md:flex p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-colors active:scale-95"
+                  className="hidden min-[1180px]:flex p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-colors active:scale-95"
                 >
                   {isSidebarCollapsed ? <Menu size={20} /> : <X size={20} />}
                 </button>
@@ -121,14 +121,14 @@ export function Topbar({
 
               <div className="flex flex-col justify-center h-full min-w-0">
                 <div className="flex items-center overflow-hidden min-w-0">
-                  <h2 className="font-serif text-[18px] sm:text-[20px] md:text-[22px] lg:text-[26px] text-dk dark:text-white font-black leading-none tracking-tight truncate max-w-[44vw] min-[430px]:max-w-[52vw] md:max-w-none">
+                  <h2 className="font-serif text-[18px] sm:text-[20px] md:text-[22px] lg:text-[26px] text-dk dark:text-white font-black leading-none tracking-tight line-clamp-1 break-words">
                     {title}
                   </h2>
                 </div>
 
                 {activeTab === 'dashboard' && (
                   <div className="hidden min-[380px]:flex items-start overflow-hidden">
-                    <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 truncate max-w-[52vw] md:max-w-none">
+                    <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 line-clamp-1">
                       {`- ${formattedDate}`}
                     </p>
                   </div>
@@ -153,7 +153,7 @@ export function Topbar({
 
               <button
                 onClick={() => setActiveTab('perfil')}
-                className="flex md:hidden items-center transition-transform active:scale-95 hover:opacity-80 h-full px-1 min-w-0 max-w-[42vw] min-[430px]:max-w-[48vw] gap-1.5"
+                className="flex min-[1180px]:hidden items-center transition-transform active:scale-95 hover:opacity-80 h-full px-1 min-w-0 max-w-[42vw] min-[430px]:max-w-[48vw] gap-1.5"
                 aria-label="Ir para o perfil"
               >
                 <div className="flex items-center gap-1 min-w-0">

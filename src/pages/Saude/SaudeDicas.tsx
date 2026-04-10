@@ -51,11 +51,11 @@ export const HEALTH_TIPS: HealthTip[] = [
     category: 'Recuperação',
     icon: Moon,
     color: 'text-gd',
-    description: 'O sono de qualidade é onde a mágica da recuperação muscular e hormonal acontece.',
+    description: 'O sono é quando seu corpo se recupera, cresce e restabelece o equilíbrio hormonal.',
     benefits: [
-      'Otimiza a produção de GH (hormônio do crescimento).',
-      'Melhora a consolidação da memória e aprendizado.',
-      'Reduz os níveis de cortisol (hormônio do estresse).',
+      'Apoia a recuperação muscular durante a noite.',
+      'Melhora a memória e o aprendizado.',
+      'Ajuda a reduzir o estresse e a tensão acumulada.',
       'Fortalece o sistema imunológico.'
     ],
     guidance: 'Mantenha o quarto escuro e fresco. Evite telas (celular, TV) pelo menos 60 minutos antes de deitar. Tente manter horários consistentes para acordar e dormir.',
@@ -68,9 +68,9 @@ export const HEALTH_TIPS: HealthTip[] = [
     color: 'text-gm',
     description: 'Não é apenas o que você come, mas como você come que determina seu bem-estar digestivo.',
     benefits: [
-      'Melhor percepção dos sinais de saciedade.',
+      'Melhora a percepção de quando você está satisfeito.',
       'Redução de episódios de compulsão alimentar.',
-      'Melhor quebra enzimática dos alimentos.',
+      'Melhora a digestão dos alimentos.',
       'Menor sensação de inchaço após as refeições.'
     ],
     guidance: 'Mastigue cada garfada pelo menos 20 vezes. Desligue a TV e afaste o celular durante as refeições. Saboreie as texturas e aromas dos alimentos.',
@@ -83,7 +83,7 @@ export const HEALTH_TIPS: HealthTip[] = [
     color: 'text-[#3A86FF]',
     description: 'A luz do sol pela manhã é o principal regulador do seu relógio biológico.',
     benefits: [
-      'Ajusta o ritmo circadiano para melhor sono à noite.',
+      'Ajuda a regular o sono e o ritmo do seu dia.',
       'Estimula a produção de vitamina D.',
       'Aumenta os níveis de serotonina (hormônio do humor).',
       'Melhora o estado de alerta matinal.'
@@ -100,7 +100,7 @@ export const HEALTH_TIPS: HealthTip[] = [
     benefits: [
       'Melhora a circulação sanguínea.',
       'Alivia a tensão muscular no pescoço e costas.',
-      'Aumenta o gasto calórico diário (NEAT).',
+      'Aumenta o gasto de energia ao longo do dia.',
       'Restaura o foco e a produtividade.'
     ],
     guidance: 'A cada 60 minutos de trabalho sentado, levante-se por 5 minutos. Caminhe, alongue-se ou faça alguns agachamentos.',
@@ -115,8 +115,8 @@ export const HEALTH_TIPS: HealthTip[] = [
     benefits: [
       'Melhora a absorção de nutrientes.',
       'Fortalece a imunidade contra infecções.',
-      'Regula o humor e a produção de neurotransmissores.',
-      'Reduz a inflamação sistêmica.'
+      'Regula o humor e o bem-estar geral.',
+      'Reduz processos inflamatórios no corpo.'
     ],
     guidance: 'Inclua alimentos ricos em fibras (frutas, vegetais, grãos integrais) e probióticos naturais (iogurte, kefir, kombucha) na sua dieta.',
     precautions: 'Aumente a ingestão de fibras gradualmente e beba bastante água para evitar constipação temporária.'
@@ -145,7 +145,7 @@ export const HEALTH_TIPS: HealthTip[] = [
     benefits: [
       'Aumento da amplitude de movimento nos treinos.',
       'Redução de dores lombares e cervicais.',
-      'Melhora na circulação sanguínea periférica.',
+      'Melhora a circulação sanguínea no corpo.',
       'Postura mais confiante e alinhada.'
     ],
     guidance: 'Dedique 5 a 10 minutos por dia para alongamentos dinâmicos. Se trabalha sentado, levante-se a cada 50 minutos para caminhar e mobilizar as articulações.',
@@ -159,7 +159,7 @@ export const HEALTH_TIPS: HealthTip[] = [
     description: 'O bem-estar mental é o alicerce para manter a constância em qualquer rotina física.',
     benefits: [
       'Melhora na qualidade das decisões diárias.',
-      'Redução da inflamação sistêmica no corpo.',
+      'Redução de tensão e inflamação no corpo.',
       'Maior paciência e resiliência emocional.',
       'Equilíbrio na pressão arterial.'
     ],
@@ -176,7 +176,7 @@ export const HEALTH_TIPS: HealthTip[] = [
       'Preenchimento de lacunas nutricionais.',
       'Aumento da performance em treinos intensos.',
       'Melhora na recuperação muscular.',
-      'Suporte a funções cognitivas específicas.'
+      'Apoia memória e concentração.'
     ],
     guidance: 'Foque primeiro na dieta. Use suplementos como creatina, ômega 3 ou vitaminas apenas se houver necessidade comprovada ou recomendação profissional.',
     precautions: 'Não substitua refeições sólidas por suplementos. O excesso de certas vitaminas pode ser tóxico.'
@@ -220,7 +220,7 @@ export const HealthTipCard: React.FC<{ tip: HealthTip; onRedirect?: (tab: string
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] font-bold text-gr uppercase tracking-wider">{tip.category}</span>
-              <h4 className="font-serif text-lg font-bold text-dk truncate">{tip.title}</h4>
+              <h4 className="font-serif text-lg font-bold text-dk line-clamp-2">{tip.title}</h4>
             </div>
             <div className="p-2 bg-gp/50 rounded-full">
               <ChevronRight size={20} className={cn('text-gl/40 transition-transform', isExpanded && 'rotate-90')} />

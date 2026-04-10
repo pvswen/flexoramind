@@ -48,7 +48,6 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
         eyebrow="Suporte e privacidade"
         icon={ShieldCheck}
         title="Ajuda e Privacidade"
-        description="A mesma linguagem visual nova agora tambem organiza suporte, privacidade e acesso rapido ao changelog sem mexer no fluxo do app."
         actions={(
           <>
             <button

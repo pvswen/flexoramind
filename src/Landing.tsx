@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import logoSvg from './assets/logo.svg';
 
-const CURRENT_VERSION = '0.45.0-beta.3';
+const CURRENT_VERSION = '0.45.0-beta.4';
 const APK_URL = 'https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
@@ -192,20 +192,36 @@ const LEVELS = [
 ];
 
 const THEMES = [
-  { name: 'ZenFit',   from: '#2EC4B6', to: '#3A86FF' },
-  { name: 'Ocean',    from: '#0ea5e9', to: '#06b6d4' },
-  { name: 'Forest',   from: '#22c55e', to: '#16a34a' },
-  { name: 'Sunset',   from: '#f97316', to: '#ef4444' },
-  { name: 'Berry',    from: '#a855f7', to: '#ec4899' },
-  { name: 'Gold',     from: '#f59e0b', to: '#ea580c' },
-  { name: 'Ice',      from: '#38bdf8', to: '#818cf8' },
-  { name: 'Neon',     from: '#4ade80', to: '#22d3ee' },
-  { name: 'Cyber',    from: '#f0abfc', to: '#818cf8' },
-  { name: 'Sakura',   from: '#f472b6', to: '#fb7185' },
-  { name: 'Lava',     from: '#ef4444', to: '#7c3aed' },
-  { name: 'Matrix',   from: '#4ade80', to: '#166534' },
-  { name: 'Void',     from: '#818cf8', to: '#4f46e5' },
-  { name: 'Carbon',   from: '#6b7280', to: '#374151' },
+  // ─── Padrão do app (originais da landing) ─────────────────────────────────
+  { name: 'Padrão',          from: '#2563EB', to: '#0F766E' },
+  { name: 'Ocean',           from: '#0ea5e9', to: '#06b6d4' },
+  { name: 'Forest',          from: '#22c55e', to: '#16a34a' },
+  { name: 'Sunset',          from: '#f97316', to: '#ef4444' },
+  { name: 'Berry',           from: '#a855f7', to: '#ec4899' },
+  { name: 'Gold',            from: '#f59e0b', to: '#ea580c' },
+  { name: 'Ice',             from: '#38bdf8', to: '#818cf8' },
+  { name: 'Neon',            from: '#4ade80', to: '#22d3ee' },
+  { name: 'Cyber',           from: '#f0abfc', to: '#818cf8' },
+  { name: 'Sakura',          from: '#f472b6', to: '#fb7185' },
+  { name: 'Lava',            from: '#ef4444', to: '#7c3aed' },
+  { name: 'Matrix',          from: '#4ade80', to: '#166534' },
+  { name: 'Void',            from: '#818cf8', to: '#4f46e5' },
+  { name: 'Carbon',          from: '#6b7280', to: '#374151' },
+  // ─── Temas exclusivos do app ──────────────────────────────────────────────
+  { name: 'Sereno',          from: '#3A6B5F', to: '#C59A62' },
+  { name: 'Brisa de Vidro',  from: '#2E6BDF', to: '#76B9E8' },
+  { name: 'Aero Suave',      from: '#1974C8', to: '#41B7D7' },
+  { name: 'Orbit',           from: '#6657F5', to: '#E35FA4' },
+  { name: 'Editorial',       from: '#556B3F', to: '#B07A3F' },
+  { name: 'Monolito',        from: '#18181B', to: '#6B7280' },
+  { name: 'Bosque',          from: '#2F6B3B', to: '#7DA55B' },
+  { name: 'Neblina',         from: '#7C63E8', to: '#D572B4' },
+  { name: 'Noir',            from: '#4E3A5C', to: '#8C5A6A' },
+  { name: 'Studio Pop',      from: '#FF6B6B', to: '#4DA7FF' },
+  { name: 'Cassete',         from: '#9D4EDD', to: '#F76E6E' },
+  { name: 'Katana',          from: '#B64040', to: '#456F9E' },
+  { name: 'Horizonte Solar', from: '#2F7A4D', to: '#E29E44' },
+  { name: 'Mar Profundo',    from: '#156C80', to: '#4EA2B8' },
 ];
 
 const TICKER_ITEMS: { icon: React.ElementType; label: string }[] = [
@@ -220,7 +236,7 @@ const TICKER_ITEMS: { icon: React.ElementType; label: string }[] = [
   { icon: Trophy,       label: 'XP & Níveis' },
   { icon: Calendar,     label: 'Agenda Integrada' },
   { icon: Target,       label: 'Desafios 28 Dias' },
-  { icon: Palette,      label: '14 Temas' },
+  { icon: Palette,      label: '28 Temas' },
   { icon: Flame,        label: 'Streaks Diários' },
   { icon: Award,        label: 'Badges' },
   { icon: BarChart3,    label: 'Gráficos de Evolução' },
@@ -721,31 +737,43 @@ export function Landing() {
 
       {/* ── Themes showcase ───────────────────────────────────────────────────── */}
       <section className="py-20 overflow-hidden">
-        <div className="text-center mb-10 px-5 scroll-reveal">
+        <div className="text-center mb-12 px-5 scroll-reveal">
           <p className="text-xs font-black uppercase tracking-[0.25em] text-pink-400 mb-3">Customização</p>
           <h2 className="text-3xl sm:text-4xl font-black text-white">
-            14 temas. <span className="text-white/30">Seu estilo.</span>
+            28 temas. <span className="text-white/30">Seu estilo.</span>
           </h2>
           <p className="text-sm text-white/35 mt-3 max-w-md mx-auto">
             Do vibrante ao minimalista, do claro ao escuro. Escolha o visual que combina com você.
           </p>
         </div>
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
-          <div className="flex animate-ticker" style={{ animationDuration: '30s' }}>
-            {[...THEMES, ...THEMES].map((theme, i) => (
-              <div
-                key={i}
-                className="flex flex-col items-center gap-2.5 shrink-0 px-4"
-              >
+        <div className="relative space-y-5">
+          <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
+          {/* Row 1 — scrolls left */}
+          <div className="flex animate-ticker" style={{ animationDuration: '48s' }}>
+            {[...THEMES.slice(0, 14), ...THEMES.slice(0, 14)].map((theme, i) => (
+              <div key={i} className="flex flex-col items-center gap-2.5 shrink-0 px-4">
                 <div
-                  className="w-16 h-16 rounded-2xl shadow-xl flex items-center justify-center hover:scale-110 transition-transform"
+                  className="w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-transform duration-200"
                   style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
                 >
-                  <div className="w-7 h-7 rounded-xl bg-white/20 backdrop-blur" />
+                  <div className="w-6 h-6 rounded-xl bg-white/25 backdrop-blur" />
                 </div>
-                <span className="text-[10px] text-white/40 font-semibold tracking-wide">{theme.name}</span>
+                <span className="text-[10px] text-white/45 font-semibold tracking-wide">{theme.name}</span>
+              </div>
+            ))}
+          </div>
+          {/* Row 2 — scrolls right (reverse) */}
+          <div className="flex animate-ticker-reverse" style={{ animationDuration: '48s' }}>
+            {[...THEMES.slice(14), ...THEMES.slice(14)].map((theme, i) => (
+              <div key={i} className="flex flex-col items-center gap-2.5 shrink-0 px-4">
+                <div
+                  className="w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-transform duration-200"
+                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                >
+                  <div className="w-6 h-6 rounded-xl bg-white/25 backdrop-blur" />
+                </div>
+                <span className="text-[10px] text-white/45 font-semibold tracking-wide">{theme.name}</span>
               </div>
             ))}
           </div>

@@ -294,7 +294,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     </button>
                                 </div>
 
-                                {/* Day grid â€” larger touch targets */}
+                                {/* Day grid — larger touch targets */}
                                 <div className="grid grid-cols-7 gap-1.5">
                                     {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => (
                                         <div key={i} className="text-center text-[10px] font-bold text-gr uppercase mb-1">{d}</div>
@@ -325,7 +325,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 )}
                                             >
                                                 <span className="leading-none">{d}</span>
-                                                {status === 'completed' && <span className="text-[7px] absolute top-0.5 right-1">âœ“</span>}
+                                                {status === 'completed' && <span className="text-[7px] absolute top-0.5 right-1">✓</span>}
                                                 <div className="absolute bottom-1 flex gap-0.5">
                                                     {hasDiary && <div className="w-1 h-1 rounded-full bg-blue-400" />}
                                                     {hasWorkout && <div className="w-1 h-1 rounded-full bg-cyan-400" />}
@@ -359,7 +359,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                             </div>
                         </div>
 
-                        {/* Selected day panel â€” swipeable inner tabs */}
+                        {/* Selected day panel — swipeable inner tabs */}
                         <AnimatePresence>
                             {selectedDay && (
                                 <motion.div
@@ -458,7 +458,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     ].map((item, idx) => (
                                                                         <div key={idx} className="flex items-center justify-between">
                                                                             <span className="text-[11px] text-gr">{item.label}</span>
-                                                                            <span className={cn("text-[10px] font-black", item.done ? "text-gd" : "text-gr/40")}>{item.done ? 'âœ“' : 'â€”'}</span>
+                                                                            <span className={cn("text-[10px] font-black", item.done ? "text-gd" : "text-gr/40")}>{item.done ? '✓' : '—'}</span>
                                                                         </div>
                                                                     ))}
                                                                 </div>
@@ -507,7 +507,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                             <div className="relative z-10">
                                 <div className="flex justify-between items-center mb-5">
                                     <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd flex items-center gap-2">
-                                        <Clock size={14} /> âœ¦ Lembretes
+                                        <Clock size={14} /> ✦ Lembretes
                                     </div>
                                     <button
                                         onClick={() => { playSound('UI'); setShowAddReminder(true); }}
@@ -699,7 +699,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         <div className={cn(glassCardClass, "p-5")}>
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">âœ¦ Histórico de Diário</div>
+                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Histórico de Diário</div>
                                 <div className="relative mb-4">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gr" size={14} />
                                     <input
@@ -749,7 +749,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         <div className={cn(glassCardClass, "p-5")}>
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">âœ¦ Estatísticas</div>
+                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Estatísticas</div>
                                 <div className="space-y-2">
                                     {stats.map((s, i) => (
                                         <div key={i} className="flex justify-between items-center py-2.5 border-b border-white/10 last:border-0">
@@ -765,7 +765,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         <div className={cn(glassCardClass, "p-5")}>
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">âœ¦ Por Semana</div>
+                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Por Semana</div>
                                 <div className="space-y-3">
                                     {Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, w) => {
                                         let dn = 0, tot = 0;
