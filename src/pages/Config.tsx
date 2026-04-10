@@ -524,9 +524,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     <Smartphone size={9} /> Android
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-white/15 text-white px-2 py-0.5 rounded-full border border-white/20">
-                  <Rocket size={9} /> Beta {currentVersion}
-                </span>
+
               </div>
             </div>
             <button
@@ -723,7 +721,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       state.settings.theme === t ? 'bg-gd text-white' : 'text-gr',
                     )}
                   >
-                    {t === 'light' ? <><Sun size={9} /> Claro</> : t === 'dark' ? <><Moon size={9} /> Escuro</> : <><Monitor size={9} /> Auto</>}
+                    {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
                   </button>
                 ))}
               </div>
@@ -757,21 +755,20 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 icon={Activity}
                 iconBg="bg-rose-500/10"
                 iconColor="text-rose-500"
-                label="Perfil de Performance"
-                description="Qualidade das animações"
+                label="Performance"
               >
                 <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {(['auto', 'full', 'lite', 'off'] as const).map((v) => (
+                  {(['full', 'lite', 'off'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       onClick={() => { triggerHaptic('light'); applySettingsPatch({ animationProfile: v }); }}
                       className={cn(
                         'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
-                        (state.settings.animationProfile || 'auto') === v ? 'bg-gd text-white' : 'text-gr',
+                        (state.settings.animationProfile || 'full') === v ? 'bg-gd text-white' : 'text-gr',
                       )}
                     >
-                      {v === 'auto' ? 'Auto' : v === 'full' ? 'Completo' : v === 'lite' ? 'Leve' : 'Off'}
+                      {v === 'full' ? 'Completo' : v === 'lite' ? 'Leve' : 'Off'}
                     </button>
                   ))}
                 </div>
@@ -888,7 +885,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-rose-500/10"
               iconColor="text-rose-500"
               label="Rastreio em segundo plano"
-              description="Comportamento do tracker de passos quando o app fica em fundo"
             >
               <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
                 {(['pause', 'continue'] as const).map((v) => (

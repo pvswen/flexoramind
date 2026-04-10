@@ -2453,7 +2453,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
                         )}
 
-                        {filteredExerciseCatalog.map(({ exercise, presentation }) => (
+                        {filteredExerciseCatalog.slice(0, 50).map(({ exercise, presentation }) => (
                           <ExerciseCatalogItem
                             key={exercise.id}
                             exercise={exercise}

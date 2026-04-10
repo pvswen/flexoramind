@@ -1,5 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
@@ -350,6 +351,8 @@ function AppContent() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
+
+
   useEffect(() => {
     const handleGlobalHaptics = (e: MouseEvent) => {
       if (!state.settings.hapticsEnabled) return;
@@ -395,6 +398,23 @@ function AppContent() {
     [],
   );
   const isAndroidPassosMode = isAndroidNative && activeTab === 'passos';
+
+  useEffect(() => {
+    if (!isAndroidNative) return;
+
+    let listener: any = null;
+    CapApp.addListener('backButton', () => {
+      if (activeTabRef.current === 'dashboard') {
+        CapApp.exitApp();
+      } else {
+        handleSetActiveTab('dashboard');
+      }
+    }).then(l => { listener = l; });
+
+    return () => {
+      if (listener) listener.remove();
+    };
+  }, [isAndroidNative, handleSetActiveTab]);
 
   // 3-state smart render gate:
   //  1. Auth not resolved yet → show loading (brief, ~50ms from SDK cache)
