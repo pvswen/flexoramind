@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import logoSvg from './assets/logo.svg';
 
-const CURRENT_VERSION = '0.45.0-beta.4';
+const CURRENT_VERSION = '0.45.0-beta.7';
 const APK_URL = 'https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk';
 
 // ─── Data ────────────────────────────────────────────────────────────────────

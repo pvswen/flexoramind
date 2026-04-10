@@ -1,15 +1,15 @@
 {
-  "version": "0.45.0-beta.5",
+  "version": "0.45.0-beta.7",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.5",
-  "summary": "Busca de exercicios corrigida na criacao de serie personalizada com traducao automatica e resultados em tempo real.",
+  "title": "ZenFit 0.45.0-beta.7",
+  "summary": "Busca de exercicios simplificada, mais rapida e com menos consumo das APIs.",
   "notes": [
-    "Corrige busca na biblioteca da serie personalizada: resultados agora aparecem ao digitar via ExerciseDB",
-    "Traducao automatica PT→EN via Google Translate + dicionario local para termos como agachamento, flexao e remada",
-    "Resultados da API sao mesclados com o catalogo local sem duplicatas, priorizando a relevancia",
-    "Indicador de carregamento atualizado durante a busca e traducao simultaneas"
+    "Busca da serie personalizada agora carrega so uma previa leve da ExerciseDB em vez da biblioteca inteira",
+    "Busca remota so acontece quando necessario, reduzindo chamadas para ExerciseDB e Google Translate",
+    "Traducao PT→EN ficou local-primeiro, com Google Translate usado apenas como fallback",
+    "Updater e landing continuam apontando para a build mais nova com cache-control sem armazenar manifesto e APK"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-10T12:00:00.000Z"
+  "publishedAt": "2026-04-10T20:05:00.000Z"
 }

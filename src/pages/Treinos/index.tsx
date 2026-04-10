@@ -594,6 +594,10 @@ const ResolvedExerciseImage = React.memo(({
 
 ResolvedExerciseImage.displayName = 'ResolvedExerciseImage';
 
+const EXERCISE_CATALOG_PREVIEW_PAGE_SIZE = 12;
+const EXERCISE_CATALOG_PREVIEW_PAGES = 2;
+const EXERCISE_CATALOG_REMOTE_SEARCH_MIN_LENGTH = 2;
+
 const ExerciseCatalogLoadingState = React.memo(({
   loadedCount,
   compact = false,
@@ -618,12 +622,7 @@ const ExerciseCatalogLoadingState = React.memo(({
 
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gd">
-            {compact ? 'Atualizando biblioteca' : 'Carregando exercícios'}
-          </p>
-          <p className="mt-1 text-xs font-semibold text-gr dark:text-white/55">
-            {loadedCount > 0
-              ? `${loadedCount} exercícios já estão disponíveis na lista.`
-              : 'Buscando a biblioteca completa da ExerciseDB.'}
+            {compact ? 'Atualizando busca' : 'Carregando sugestões'}
           </p>
         </div>
       </div>
@@ -1125,43 +1124,35 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       setHasAttemptedExerciseCatalogLoad(true);
 
       try {
-        const pageSize = 10;
-        const pagesPerBatch = 10;
+        const pageSize = EXERCISE_CATALOG_PREVIEW_PAGE_SIZE;
+        const offsets = Array.from(
+          { length: EXERCISE_CATALOG_PREVIEW_PAGES },
+          (_, index) => index * pageSize,
+        );
         const seenIds = new Set<string>();
-        const allExercises: ExerciseDbCatalogExercise[] = [];
+        const pages = await Promise.all(offsets.map((currentOffset) => fetchExerciseCatalogPage(currentOffset, pageSize)));
+        const previewExercises: ExerciseDbCatalogExercise[] = [];
 
-        for (let offset = 0; offset < 2000; offset += pageSize * pagesPerBatch) {
-          const offsets = Array.from({ length: pagesPerBatch }, (_, index) => offset + index * pageSize);
-          const pages = await Promise.all(offsets.map((currentOffset) => fetchExerciseCatalogPage(currentOffset, pageSize)));
-
-          let appendedInBatch = 0;
-
-          pages.forEach((page) => {
-            page.forEach((exercise) => {
-              if (seenIds.has(exercise.id)) return;
-              seenIds.add(exercise.id);
-              allExercises.push(exercise);
-              appendedInBatch += 1;
-            });
+        pages.forEach((page) => {
+          page.forEach((exercise) => {
+            if (seenIds.has(exercise.id)) return;
+            seenIds.add(exercise.id);
+            previewExercises.push(exercise);
           });
+        });
 
-          if (isCancelled) return;
+        if (isCancelled) return;
 
-          setExerciseCatalog([...allExercises]);
-          setExerciseCatalogLoadedCount(allExercises.length);
+        setExerciseCatalog(previewExercises);
+        setExerciseCatalogLoadedCount(previewExercises.length);
 
-          if (pages.some((page) => page.length < pageSize) || appendedInBatch === 0) {
-            break;
-          }
-        }
-
-        if (!allExercises.length && !isCancelled) {
-          setExerciseCatalogError('Não foi possível carregar os exercícios da ExerciseDB.');
+        if (!previewExercises.length && !isCancelled) {
+          setExerciseCatalogError('Não foi possível carregar as sugestões iniciais da ExerciseDB.');
         }
       } catch (error) {
         if (!isCancelled) {
-          console.warn('[ExerciseDB] Falha ao montar catálogo completo de exercícios.', error);
-          setExerciseCatalogError('Falha ao carregar a biblioteca de exercícios.');
+          console.warn('[ExerciseDB] Falha ao carregar sugestões iniciais de exercícios.', error);
+          setExerciseCatalogError('Falha ao carregar sugestões de exercícios.');
         }
       } finally {
         if (!isCancelled) {
@@ -1193,49 +1184,61 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       return;
     }
 
-    // Synchronous local dictionary translation as the immediate first pass
-    const localTranslation = localTranslatePtQueryToEn(searchQuery);
-    if (localTranslation && localTranslation !== searchQuery) {
-      setTranslatedExerciseCatalogSearch(localTranslation);
+    if (searchQuery.length < EXERCISE_CATALOG_REMOTE_SEARCH_MIN_LENGTH) {
+      setTranslatedExerciseCatalogSearch('');
+      setExerciseCatalogApiResults([]);
+      setIsExerciseCatalogSearchTranslating(false);
+      setIsExerciseCatalogApiSearching(false);
+      return;
     }
 
+    const localTranslation = localTranslatePtQueryToEn(searchQuery);
+    setTranslatedExerciseCatalogSearch(localTranslation && localTranslation !== searchQuery ? localTranslation : '');
+
     let isCancelled = false;
-    setIsExerciseCatalogSearchTranslating(true);
     setIsExerciseCatalogApiSearching(true);
 
-    // Kick off async Google Translate for better coverage
-    const translatePromise = translatePortugueseQueryToEnglish(searchQuery)
-      .then((translatedQuery) => {
-        if (isCancelled) return translatedQuery;
-        setTranslatedExerciseCatalogSearch(translatedQuery);
-        setIsExerciseCatalogSearchTranslating(false);
-        return translatedQuery;
-      })
-      .catch(() => localTranslation ?? searchQuery);
+    const runSearch = async () => {
+      try {
+        const primaryTerm = localTranslation && localTranslation !== searchQuery
+          ? localTranslation
+          : searchQuery;
 
-    // Use the best available translation for the API search
-    translatePromise.then((resolvedTranslation) => {
-      if (isCancelled) return;
+        let results = await searchExerciseCatalogByName(primaryTerm, 16);
 
-      // Prefer translated term; fall back to original query for API search
-      const apiSearchTerm = resolvedTranslation && resolvedTranslation !== searchQuery
-        ? resolvedTranslation
-        : searchQuery;
+        if (!results.length && primaryTerm !== searchQuery) {
+          results = await searchExerciseCatalogByName(searchQuery, 16);
+        }
 
-      return searchExerciseCatalogByName(apiSearchTerm, 30)
-        .then((results) => {
+        if (!results.length && !localTranslation && searchQuery.length >= 3) {
+          setIsExerciseCatalogSearchTranslating(true);
+          const translatedQuery = await translatePortugueseQueryToEnglish(searchQuery);
           if (isCancelled) return;
+
+          const normalizedTranslated = translatedQuery.trim();
+          if (normalizedTranslated && normalizedTranslated !== searchQuery) {
+            setTranslatedExerciseCatalogSearch(normalizedTranslated);
+            results = await searchExerciseCatalogByName(normalizedTranslated, 16);
+          }
+        }
+
+        if (!isCancelled) {
           setExerciseCatalogApiResults(results);
-        })
-        .catch(() => {
-          if (!isCancelled) setExerciseCatalogApiResults([]);
-        });
-    }).finally(() => {
-      if (!isCancelled) {
-        setIsExerciseCatalogSearchTranslating(false);
-        setIsExerciseCatalogApiSearching(false);
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          console.warn('[ExerciseDB] Falha ao buscar exercícios para série personalizada.', { searchQuery, error });
+          setExerciseCatalogApiResults([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsExerciseCatalogSearchTranslating(false);
+          setIsExerciseCatalogApiSearching(false);
+        }
       }
-    });
+    };
+
+    void runSearch();
 
     return () => {
       isCancelled = true;
@@ -1253,12 +1256,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     const searchQuery = deferredExerciseCatalogSearch.trim();
 
     if (!searchQuery) {
-      // No search active – merge API results (if any) with local catalog, no duplicates
-      const localIds = new Set(exerciseCatalogEntries.map((e) => e.exercise.id));
-      const apiEntries = exerciseCatalogApiResults
-        .filter((ex) => !localIds.has(ex.id))
-        .map((ex) => ({ exercise: ex, presentation: getExerciseCatalogPresentation(ex) }));
-      return [...apiEntries, ...exerciseCatalogEntries];
+      return exerciseCatalogEntries;
     }
 
     const translatedQuery = translatedExerciseCatalogSearch.trim();
@@ -2407,7 +2405,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </button>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-5">
                   <div>
                     <label className="mb-2 block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Título da Série</label>
                     <input
@@ -2419,112 +2417,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     />
                   </div>
 
-                  <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <label className="block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Exercícios da Série</label>
-                        <span className="rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
-                          {customExercises.length} selecionado{customExercises.length > 1 ? 's' : ''}
-                        </span>
-                      </div>
-
-                      <div className="space-y-3">
-                        {customExercises.map((ex, idx) => (
-                          <div
-                            key={`catalog-builder-${idx}`}
-                            onClick={() => setActiveCustomExerciseIndex(idx)}
-                            className={cn(
-                              'relative rounded-[24px] border p-4 transition-all',
-                              idx === activeCustomExerciseIndex
-                                ? 'border-gd/35 bg-gd/[0.09] shadow-[0_20px_36px_rgba(37,99,235,0.12)]'
-                                : 'border-gd/10 bg-gd/5',
-                            )}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-white/70 dark:border-white/10 dark:bg-black/20">
-                                <ResolvedExerciseImage
-                                  exerciseName={ex.name}
-                                  exerciseId={ex.exerciseDbId}
-                                  overrideSrc={ex.image}
-                                  alt={ex.name || `Exercício ${idx + 1}`}
-                                  className="h-full w-full object-cover"
-                                  fallbackClassName="text-gr/30"
-                                  iconSize={18}
-                                />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
-                                  Exercício {idx + 1}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveCustomExerciseIndex(idx)}
-                                  className="mt-1 w-full rounded-[18px] border border-black/6 bg-white/70 px-3 py-3 text-left text-sm font-black text-dk transition hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
-                                >
-                                  {ex.name || 'Escolha um exercício na biblioteca ao lado'}
-                                </button>
-                              </div>
-                              {customExercises.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    playSound('UI');
-                                    setCustomExercises(customExercises.filter((_, i) => i !== idx));
-                                  }}
-                                  className="shrink-0 rounded-full bg-red-500 p-2 text-white shadow-md"
-                                >
-                                  <X size={12} />
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
-                              <input
-                                type="text"
-                                placeholder="Repetições (ex: 12x ou 30s)"
-                                value={ex.reps}
-                                onChange={(e) => {
-                                  const newExs = [...customExercises];
-                                  newExs[idx] = { ...newExs[idx], reps: e.target.value };
-                                  setCustomExercises(newExs);
-                                }}
-                                className="rounded-lg border border-cd bg-sb p-2 text-xs font-bold dark:border-white/10 dark:bg-black/20"
-                              />
-                              <textarea
-                                rows={3}
-                                placeholder="Descrição ou dica do exercício"
-                                value={ex.desc}
-                                onChange={(e) => {
-                                  const newExs = [...customExercises];
-                                  newExs[idx] = { ...newExs[idx], desc: e.target.value };
-                                  setCustomExercises(newExs);
-                                }}
-                                className="w-full rounded-lg border border-cd bg-white p-2 text-xs dark:border-white/10 dark:bg-black/20"
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          playSound('UI');
-                          setCustomExercises([...customExercises, createEmptyCustomExercise()]);
-                          setActiveCustomExerciseIndex(customExercises.length);
-                        }}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gd/30 py-3 text-xs font-bold text-gd transition-all hover:bg-gd/5"
-                      >
-                        <Plus size={14} /> Adicionar Exercício
-                      </button>
-                    </div>
-
-                    <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+                  <div className="space-y-4">
+                    <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-sm font-black uppercase tracking-[0.18em] text-dk dark:text-white">Biblioteca de Exercícios</p>
                           <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
-                            Escolha um item da lista para preencher o exercício {activeCustomExerciseIndex + 1}.
+                            Busque e toque em um exercício para preencher o item {activeCustomExerciseIndex + 1}.
                           </p>
                         </div>
                         <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
@@ -2580,6 +2479,103 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           {exerciseCatalogError}
                         </div>
                       )}
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Exercícios da Série</label>
+                        <span className="rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+                          {customExercises.length} selecionado{customExercises.length > 1 ? 's' : ''}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        {customExercises.map((ex, idx) => (
+                          <div
+                            key={`catalog-builder-${idx}`}
+                            onClick={() => setActiveCustomExerciseIndex(idx)}
+                            className={cn(
+                              'rounded-[20px] border p-3 transition-all',
+                              idx === activeCustomExerciseIndex
+                                ? 'border-gd/35 bg-gd/[0.09] shadow-[0_14px_28px_rgba(37,99,235,0.10)]'
+                                : 'border-black/6 bg-white/60 dark:border-white/10 dark:bg-white/[0.03]',
+                            )}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-black/6 bg-white/70 dark:border-white/10 dark:bg-black/20">
+                                <ResolvedExerciseImage
+                                  exerciseName={ex.name}
+                                  exerciseId={ex.exerciseDbId}
+                                  overrideSrc={ex.image}
+                                  alt={ex.name || `Exercício ${idx + 1}`}
+                                  className="h-full w-full object-cover"
+                                  fallbackClassName="text-gr/30"
+                                  iconSize={16}
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Exercício {idx + 1}</p>
+                                    <p className="mt-1 truncate text-sm font-black text-dk dark:text-white">
+                                      {ex.name || 'Toque em um item da biblioteca'}
+                                    </p>
+                                  </div>
+                                  {customExercises.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        playSound('UI');
+                                        setCustomExercises(customExercises.filter((_, i) => i !== idx));
+                                      }}
+                                      className="shrink-0 rounded-full bg-red-500 p-2 text-white shadow-md"
+                                    >
+                                      <X size={12} />
+                                    </button>
+                                  )}
+                                </div>
+
+                                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[170px_minmax(0,1fr)]">
+                                  <input
+                                    type="text"
+                                    placeholder="Repetições"
+                                    value={ex.reps}
+                                    onChange={(e) => {
+                                      const newExs = [...customExercises];
+                                      newExs[idx] = { ...newExs[idx], reps: e.target.value };
+                                      setCustomExercises(newExs);
+                                    }}
+                                    className="rounded-lg border border-cd bg-sb px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-black/20"
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder="Descrição curta ou dica"
+                                    value={ex.desc}
+                                    onChange={(e) => {
+                                      const newExs = [...customExercises];
+                                      newExs[idx] = { ...newExs[idx], desc: e.target.value };
+                                      setCustomExercises(newExs);
+                                    }}
+                                    className="rounded-lg border border-cd bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-black/20"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          playSound('UI');
+                          setCustomExercises([...customExercises, createEmptyCustomExercise()]);
+                          setActiveCustomExerciseIndex(customExercises.length);
+                        }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gd/30 py-3 text-xs font-bold text-gd transition-all hover:bg-gd/5"
+                      >
+                        <Plus size={14} /> Adicionar Exercício
+                      </button>
                     </div>
                   </div>
 

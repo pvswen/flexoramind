@@ -82,6 +82,39 @@ function compareVersions(left: string, right: string) {
   return 0;
 }
 
+function normalizeChannel(value?: string | null) {
+  return (value || '').trim().toLowerCase();
+}
+
+function isCompatibleChannel(manifestChannel?: string | null) {
+  const normalizedManifestChannel = normalizeChannel(manifestChannel);
+  const normalizedCurrentChannel = normalizeChannel(CURRENT_CHANNEL);
+
+  if (!normalizedManifestChannel || !normalizedCurrentChannel) return true;
+  return normalizedManifestChannel === normalizedCurrentChannel;
+}
+
+function buildVersionedUrl(url: string, options?: { version?: string; publishedAt?: string; bustCache?: boolean }) {
+  if (!url) return '';
+
+  const safeBase = typeof window !== 'undefined' ? window.location.href : 'https://zenfit.app/';
+  const parsedUrl = new URL(url, safeBase);
+
+  if (options?.version) {
+    parsedUrl.searchParams.set('v', options.version);
+  }
+
+  if (options?.publishedAt) {
+    parsedUrl.searchParams.set('publishedAt', options.publishedAt);
+  }
+
+  if (options?.bustCache) {
+    parsedUrl.searchParams.set('t', `${Date.now()}`);
+  }
+
+  return parsedUrl.toString();
+}
+
 async function openUpdateUrl(url: string) {
   if (!url) return;
 
@@ -140,19 +173,24 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
       setError(null);
 
       try {
-        const response = await fetch(MANIFEST_URL, { cache: 'no-store' });
+        const response = await fetch(
+          buildVersionedUrl(MANIFEST_URL, {
+            version: CURRENT_VERSION,
+            bustCache: true,
+          }),
+          { cache: 'no-store' },
+        );
         if (!response.ok) {
           throw new Error(`Manifesto respondeu com status ${response.status}`);
         }
 
         const payload = (await response.json()) as UpdateManifest;
-        const channel = payload.channel?.trim() || CURRENT_CHANNEL;
 
         if (!payload.version) {
           throw new Error('Manifesto sem campo version');
         }
 
-        if (channel !== CURRENT_CHANNEL) {
+        if (!isCompatibleChannel(payload.channel)) {
           setManifest(null);
           setStatus('current');
           setCheckedAt(Date.now());
@@ -188,7 +226,11 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
   }, [manifest]);
 
   const openUpdate = useCallback(async () => {
-    const targetUrl = manifest?.downloadUrl;
+    const targetUrl = buildVersionedUrl(manifest?.downloadUrl || '', {
+      version: manifest?.version,
+      publishedAt: manifest?.publishedAt,
+      bustCache: true,
+    });
     if (!targetUrl) {
       setError('Nenhum link de download encontrado no manifesto de atualização.');
       return;
