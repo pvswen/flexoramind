@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn, glassCardClass } from '../lib/utils';
-import { ShieldCheck, Lock, Eye, Database, Info, Sparkles, ChevronRight, HelpCircle, ChevronDown } from 'lucide-react';
+import { cn } from '../lib/utils';
+import { ShieldCheck, Lock, Eye, Database, Info, Sparkles, ChevronRight, HelpCircle, ChevronDown, ArrowLeft } from 'lucide-react';
+import { PageHero, PageMetaPill, PagePanel } from '../components/PageScaffold';
 
 interface AjudaProps {
   onBack: () => void;
   onGoToChangelog: () => void;
 }
 
-export function Ajuda({ onBack: _onBack, onGoToChangelog }: AjudaProps) {
+export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const faqs = [
@@ -43,27 +44,44 @@ export function Ajuda({ onBack: _onBack, onGoToChangelog }: AjudaProps) {
       transition={{ duration: 0.15 }}
       className="space-y-6 pb-20 w-full"
     >
-      {/* ── Header ───────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-black text-dk dark:text-white">Ajuda e Privacidade</h1>
-          <p className="text-xs text-gr dark:text-white/40 mt-0.5">Suporte e transparência sobre seus dados</p>
-        </div>
-        <button
-          onClick={onGoToChangelog}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gp/50 hover:bg-gp border border-gd/10 hover:border-gd/30 rounded-xl transition-all group"
-        >
-          <Sparkles size={15} className="text-gd" />
-          <span className="text-sm font-bold text-gd">Novidades</span>
-          <ChevronRight size={14} className="text-gd/40 group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      </div>
+      <PageHero
+        eyebrow="Suporte e privacidade"
+        icon={ShieldCheck}
+        title="Ajuda e Privacidade"
+        description="A mesma linguagem visual nova agora tambem organiza suporte, privacidade e acesso rapido ao changelog sem mexer no fluxo do app."
+        actions={(
+          <>
+            <button
+              onClick={onBack}
+              className="inline-flex items-center gap-2 rounded-[20px] border border-black/8 bg-white/70 px-4 py-3 text-sm font-black text-dk transition hover:border-gd/18 hover:text-gd dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+            >
+              <ArrowLeft size={15} />
+              Voltar
+            </button>
+            <button
+              onClick={onGoToChangelog}
+              className="inline-flex items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-sm font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.24)] transition hover:opacity-95"
+            >
+              <Sparkles size={15} />
+              Novidades
+              <ChevronRight size={14} className="opacity-70" />
+            </button>
+          </>
+        )}
+        meta={(
+          <>
+            <PageMetaPill tone="accent">4 respostas rapidas</PageMetaPill>
+            <PageMetaPill>Firebase protegido</PageMetaPill>
+            <PageMetaPill tone="success">Dados nao vendidos</PageMetaPill>
+          </>
+        )}
+      />
 
       {/* ── Main Content Grid ─────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
         {/* ── Perguntas Frequentes ────────────────────────── */}
-        <div className={cn(glassCardClass, 'p-5')}>
+        <PagePanel className="p-5">
           <div className="flex items-center gap-2.5 mb-5">
             <div className="w-8 h-8 bg-gd/10 rounded-xl flex items-center justify-center shrink-0">
               <HelpCircle size={16} className="text-gd" />
@@ -110,10 +128,10 @@ export function Ajuda({ onBack: _onBack, onGoToChangelog }: AjudaProps) {
               Falar com Suporte
             </button>
           </div>
-        </div>
+        </PagePanel>
 
         {/* ── Política de Privacidade ──────────────────────── */}
-        <div className={cn(glassCardClass, 'p-5')}>
+        <PagePanel className="p-5">
           <div className="flex items-center gap-2.5 mb-5">
             <div className="w-8 h-8 bg-gd/10 rounded-xl flex items-center justify-center shrink-0">
               <ShieldCheck size={16} className="text-gd" />
@@ -153,7 +171,7 @@ export function Ajuda({ onBack: _onBack, onGoToChangelog }: AjudaProps) {
             <span className="text-[10px] font-bold text-gr/50 uppercase tracking-wider">Ref: 03 Abr 2026</span>
             <span className="px-2.5 py-1 bg-green-500/10 text-green-500 rounded-lg text-[9px] font-black uppercase tracking-[2px] border border-green-500/20">Protegido</span>
           </div>
-        </div>
+        </PagePanel>
 
       </div>
     </motion.div>

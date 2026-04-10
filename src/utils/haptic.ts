@@ -4,6 +4,25 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 // Module-level vibration setting — synced from AppContext settings
 let vibrationLevel: 'off' | 'light' | 'strong' = 'light';
 
+export type VibrationPreference = 'off' | 'light' | 'strong' | boolean | undefined;
+
+export const resolveVibrationPreference = (
+  hapticsEnabled: boolean | undefined,
+  level: VibrationPreference,
+): 'off' | 'light' | 'strong' => {
+  if (!hapticsEnabled) return 'off';
+  return level === 'strong' ? 'strong' : 'light';
+};
+
+export const getNotificationVibrationPattern = (
+  hapticsEnabled: boolean | undefined,
+  level: VibrationPreference,
+): number[] | undefined => {
+  const resolvedLevel = resolveVibrationPreference(hapticsEnabled, level);
+  if (resolvedLevel === 'off') return undefined;
+  return resolvedLevel === 'strong' ? [300, 100, 300, 100, 300] : [100, 50, 100];
+};
+
 export const setVibrationLevel = (level: 'off' | 'light' | 'strong') => {
   vibrationLevel = level;
 };

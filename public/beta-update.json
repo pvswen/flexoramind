@@ -1,14 +1,15 @@
 {
-  "version": "0.45.0-beta.2",
+  "version": "0.45.0-beta.3",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.2",
-  "summary": "Hotfix: corrige crash crítico ao inicializar o app.",
+  "title": "ZenFit 0.45.0-beta.3",
+  "summary": "Padronizacao visual, refinamentos no tracker de treino e melhorias de estabilidade.",
   "notes": [
-    "Fix crítico: erro 'Cannot access before initialization' ao abrir o app",
-    "Causa: useEffect em AppContext referenciando 'state' antes da sua declaração (TDZ)",
-    "Correção: useEffect movido para após a declaração do useState"
+    "Padronizacao visual inicial em Configuracoes, Ajuda, Changelog, Perfil e temas",
+    "Barra de navegacao mobile e Workout Tracker refinados para melhorar legibilidade e consistencia",
+    "Persistencia imediata em configuracoes e ajustes de sincronizacao com Firebase",
+    "Correcao de tipos e ajustes de estabilidade para a build beta"
   ],
-  "downloadUrl": "https://storage.googleapis.com/zenfit-app-2732f.firebasestorage.app/downloads/zenfit-beta.apk",
-  "force": true,
-  "publishedAt": "2026-04-09T19:45:00.000Z"
+  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
+  "force": false,
+  "publishedAt": "2026-04-10T00:00:00.000Z"
 }

@@ -9,8 +9,8 @@ import {
 } from 'lucide-react';
 import logoSvg from './assets/logo.svg';
 
-const CURRENT_VERSION = '0.45.0-beta.2';
-const APK_URL = 'https://storage.googleapis.com/zenfit-app-2732f.firebasestorage.app/downloads/zenfit-beta.apk';
+const CURRENT_VERSION = '0.45.0-beta.3';
+const APK_URL = 'https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 

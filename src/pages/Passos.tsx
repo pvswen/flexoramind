@@ -270,10 +270,10 @@ export const Passos = React.memo(() => {
           <div className="passos-map-isolated relative w-full">
             {/* DO NOT MODIFY: native map slot */}
             <div className="passos-map-native-slot h-[350px] min-[430px]:h-[380px] md:h-[430px] lg:h-[470px]">
-              <capacitor-google-map
-                ref={liveMap.setNativeMapHost as any}
-                className="passos-map-host absolute inset-0 block h-full w-full"
-              />
+              {React.createElement('capacitor-google-map', {
+                ref: liveMap.setNativeMapHost as any,
+                className: 'passos-map-host absolute inset-0 block h-full w-full',
+              })}
             </div>
 
             {/* Loading overlay */}

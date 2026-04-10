@@ -3,7 +3,7 @@ import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS } from '../constants';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Download, Share2, Sparkles, Palette, MessageSquare, Check, Flame, Zap } from 'lucide-react';
+import { X, Download, Share2, Sparkles, Palette, MessageSquare, Check } from 'lucide-react';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -115,9 +115,9 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
 
     // Stats Grid
     const stats = [
-      { v: streak + <Flame size={16} className="inline" />, l: 'STREAK' },
-      { v: state.xp + <Zap size={16} className="inline" />, l: 'XP TOTAL' },
-      { v: lv.icon, l: 'LEVEL' }
+      { v: String(streak), l: 'STREAK' },
+      { v: String(state.xp), l: 'XP TOTAL' },
+      { v: String(lIdx + 1), l: 'LEVEL' },
     ];
     
     stats.forEach((s, i) => {

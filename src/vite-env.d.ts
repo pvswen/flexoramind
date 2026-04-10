@@ -25,3 +25,9 @@ declare module "*.svg?url" {
 
 declare const __APP_VERSION__: string;
 declare const __APP_UPDATE_CHANNEL__: string;
+
+declare namespace JSX {
+  interface IntrinsicElements {
+    'capacitor-google-map': import('react').DetailedHTMLProps<import('react').HTMLAttributes<HTMLElement>, HTMLElement>;
+  }
+}

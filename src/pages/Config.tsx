@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext, type AppSettings, type CustomizationState } from '../context/AppContext';
+import { DESKTOP_GROUPS } from '../components/Sidebar';
 import { useBetaUpdate } from '../context/BetaUpdateContext';
 import { cn, glassCardClass } from '../lib/utils';
 import {
@@ -13,12 +14,13 @@ import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
+import { PageHero, PageMetaPill, PagePanel, PageSectionLabel } from '../components/PageScaffold';
 
 // ✓ Config mobile — redesign completo (v0.43.0)
 
 export function Config({ subTab, setActiveTab }: { subTab?: string | null; setActiveTab: (tab: string) => void }) {
   const {
-    state, updateSettings, updateCustomization, logout,
+    state, updateSettings, updateCustomization, persistPublicState, logout,
     clearHistory, setError, deleteAccount, deactivateAccount,
   } = useAppContext();
   const {
@@ -28,6 +30,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
   // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
+  const [quickAccessOpen, setQuickAccessOpen] = useState(false);
+  const [bottomNavOpen, setBottomNavOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -56,6 +60,16 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     }
   }, [subTab]);
 
+  const applySettingsPatch = React.useCallback((patch: Partial<AppSettings>) => {
+    updateSettings(patch);
+    void persistPublicState({ settings: patch });
+  }, [persistPublicState, updateSettings]);
+
+  const applyCustomizationPatch = React.useCallback((patch: Partial<CustomizationState>) => {
+    updateCustomization(patch);
+    void persistPublicState({ customization: patch });
+  }, [persistPublicState, updateCustomization]);
+
   // ── Notification helpers ───────────────────────────────────────────────────
   const requestAndToggleNotif = async (key: 'notifications' | 'hydrationReminders') => {
     const newState = !state.settings[key];
@@ -69,7 +83,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         return;
       }
     }
-    updateSettings({ [key]: newState });
+    applySettingsPatch({ [key]: newState } as Partial<AppSettings>);
   };
 
   // ── Password change ────────────────────────────────────────────────────────
@@ -187,9 +201,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   );
 
   const SectionLabel = ({ label, color = 'text-gr/50 dark:text-white/25' }: { label: string; color?: string }) => (
-    <p className={cn('text-[10px] font-extrabold uppercase tracking-[0.18em] mb-3 px-1', color)}>
-      {label}
-    </p>
+    <PageSectionLabel label={label} colorClassName={color} className="mb-3" />
   );
 
   const Row = ({
@@ -251,9 +263,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   };
 
   const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <div className={cn(glassCardClass, 'overflow-hidden', className)}>
-      {children}
-    </div>
+    <PagePanel className={cn('overflow-hidden', className)}>{children}</PagePanel>
   );
 
   // ── Confirmation overlays (portaled) ───────────────────────────────────────
@@ -489,17 +499,40 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         transition={{ duration: 0.18 }}
         className="pb-28 space-y-6"
       >
+        <PageHero
+          eyebrow="Controle do app"
+          icon={Shield}
+          title="Configuracoes, aparencia e acesso rapido"
+          description="Esta tela agora segue a mesma hierarquia visual da nova pagina de temas: menos ruido, grupos mais claros e escolhas persistidas imediatamente."
+          actions={(
+            <button
+              type="button"
+              onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
+              className="inline-flex items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-sm font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.24)] transition hover:opacity-95"
+            >
+              <Palette size={15} />
+              Abrir temas
+            </button>
+          )}
+          meta={(
+            <>
+              <PageMetaPill tone="accent">Beta {currentVersion}</PageMetaPill>
+              {isNativeAndroid ? <PageMetaPill>Android nativo</PageMetaPill> : null}
+              <PageMetaPill>{channel}</PageMetaPill>
+            </>
+          )}
+        />
 
         {/* ── 1. Profile hero ──────────────────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-3xl">
+        <PagePanel className="theme-frosted-surface relative overflow-hidden rounded-[32px] p-0">
           <div className="absolute inset-0 bg-gradient-to-br from-gd via-gm/70 to-gd/60" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.10),transparent_65%)]" />
           <div className="relative p-5 flex items-center gap-4">
             <div className="relative shrink-0">
               {state.photoURL ? (
-                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-3xl object-cover ring-4 ring-white/25" />
+                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-full object-cover ring-4 ring-white/25 bg-white" />
               ) : (
-                <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-sm flex items-center justify-center ring-4 ring-white/20">
+                <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center ring-4 ring-white/20">
                   <span className="text-2xl font-black text-white">{userInitials}</span>
                 </div>
               )}
@@ -531,7 +564,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             <QuickLink icon={Palette} label="Temas" tab="customizacao" />
             <QuickLink icon={HelpCircle} label="Ajuda" tab="ajuda" />
           </div>
-        </div>
+        </PagePanel>
 
         {/* ── 2. Aparência ────────────────────────────────────────────────── */}
         <div>
@@ -540,15 +573,15 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             {/* Theme picker */}
             <div className="p-4 border-b border-black/5 dark:border-white/5">
               <p className="text-[11px] font-bold text-gr dark:text-white/40 mb-3">Tema</p>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {(['light', 'dark', 'system'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => {
                       triggerHaptic('light');
-                      updateSettings({ theme: t });
-                      if (state.customization?.themeId !== 'default') updateCustomization({ themeId: 'default' });
+                      applySettingsPatch({ theme: t });
+                      if (state.customization?.themeId !== 'default') applyCustomizationPatch({ themeId: 'default' });
                     }}
                     className={cn(
                       'flex flex-col items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all',
@@ -578,8 +611,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                   <Palette size={16} className="text-gd" />
                 </div>
                 <div className="text-left">
-                  <p className="text-[13.5px] font-semibold text-gd">Editar Temas e Badges</p>
-                  <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Personalizar cores e conquistas</p>
+                  <p className="text-[13.5px] font-semibold text-gd">Abrir Coleção de Temas</p>
+                  <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Paletas, modo claro/escuro e atmosfera visual</p>
                 </div>
               </div>
               <ChevronRight size={15} className="text-gd/50" />
@@ -592,7 +625,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               label="Animações Globais"
               description="Ativa efeitos visuais e transições em todo o app"
             >
-              <Toggle value={!!state.settings.allAnimations} onToggle={() => updateSettings({ allAnimations: !state.settings.allAnimations })} />
+              <Toggle value={!!state.settings.allAnimations} onToggle={() => applySettingsPatch({ allAnimations: !state.settings.allAnimations })} />
             </Row>
             {/* Animation profile */}
             <Row
@@ -608,7 +641,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     key={v}
                     type="button"
                     disabled={!state.settings.allAnimations}
-                    onClick={() => { triggerHaptic('light'); updateSettings({ animationProfile: v }); }}
+                    onClick={() => { triggerHaptic('light'); applySettingsPatch({ animationProfile: v }); }}
                     className={cn(
                       'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
                       (state.settings.animationProfile || 'auto') === v ? 'bg-gd text-white' : 'text-gr',
@@ -622,7 +655,126 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </Card>
         </div>
 
-        {/* ── 3. Notificações ─────────────────────────────────────────────── */}
+        {/* ── 3. Navegação ────────────────────────────────────────────────── */}
+        {/* Navigation Settings */}
+        <div>
+          <SectionLabel label="Navegação" />
+          <Card>
+            {/* Quick Access */}
+            <div className="p-4 border-b border-black/5 dark:border-white/5">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-[13.5px] font-semibold text-dk dark:text-white">Acesso Rápido</p>
+                  <p className="text-[11px] text-gr dark:text-white/40">Customize os 3 botões do menu</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic('light'); setQuickAccessOpen(!quickAccessOpen); }}
+                  className="text-gd text-[13px] font-bold hover:opacity-70 transition-opacity"
+                >
+                  {quickAccessOpen ? 'Fechar' : 'Editar'}
+                </button>
+              </div>
+              
+              {quickAccessOpen && (
+                <div className="mt-4 space-y-2 pt-4 border-t border-black/5 dark:border-white/5">
+                  <p className="text-[10px] font-bold uppercase text-gr dark:text-white/40 tracking-wider">Selecione até 3 itens:</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DESKTOP_GROUPS.flatMap(group => group.items).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          const current = state.settings.quickAccess || [];
+                          let updated = [];
+                          if (current.includes(item.id)) {
+                            updated = current.filter(id => id !== item.id);
+                          } else if (current.length < 3) {
+                            updated = [...current, item.id];
+                          } else {
+                            return;
+                          }
+                          applySettingsPatch({ quickAccess: updated });
+                        }}
+                        className={cn(
+                          "p-3 rounded-xl text-[12px] font-semibold transition-all border-2",
+                          (state.settings.quickAccess || []).includes(item.id)
+                            ? "bg-gd/10 border-gd text-gd"
+                            : "bg-cr dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10",
+                          (state.settings.quickAccess || []).length >= 3 && !(state.settings.quickAccess || []).includes(item.id)
+                            ? "opacity-50 cursor-not-allowed"
+                            : ""
+                        )}
+                        disabled={(state.settings.quickAccess || []).length >= 3 && !(state.settings.quickAccess || []).includes(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Navbar */}
+            <div className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-[13.5px] font-semibold text-dk dark:text-white">Barra de Navegação</p>
+                  <p className="text-[11px] text-gr dark:text-white/40">Customize os 2 botões da barra inferior</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic('light'); setBottomNavOpen(!bottomNavOpen); }}
+                  className="text-gd text-[13px] font-bold hover:opacity-70 transition-opacity"
+                >
+                  {bottomNavOpen ? 'Fechar' : 'Editar'}
+                </button>
+              </div>
+
+              {bottomNavOpen && (
+                <div className="mt-4 space-y-2 pt-4 border-t border-black/5 dark:border-white/5">
+                  <p className="text-[10px] font-bold uppercase text-gr dark:text-white/40 tracking-wider">Selecione até 2 itens (Início e Mais são fixos):</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DESKTOP_GROUPS.flatMap(group => group.items).filter((item) => item.id !== 'dashboard').map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          const current = state.settings.bottomNav || [];
+                          let updated: string[] = [];
+                          if (current.includes(item.id)) {
+                            updated = current.filter(id => id !== item.id);
+                          } else if (current.length < 2) {
+                            updated = [...current, item.id];
+                          } else {
+                            return;
+                          }
+                          applySettingsPatch({ bottomNav: updated });
+                        }}
+                        className={cn(
+                          "p-3 rounded-xl text-[12px] font-semibold transition-all border-2",
+                          (state.settings.bottomNav || []).includes(item.id)
+                            ? "bg-gd/10 border-gd text-gd"
+                            : "bg-cr dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10",
+                          (state.settings.bottomNav || []).length >= 2 && !(state.settings.bottomNav || []).includes(item.id)
+                            ? "opacity-50 cursor-not-allowed"
+                            : ""
+                        )}
+                        disabled={(state.settings.bottomNav || []).length >= 2 && !(state.settings.bottomNav || []).includes(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+
+        {/* ── 4. Notificações ─────────────────────────────────────────────── */}
         <div id="notifications-section">
           <SectionLabel label="Notificações" />
           <Card>
@@ -658,36 +810,70 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             >
               <Toggle value={!!state.settings.hydrationReminders} onToggle={() => requestAndToggleNotif('hydrationReminders')} />
             </Row>
-            {/* Mobile exclusive: vibração */}
-            {isNativeAndroid && (
+            <Row
+              icon={Vibrate}
+              iconBg="bg-indigo-500/10"
+              iconColor="text-indigo-500"
+              label="Haptics"
+              description="Feedback tátil global do app"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                   triggerHaptic('light');
+                   const nextEnabled = !(state.settings.hapticsEnabled ?? false);
+                   const currentLevel = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
+                   applySettingsPatch({
+                     hapticsEnabled: nextEnabled,
+                     ...(nextEnabled ? { notificationVibration: currentLevel } : {}),
+                   });
+                }}
+                className={cn(
+                  'w-12 h-6 rounded-full transition-colors relative',
+                  (state.settings.hapticsEnabled ?? false) ? 'bg-gd' : 'bg-cr dark:bg-white/10'
+                )}
+              >
+                <div
+                  className={cn(
+                    'w-5 h-5 rounded-full bg-white absolute top-0.5 transition-transform shadow-md',
+                    (state.settings.hapticsEnabled ?? false) ? 'translate-x-6' : 'translate-x-0.5'
+                  )}
+                />
+              </button>
+            </Row>
+
+            {isNativeAndroid && (state.settings.hapticsEnabled ?? false) && (
               <Row
                 icon={Vibrate}
                 iconBg="bg-indigo-500/10"
                 iconColor="text-indigo-500"
-                label="Vibração"
-                description="Feedback tátil nas notificações e interações"
+                label="Intensidade tátil"
+                description="Escolha entre resposta leve ou forte"
               >
                 <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {(['off', 'light', 'strong'] as const).map((v) => {
-                    const raw = state.settings.notificationVibration;
-                    const current = (typeof raw === 'boolean' ? (raw ? 'light' : 'off') : raw || 'light') as 'off' | 'light' | 'strong';
+                  {(['light', 'strong'] as const).map((v) => {
+                    const current = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
                     return (
                       <button
                         key={v}
                         type="button"
-                        onClick={() => { triggerHaptic('light'); updateSettings({ notificationVibration: v }); }}
+                        onClick={() => {
+                          triggerHaptic(v === 'strong' ? 'heavy' : 'light');
+                          applySettingsPatch({ notificationVibration: v });
+                        }}
                         className={cn(
-                          'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
+                          'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
                           current === v ? 'bg-gd text-white' : 'text-gr',
                         )}
                       >
-                        {v === 'off' ? 'Desligada' : v === 'light' ? 'Leve' : 'Forte'}
+                        {v === 'light' ? 'Leve' : 'Forte'}
                       </button>
                     );
                   })}
                 </div>
               </Row>
             )}
+
             {/* Mobile exclusive: background tracking */}
             <Row
               icon={Activity}
@@ -701,7 +887,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                   <button
                     key={v}
                     type="button"
-                    onClick={() => { triggerHaptic('light'); updateSettings({ stepTrackingBackgroundMode: v }); }}
+                    onClick={() => { triggerHaptic('light'); applySettingsPatch({ stepTrackingBackgroundMode: v }); }}
                     className={cn(
                       'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
                       (state.settings.stepTrackingBackgroundMode || 'pause') === v ? 'bg-gd text-white' : 'text-gr',
@@ -756,7 +942,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       </div>
                     </div>
                     <h3 className="text-[15px] font-black text-white">Atualizações Beta</h3>
-                    <p className="text-[11px] leading-relaxed text-white/45 max-w-[220px]">
+                    <p className="text-[11px] leading-relaxed text-white/45">
                       Receba builds diretamente pelo Firebase Hosting, exclusivo para beta-testers.
                     </p>
                   </div>
@@ -900,6 +1086,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-black/5 dark:bg-white/5"
               iconColor="text-gr dark:text-white/40"
               label="Sair da conta"
+              description="Encerrar sessão neste dispositivo"
               onPress={() => logout()}
             >
               <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />

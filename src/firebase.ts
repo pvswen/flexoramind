@@ -37,6 +37,8 @@ export enum OperationType {
 
 export interface FirestoreErrorInfo {
   error: string;
+  code?: string;
+  friendlyMessage: string;
   operationType: OperationType;
   path: string | null;
   authInfo: {
@@ -54,9 +56,45 @@ export interface FirestoreErrorInfo {
   }
 }
 
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+function getFirebaseErrorCode(error: unknown): string | undefined {
+  if (!error || typeof error !== 'object') return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' ? code : undefined;
+}
+
+export function getFriendlyFirestoreErrorMessage(error: unknown, operationType: OperationType, path: string | null) {
+  const code = getFirebaseErrorCode(error);
+
+  switch (code) {
+    case 'permission-denied':
+      if (operationType === OperationType.GET) {
+        return 'Não foi possível sincronizar com a nuvem agora. Você pode continuar usando os dados já salvos neste dispositivo.';
+      }
+      return 'Você não tem permissão para sincronizar esta informação agora.';
+    case 'unauthenticated':
+      return 'Sua sessão expirou. Faça login novamente para continuar sincronizando.';
+    case 'unavailable':
+      return 'A sincronização em nuvem está indisponível no momento. Tente novamente em instantes.';
+    case 'failed-precondition':
+      return path?.includes('/private/')
+        ? 'Alguns dados privados não puderam ser sincronizados agora.'
+        : 'A sincronização não pôde ser concluída neste momento.';
+    default:
+      return error instanceof Error ? error.message : 'Ocorreu um erro inesperado na sincronização.';
+  }
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null,
+  options?: { suppressUserEvent?: boolean; messageOverride?: string }
+) {
+  const friendlyMessage = options?.messageOverride || getFriendlyFirestoreErrorMessage(error, operationType, path);
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
+    code: getFirebaseErrorCode(error),
+    friendlyMessage,
     authInfo: {
       userId: auth.currentUser?.uid,
       email: auth.currentUser?.email,
@@ -76,8 +114,8 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   
   // Dispatch a custom event so AppContext can catch it and show a simple error message
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('app-error', { detail: errInfo.error }));
+  if (typeof window !== 'undefined' && !options?.suppressUserEvent) {
+    window.dispatchEvent(new CustomEvent('app-error', { detail: friendlyMessage }));
   }
 }
 

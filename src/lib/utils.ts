@@ -6,5 +6,5 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const glassCardClass = cn(
-  "glass relative group overflow-hidden"
+  "glass theme-surface-card relative group overflow-hidden isolate"
 );

@@ -1,13 +1,14 @@
 ﻿{
-  "version": "0.41.0-beta.2",
+  "version": "0.45.0-beta.3",
   "channel": "beta",
-  "title": "Nova build beta do ZenFit",
-  "summary": "Nova versão beta disponível com melhorias de estabilidade.",
+  "title": "ZenFit 0.45.0-beta.3",
+  "summary": "Padronizacao visual, refinamentos no tracker de treino e melhorias de estabilidade.",
   "notes": [
-    "Abra a página de atualização para conferir a versão atual.",
-    "Use o botão de download para instalar o APK mais recente."
+    "Atualize a versao, o resumo e a lista de notas da release.",
+    "Publique o APK em /downloads/zenfit-beta.apk no Hosting.",
+    "Mantenha o canal e o manifest alinhados com a build Android publicada."
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-07T21:00:00-03:00"
+  "publishedAt": "2026-04-10T00:00:00.000Z"
 }

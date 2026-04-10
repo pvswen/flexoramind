@@ -1,5 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -349,6 +350,21 @@ function AppContent() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
+  useEffect(() => {
+    const handleGlobalHaptics = (e: MouseEvent) => {
+      if (!state.settings.hapticsEnabled) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      
+      const isClickable = target.closest('button') || target.closest('a') || target.closest('[role="button"]');
+      if (isClickable) {
+        triggerHaptic('light');
+      }
+    };
+    document.addEventListener('click', handleGlobalHaptics, { capture: true });
+    return () => document.removeEventListener('click', handleGlobalHaptics, { capture: true });
+  }, [state.settings.hapticsEnabled]);
+
   const handleSetActiveTab = useCallback((tab: string) => {
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     playSound('UI');
@@ -370,6 +386,10 @@ function AppContent() {
   );
   const isLiteAnimations = resolvedAnimationMode === 'lite';
   const animationsDisabled = resolvedAnimationMode === 'off';
+  const notificationVibrationPattern = useMemo(
+    () => getNotificationVibrationPattern(state.settings?.hapticsEnabled, state.settings?.notificationVibration),
+    [state.settings?.hapticsEnabled, state.settings?.notificationVibration],
+  );
   const isAndroidNative = useMemo(
     () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android',
     [],
@@ -471,13 +491,13 @@ function AppContent() {
             body: 'Mantenha-se hidratado para alcançar sua meta diária.',
             icon: '/droplet-icon.png',
             silent: !state.settings?.notificationSound,
-            vibrate: (state.settings?.notificationVibration === 'strong' ? [300, 100, 300, 100, 300] : (state.settings?.notificationVibration && state.settings?.notificationVibration !== 'off') ? [100, 50, 100] : undefined) as any
+            vibrate: notificationVibrationPattern as any
           } as any);
         }
       }, 2 * 60 * 60 * 1000);
       return () => clearInterval(intervalId);
     }
-  }, [state.settings?.hydrationReminders]);
+  }, [notificationVibrationPattern, state.settings?.hydrationReminders, state.settings?.notificationSound]);
 
   useEffect(() => {
     let inactivityTimer: NodeJS.Timeout;
@@ -489,7 +509,7 @@ function AppContent() {
             body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no ZenFit!',
             icon: '/logo.svg',
             silent: !state.settings?.notificationSound,
-            vibrate: (state.settings?.notificationVibration === 'strong' ? [300, 100, 300, 100, 300] : (state.settings?.notificationVibration && state.settings?.notificationVibration !== 'off') ? [100, 50, 100] : undefined) as any
+            vibrate: notificationVibrationPattern as any
           } as any);
         }
       }, 15 * 60 * 1000);
@@ -519,7 +539,7 @@ function AppContent() {
       window.removeEventListener('keypress', resetInactivityTimer);
       window.removeEventListener('touchstart', resetInactivityTimer);
     };
-  }, [state.settings?.notifications]);
+  }, [notificationVibrationPattern, state.lastLoginDate, state.settings?.notificationSound, state.settings?.notifications]);
 
 
 
@@ -589,7 +609,7 @@ function AppContent() {
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
-                "flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
+                "app-content-frame flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
                 activeTab === 'passos'
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
                   : "px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none",
@@ -648,7 +668,10 @@ function AppContent() {
                           : { opacity: 0, y: -8 }
                   }
                   transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.1, ease: 'linear' }}
-                  className={cn("w-full", activeTab === 'passos' && "passos-tab-active")}
+                  className={cn(
+                    "w-full app-page-shell",
+                    activeTab === 'passos' && "passos-tab-active"
+                  )}
                 >
                   <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}

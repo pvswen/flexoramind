@@ -25,6 +25,63 @@ const accent = {
   gradOv:  'from-[#3A86FF]/20 via-transparent to-[#2EC4B6]/10',
 };
 
+const BODY_SCAN_AREAS = [
+  {
+    id: 'jaw',
+    label: 'Rosto e maxilar',
+    prompt: 'Solte a testa e descruze os dentes.',
+    tip: 'Deixe a lingua descansar e permita que a mandibula fique mais pesada a cada expiracao.',
+  },
+  {
+    id: 'neck',
+    label: 'Pescoco e ombros',
+    prompt: 'Afaste os ombros das orelhas.',
+    tip: 'Inspire pelo nariz e solte o ar mais devagar, deixando o peso dos ombros descer.',
+  },
+  {
+    id: 'chest',
+    label: 'Peito e costas',
+    prompt: 'Abra espaco para a respiracao.',
+    tip: 'Sinta as costelas expandirem para os lados e reduza qualquer aperto no centro do peito.',
+  },
+  {
+    id: 'belly',
+    label: 'Abdomen',
+    prompt: 'Pare de segurar a barriga.',
+    tip: 'Relaxe o centro do corpo e deixe o abdomen amolecer entre uma respiracao e outra.',
+  },
+  {
+    id: 'arms',
+    label: 'Bracos e maos',
+    prompt: 'Solte punhos, dedos e pegada.',
+    tip: 'Descruze os dedos, sinta a temperatura das maos e alivie a forca que nao precisa ficar ativa.',
+  },
+  {
+    id: 'legs',
+    label: 'Quadril e pernas',
+    prompt: 'Deixe o peso descer para a base.',
+    tip: 'Sinta o apoio da cadeira ou do chao e entregue o peso do corpo para os pes e o quadril.',
+  },
+];
+
+const BODY_SCAN_STEPS = [
+  {
+    id: 'notice',
+    title: 'Perceba antes de corrigir',
+    desc: 'Escolha a primeira regiao que pede atencao sem tentar resolver tudo ao mesmo tempo.',
+  },
+  {
+    id: 'touch',
+    title: 'Toque nas areas com carga',
+    desc: 'Passe da cabeca aos pes e marque os pontos que estao mais duros, apertados ou travados.',
+  },
+  {
+    id: 'release',
+    title: 'Use a soltura rapida',
+    desc: 'Leia a dica da area marcada e faca uma expiracao lenta para descarregar tensao.',
+  },
+];
+
 export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: string }) => {
   const { state, saveDiary, awardXP } = useAppContext();
   const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
@@ -60,6 +117,10 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
   const [activeMeditation, setActiveMeditation] = useState<string | null>(null);
 
   const positiveThoughts = useMemo(() => POSITIVE_THOUGHTS, []);
+  const latestScannedArea = scannedAreas.length > 0
+    ? BODY_SCAN_AREAS.find((area) => area.id === scannedAreas[scannedAreas.length - 1]) ?? null
+    : null;
+  const scanCompletion = Math.round((scannedAreas.length / BODY_SCAN_AREAS.length) * 100);
 
   const microWinsList = useMemo(() => [
     { id: 'water',   label: 'Bebi água',         icon: <Droplets size={13} /> },
@@ -184,40 +245,6 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             </div>
           </div>
 
-          {/* Aterramento 5-4-3-2-1 */}
-          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad} opacity-60`} />
-            <CardGlow />
-            <div className="relative z-10">
-              <SectionHeader icon={Hand} label="Aterramento: Método 5-4-3-2-1" />
-              <p className="text-xs text-gr dark:text-white/70 mb-5 leading-relaxed">
-                Este é um exercício desenhado para ancorá-lo de volta à realidade em momentos de crise emocional ou estresse elevado. Realize cada passo abaixo lentamente, concentrando sua máxima atenção de forma focada e exclusiva nos seus cinco sentidos corporais percebendo o agora.
-              </p>
-              <div className="flex flex-col gap-3">
-                {[
-                  { n: 5, icon: Eye,    title: 'Visão — 5 Coisas ao seu redor', desc: 'Olhe em volta e encontre discretamente 5 itens que você normalmente não notaria (uma sombra projetada, a textura de uma parede, a tonalidade de uma folha).' },
-                  { n: 4, icon: Hand,   title: 'Tato — 4 Coisas que possa tocar', desc: 'Toque fisicamente e sinta com cuidado 4 texturas diferentes em suas mãos. Passe a mão no tecido de sua roupa, avalie a temperatura de uma mesa ou sinta a pulseira do seu relógio.' },
-                  { n: 3, icon: Ear,    title: 'Audição — 3 Sons distintos', desc: 'Feche os olhos. Isole e ouça 3 barulhos distintos do ambiente. O som sutil da sua meditação, os passos de cães distantes, os pássaros da rua ou até a sua própria respiração rítmica.' },
-                  { n: 2, icon: Flower2,title: 'Olfato — 2 Cheiros próximos', desc: 'Traga sua atenção afiada para o longo de cada narina. Sinta 2 odores (ou foque mentalmente em evocar aromas calmos caso não haja cheiros, lembrando do frescor de grama ou lavanda).' },
-                  { n: 1, icon: Coffee, title: 'Paladar — 1 Sabor que reconheça', desc: 'Concentre-se lentamente em toda interior da sua boca. Dê um gole de água natural, pegue uma bala, ou sequer apenas sintonize no gosto que flui da saliva do momento atual.' },
-                ].map((item) => (
-                  <div key={item.n} className={`flex items-start gap-4 p-4 rounded-2xl border border-black/5 dark:border-white/8 bg-black/3 dark:bg-white/3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A86FF]/20 hover:shadow-sm`}>
-                    <div className={`w-10 h-10 rounded-xl ${accent.bgLt} ${accent.text} flex items-center justify-center font-black text-lg shrink-0 mt-0.5`}>{item.n}</div>
-                    <div className={`flex flex-col gap-1.5`}>
-                      <div className={`flex items-center gap-2 text-sm text-dk dark:text-white font-bold`}>
-                        <item.icon size={15} className={`${accent.text} shrink-0`} />
-                        <span>{item.title}</span>
-                      </div>
-                      <p className="text-xs text-gr dark:text-white/60 leading-relaxed font-medium">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
           {/* Espaço de Desapego */}
           <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
             <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad} opacity-50`} />
@@ -259,32 +286,281 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             </div>
           </div>
 
-          {/* CVV */}
-          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 bg-dk dark:bg-white/5 border-[#3A86FF]/20')}>
-            <div className={`absolute inset-0 bg-gradient-to-br ${accent.gradOv} pointer-events-none`} />
-            <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#3A86FF]/8 blur-2xl pointer-events-none" />
-            <div className="relative z-10 flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-2xl ${accent.bgLt} ${accent.text} flex items-center justify-center shrink-0`}>
-                <Phone size={22} />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-base font-black text-dk dark:text-white mb-1">Precisa de Ajuda?</h3>
-                <p className="text-xs text-gr dark:text-white/60 mb-4 leading-relaxed">
-                  O <strong className="text-dk dark:text-white">CVV</strong> oferece apoio emocional gratuito e sigiloso, 24h por dia.
-                </p>
-                <a
-                  href="tel:188"
-                  className={`inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 hover:scale-[1.01] transition-all text-sm`}
+
+          {/* Pensamentos Positivos */}
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 flex flex-col')}>
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
+            <CardGlow />
+            <div className="relative z-10 flex flex-col flex-1">
+              <SectionHeader icon={Sparkles} label="Pensamentos Positivos" />
+              <p className="text-xs text-gr dark:text-white/60 mb-4">Puxe uma carta para o seu dia.</p>
+              <div className="flex-1 flex flex-col justify-center items-center" style={{ perspective: '1000px' }}>
+                <motion.div
+                  className="w-full relative cursor-pointer h-32"
+                  style={{ transformStyle: 'preserve-3d' }}
+                  animate={{ rotateY: isWisdomFlipped ? 180 : 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                  onClick={() => {
+                    if (!isWisdomFlipped) {
+                      const q = positiveThoughts[Math.floor(Math.random() * positiveThoughts.length)];
+                      setWisdomQuote(typeof q === 'string' ? q : (q as any).text || String(q));
+                      setIsWisdomFlipped(true);
+                      awardXP(5, 'Pensamento positivo lido', 'mental');
+                    } else {
+                      setIsWisdomFlipped(false);
+                      setTimeout(() => setWisdomQuote(null), 300);
+                    }
+                  }}
                 >
-                  <Phone size={16} /> Ligue 188
-                </a>
+                  <div className={`absolute inset-0 bg-gradient-to-br ${accent.grad} rounded-2xl flex items-center justify-center shadow-lg`} style={{ backfaceVisibility: 'hidden' }}>
+                    <Sparkles size={32} className="text-white opacity-50" />
+                  </div>
+                  <div className={`absolute inset-0 bg-dk dark:bg-white/10 rounded-2xl flex items-center justify-center shadow-lg border ${accent.border} p-4`} style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+                    <p className="text-xs text-center font-bold italic text-dk dark:text-white">"{wisdomQuote}"</p>
+                  </div>
+                </motion.div>
+                {isWisdomFlipped && <p className="text-[9px] text-gr dark:text-white/40 mt-3 text-center uppercase tracking-widest">Clique na carta para guardar</p>}
               </div>
             </div>
           </div>
 
-          {/* Grid de 4 mini-cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Scan Corporal */}
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
+            <CardGlow />
+            <div className="relative z-10">
+              <SectionHeader icon={Activity} label="Scan Corporal" />
+              <div className="grid gap-4 lg:grid-cols-[0.95fr_1.35fr]">
+                <div className="rounded-[28px] border border-black/5 bg-black/4 p-4 dark:border-white/8 dark:bg-white/4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gr dark:text-white/45">Varredura guiada</p>
+                      <h3 className="mt-2 text-lg font-black text-dk dark:text-white">Leia o corpo antes de reagir</h3>
+                    </div>
+                    <div className={`shrink-0 rounded-2xl border ${accent.border} ${accent.bgLt} px-3 py-2 text-right`}>
+                      <div className={`text-lg font-black ${accent.text}`}>{scannedAreas.length}/{BODY_SCAN_AREAS.length}</div>
+                      <div className="text-[9px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/50">areas</div>
+                    </div>
+                  </div>
 
+                  <p className="mt-3 text-xs leading-relaxed text-gr dark:text-white/65">
+                    Passe da cabeca aos pes sem pressa. Toque nas regioes com mais carga e use a dica curta para soltar essa area agora.
+                  </p>
+
+                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/5 dark:bg-white/6">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${accent.grad} transition-all duration-500`}
+                      style={{ width: `${scanCompletion}%` }}
+                    />
+                  </div>
+
+                  <div className="mt-4 space-y-2.5">
+                    {BODY_SCAN_STEPS.map((step, index) => (
+                      <div key={step.id} className="flex items-start gap-3 rounded-2xl border border-black/5 bg-white/40 px-3.5 py-3 dark:border-white/8 dark:bg-black/10">
+                        <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${accent.bgLt} ${accent.text}`}>
+                          {index + 1}
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white/85">{step.title}</div>
+                          <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/60">{step.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={cn(
+                    'mt-4 rounded-[24px] border p-4 transition-all',
+                    latestScannedArea ? `${accent.bgLt} ${accent.border}` : 'border-black/5 bg-black/3 dark:border-white/8 dark:bg-white/3'
+                  )}>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
+                      {latestScannedArea ? 'Ultimo ponto observado' : 'Comece pela area que mais chama atencao'}
+                    </p>
+                    {latestScannedArea ? (
+                      <>
+                        <div className={`mt-2 text-sm font-black ${accent.text}`}>{latestScannedArea.label}</div>
+                        <p className="mt-2 text-xs leading-relaxed text-dk dark:text-white/80">{latestScannedArea.tip}</p>
+                      </>
+                    ) : (
+                      <p className="mt-2 text-xs leading-relaxed text-gr dark:text-white/60">
+                        Escolha uma regiao ao lado para revelar uma orientacao curta de soltura corporal.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {BODY_SCAN_AREAS.map((area, index) => {
+                    const isScanned = scannedAreas.includes(area.id);
+
+                    return (
+                      <button
+                        key={area.id}
+                        onClick={() => {
+                          if (!isScanned) {
+                            setScannedAreas((prev) => [...prev, area.id]);
+                            awardXP(5, 'Alívio corporal', 'mental');
+                          }
+                        }}
+                        className={cn(
+                          'rounded-[24px] border p-4 text-left transition-all duration-300',
+                          isScanned
+                            ? `${accent.bgLt} ${accent.border} shadow-sm shadow-[#3A86FF]/10`
+                            : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20 hover:-translate-y-0.5'
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Zona {index + 1}</div>
+                            <div className={cn('mt-1 text-sm font-black', isScanned ? accent.text : 'text-dk dark:text-white/90')}>
+                              {area.label}
+                            </div>
+                            <p className="mt-1 text-[11px] leading-relaxed text-gr dark:text-white/60">{area.prompt}</p>
+                          </div>
+                          <div className={cn(
+                            'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl border',
+                            isScanned ? `${accent.bg} border-[#3A86FF] text-white` : 'border-black/5 text-gr dark:border-white/10 dark:text-white/40'
+                          )}>
+                            {isScanned ? <CheckCircle2 size={16} /> : <Square size={16} />}
+                          </div>
+                        </div>
+
+                        <AnimatePresence initial={false}>
+                          {isScanned && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="mt-3 rounded-2xl border border-[#3A86FF]/15 bg-white/45 px-3.5 py-3 dark:bg-black/10">
+                                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Soltura rapida</p>
+                                <p className={`mt-1 text-xs leading-relaxed ${accent.text}`}>{area.tip}</p>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Micro-Vitórias */}
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 flex flex-col')}>
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
+            <CardGlow />
+            <div className="relative z-10 flex flex-col flex-1">
+              <SectionHeader icon={Sprout} label="Constância" />
+              <p className="text-xs text-gr dark:text-white/60 mb-4">Celebre as pequenas vitórias do seu dia.</p>
+              <div className="flex flex-wrap gap-2">
+                {microWinsList.map((win) => {
+                  const isChecked = checkedWins.includes(win.id);
+
+                  return (
+                    <button
+                      key={win.id}
+                      onClick={() => {
+                        if (!isChecked) {
+                          setCheckedWins((prev) => [...prev, win.id]);
+                          awardXP(5, 'Micro-vitória celebrada', 'mental');
+                        }
+                      }}
+                      className={cn(
+                        'px-3 py-1.5 rounded-full text-[11px] font-bold transition-all duration-300 border flex items-center gap-1.5',
+                        isChecked
+                          ? 'bg-[#3A86FF] border-[#3A86FF] text-white scale-105 shadow-sm'
+                          : `bg-black/3 dark:bg-white/3 border-white/10 hover:${accent.border} text-dk dark:text-white/80`
+                      )}
+                    >
+                      {win.icon} {win.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Reenquadrador Cognitivo */}
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 flex flex-col')}>
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
+            <CardGlow />
+            <div className="relative z-10">
+              <SectionHeader icon={RefreshCcw} label="Troca de Lente" />
+              <p className="text-xs text-gr dark:text-white/60 mb-4">Selecione um pensamento difícil. Clique para ver outra perspectiva.</p>
+              <div className="space-y-2.5">
+                {cognitiveDistortions.map((item, idx) => (
+                  <div key={idx} className={cn(
+                    'rounded-2xl border overflow-hidden transition-all duration-300',
+                    activeReframing === idx ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20'
+                  )}>
+                    <button
+                      onClick={() => {
+                        setActiveReframing(activeReframing === idx ? null : idx);
+                        if (activeReframing !== idx) awardXP(5, 'Reenquadramento cognitivo', 'mental');
+                      }}
+                      className="w-full flex items-center justify-between p-4 text-left"
+                    >
+                      <span className="text-xs font-bold text-dk dark:text-white/90 pr-4">"{item.bad}"</span>
+                      <ChevronRight size={16} className={cn(`${accent.text} transition-transform shrink-0`, activeReframing === idx && 'rotate-90')} />
+                    </button>
+                    <AnimatePresence>
+                      {activeReframing === idx && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="px-4 pb-4 border-t border-[#3A86FF]/10"
+                        >
+                          <div className="pt-3 flex gap-3 items-start">
+                            <Sparkles size={15} className="text-[#3A86FF]/80 shrink-0 mt-0.5" />
+                            <p className="text-xs font-medium italic text-[#3A86FF] dark:text-[#3A86FF]/80 leading-relaxed">{item.good}</p>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Aterramento 5-4-3-2-1 */}
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+            <CardGlow />
+            <div className="relative z-10">
+              <SectionHeader icon={Hand} label="Aterramento: Método 5-4-3-2-1" />
+              <p className="text-xs text-gr dark:text-white/70 mb-5 leading-relaxed">
+                Este é um exercício desenhado para ancorá-lo de volta à realidade em momentos de crise emocional ou estresse elevado. Realize cada passo abaixo lentamente, concentrando sua máxima atenção de forma focada e exclusiva nos seus cinco sentidos corporais percebendo o agora.
+              </p>
+              <div className="flex flex-col gap-3">
+                {[
+                  { n: 5, icon: Eye, title: 'Visão — 5 Coisas ao seu redor', desc: 'Olhe em volta e encontre discretamente 5 itens que você normalmente não notaria (uma sombra projetada, a textura de uma parede, a tonalidade de uma folha).' },
+                  { n: 4, icon: Hand, title: 'Tato — 4 Coisas que possa tocar', desc: 'Toque fisicamente e sinta com cuidado 4 texturas diferentes em suas mãos. Passe a mão no tecido de sua roupa, avalie a temperatura de uma mesa ou sinta a pulseira do seu relógio.' },
+                  { n: 3, icon: Ear, title: 'Audição — 3 Sons distintos', desc: 'Feche os olhos. Isole e ouça 3 barulhos distintos do ambiente. O som sutil da sua meditação, os passos de cães distantes, os pássaros da rua ou até a sua própria respiração rítmica.' },
+                  { n: 2, icon: Flower2, title: 'Olfato — 2 Cheiros próximos', desc: 'Traga sua atenção afiada para o longo de cada narina. Sinta 2 odores (ou foque mentalmente em evocar aromas calmos caso não haja cheiros, lembrando do frescor de grama ou lavanda).' },
+                  { n: 1, icon: Coffee, title: 'Paladar — 1 Sabor que reconheça', desc: 'Concentre-se lentamente em toda interior da sua boca. Dê um gole de água natural, pegue uma bala, ou sequer apenas sintonize no gosto que flui da saliva do momento atual.' },
+                ].map((item) => (
+                  <div key={item.n} className="flex items-start gap-4 rounded-2xl border border-black/5 bg-black/3 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A86FF]/20 hover:shadow-sm dark:border-white/8 dark:bg-white/3">
+                    <div className={`w-10 h-10 rounded-xl ${accent.bgLt} ${accent.text} flex items-center justify-center font-black text-lg shrink-0 mt-0.5`}>{item.n}</div>
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center gap-2 text-sm text-dk dark:text-white font-bold">
+                        <item.icon size={15} className={`${accent.text} shrink-0`} />
+                        <span>{item.title}</span>
+                      </div>
+                      <p className="text-xs text-gr dark:text-white/60 leading-relaxed font-medium">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4">
             {/* Pote de Memórias */}
             <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
               <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
@@ -330,144 +606,25 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
               </div>
             </div>
 
-            {/* Pensamentos Positivos */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col flex-1">
-                <SectionHeader icon={Sparkles} label="Pensamentos Positivos" />
-                <p className="text-xs text-gr dark:text-white/60 mb-4">Puxe uma carta para o seu dia.</p>
-                <div className="flex-1 flex flex-col justify-center items-center" style={{ perspective: '1000px' }}>
-                  <motion.div
-                    className="w-full relative cursor-pointer h-32"
-                    style={{ transformStyle: 'preserve-3d' }}
-                    animate={{ rotateY: isWisdomFlipped ? 180 : 0 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                    onClick={() => {
-                      if (!isWisdomFlipped) {
-                        const q = positiveThoughts[Math.floor(Math.random() * positiveThoughts.length)];
-                        setWisdomQuote(typeof q === 'string' ? q : (q as any).text || String(q));
-                        setIsWisdomFlipped(true);
-                        awardXP(5, 'Pensamento positivo lido', 'mental');
-                      } else {
-                        setIsWisdomFlipped(false);
-                        setTimeout(() => setWisdomQuote(null), 300);
-                      }
-                    }}
+            {/* CVV */}
+            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 bg-dk dark:bg-white/5 border-[#3A86FF]/20')}>
+              <div className={`absolute inset-0 bg-gradient-to-br ${accent.gradOv} pointer-events-none`} />
+              <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#3A86FF]/8 blur-2xl pointer-events-none" />
+              <div className="relative z-10 flex items-start gap-4">
+                <div className={`w-12 h-12 rounded-2xl ${accent.bgLt} ${accent.text} flex items-center justify-center shrink-0`}>
+                  <Phone size={22} />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base font-black text-dk dark:text-white mb-1">Precisa de Ajuda?</h3>
+                  <p className="text-xs text-gr dark:text-white/60 mb-4 leading-relaxed">
+                    O <strong className="text-dk dark:text-white">CVV</strong> oferece apoio emocional gratuito e sigiloso, 24h por dia.
+                  </p>
+                  <a
+                    href="tel:188"
+                    className="inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 hover:scale-[1.01] transition-all text-sm"
                   >
-                    <div className={`absolute inset-0 bg-gradient-to-br ${accent.grad} rounded-2xl flex items-center justify-center shadow-lg`} style={{ backfaceVisibility: 'hidden' }}>
-                      <Sparkles size={32} className="text-white opacity-50" />
-                    </div>
-                    <div className={`absolute inset-0 bg-dk dark:bg-white/10 rounded-2xl flex items-center justify-center shadow-lg border ${accent.border} p-4`} style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
-                      <p className="text-xs text-center font-bold italic text-dk dark:text-white">"{wisdomQuote}"</p>
-                    </div>
-                  </motion.div>
-                  {isWisdomFlipped && <p className="text-[9px] text-gr dark:text-white/40 mt-3 text-center uppercase tracking-widest">Clique na carta para guardar</p>}
-                </div>
-              </div>
-            </div>
-
-            {/* Scan Corporal */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col flex-1">
-                <SectionHeader icon={Activity} label="Scan Corporal" />
-                <p className="text-xs text-gr dark:text-white/60 mb-4">Onde você sente tensão física agora?</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { id: 'head',      label: 'Rosto / Maxilar',   tip: 'Solte a língua do céu da boca.' },
-                    { id: 'shoulders', label: 'Ombros / Pescoço',  tip: 'Abaixe os ombros e respire fundo.' },
-                    { id: 'chest',     label: 'Peito / Costas',    tip: 'Deixe o ar expandir as costelas.' },
-                    { id: 'stomach',   label: 'Estômago',          tip: 'Relaxe o abdômen completamente.' },
-                  ].map(area => {
-                    const isScanned = scannedAreas.includes(area.id);
-                    return (
-                      <button
-                        key={area.id}
-                        onClick={() => { if (!isScanned) { setScannedAreas(prev => [...prev, area.id]); awardXP(5, 'Alívio corporal', 'mental'); } }}
-                        className={cn('p-3 rounded-2xl border transition-all duration-300 text-left flex flex-col justify-center',
-                          isScanned ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20'
-                        )}
-                      >
-                        <span className={cn('text-[11px] font-black leading-tight', isScanned ? accent.text : 'text-dk dark:text-white/90')}>{area.label}</span>
-                        {isScanned && (
-                          <motion.span initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="text-[9px] text-gr dark:text-white/60 mt-1 italic">
-                            {area.tip}
-                          </motion.span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Micro-Vitórias */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col flex-1">
-                <SectionHeader icon={Sprout} label="Constância" />
-                <p className="text-xs text-gr dark:text-white/60 mb-4">Celebre as pequenas vitórias do seu dia.</p>
-                <div className="flex flex-wrap gap-2">
-                  {microWinsList.map(win => {
-                    const isChecked = checkedWins.includes(win.id);
-                    return (
-                      <button
-                        key={win.id}
-                        onClick={() => { if (!isChecked) { setCheckedWins(prev => [...prev, win.id]); awardXP(5, 'Micro-vitória celebrada', 'mental'); } }}
-                        className={cn(
-                          'px-3 py-1.5 rounded-full text-[11px] font-bold transition-all duration-300 border flex items-center gap-1.5',
-                          isChecked
-                            ? `bg-[#3A86FF] border-[#3A86FF] text-white scale-105 shadow-sm`
-                            : `bg-black/3 dark:bg-white/3 border-white/10 hover:${accent.border} text-dk dark:text-white/80`
-                        )}
-                      >
-                        {win.icon} {win.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Reenquadrador Cognitivo */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:col-span-2 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <SectionHeader icon={RefreshCcw} label="Troca de Lente" />
-                <p className="text-xs text-gr dark:text-white/60 mb-4">Selecione um pensamento difícil. Clique para ver outra perspectiva.</p>
-                <div className="space-y-2.5">
-                  {cognitiveDistortions.map((item, idx) => (
-                    <div key={idx} className={cn('rounded-2xl border overflow-hidden transition-all duration-300',
-                      activeReframing === idx ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20'
-                    )}>
-                      <button
-                        onClick={() => { setActiveReframing(activeReframing === idx ? null : idx); if (activeReframing !== idx) awardXP(5, 'Reenquadramento cognitivo', 'mental'); }}
-                        className="w-full flex items-center justify-between p-4 text-left"
-                      >
-                        <span className="text-xs font-bold text-dk dark:text-white/90 pr-4">"{item.bad}"</span>
-                        <ChevronRight size={16} className={cn(`${accent.text} transition-transform shrink-0`, activeReframing === idx && 'rotate-90')} />
-                      </button>
-                      <AnimatePresence>
-                        {activeReframing === idx && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="px-4 pb-4 border-t border-[#3A86FF]/10"
-                          >
-                            <div className="pt-3 flex gap-3 items-start">
-                              <Sparkles size={15} className="text-[#3A86FF]/80 shrink-0 mt-0.5" />
-                              <p className="text-xs font-medium italic text-[#3A86FF] dark:text-[#3A86FF]/80 leading-relaxed">{item.good}</p>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  ))}
+                    <Phone size={16} /> Ligue 188
+                  </a>
                 </div>
               </div>
             </div>
@@ -782,3 +939,4 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
     </motion.div>
   );
 });
+

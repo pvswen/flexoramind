@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { TOTAL_TASKS } from '../data/core/tasks';
-import { setVibrationLevel } from '../utils/haptic';
+import { resolveVibrationPreference, setVibrationLevel } from '../utils/haptic';
 
 export interface AppSettings {
   theme: 'light' | 'dark' | 'system';
@@ -8,9 +8,12 @@ export interface AppSettings {
   hydrationReminders?: boolean;
   notificationSound?: boolean;
   notificationVibration?: 'off' | 'light' | 'strong';
+  hapticsEnabled?: boolean;
   allAnimations: boolean;
   animationProfile: 'auto' | 'full' | 'lite' | 'off';
   stepTrackingBackgroundMode: 'pause' | 'continue';
+  quickAccess: string[];
+  bottomNav: string[];
 }
 
 export type ThemeId =
@@ -224,9 +227,12 @@ const defaultState: AppState = {
     hydrationReminders: true,
     notificationSound: false,
     notificationVibration: 'light',
+    hapticsEnabled: false,
     allAnimations: true,
     animationProfile: 'auto',
     stepTrackingBackgroundMode: 'pause',
+    quickAccess: ['treinos', 'refeicoes', 'mental'],
+    bottomNav: ['treinos', 'calendario'],
   },
   photoURL: '',
   tutorialCompleted: false,
@@ -247,9 +253,9 @@ const defaultState: AppState = {
     unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
     unlockedBadges: [],
     useThemeSounds: false,
-    showThemeBackground: true,
+    showThemeBackground: false,
     themeModes: {},
-    bgOpacity: 0.35,
+    bgOpacity: 0.18,
     glassBlur: 'soft'
   }
 };
@@ -403,11 +409,42 @@ function splitPersistencePayload(state: AppState) {
   };
 }
 
+type PublicStatePatch = Partial<Omit<AppState, 'settings' | 'customization'>> & {
+  settings?: Partial<AppSettings>;
+  customization?: Partial<CustomizationState>;
+};
+
+function mergePublicStatePatch(baseState: AppState, patch: PublicStatePatch): AppState {
+  const { settings, customization, ...rest } = patch;
+  return {
+    ...baseState,
+    ...rest,
+    settings: settings ? { ...baseState.settings, ...settings } : baseState.settings,
+    customization: customization
+      ? { ...(baseState.customization || defaultState.customization), ...customization } as CustomizationState
+      : baseState.customization,
+  };
+}
+
+function canWriteCloudState(currentUser: {
+  emailVerified?: boolean;
+  providerData?: Array<{ providerId?: string | null }>;
+} | null | undefined) {
+  if (!currentUser) return false;
+  if (currentUser.emailVerified === true) return true;
+  return currentUser.providerData?.some((provider) => provider.providerId === 'google.com') === true;
+}
+
+function isSyncMessage(message: string) {
+  return /sincroniza|sess[aã]o|sessao|nuvem|permiss/i.test(message);
+}
+
 interface AppContextType {
   state: AppState;
   updateState: (updates: Partial<AppState>) => void;
   updateProfile: (updates: { name: string; dob: string; height: number; weight: number; gender: 'male' | 'female' | 'other'; photoURL: string }) => void;
   updateSettings: (updates: Partial<AppSettings>) => void;
+  persistPublicState: (patch: PublicStatePatch) => Promise<void>;
   updateDailyCheckin: (date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => void;
   updateCustomization: (updates: Partial<CustomizationState>) => void;
   toggleTask: (day: number, taskIdx: number) => void;
@@ -464,7 +501,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, OperationType, deleteField } from '../firebase';
+import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType, deleteField } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -473,6 +510,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isDeletingAccount = React.useRef(false);
+  const lastShownErrorRef = React.useRef<{ message: string; ts: number }>({ message: '', ts: 0 });
+
+  const showUserError = React.useCallback((message: string | null) => {
+    if (!message) {
+      setError(null);
+      return;
+    }
+
+    const normalized = message.trim();
+    const now = Date.now();
+    const cooldownMs = isSyncMessage(normalized) ? 30000 : 5000;
+
+    if (
+      
+      lastShownErrorRef.current.message === normalized &&
+      now - lastShownErrorRef.current.ts < cooldownMs
+    ) {
+      return;
+    }
+
+    lastShownErrorRef.current = { message: normalized, ts: now };
+    setError(normalized);
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -483,11 +543,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const handleAppError = (e: any) => {
-      setError(e.detail || 'Ocorreu um erro inesperado');
+      showUserError(e.detail || 'Ocorreu um erro inesperado');
     };
     window.addEventListener('app-error', handleAppError);
     return () => window.removeEventListener('app-error', handleAppError);
-  }, []);
+  }, [showUserError]);
 
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
@@ -499,8 +559,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Keep haptic module in sync with user's vibration setting
   useEffect(() => {
-    setVibrationLevel(state.settings.notificationVibration || 'light');
-  }, [state.settings.notificationVibration]);
+    setVibrationLevel(resolveVibrationPreference(
+      state.settings.hapticsEnabled,
+      state.settings.notificationVibration,
+    ));
+  }, [state.settings.hapticsEnabled, state.settings.notificationVibration]);
 
   // Auth Listener
   useEffect(() => {
@@ -584,8 +647,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
 
           const today = new Date().toISOString();
-          if (!data.lastLoginDate || data.lastLoginDate.split('T')[0] !== today.split('T')[0]) {
-            setDoc(docRef, { lastLoginDate: today }, { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
+          const syncUser = auth.currentUser || user;
+          if (
+            canWriteCloudState(syncUser) &&
+            (!data.lastLoginDate || data.lastLoginDate.split('T')[0] !== today.split('T')[0])
+          ) {
+            setDoc(docRef, { lastLoginDate: today }, { merge: true }).catch(err =>
+              handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`, { suppressUserEvent: true })
+            );
             data.lastLoginDate = today;
           }
           
@@ -631,7 +700,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
           
           const sanitizedSeed = (sanitizeForFirestore(publicOnly) as Partial<AppState>) || {};
-          setDoc(docRef, sanitizedSeed).catch(err => handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`));
+          setDoc(docRef, sanitizedSeed).catch(err =>
+            handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`, { suppressUserEvent: true })
+          );
           const next = buildHydratedState(sanitizedSeed);
           setState(next);
           loadedUid.current = user.uid;
@@ -641,7 +712,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }, (error) => {
         didResolvePublicSnapshot = true;
         clearPublicFallback();
-        handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
+
+        handleFirestoreError(error, OperationType.GET, `users/${user.uid}`, { suppressUserEvent: true });
+
+        if (cachedBootstrap) {
+          setState((prev) => ({
+            ...prev,
+            ...cachedBootstrap,
+            settings: { ...prev.settings, ...(cachedBootstrap.settings || {}) },
+            customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) } as CustomizationState,
+          }));
+          showUserError('Não foi possível sincronizar com a nuvem agora. Exibindo os últimos dados salvos neste dispositivo.');
+        } else {
+          showUserError(getFriendlyFirestoreErrorMessage(error, OperationType.GET, `users/${user.uid}`));
+        }
         setIsDataLoaded(true);
       });
 
@@ -653,7 +737,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         setIsDataLoadedPrivate(true);
       }, (error) => {
-        console.warn('Private data access restricted or not found');
+        handleFirestoreError(error, OperationType.GET, `users/${user.uid}/private/data`, { suppressUserEvent: true });
+        console.warn('Private data access restricted or not found', error);
         setIsDataLoadedPrivate(true);
       });
 
@@ -677,7 +762,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isFullyLoaded) return; 
 
-    if (!user || loadedUid.current !== user.uid) {
+    if (!user || loadedUid.current !== user.uid || !canWriteCloudState(user)) {
       return;
     }
 
@@ -718,7 +803,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           writeBootstrapState(user.uid, state);
         })
         .catch((err) => {
-          handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+          handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`, { suppressUserEvent: true });
         });
     }, 900);
 
@@ -747,6 +832,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const persistPublicState = React.useCallback(async (patch: PublicStatePatch) => {
+    setState((prev) => mergePublicStatePatch(prev, patch));
+
+    if (!user || loadedUid.current !== user.uid) {
+      return;
+    }
+
+    const nextState = mergePublicStatePatch(state, patch);
+    if (!canWriteCloudState(user)) {
+      writeBootstrapState(user.uid, nextState);
+      return;
+    }
+
+    const { settings, customization, ...rest } = patch;
+    const publicPatch: Record<string, unknown> = {};
+
+    for (const [field, value] of Object.entries(rest as Record<string, unknown>)) {
+      if (SENSITIVE_FIELD_SET.has(field)) continue;
+      publicPatch[field] = value;
+    }
+
+    if (settings) publicPatch.settings = nextState.settings;
+    if (customization) publicPatch.customization = nextState.customization;
+
+    const sanitizedPublicPatch = sanitizeForFirestore(publicPatch) as Record<string, unknown> | undefined;
+    if (!sanitizedPublicPatch || Object.keys(sanitizedPublicPatch).length === 0) {
+      return;
+    }
+
+    try {
+      await setDoc(doc(db, 'users', user.uid), sanitizedPublicPatch, { merge: true });
+      const { publicSnapshot } = splitPersistencePayload(nextState);
+      lastSavedPublicSnapshotRef.current = publicSnapshot;
+      writeBootstrapState(user.uid, nextState);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+      throw err;
+    }
+  }, [state, user]);
+
   const updateDailyCheckin = React.useCallback((date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => {
     setState((prev) => ({
       ...prev,
@@ -770,9 +895,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k'],
           unlockedBadges: [],
           useThemeSounds: false,
-          showThemeBackground: true,
+          showThemeBackground: false,
           themeModes: {},
-          bgOpacity: 0.35,
+          bgOpacity: 0.18,
           glassBlur: 'soft'
         }),
         ...updates
@@ -1249,9 +1374,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             unlockedThemes: ['default', 'vidro'],
             unlockedBadges: [],
             useThemeSounds: false,
-            showThemeBackground: true,
+            showThemeBackground: false,
             themeModes: {},
-            bgOpacity: 0.35,
+            bgOpacity: 0.18,
             glassBlur: 'soft'
           }),
           unlockedBadges: [...current, badgeId]
@@ -1320,14 +1445,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user, logout]);
 
   const contextValue = React.useMemo(() => ({ 
-    state, updateState, updateProfile, updateSettings, updateDailyCheckin, toggleTask, toggleChallenge, 
+    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
-    state, updateState, updateProfile, updateSettings, updateDailyCheckin, toggleTask, toggleChallenge, 
+    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,

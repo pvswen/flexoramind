@@ -1153,94 +1153,118 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="space-y-6"
+          className="workout-tracker-shell space-y-5 pb-[calc(7rem+env(safe-area-inset-bottom))]"
         >
           {/* ── Sticky Status Bar ─────────────────────────────────────────── */}
-          <div className="-mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 sticky top-[64px] md:top-[80px] z-40 bg-white/90 dark:bg-black/90 backdrop-blur-2xl border-b border-black/5 dark:border-white/8 shadow-lg transition-all duration-300">
-            {/* Top Row: Title, Finish — edge-to-edge */}
-            <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-10 pt-2 pb-2">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col min-w-0">
-                  <h2 className="text-sm sm:text-base font-black text-dk dark:text-white leading-tight truncate max-w-[130px] xs:max-w-[180px] sm:max-w-[320px]">
-                    {activeSession.workoutTitle}
-                  </h2>
-                  <p className="text-[10px] sm:text-xs text-gr font-medium">
-                    {workoutType === 'academia' ? 'Academia' : 'Em Casa'}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={finishWorkout}
-                className="bg-gd hover:bg-gm text-white pl-2.5 pr-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-gd/30 transition-all flex items-center gap-1.5 shrink-0"
-              >
-                <Flag size={14} />
-                <span>Finalizar</span>
-              </button>
-            </div>
+          <div className="sticky top-[76px] md:top-[100px] z-40">
+            <div className={cn(glassCardClass, 'workout-tracker-status theme-chrome-surface overflow-hidden p-0')}>
+              <div className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+                      <Activity size={12} />
+                      Sessão ativa
+                    </div>
+                    <h2 className="mt-3 text-lg font-black leading-none tracking-tight text-dk dark:text-white sm:text-xl">
+                      {activeSession.workoutTitle}
+                    </h2>
+                    <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/55 sm:text-xs">
+                      {workoutType === 'academia' ? 'Treino de academia' : 'Treino em casa'}
+                    </p>
+                  </div>
 
-            {/* Stats + Timer Row — compact on mobile */}
-            <div className="grid grid-cols-3 divide-x divide-black/5 dark:divide-white/8 border-t border-black/5 dark:border-white/8">
-              {/* Duration */}
-              <div className="flex flex-col items-center py-2 sm:py-3">
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
-                  <Timer size={10} className="text-gd" />
-                  <span>Tempo</span>
-                </div>
-                <span className="text-sm sm:text-base font-black text-gd tabular-nums">{formatTime(workoutTimer.time)}</span>
-              </div>
-              {/* Volume */}
-              <div className="flex flex-col items-center py-2 sm:py-3">
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
-                  <Weight size={10} className="text-gm" />
-                  <span>Volume</span>
-                </div>
-                <span className="text-sm sm:text-base font-black text-dk dark:text-white tabular-nums">{activeSession.totalVolume}<span className="text-[10px] text-gr ml-0.5">kg</span></span>
-              </div>
-              {/* Sets */}
-              <div className="flex flex-col items-center py-2 sm:py-3">
-                <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-gr uppercase tracking-wider mb-0.5">
-                  <ListChecks size={10} className="text-gl" />
-                  <span>Séries</span>
-                </div>
-                <span className="text-sm sm:text-base font-black text-dk dark:text-white tabular-nums">{activeSession.totalSets}</span>
-              </div>
-            </div>
-
-            {/* Rest Timer Row */}
-            <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 md:px-8 lg:px-10 py-2 border-t border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2">
-              {/* Left side: icon + label + controls */}
-              <div className="flex items-center gap-2 flex-1 min-w-0 max-[375px]:justify-center">
-                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors", isResting ? "bg-rose-500/20 text-rose-500" : "bg-gd/10 text-gd")}>
-                  <Timer size={16} className={isResting ? "animate-pulse" : ""} />
-                </div>
-                <span className="text-xs font-bold text-dk dark:text-white shrink-0">Descanso</span>
-                <div className="flex items-center gap-1.5">
-                  <button onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }} className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/8 flex items-center justify-center hover:bg-black/10 transition-colors text-dk dark:text-white shrink-0">
-                    <Minus size={12} />
-                  </button>
-                  <span className="text-base font-black font-mono tabular-nums text-gd w-12 text-center shrink-0">{formatTime(restTimer)}</span>
-                  <button onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }} className="w-7 h-7 rounded-lg bg-black/5 dark:bg-white/8 flex items-center justify-center hover:bg-black/10 transition-colors text-dk dark:text-white shrink-0">
-                    <Plus size={12} />
+                  <button
+                    onClick={finishWorkout}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-xs font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.28)] transition-all hover:bg-gm sm:px-5 sm:text-sm"
+                  >
+                    <Flag size={14} />
+                    <span>Finalizar</span>
                   </button>
                 </div>
-              </div>
-              {/* Iniciar button — on its own row below 376px */}
-              <button
-                onClick={() => {
-                  playSound('UI');
-                  if (isResting) { setIsResting(false); }
-                  else { if (restTimer === 0) setRestTimer(restTime); setIsResting(true); }
-                }}
-                className={cn(
-                  "px-4 py-2 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-1.5 shrink-0 max-[375px]:basis-full max-[375px]:w-full",
-                  isResting ? "bg-rose-500 hover:bg-rose-600 text-white" : "bg-gd hover:bg-gm text-white"
-                )}
-              >
-                {isResting ? <Square size={12} className="fill-current" /> : <Play size={12} className="fill-current" />}
-                {isResting ? 'Parar' : 'Iniciar'}
-              </button>
-            </div>
 
+                <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                      <Timer size={11} className="text-gd" />
+                      <span>Tempo</span>
+                    </div>
+                    <div className="text-base font-black tabular-nums text-gd sm:text-[1.05rem]">{formatTime(workoutTimer.time)}</div>
+                  </div>
+
+                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                      <Weight size={11} className="text-[color:var(--color-phys)]" />
+                      <span>Volume</span>
+                    </div>
+                    <div className="text-base font-black tabular-nums text-dk dark:text-white sm:text-[1.05rem]">
+                      {activeSession.totalVolume}
+                      <span className="ml-1 text-[10px] font-bold text-gr dark:text-white/45">kg</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[22px] border border-black/6 bg-black/[0.03] px-3 py-3 text-center dark:border-white/8 dark:bg-white/[0.04]">
+                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                      <ListChecks size={11} className="text-gm" />
+                      <span>Séries</span>
+                    </div>
+                    <div className="text-base font-black tabular-nums text-dk dark:text-white sm:text-[1.05rem]">{activeSession.totalSets}</div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-[24px] border border-black/6 bg-black/[0.03] p-3.5 dark:border-white/8 dark:bg-white/[0.04]">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                      <div className={cn(
+                        'flex h-10 w-10 items-center justify-center rounded-[18px] shrink-0 transition-colors',
+                        isResting ? 'bg-rose-500/15 text-rose-500' : 'bg-gd/10 text-gd'
+                      )}>
+                        <Timer size={18} className={isResting ? 'animate-pulse' : ''} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Descanso</p>
+                        <p className="mt-1 text-[11px] font-semibold text-dk dark:text-white/85">
+                          {isResting ? 'Cronômetro rodando' : 'Pronto para iniciar'}
+                        </p>
+                      </div>
+
+                      <div className="ml-auto flex items-center gap-1.5 rounded-[18px] border border-black/6 bg-white/75 px-2 py-2 dark:border-white/8 dark:bg-white/[0.04] sm:ml-0">
+                        <button
+                          onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
+                          className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="w-[66px] text-center font-mono text-xl font-black tabular-nums text-gd">{formatTime(restTimer)}</span>
+                        <button
+                          onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
+                          className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        playSound('UI');
+                        if (isResting) { setIsResting(false); }
+                        else { if (restTimer === 0) setRestTimer(restTime); setIsResting(true); }
+                      }}
+                      className={cn(
+                        'tracker-rest-action inline-flex shrink-0 items-center justify-center gap-2 rounded-[20px] px-5 py-3 text-sm font-black text-white transition-all max-[375px]:w-full',
+                        isResting
+                          ? 'bg-rose-500 shadow-[0_14px_28px_rgba(244,63,94,0.22)] hover:bg-rose-600'
+                          : 'bg-gd shadow-[0_14px_28px_rgba(37,99,235,0.22)] hover:bg-gm'
+                      )}
+                    >
+                      {isResting ? <Square size={13} className="fill-current" /> : <Play size={13} className="fill-current" />}
+                      {isResting ? 'Parar' : 'Iniciar'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* ── Exercise Cards ──────────────────────────────────────────────── */}
@@ -1252,13 +1276,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 <motion.div
                   key={ex.exerciseId}
                   animate={{ opacity: allDone ? 0.75 : 1, scale: allDone ? 0.99 : 1 }}
-                  className={cn(glassCardClass, "relative overflow-hidden")}
+                  className={cn(glassCardClass, 'workout-exercise-card relative overflow-hidden p-0')}
                 >
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gd/70 via-gm/60 to-transparent" />
                   {/* Exercise Header */}
-                  <div className="flex items-center gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/8">
+                  <div className="flex items-start gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/8">
                     {/* Thumbnail */}
                     <div
-                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-black/5 dark:border-white/10 shrink-0 bg-black/5 dark:bg-white/5 flex items-center justify-center cursor-pointer"
+                      className="flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[20px] border border-black/5 bg-black/5 dark:border-white/10 dark:bg-white/5 sm:h-[72px] sm:w-[72px]"
                       onClick={() => {
                         playSound('UI');
                         const originalEx = getOriginalExercise(ex.exerciseId);
@@ -1276,25 +1301,28 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     {/* Name + actions */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm sm:text-base font-black text-gd truncate">{ex.name}</h3>
+                        <div className="min-w-0">
+                          <h3 className="truncate text-base font-black leading-tight tracking-tight text-dk dark:text-white sm:text-[1.05rem]">{ex.name}</h3>
+                          <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
+                        </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn("p-1.5 rounded-lg transition-colors", favoriteExerciseIds.has(ex.exerciseId) ? "text-rose-500" : "text-gr hover:text-rose-500")}>
+                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] transition-colors', favoriteExerciseIds.has(ex.exerciseId) ? 'bg-rose-500/10 text-rose-500' : 'text-gr hover:bg-black/[0.04] hover:text-rose-500 dark:hover:bg-white/[0.05]')}>
                             <Heart size={16} className={favoriteExerciseIds.has(ex.exerciseId) ? "fill-current" : ""} />
                           </button>
-                          <button onClick={() => shareExercise(ex)} className="p-1.5 rounded-lg text-gr hover:text-sky-500 transition-colors">
+                          <button onClick={() => shareExercise(ex)} className="flex h-9 w-9 items-center justify-center rounded-[16px] text-gr transition-colors hover:bg-black/[0.04] hover:text-sky-500 dark:hover:bg-white/[0.05]">
                             <Share2 size={16} />
                           </button>
                         </div>
                       </div>
                       {/* Notes input */}
-                      <div className="mt-2 flex items-center gap-2 bg-black/5 dark:bg-white/5 px-3 py-2 rounded-lg border border-transparent focus-within:border-gd/30 transition-all">
+                      <div className="tracker-note-shell mt-3 flex items-center gap-2 rounded-[20px] border border-black/6 bg-black/[0.03] px-3.5 py-3 transition-all focus-within:border-gd/30 dark:border-white/8 dark:bg-white/[0.04]">
                         <MessageSquare size={13} className="shrink-0 text-gr" />
                         <input
                           type="text"
                           placeholder="Notas..."
                           value={ex.notes}
                           onChange={(e) => updateNotes(ex.exerciseId, e.target.value)}
-                          className="bg-transparent border-none focus:ring-0 p-0 text-xs w-full placeholder:text-gr/40 outline-none font-medium text-dk dark:text-white"
+                          className="tracker-note-input w-full border-none bg-transparent p-0 text-[13px] font-semibold text-dk outline-none placeholder:text-gr/40 focus:ring-0 dark:text-white"
                         />
                       </div>
                     </div>
@@ -1320,8 +1348,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           initial={{ opacity: 0, x: -8 }}
                           animate={{ opacity: 1, x: 0 }}
                           className={cn(
-                            "grid grid-cols-[26px_1fr_1fr_1.5fr_38px] sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 items-center p-1.5 rounded-xl transition-all duration-300",
-                            set.completed ? "bg-gd/10 dark:bg-gd/15" : "bg-black/3 dark:bg-white/4"
+                            'grid grid-cols-[26px_1fr_1fr_1.5fr_38px] items-center gap-1.5 rounded-[20px] border p-2 transition-all duration-300 sm:grid-cols-[32px_1fr_1fr_1fr_40px_40px] sm:p-2.5',
+                            set.completed
+                              ? 'border-gd/18 bg-gd/10 dark:border-gd/20 dark:bg-gd/12'
+                              : 'border-black/6 bg-black/[0.03] dark:border-white/8 dark:bg-white/[0.04]'
                           )}
                         >
                           {/* # */}
@@ -1335,7 +1365,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             placeholder="0"
                             value={set.weight || ''}
                             onChange={(e) => updateSet(ex.exerciseId, set.id, { weight: parseFloat(e.target.value) || 0 })}
-                            className="w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg px-1 py-2 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd/60 outline-none placeholder:text-black/20 dark:placeholder:text-white/20 transition-all"
+                            className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
                           />
                           {/* Reps */}
                           <input
@@ -1344,12 +1374,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             placeholder="0"
                             value={set.reps || ''}
                             onChange={(e) => updateSet(ex.exerciseId, set.id, { reps: parseInt(e.target.value) || 0 })}
-                            className="w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg px-1 py-2 text-center text-sm font-black text-dk dark:text-white focus:ring-2 focus:ring-gd/60 outline-none placeholder:text-black/20 dark:placeholder:text-white/20 transition-all"
+                            className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
                           />
                           {/* PSE — hidden on mobile */}
                           <button
                             onClick={() => { const nextRpe = ((set.rpe || 0) % 10) + 1; updateSet(ex.exerciseId, set.id, { rpe: nextRpe }); }}
-                            className="hidden sm:block w-full bg-white dark:bg-black/50 border border-black/5 dark:border-white/8 rounded-lg py-2 text-[10px] font-black text-gr hover:text-gd transition-colors"
+                            className="tracker-rpe-button hidden w-full py-2 text-[10px] font-black text-gr transition-colors hover:text-gd sm:block"
                           >
                             {set.rpe || '—'}
                           </button>
@@ -1363,7 +1393,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           <button
                             onClick={() => toggleSetCompletion(ex.exerciseId, set.id)}
                             className={cn(
-                              "w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-xl flex items-center justify-center transition-all border",
+                              'mx-auto flex h-9 w-9 items-center justify-center rounded-[18px] border transition-all sm:h-10 sm:w-10',
                               set.completed
                                 ? "bg-gd border-gd text-white shadow-md shadow-gd/25 scale-105"
                                 : "bg-white dark:bg-black/40 border-black/8 dark:border-white/10 text-grl hover:border-gd/50 hover:text-gd"
@@ -1382,7 +1412,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2">
                     <button
                       onClick={() => addSet(ex.exerciseId)}
-                      className="w-full py-3 rounded-xl border-2 border-dashed border-black/10 dark:border-white/8 text-gr font-bold text-xs flex items-center justify-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 hover:border-gd/40 hover:text-gd transition-all"
+                      className="tracker-add-set-button flex w-full items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-black/10 py-3.5 text-xs font-bold text-gr transition-all hover:border-gd/40 hover:bg-black/5 hover:text-gd dark:border-white/8 dark:hover:bg-white/5"
                     >
                       <PlusCircle size={15} />
                       Adicionar Série
@@ -1399,7 +1429,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               playSound('UI');
               setShowCancelModal(true);
             }}
-            className="w-full py-4 rounded-2xl font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all text-sm"
+            className="w-full rounded-[24px] border border-red-500/16 bg-red-500/[0.04] py-4 text-sm font-bold text-red-500 transition-all hover:bg-red-500/[0.08] dark:border-red-500/20 dark:hover:bg-red-500/10"
           >
             Cancelar Treino
           </button>

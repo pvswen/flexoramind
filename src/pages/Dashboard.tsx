@@ -3,8 +3,8 @@ import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, QUOTES, TOTAL_TASKS, AFFIRMATIONS, MOOD_EMOJIS, MODULES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import { motion } from 'motion/react';
-import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity, Bell } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
@@ -19,6 +19,26 @@ const RECENT_UPDATES = [
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
   const { state } = useAppContext();
   const { playSound } = useSoundContext();
+  const [notificationPermission, setNotificationPermission] = React.useState<string>('granted');
+  const [showNotificationBanner, setShowNotificationBanner] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if ('Notification' in window) {
+      setNotificationPermission(Notification.permission);
+      setShowNotificationBanner(Notification.permission === 'default' || Notification.permission === 'denied');
+    }
+  }, []);
+
+  const handleRequestNotification = async () => {
+    if ('Notification' in window) {
+      const perm = await Notification.requestPermission();
+      setNotificationPermission(perm);
+      if (perm === 'granted') {
+        setShowNotificationBanner(false);
+      }
+    }
+  };
+
   const todayDate = new Date().toISOString().split('T')[0];
   const todayCheckin = state.dailyCheckins?.[todayDate];
   
@@ -112,7 +132,31 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
   return (
     <div className="animate-fade-up w-full max-w-7xl mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
-      
+              {/* Notification Banner */}
+        <AnimatePresence>
+          {showNotificationBanner && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-gd/10 border border-gd/20 rounded-2xl p-4 flex gap-3 items-center backdrop-blur-md"
+            >
+              <div className="w-10 h-10 rounded-full bg-gd/20 flex items-center justify-center shrink-0">
+                <Bell className="text-gd" size={20} />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-sm font-bold text-dk dark:text-white">Ligue as notificações</h3>
+                <p className="text-xs text-gr dark:text-white/60">Você está perdendo lembretes importantes.</p>
+              </div>
+              <button
+                onClick={handleRequestNotification}
+                className="bg-gd text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"
+              >
+                Permitir
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       {/* 1. Hero / Foco do Dia */}
       <section className="flex flex-col gap-4">
         <HomeCarousel setActiveTab={setActiveTab} />

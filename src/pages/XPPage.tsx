@@ -141,7 +141,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
             {/* Level icon + name */}
             <div className="flex flex-col items-center gap-3 shrink-0">
               <div className="w-24 h-24 rounded-3xl bg-gd/10 border-2 border-gd/20 flex items-center justify-center text-gd shadow-xl">
-                {React.cloneElement(lv.icon as React.ReactElement, { size: 56 })}
+                {React.cloneElement(lv.icon as React.ReactElement<{ size?: number }>, { size: 56 })}
               </div>
               <div className="text-center">
                 <div className="text-[10px] font-black tracking-[3px] uppercase text-gd">Nível Atual</div>
@@ -284,7 +284,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
                           ? "bg-gd/10 text-gd border-gd/40"
                           : "bg-white/30 dark:bg-white/5 text-gr border-white/20 dark:border-white/10"
                     )}>
-                      {React.cloneElement(l.icon as React.ReactElement, { size: isCurrent ? 20 : 17 })}
+                      {React.cloneElement(l.icon as React.ReactElement<{ size?: number }>, { size: isCurrent ? 20 : 17 })}
                     </div>
 
                     {/* Card */}

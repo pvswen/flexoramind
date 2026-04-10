@@ -25,19 +25,17 @@ export const SleepTracker = React.memo(() => {
   const { state, saveCheckin } = useAppContext();
   
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
-  const todayCheckin = state.dailyCheckins?.[today] || {};
+  const todayCheckin = state.dailyCheckins?.[today];
 
-  const [sleepHours, setSleepHours] = useState(todayCheckin?.sleepHours || 8);
-  const [sleepQuality, setSleepQuality] = useState(todayCheckin?.sleepQuality || 4);
-  const [sleepNotes, setSleepNotes] = useState(todayCheckin?.sleepNotes || '');
+  const [sleepHours, setSleepHours] = useState(todayCheckin?.sleepHours ?? 8);
+  const [sleepQuality, setSleepQuality] = useState(todayCheckin?.sleepQuality ?? 4);
+  const [sleepNotes, setSleepNotes] = useState(todayCheckin?.sleepNotes ?? '');
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (todayCheckin) {
-      setSleepHours(todayCheckin.sleepHours || 8);
-      setSleepQuality(todayCheckin.sleepQuality || 4);
-      setSleepNotes(todayCheckin.sleepNotes || '');
-    }
+    setSleepHours(todayCheckin?.sleepHours ?? 8);
+    setSleepQuality(todayCheckin?.sleepQuality ?? 4);
+    setSleepNotes(todayCheckin?.sleepNotes ?? '');
   }, [todayCheckin?.sleepHours, todayCheckin?.sleepQuality, todayCheckin?.sleepNotes]);
 
   useEffect(() => {

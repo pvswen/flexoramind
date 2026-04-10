@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 import { fixMojibake } from '../lib/text';
 import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User, ShieldCheck, Info } from 'lucide-react';
+import { PageHero, PageMetaPill, PagePanel } from '../components/PageScaffold';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -204,7 +205,34 @@ const ALL_COMMITS = [
   { v: "v0.0.1", t: "Registro Repositório Nativo Base", d: "Sincronização raiz principal contendo leitura descritiva inicial Readme original. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
 ];
 
- // Ensure exactly 106
+type CommitEntry = (typeof ALL_COMMITS)[number];
+type GroupedCommitEntry = CommitEntry & { originalIdx: number };
+
+const GROUPED_COMMITS = Object.entries(
+  ALL_COMMITS.reduce((acc, curr, idx) => {
+    let date = '23 de Marco de 2026';
+    if (idx <= 10) date = '07 de Abril de 2026';
+    else if (idx <= 13) date = '03 de Abril de 2026';
+    else if (idx <= 23) date = '02 de Abril de 2026';
+    else if (idx <= 29) date = '01 de Abril de 2026';
+    else if (idx <= 31) date = '30 de Marco de 2026';
+    else if (idx <= 34) date = '29 de Marco de 2026';
+    else if (idx <= 37) date = '28 de Marco de 2026';
+    else if (idx <= 39) date = '25 de Marco de 2026';
+    else if (idx === 40) date = '24 de Marco de 2026';
+
+    if (!acc[date]) acc[date] = [];
+    acc[date].push({ ...curr, originalIdx: idx });
+    return acc;
+  }, {} as Record<string, GroupedCommitEntry[]>),
+);
+
+const CHANGELOG_METRICS = {
+  totalCommits: ALL_COMMITS.length,
+  totalVersions: new Set(ALL_COMMITS.map((item) => item.v)).size,
+  totalDays: GROUPED_COMMITS.length,
+  latestVersion: ALL_COMMITS[0]?.v || 'v0.0.0',
+};
 
 export function Changelog({ onBack }: ChangelogProps) {
   const getTypeBadge = (type: string) => {
@@ -224,27 +252,35 @@ export function Changelog({ onBack }: ChangelogProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.15 }}
-      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-20 px-4 lg:px-4"
+      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-20 px-4 lg:px-4 space-y-6"
     >
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-        <div className="flex items-center gap-4">
-          <button 
+      <PageHero
+        eyebrow="Historico do produto"
+        icon={RefreshCw}
+        title="Notas de Atualizacao"
+        description="O changelog passou para a mesma hierarquia visual das telas novas, com leitura mais limpa e agrupamento leve por data."
+        actions={(
+          <button
             onClick={onBack}
-            className="p-2.5 bg-cd rounded-2xl border border-gl/10 hover:bg-cr hover:border-gd transition-all group"
+            className="inline-flex items-center gap-2 rounded-[20px] border border-black/8 bg-white/70 px-4 py-3 text-sm font-black text-dk transition hover:border-gd/18 hover:text-gd dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
           >
-            <ArrowLeft size={20} className="text-gr group-hover:text-gd" />
+            <ArrowLeft size={15} />
+            Voltar
           </button>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-dk tracking-tight">Notas de Atualização</h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 px-4 py-2 bg-cd rounded-xl border border-gl/5 shadow-sm">
-          <RefreshCw size={14} className="text-gd animate-spin-slow" />
-          <span className="text-[10px] font-black text-gr uppercase tracking-widest">Atualizado em 07 de Abril de 2026</span>
-        </div>
-      </div>
+        )}
+        meta={(
+          <>
+            <PageMetaPill tone="accent">{CHANGELOG_METRICS.latestVersion}</PageMetaPill>
+            <PageMetaPill>{CHANGELOG_METRICS.totalCommits} registros</PageMetaPill>
+            <PageMetaPill>{CHANGELOG_METRICS.totalVersions} versoes</PageMetaPill>
+            <PageMetaPill>{CHANGELOG_METRICS.totalDays} datas agrupadas</PageMetaPill>
+            <PageMetaPill tone="success">
+              <RefreshCw size={11} />
+              Atualizado em 07 abr 2026
+            </PageMetaPill>
+          </>
+        )}
+      />
 
       {/* Grid for Commits (Adaptive) */}
       <div className="relative max-h-[75vh] overflow-y-auto pr-2 custom-scrollbar-changelog">
@@ -257,29 +293,13 @@ export function Changelog({ onBack }: ChangelogProps) {
           `}
         </style>
         <div className="space-y-12 pb-10">
-          {Object.entries(ALL_COMMITS.reduce((acc, curr, idx) => {
-            let date = "23 de Marco de 2026";
-            if (idx <= 10) date = "07 de Abril de 2026";
-            else if (idx <= 13) date = "03 de Abril de 2026";
-            else if (idx <= 23) date = "02 de Abril de 2026";
-            else if (idx <= 29) date = "01 de Abril de 2026";
-            else if (idx <= 31) date = "30 de Marco de 2026";
-            else if (idx <= 34) date = "29 de Marco de 2026";
-            else if (idx <= 37) date = "28 de Marco de 2026";
-            else if (idx <= 39) date = "25 de Marco de 2026";
-            else if (idx === 40) date = "24 de Marco de 2026";
-            
-            
-            if (!acc[date]) acc[date] = [];
-            acc[date].push({ ...curr, originalIdx: idx });
-            return acc;
-          }, {} as Record<string, (typeof ALL_COMMITS[0] & { originalIdx: number })[]>)).map(([date, items]) => (
+          {GROUPED_COMMITS.map(([date, items]) => (
             <div key={date} className="space-y-6">
               <div className="flex items-center gap-4">
                 <div className="h-px flex-grow bg-gl/10" />
-                <div className="flex items-center gap-2 px-6 py-2 bg-cd rounded-2xl border border-gl/5 shadow-inner">
+                <div className="flex items-center gap-2 rounded-full border border-black/8 bg-white/70 px-5 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:border-white/10 dark:bg-white/[0.05] dark:text-white/80">
                   <Calendar size={14} className="text-gd" />
-                  <span className="text-[11px] font-black text-dk uppercase tracking-[0.2em]">{date}</span>
+                  <span>{date}</span>
                 </div>
                 <div className="h-px flex-grow bg-gl/10" />
               </div>
@@ -292,40 +312,45 @@ export function Changelog({ onBack }: ChangelogProps) {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true, margin: "-20px" }}
                     transition={{ duration: 0.2 }}
-                    className="bg-cd rounded-3xl p-5 border border-gl/8 hover:border-gd/30 hover:shadow-xl hover:shadow-gd/5 transition-all group relative overflow-hidden h-full flex flex-col"
+                    className="h-full"
                   >
-                    {/* Background accent */}
-                    <div className={cn("absolute -right-4 -top-4 w-16 h-16 opacity-[0.03] group-hover:scale-125 transition-transform rotate-12 flex items-center justify-center rounded-full", item.bg)}>
-                      <item.icon size={40} />
-                    </div>
-
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                      <div className="flex flex-col">
-                        <span className={cn(
-                          "text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full w-fit mb-2",
-                          item.v.includes('BETA') ? "bg-gp text-gd" : "bg-cr text-gr/50"
-                        )}>
-                          {item.v}
-                        </span>
-                        <h3 className="text-[15px] font-bold text-dk group-hover:text-gd transition-colors leading-tight">
-                          {fixMojibake(item.t)}
-                        </h3>
+                    <PagePanel className="group relative h-full p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-gd/20 hover:shadow-[0_20px_42px_rgba(37,99,235,0.08)]">
+                      <div className={cn('absolute -right-4 -top-4 flex h-16 w-16 items-center justify-center rounded-full opacity-[0.04] transition-transform group-hover:scale-125 group-hover:rotate-6', item.bg)}>
+                        <item.icon size={40} />
                       </div>
-                      <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-inner", item.bg, item.color)}>
-                        <item.icon size={20} />
-                      </div>
-                    </div>
 
-                    <p className="text-[12px] text-gr/80 font-medium mb-4 flex-grow italic">
-                      "{fixMojibake(item.d)}"
-                    </p>
+                      <div className="relative z-10 flex h-full flex-col">
+                        <div className="mb-4 flex items-start justify-between gap-4">
+                          <div className="flex flex-col">
+                            <span className={cn(
+                              'mb-2 w-fit rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em]',
+                              item.v.includes('BETA')
+                                ? 'bg-gp text-gd'
+                                : 'bg-black/[0.04] text-gr dark:bg-white/[0.04] dark:text-white/45',
+                            )}>
+                              {item.v}
+                            </span>
+                            <h3 className="text-[15px] font-bold leading-tight text-dk transition-colors group-hover:text-gd dark:text-white">
+                              {fixMojibake(item.t)}
+                            </h3>
+                          </div>
+                          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-[18px] shadow-inner', item.bg, item.color)}>
+                            <item.icon size={20} />
+                          </div>
+                        </div>
 
-                    <div className="flex items-center justify-between mt-auto pt-4 border-t border-gl/5">
-                      <div className="flex gap-2">
-                        {getTypeBadge(item.type)}
+                        <p className="mb-4 flex-grow text-[12px] font-medium italic leading-relaxed text-gr/85 dark:text-white/58">
+                          "{fixMojibake(item.d)}"
+                        </p>
+
+                        <div className="mt-auto flex items-center justify-between border-t border-black/5 pt-4 dark:border-white/8">
+                          <div className="flex gap-2">
+                            {getTypeBadge(item.type)}
+                          </div>
+                          <span className="text-[9px] font-bold uppercase text-gr/30 dark:text-white/20">ID #{ALL_COMMITS.length - item.originalIdx}</span>
+                        </div>
                       </div>
-                      <span className="text-[9px] font-bold text-gr/30 uppercase">ID #{ALL_COMMITS.length - item.originalIdx}</span>
-                    </div>
+                    </PagePanel>
                   </motion.div>
                 ))}
               </div>
@@ -333,8 +358,6 @@ export function Changelog({ onBack }: ChangelogProps) {
           ))}
         </div>
       </div>
-
-
     </motion.div>
   );
 }

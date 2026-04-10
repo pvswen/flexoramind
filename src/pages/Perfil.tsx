@@ -45,147 +45,209 @@ function ImageCropper({ src, onConfirm, onCancel }: {
 }) {
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const [lastPos, setLastPos] = useState({ x: 0, y: 0 });
-  const [, setImgReady] = useState(false);
-  const natRef = useRef<{ w: number; h: number } | null>(null);
-  const baseRef = useRef(1);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [imgSize, setImgSize] = useState({ w: 0, h: 0 });
+  const [baseScale, setBaseScale] = useState(1);
 
   useEffect(() => {
     const img = new window.Image();
     img.onload = () => {
-      natRef.current = { w: img.naturalWidth, h: img.naturalHeight };
-      baseRef.current = Math.max(CROP_SIZE / img.naturalWidth, CROP_SIZE / img.naturalHeight);
-      imgRef.current = img;
-      setImgReady(true);
+      const { naturalWidth: w, naturalHeight: h } = img;
+      setImgSize({ w, h });
+      const scale = Math.max(CROP_SIZE / w, CROP_SIZE / h);
+      setBaseScale(scale);
     };
     img.src = src;
   }, [src]);
 
-  const getScaled = (z: number) => {
-    const n = natRef.current;
-    if (!n) return { w: CROP_SIZE, h: CROP_SIZE };
-    return { w: n.w * baseRef.current * z, h: n.h * baseRef.current * z };
-  };
+  const currentW = imgSize.w * baseScale * zoom;
+  const currentH = imgSize.h * baseScale * zoom;
 
-  const clampOff = (ox: number, oy: number, z: number) => {
-    const { w: sw, h: sh } = getScaled(z);
-    const mx = Math.max(0, (sw - CROP_SIZE) / 2);
-    const my = Math.max(0, (sh - CROP_SIZE) / 2);
-    return { x: Math.max(-mx, Math.min(mx, ox)), y: Math.max(-my, Math.min(my, oy)) };
-  };
+  const maxOffsetX = Math.max(0, (currentW - CROP_SIZE) / 2);
+  const maxOffsetY = Math.max(0, (currentH - CROP_SIZE) / 2);
 
-  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const clampedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, offset.x));
+  const clampedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offset.y));
+
+  const handlePointerDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    setLastPos({ x: e.clientX, y: e.clientY });
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - clampedX, y: e.clientY - clampedY });
   };
 
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastPos.x;
-    const dy = e.clientY - lastPos.y;
-    setLastPos({ x: e.clientX, y: e.clientY });
-    setOffset(p => clampOff(p.x + dx, p.y + dy, zoom));
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging) return;
+    setOffset({
+      x: e.clientX - dragStart.x,
+      y: e.clientY - dragStart.y
+    });
   };
 
-  const onUp = () => setDragging(false);
+  const handlePointerUp = () => setIsDragging(false);
 
-  const onZoom = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const z = parseFloat(e.target.value);
-    setZoom(z);
-    setOffset(p => clampOff(p.x, p.y, z));
-  };
-
-  const confirm = () => {
+  const handleConfirm = () => {
+    if (!imgSize.w || !imgSize.h) return;
     const canvas = canvasRef.current;
-    const img = imgRef.current;
-    const nat = natRef.current;
-    if (!canvas || !img || !nat) return;
+    if (!canvas) return;
+    
     canvas.width = CROP_OUTPUT;
     canvas.height = CROP_OUTPUT;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const ts = baseRef.current * zoom;
-    const cx = nat.w / 2 - offset.x / ts;
-    const cy = nat.h / 2 - offset.y / ts;
-    const half = (CROP_SIZE / 2) / ts;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, CROP_OUTPUT, CROP_OUTPUT);
+
+    const scaleRatio = CROP_OUTPUT / CROP_SIZE;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(CROP_OUTPUT / 2, CROP_OUTPUT / 2, CROP_OUTPUT / 2, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(img, cx - half, cy - half, half * 2, half * 2, 0, 0, CROP_OUTPUT, CROP_OUTPUT);
-    ctx.restore();
-    onConfirm(canvas.toDataURL('image/jpeg', 0.88));
+    ctx.scale(scaleRatio, scaleRatio);
+    ctx.translate(CROP_SIZE / 2, CROP_SIZE / 2);
+    ctx.translate(clampedX, clampedY);
+    
+    const img = new window.Image();
+    img.onload = () => {
+      ctx.drawImage(img, -currentW / 2, -currentH / 2, currentW, currentH);
+      ctx.restore();
+      onConfirm(canvas.toDataURL('image/jpeg', 0.92));
+    };
+    img.src = src;
   };
 
-  const { w: sw, h: sh } = getScaled(zoom);
-  const { x: ox, y: oy } = clampOff(offset.x, offset.y, zoom);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,8,18,0.82)] backdrop-blur-md p-4">
       <motion.div
-        initial={{ scale: 0.92, opacity: 0 }}
+        initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className={cn(glassCardClass, 'w-full max-w-xs p-6 space-y-5')}
+        className={cn(glassCardClass, 'theme-frosted-surface w-full max-w-sm overflow-hidden rounded-[32px] p-6 sm:p-7')}
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-dk dark:text-white">Ajustar Foto</h3>
-          <button type="button" onClick={onCancel} className="rounded-xl p-1.5 text-gr transition hover:bg-cr dark:hover:bg-white/8 hover:text-dk dark:hover:text-white">
-            <X size={16} />
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gd/80">Avatar</p>
+            <h3 className="mt-2 font-black text-dk dark:text-white text-[1.9rem] leading-none">Ajustar Foto</h3>
+            <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/55">
+              Arraste a imagem para alinhar o rosto e use o zoom para fechar o enquadramento final.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="shrink-0 p-3 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.05] dark:hover:bg-white/[0.08] rounded-full text-gr dark:text-white/60 transition"
+          >
+            <X size={18} />
           </button>
         </div>
 
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className={cn('relative overflow-hidden rounded-full ring-4 ring-gd/40 shadow-2xl', dragging ? 'cursor-grabbing' : 'cursor-grab')}
-            style={{ width: CROP_SIZE, height: CROP_SIZE }}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerLeave={onUp}
-          >
-            <img
-              src={src}
-              alt="Ajuste de foto"
-              draggable={false}
-              style={{
-                position: 'absolute',
-                width: sw,
-                height: sh,
-                left: CROP_SIZE / 2 - sw / 2 + ox,
-                top: CROP_SIZE / 2 - sh / 2 + oy,
-                userSelect: 'none',
-                pointerEvents: 'none',
-              }}
-            />
+        <div className="mt-6 rounded-[28px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+          <div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
+            <span>Moldura final</span>
+            <span>Toque e arraste</span>
           </div>
 
-          <div className="w-full space-y-1.5">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gr text-center">Zoom</p>
-            <input type="range" min="1" max="4" step="0.01" value={zoom} onChange={onZoom} className="w-full accent-gd" />
+          <div className="mt-4 flex flex-col items-center gap-4">
+            <div 
+              className={cn(
+                'relative overflow-hidden rounded-full border border-white/10 ring-[5px] ring-gd/35 bg-black shadow-[0_26px_60px_rgba(0,0,0,0.32)] cursor-grab touch-none',
+                isDragging && 'cursor-grabbing'
+              )}
+              style={{ width: CROP_SIZE, height: CROP_SIZE }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onPointerLeave={handlePointerUp}
+            >
+              {imgSize.w > 0 && (
+                <img 
+                  src={src} 
+                  alt="Crop preview" 
+                  draggable={false}
+                  className="absolute max-w-none pointer-events-none"
+                  style={{
+                    width: currentW,
+                    height: currentH,
+                    left: CROP_SIZE / 2 - currentW / 2 + clampedX,
+                    top: CROP_SIZE / 2 - currentH / 2 + clampedY,
+                  }}
+                />
+              )}
+              <div className="absolute inset-0 pointer-events-none rounded-full shadow-[inset_0_0_0_2000px_rgba(0,0,0,0.14)]" />
+              <div className="absolute inset-[14px] rounded-full border border-white/15 pointer-events-none" />
+            </div>
+
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-black/6 bg-white/60 px-3 py-2 text-[11px] font-semibold text-gr dark:border-white/8 dark:bg-black/10 dark:text-white/55">
+              <span>Arraste para centralizar</span>
+              <span className="h-1 w-1 rounded-full bg-current opacity-35" />
+              <span>Recorte final redondo</span>
+            </div>
           </div>
-          <p className="text-[10px] text-gr/60 text-center -mt-2">Arraste para reposicionar</p>
         </div>
 
-        <div className="flex gap-3">
-          <button type="button" onClick={onCancel} className="flex-1 py-3 rounded-2xl bg-cr dark:bg-white/5 text-sm font-bold text-gr transition hover:bg-cd">
+        <div className="mt-5 rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+          <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
+            <span>Zoom</span>
+            <span>{Math.round(zoom * 100)}%</span>
+          </div>
+          <input 
+            type="range" 
+            min="1" max="4" step="0.01" 
+            value={zoom} 
+            onChange={e => setZoom(parseFloat(e.target.value))} 
+            className="mt-4 w-full accent-gd h-1.5 bg-black/10 dark:bg-white/10 rounded-full cursor-pointer" 
+          />
+          <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-gr dark:text-white/50">
+            <span>Mais contexto</span>
+            <span>Mais foco</span>
+          </div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="py-3.5 rounded-[22px] bg-black/[0.05] dark:bg-white/[0.05] font-bold text-sm text-gr dark:text-white/70 hover:bg-black/[0.08] dark:hover:bg-white/[0.08] transition"
+          >
             Cancelar
           </button>
-          <button type="button" onClick={confirm} className="flex-1 py-3 rounded-2xl bg-gd text-white text-sm font-black transition hover:opacity-90 shadow-lg shadow-gd/25">
+          <button
+            type="button"
+            onClick={handleConfirm}
+            className="py-3.5 rounded-[22px] bg-gd font-black text-sm text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] hover:opacity-95 transition"
+          >
             Confirmar
           </button>
         </div>
+        
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
       </motion.div>
     </div>
   );
 }
 
+function ProfileHighlightCard({
+  label,
+  value,
+  note,
+  valueClassName,
+}: {
+  label: string;
+  value: string | number;
+  note: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div className="rounded-[22px] border border-white/8 bg-black/[0.16] px-3 py-3 text-center shadow-[0_16px_28px_rgba(0,0,0,0.16)] backdrop-blur-sm">
+      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">{label}</div>
+      <div className={cn('mt-2 text-[1.55rem] leading-none font-black text-white', valueClassName)}>{value}</div>
+      <div className="mt-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/45">{note}</div>
+    </div>
+  );
+}
+
 export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: string) => void; onGoToSettings?: () => void }) {
-  const { state, updateState, updateCustomization } = useAppContext();
+  const { state, updateState, updateCustomization, persistPublicState } = useAppContext();
   const { playSound } = useSoundContext();
   const [name, setName] = useState(state.name);
   const [dob, setDob] = useState(state.dob);
@@ -204,6 +266,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentBadgeId = state.customization?.activeBadge || '';
+  const currentBadge = BADGES.find((badge) => badge.id === currentBadgeId);
 
   // Keep form state in sync with AppContext (handles Firestore updates from other devices)
   useEffect(() => {
@@ -249,6 +312,20 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: Math.round(bmr), age };
   }, [height, weight, dob, gender]);
 
+  const experienceLevelLabel =
+    experienceLevel === 'beginner' ? 'Iniciante' : experienceLevel === 'intermediate' ? 'Intermediário' : 'Avançado';
+
+  const profileFieldClass =
+    'w-full px-4 py-3.5 rounded-[22px] bg-black/[0.03] dark:bg-white/[0.04] border border-black/6 dark:border-white/8 focus:border-gd/60 focus:bg-white/90 dark:focus:bg-white/[0.06] transition-all font-bold text-[15px] outline-none text-dk dark:text-white placeholder:text-gr/40';
+
+  const profileHighlights = healthMetrics
+    ? [
+        { label: 'IMC', value: healthMetrics.bmi, note: healthMetrics.bmiCategory, valueClassName: healthMetrics.bmiColor },
+        { label: 'Idade', value: healthMetrics.age, note: 'anos', valueClassName: 'text-white' },
+        { label: 'TMB', value: healthMetrics.bmr, note: 'kcal base', valueClassName: 'text-white' },
+      ]
+    : [];
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -261,27 +338,27 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     e.target.value = '';
   };
 
-  const handleSavePhotoOnly = async () => {
-    if (!photoBase64.startsWith('data:') || !auth.currentUser) return;
+  const handleSavePhotoOnly = async (overrideBase64?: string) => {
+    const dataUrl = overrideBase64 || photoBase64;
+    if (!dataUrl.startsWith('data:') || !auth.currentUser) return;
     setIsLoading(true);
     setMessage('');
     setError('');
     try {
-      const blob = dataURLToBlob(photoBase64);
+      const blob = dataURLToBlob(dataUrl);
       const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
       const photoRef = storageRef(storage, `profile-photos/${auth.currentUser.uid}.${ext}`);
       await uploadBytes(photoRef, blob);
       const url = await getDownloadURL(photoRef);
       await updateFirebaseProfile(auth.currentUser, { photoURL: url });
       setPhotoBase64(url);
-      updateState({ photoURL: url });
-      // Write directly to Firestore for immediate sync
-      const publicDocRef = doc(db, 'users', auth.currentUser.uid);
-      await setDoc(publicDocRef, { photoURL: url }, { merge: true });
+      await persistPublicState({ photoURL: url });
       setMessage('Foto atualizada!');
       setTimeout(() => setMessage(''), 3000);
-    } catch {
-      setError('Erro ao salvar foto. Tente novamente.');
+    } catch (err) {
+      console.error('[Perfil] handleSavePhotoOnly:', err);
+      const msg = err instanceof Error ? err.message : String(err);
+      setError(`Erro ao salvar foto: ${msg}`);
     } finally {
       setIsLoading(false);
     }
@@ -310,8 +387,10 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           await uploadBytes(photoRef, blob);
           finalPhotoURL = await getDownloadURL(photoRef);
           setPhotoBase64(finalPhotoURL);
-        } catch {
-          // Photo upload failed "" keep existing photo, don't block profile save
+        } catch (uploadErr) {
+          // Photo upload failed — show warning but don't block profile save
+          console.error('[Perfil] handleSaveProfile photo upload:', uploadErr);
+          setError('Foto não foi salva (erro de upload). Os outros dados do perfil foram atualizados.');
           finalPhotoURL = state.photoURL;
         }
       } else if (!photoBase64.startsWith('data:')) {
@@ -400,222 +479,256 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       {cropSrc && (
         <ImageCropper
           src={cropSrc}
-          onConfirm={(url) => { setPhotoBase64(url); setCropSrc(null); }}
+          onConfirm={(url) => { 
+            setPhotoBase64(url); 
+            setCropSrc(null); 
+            void handleSavePhotoOnly(url);
+          }}
           onCancel={() => setCropSrc(null)}
         />
       )}
 
       {/* Main Card: Hero + Form + Metrics */}
       <div className={cn(glassCardClass, 'overflow-hidden p-0')}>
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#0d1117] via-[#0f1623] to-[#0d1829] px-5 pt-5 pb-5">
-          {/* glow orb */}
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gd/10 blur-3xl" />
+        <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_32%),linear-gradient(160deg,#0d1117_0%,#0f1623_45%,#0d1829_100%)] px-5 pt-5 pb-5 sm:px-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gd/12 blur-3xl" />
+          <div className="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-white/5 blur-3xl" />
 
-          {/* Top row: avatar + info + share */}
-          <div className="relative flex items-center gap-4">
-            {/* Avatar */}
-            <div className="relative shrink-0">
-              <div
-                className={cn(
-                  'w-[72px] h-[72px] rounded-full border-2 border-white/15 shadow-xl overflow-hidden relative bg-gp cursor-pointer',
-                  !photoBase64 && 'flex items-center justify-center'
-                )}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {photoBase64 ? (
-                  <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                ) : (
-                  <span className="text-gd text-2xl font-black">{name.charAt(0).toUpperCase()}</span>
-                )}
-                <div className="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  <Camera size={18} className="text-white" />
+          <div className="relative space-y-4">
+            <div className="flex items-start gap-4">
+              <div className="shrink-0 flex flex-col items-center gap-2.5">
+                <div className="relative">
+                  <div
+                    className={cn(
+                      'relative h-[84px] w-[84px] rounded-[26px] border border-white/12 bg-white/[0.06] p-1.5 shadow-[0_20px_36px_rgba(0,0,0,0.22)] cursor-pointer',
+                      !photoBase64 && 'flex items-center justify-center'
+                    )}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <div className={cn('h-full w-full overflow-hidden rounded-[22px] bg-gp', !photoBase64 && 'flex items-center justify-center')}>
+                      {photoBase64 ? (
+                        <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      ) : (
+                        <span className="text-gd text-[1.75rem] font-black">{name.charAt(0).toUpperCase()}</span>
+                      )}
+                    </div>
+
+                    {currentBadge && (
+                      <div className="absolute -left-1 top-2 h-6 w-6 rounded-full border border-white/12 bg-black/35 text-white shadow-md flex items-center justify-center">
+                        {currentBadge.icon('currentColor')}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute -bottom-2 -right-1 flex h-8 w-8 items-center justify-center rounded-[18px] border border-white/12 bg-gd text-white shadow-[0_12px_22px_rgba(37,99,235,0.28)] transition hover:opacity-95"
+                  >
+                    <Camera size={14} />
+                  </button>
+
+                  {photoBase64 && (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); playSound('UI'); setPhotoBase64(''); }}
+                      className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-red-400/30 bg-[#251217] text-red-300 shadow-md transition hover:bg-red-500 hover:text-white"
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  )}
                 </div>
+
+                {photoBase64.startsWith('data:') ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleSavePhotoOnly()}
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-1 rounded-full bg-gd px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_24px_rgba(37,99,235,0.24)] disabled:opacity-60"
+                  >
+                    <Save size={10} />
+                    Salvar foto
+                  </button>
+                ) : null}
+                <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
               </div>
 
-              {photoBase64 && (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); playSound('UI'); setPhotoBase64(''); }}
-                  className="absolute -top-1 -right-1 w-6 h-6 bg-white/10 border border-red-400/40 rounded-full flex items-center justify-center text-red-400 shadow-md hover:bg-red-500 hover:text-white transition-all z-10"
-                >
-                  <Trash2 size={11} />
-                </button>
-              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="max-w-full pr-2 font-serif text-[clamp(1.45rem,4.9vw,2.1rem)] font-black leading-[0.92] tracking-[-0.04em] text-white whitespace-normal [overflow-wrap:anywhere]">
+                      {name || 'Meu Perfil'}
+                    </h2>
+                  </div>
 
-              {photoBase64.startsWith('data:') && (
-                <button
-                  type="button"
-                  onClick={() => void handleSavePhotoOnly()}
-                  disabled={isLoading}
-                  className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 bg-gd text-white text-[9px] font-black uppercase tracking-widest rounded-full shadow-md disabled:opacity-60 z-20"
-                >
-                  <Save size={8} />
-                  Salvar
-                </button>
-              )}
-              <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab?.('compartilhar')}
+                    className="shrink-0 flex h-10 w-10 items-center justify-center rounded-[20px] border border-white/10 bg-white/[0.06] text-white/55 transition hover:bg-white/[0.10] hover:text-white"
+                  >
+                    <Share2 size={17} />
+                  </button>
+                </div>
 
-            {/* Name + badge */}
-            <div className="flex-1 min-w-0">
-              <h2 className="font-serif text-xl font-black text-white leading-tight truncate">{name || 'Meu Perfil'}</h2>
-              <div className="flex flex-wrap gap-1.5 mt-1.5">
-                {currentBadgeId && (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-gd/20 border border-gd/30 rounded-full">
-                    <span className="text-gd w-3 h-3 shrink-0 inline-flex items-center justify-center">
-                      {BADGES.find(b => b.id === currentBadgeId)?.icon('currentColor')}
-                    </span>
-                    <span className="text-[9px] font-black text-gd uppercase tracking-widest leading-none">
-                      {BADGES.find(b => b.id === currentBadgeId)?.name}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {currentBadge && (
+                    <div className="inline-flex items-center gap-2 rounded-full border border-gd/25 bg-gd/12 px-2.5 py-1.5">
+                      <span className="text-gd h-3.5 w-3.5 shrink-0 inline-flex items-center justify-center">
+                        {currentBadge.icon('currentColor')}
+                      </span>
+                      <span className="text-[9px] font-black text-gd uppercase tracking-[0.16em] leading-none">
+                        {currentBadge.name}
+                      </span>
+                    </div>
+                  )}
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1.5">
+                    <Star size={10} className="text-gd" />
+                    <span className="text-[9px] font-black text-white/65 uppercase tracking-[0.16em] leading-none">
+                      {experienceLevelLabel}
                     </span>
                   </div>
-                )}
-                <div className="px-2 py-0.5 rounded-full bg-white/8 border border-white/10 flex items-center gap-1">
-                  <Star size={9} className="text-gd" />
-                  <span className="text-[9px] font-bold text-white/60 uppercase tracking-tighter">
-                    {experienceLevel === 'beginner' ? 'Iniciante' : experienceLevel === 'intermediate' ? 'Intermediário' : 'Avançado'}
-                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Share button */}
-            <button
-              type="button"
-              onClick={() => setActiveTab?.('compartilhar')}
-              className="shrink-0 w-9 h-9 rounded-xl bg-white/8 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/15 transition-all"
-            >
-              <Share2 size={16} />
-            </button>
+            {profileHighlights.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {profileHighlights.map((item) => (
+                  <ProfileHighlightCard
+                    key={item.label}
+                    label={item.label}
+                    value={item.value}
+                    note={item.note}
+                    valueClassName={item.valueClassName}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-
-          {/* Health metric chips */}
-          {healthMetrics && (
-            <div className="relative mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8 text-center">
-                <div className="text-[10px] font-black uppercase tracking-widest text-white/35 mb-0.5">IMC</div>
-                <div className={cn('text-base font-black', healthMetrics.bmiColor)}>{healthMetrics.bmi}</div>
-              </div>
-              <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8 text-center">
-                <div className="text-[10px] font-black uppercase tracking-widest text-white/35 mb-0.5">Idade</div>
-                <div className="text-base font-black text-white">{healthMetrics.age}</div>
-              </div>
-              <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8 text-center">
-                <div className="text-[10px] font-black uppercase tracking-widest text-white/35 mb-0.5">TMB</div>
-                <div className="text-base font-black text-white">{healthMetrics.bmr}</div>
-              </div>
-            </div>
-          )}
         </div>
 
-        <div className="p-5">
+        <div className="p-5 sm:p-6">
         <SectionHeader icon={User} label="Editar Perfil" />
-        <form onSubmit={handleSaveProfile} className="space-y-3.5">
-          {/* Name */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Nome</label>
-            <input
-              type="text"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-semibold text-sm outline-none text-dk dark:text-white placeholder:text-gr/40"
-              placeholder="Seu nome"
-              required
-            />
-          </div>
+        <form onSubmit={handleSaveProfile} className="space-y-4">
+          <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.03] space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Dados básicos</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Atualize nome, nascimento e medidas principais sem sair desta tela.</p>
+              </div>
+            </div>
 
-          {/* DOB */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Data de Nascimento</label>
-            <DatePicker value={dob} onChange={setDob} className="w-full px-4 py-3 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-semibold text-sm" />
-          </div>
-
-          {/* Height + Weight */}
-          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-                <Ruler size={10} /> Altura (cm)
-              </label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Nome</label>
               <input
                 type="text"
-                value={height}
-                onChange={e => setHeight(e.target.value.replace(/[^0-9.]/g, ''))}
-                className="w-full px-4 py-3 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-semibold text-sm outline-none text-dk dark:text-white"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className={profileFieldClass}
+                placeholder="Seu nome"
                 required
               />
             </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Data de Nascimento</label>
+              <DatePicker value={dob} onChange={setDob} className={profileFieldClass} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
+                  <Ruler size={10} /> Altura (cm)
+                </label>
+                <input
+                  type="text"
+                  value={height}
+                  onChange={e => setHeight(e.target.value.replace(/[^0-9.]/g, ''))}
+                  className={profileFieldClass}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
+                  <Scale size={10} /> Peso (kg)
+                </label>
+                <input
+                  type="text"
+                  value={weight}
+                  onChange={e => setWeight(e.target.value.replace(/[^0-9.]/g, ''))}
+                  className={profileFieldClass}
+                  required
+                />
+              </div>
+            </div>
+
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-                <Scale size={10} /> Peso (kg)
+                <Target size={10} /> Meta de Peso (kg)
               </label>
               <input
                 type="text"
-                value={weight}
-                onChange={e => setWeight(e.target.value.replace(/[^0-9.]/g, ''))}
-                className="w-full px-4 py-3 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-semibold text-sm outline-none text-dk dark:text-white"
-                required
+                value={weightGoal}
+                onChange={e => setWeightGoal(e.target.value.replace(/[^0-9.]/g, ''))}
+                className={profileFieldClass}
+                placeholder="Opcional"
               />
             </div>
           </div>
 
-          {/* Weight goal */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-              <Target size={10} /> Meta de Peso (kg)
-            </label>
-            <input
-              type="text"
-              value={weightGoal}
-              onChange={e => setWeightGoal(e.target.value.replace(/[^0-9.]/g, ''))}
-              className="w-full px-4 py-3 rounded-2xl bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd transition-all font-semibold text-sm outline-none text-dk dark:text-white"
-              placeholder="Opcional"
-            />
-          </div>
-
-          {/* Gender */}
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo Biológico</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['male', 'female', 'other'] as const).map(g => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGender(g)}
-                  className={cn(
-                    'py-2.5 rounded-xl border-2 font-bold text-xs transition-all',
-                    gender === g ? 'bg-gp border-gd text-gd' : 'bg-cr dark:bg-white/5 border-transparent text-gr hover:bg-cd'
-                  )}
-                >
-                  {g === 'male' ? 'Masculino' : g === 'female' ? 'Feminino' : 'Outro'}
-                </button>
-              ))}
+          <div className="rounded-[28px] border border-black/6 bg-black/[0.03] p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.03] space-y-3.5">
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Preferências de perfil</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Defina sexo biológico e nível atual para melhorar a leitura das métricas.</p>
             </div>
-          </div>
 
-          {/* Experience level */}
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Nível de Experiência</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
-                <button
-                  key={lv}
-                  type="button"
-                  onClick={() => setExperienceLevel(lv)}
-                  className={cn(
-                    'py-2.5 rounded-xl border-2 font-bold text-xs transition-all',
-                    experienceLevel === lv ? 'bg-gp border-gd text-gd' : 'bg-cr dark:bg-white/5 border-transparent text-gr hover:bg-cd'
-                  )}
-                >
-                  {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
-                </button>
-              ))}
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo Biológico</p>
+              <div className="grid grid-cols-3 gap-2">
+                {(['male', 'female', 'other'] as const).map(g => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGender(g)}
+                    className={cn(
+                      'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
+                      gender === g
+                        ? 'bg-gp border-gd text-gd shadow-[0_14px_28px_rgba(37,99,235,0.12)]'
+                        : 'bg-white/60 dark:bg-white/[0.04] border-black/6 dark:border-white/8 text-gr hover:border-gd/28 hover:text-dk dark:hover:text-white'
+                    )}
+                  >
+                    {g === 'male' ? 'Masculino' : g === 'female' ? 'Feminino' : 'Outro'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Nível de Experiência</p>
+              <div className="grid grid-cols-3 gap-2">
+                {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
+                  <button
+                    key={lv}
+                    type="button"
+                    onClick={() => setExperienceLevel(lv)}
+                    className={cn(
+                      'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
+                      experienceLevel === lv
+                        ? 'bg-gp border-gd text-gd shadow-[0_14px_28px_rgba(37,99,235,0.12)]'
+                        : 'bg-white/60 dark:bg-white/[0.04] border-black/6 dark:border-white/8 text-gr hover:border-gd/28 hover:text-dk dark:hover:text-white'
+                    )}
+                  >
+                    {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-gd hover:bg-gm text-white rounded-2xl font-black py-3.5 text-sm transition-all shadow-lg shadow-gd/20 flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full bg-gd hover:bg-gm text-white rounded-[24px] font-black py-4 text-sm transition-all shadow-[0_22px_42px_rgba(37,99,235,0.24)] flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Save size={16} />
             {isLoading ? 'Salvando...' : 'Salvar Alterações'}
@@ -623,32 +736,35 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         </form>
         </div>
 
-        <div className="border-t border-black/5 dark:border-white/5 px-5 pb-5 pt-5">
+        <div className="border-t border-black/5 dark:border-white/5 px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
           {healthMetrics ? (
             <>
-            <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
-            <button
-              onClick={() => setShowMetricsInfo(!showMetricsInfo)}
-              className="text-gr/50 hover:text-gd transition-colors -mt-4"
-            >
-              <Info size={15} />
-            </button>
+            <div className="flex items-center justify-between gap-3">
+              <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
+              <button
+                type="button"
+                onClick={() => setShowMetricsInfo(!showMetricsInfo)}
+                className="-mt-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.04] text-gr/60 transition-colors hover:text-gd dark:bg-white/[0.04]"
+              >
+                <Info size={15} />
+              </button>
+            </div>
 
-          <div className="grid grid-cols-3 gap-3 mb-3">
-            <div className="p-3 rounded-2xl bg-gp/40 border border-gd/15 text-center">
-              <p className="text-[9px] font-black text-gd uppercase tracking-widest mb-0.5">IMC</p>
-              <p className={cn('text-xl font-black', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
-              <p className={cn('text-[9px] font-bold mt-0.5 leading-tight', healthMetrics.bmiColor)}>{healthMetrics.bmiCategory}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-3">
+            <div className="rounded-[24px] border border-gd/18 bg-gp/35 p-4 shadow-[0_18px_34px_rgba(37,99,235,0.08)]">
+              <p className="text-[10px] font-black text-gd uppercase tracking-[0.18em] mb-2">Leitura do IMC</p>
+              <p className={cn('text-[1.65rem] font-black leading-none', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
+              <p className={cn('mt-2 text-[11px] font-bold leading-relaxed', healthMetrics.bmiColor)}>{healthMetrics.bmiCategory}</p>
             </div>
-            <div className="p-3 rounded-2xl bg-cr dark:bg-white/5 border border-gl/10 text-center">
-              <p className="text-[9px] font-black text-gr uppercase tracking-widest mb-0.5">TMB</p>
-              <p className="text-xl font-black text-dk dark:text-white">{healthMetrics.bmr}</p>
-              <p className="text-[9px] font-bold text-gr mt-0.5">kcal/dia</p>
+            <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.04]">
+              <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Metabolismo basal</p>
+              <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.bmr}</p>
+              <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Energia mínima diária em repouso.</p>
             </div>
-            <div className="p-3 rounded-2xl bg-cr dark:bg-white/5 border border-gl/10 text-center">
-              <p className="text-[9px] font-black text-gr uppercase tracking-widest mb-0.5">Idade</p>
-              <p className="text-xl font-black text-dk dark:text-white">{healthMetrics.age}</p>
-              <p className="text-[9px] font-bold text-gr mt-0.5">anos</p>
+            <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.04]">
+              <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Faixa atual</p>
+              <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.age}</p>
+              <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Idade usada no cálculo metabólico.</p>
             </div>
           </div>
 
@@ -658,7 +774,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="text-[11px] text-gr dark:text-white/40 leading-relaxed pt-2 border-t border-black/5 dark:border-white/5"
+                className="text-[11px] text-gr dark:text-white/40 leading-relaxed pt-3 border-t border-black/5 dark:border-white/5"
               >
                 Sua TMB é a quantidade de calorias que seu corpo queima apenas para se manter vivo em repouso. O IMC é um indicador internacional de gordura corporal.
               </motion.p>

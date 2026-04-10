@@ -13,7 +13,7 @@ export const ThemeController = () => {
   const themeId = state.customization?.themeId || 'default';
 
   const settingsTheme = state.settings?.theme || 'light';
-  const showBg = state.customization?.showThemeBackground !== false;
+  const showBg = state.customization?.showThemeBackground === true;
   const themeMode = state.customization?.themeModes?.[themeId] || '';
   const bgOpacity = state.customization?.bgOpacity;
   const glassBlur = state.customization?.glassBlur || 'soft';
@@ -175,8 +175,10 @@ export const ThemeController = () => {
         '--theme-bg-card': modeColors.card,
         '--theme-bg-sidebar': modeColors.bg,
         '--theme-text-main': modeColors.text,
-        '--theme-glass-bg': appearance === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.1)',
-        '--theme-glass-border': appearance === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.2)',
+        '--theme-glass-bg': appearance === 'dark' ? 'rgba(10,14,22,0.72)' : 'rgba(255,255,255,0.82)',
+        '--theme-glass-border': appearance === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)',
+        '--color-sb': modeColors.bg,
+        '--color-phys': modeColors.secondary,
       };
 
       if (!isDefault) {
@@ -185,59 +187,13 @@ export const ThemeController = () => {
         Object.keys(mapping).forEach(key => root.style.removeProperty(key));
       }
 
-      // Theme-specific style attributes
-      const themesWithStyles: Record<string, string> = {
-        'vidro': 'frosted',
-        'frutiger-aero': 'aero',
-        'y2k': 'cyber',
-        'moderno': 'editorial',
-        'minimalist': 'brutalist',
-        'forest': 'organic',
-        'dreamcore': 'liminal',
-        'gotico': 'gothic',
-        'cartoon': 'cartoon',
-        'retro': 'retro-80s',
-        'cyber-samurai': 'bushido',
-        'solarpunk': 'eco',
-        'deep-sea': 'abyssal'
-      };
+      root.removeAttribute('data-theme-style');
+      root.style.setProperty('--glass-blur', isDefault ? '0px' : '18px');
+      root.style.setProperty('--glass-opacity', isDefault ? '1' : appearance === 'dark' ? '0.84' : '0.92');
+      root.style.setProperty('--card-radius', '24px');
 
-      const styleName = themesWithStyles[themeId];
-      if (styleName) {
-        root.setAttribute('data-theme-style', styleName);
-        const configs: Record<string, [string, string, string]> = {
-          'vidro': ['24px', '0.58', '26px'],
-          'frutiger-aero': ['20px', '0.65', '24px'],
-          'y2k': ['4px', '0.35', '0px'],
-          'moderno': ['8px', '0.5', '12px'],
-          'minimalist': ['0px', '1', '0px'],
-          'forest': ['12px', '0.55', '20px'],
-          'dreamcore': ['30px', '0.5', '32px'],
-          'gotico': ['10px', '0.7', '8px'],
-          'cartoon': ['0px', '1', '16px'],
-          'retro': ['6px', '0.8', '0px'],
-          'cyber-samurai': ['8px', '0.6', '0px'],
-          'solarpunk': ['12px', '0.5', '20px'],
-          'deep-sea': ['24px', '0.4', '28px']
-        };
-        const config = configs[themeId];
-        root.style.setProperty('--glass-blur', config[0]);
-        root.style.setProperty('--glass-opacity', config[1]);
-        root.style.setProperty('--card-radius', config[2]);
-      } else {
-        root.removeAttribute('data-theme-style');
-        if (themeId === 'default') {
-          root.style.setProperty('--glass-blur', '0px');
-          root.style.setProperty('--glass-opacity', '1');
-          root.style.setProperty('--card-radius', '20px');
-        } else {
-          root.style.setProperty('--glass-blur', '16px');
-          root.style.setProperty('--glass-opacity', '0.1');
-          root.style.setProperty('--card-radius', '18px');
-        }
-      }
-
-      root.setAttribute('data-theme-id', themeId);
+      root.setAttribute('data-theme-id', isDefault ? 'default' : 'themed');
+      root.setAttribute('data-theme-name', themeId);
 
       root.setAttribute('data-theme-appearance', appearance);
 

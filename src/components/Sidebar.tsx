@@ -1,12 +1,20 @@
 import React, { useState } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut } from 'lucide-react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut, ChevronRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
 import Logo from '../assets/logo.svg?url';
 
-const DESKTOP_GROUPS = [
+export const getMenuItemById = (id: string) => {
+  for (const group of DESKTOP_GROUPS) {
+    const item = group.items.find(i => i.id === id);
+    if (item) return { icon: item.icon, label: item.label };
+  }
+  return null;
+};
+
+export const DESKTOP_GROUPS = [
   {
     title: 'Visao Geral',
     color: 'gd',
@@ -21,7 +29,7 @@ const DESKTOP_GROUPS = [
     items: [
       { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
       { id: 'refeicoes', icon: Utensils, label: 'Refeicoes' },
-      { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
+      { id: 'checklist', icon: CheckSquare, label: 'Agenda' },
       { id: 'saude', icon: Heart, label: 'Saude' },
       { id: 'passos', icon: Footprints, label: 'Passos' },
     ],
@@ -83,23 +91,80 @@ export const Sidebar = React.memo(({
           setIsMobileMenuOpen(false);
         }}
         className={cn(
-          "w-full flex items-center gap-3 px-3 py-2.5 lg:px-4 lg:py-2.5 rounded-xl cursor-pointer transition-all duration-200 group relative overflow-hidden text-left",
+          "w-full flex items-center gap-3 px-3 py-3 lg:px-4 lg:py-3 rounded-2xl cursor-pointer transition-all duration-200 group relative overflow-hidden text-left border",
           isActive
             ? isPhys
-              ? "bg-[color:var(--color-phys)]/10 text-[color:var(--color-phys)] font-bold"
-              : "bg-gd/10 text-gd font-bold"
-            : "text-gr hover:bg-black/5 hover:text-dk dark:text-white/40 dark:hover:bg-white/5 dark:hover:text-white/80 font-medium"
+              ? "border-[color:var(--color-phys)]/18 bg-white/88 text-[color:var(--color-phys)] shadow-[0_14px_26px_rgba(15,23,42,0.08)] dark:border-[color:var(--color-phys)]/24 dark:bg-white/[0.07] font-bold"
+              : "border-gd/18 bg-white/88 text-gd shadow-[0_14px_26px_rgba(15,23,42,0.08)] dark:border-gd/24 dark:bg-white/[0.07] font-bold"
+            : "border-transparent text-gr hover:border-black/5 hover:bg-white/62 hover:text-dk dark:text-white/45 dark:hover:border-white/10 dark:hover:bg-white/[0.04] dark:hover:text-white/85 font-medium"
         )}
       >
+        {isActive && (
+          <span
+            className={cn(
+              "absolute left-0 top-3 bottom-3 w-1 rounded-r-full",
+              isPhys ? "bg-[color:var(--color-phys)]" : "bg-gd",
+            )}
+          />
+        )}
         <item.icon size={17} className={cn("shrink-0 transition-transform duration-200",
           isActive
-            ? isPhys ? "text-[color:var(--color-phys)]" : "text-gd"
+            ? isPhys ? "text-[color:var(--color-phys)] scale-[1.05]" : "text-gd scale-[1.05]"
             : isPhys ? "group-hover:text-[color:var(--color-phys)]" : "group-hover:text-gd"
         )} />
         <span className="text-[13px] lg:text-[13.5px] tracking-tight leading-tight">{item.label}</span>
       </button>
     );
   }, [activeTab, setActiveTab]);
+
+  const renderMobileDockButton = React.useCallback(({
+    id,
+    label,
+    icon: Icon,
+    onClick,
+    isActive,
+  }: {
+    id: string;
+    label: string;
+    icon: React.ElementType;
+    onClick: () => void;
+    isActive: boolean;
+  }) => (
+    <button
+      key={id}
+      onClick={onClick}
+      className={cn(
+        'mobile-dock-button group relative flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-[22px] px-1.5 py-1.5 transition-all duration-200',
+        isActive
+          ? 'mobile-dock-button-active -translate-y-[1px] text-gd'
+          : 'text-gr/70 hover:text-dk dark:text-white/45 dark:hover:text-white/80',
+      )}
+    >
+      {isActive && (
+        <span className="pointer-events-none absolute left-1/2 top-1 h-1 w-8 -translate-x-1/2 rounded-full bg-gd/90 shadow-[0_6px_16px_rgba(37,99,235,0.35)]" />
+      )}
+      <div
+        className={cn(
+          'mobile-dock-icon flex h-10 w-10 items-center justify-center rounded-[18px] border border-transparent transition-all duration-200',
+          isActive
+            ? 'bg-gd/12 text-gd shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_rgba(37,99,235,0.16)] dark:bg-gd/16'
+            : 'bg-transparent text-gr/70 group-hover:bg-white/55 group-hover:text-gd dark:text-white/45 dark:group-hover:bg-white/[0.05] dark:group-hover:text-gd',
+        )}
+      >
+        <Icon size={20} className={cn('transition-all duration-200', isActive && 'scale-105')} />
+      </div>
+      <span
+        className={cn(
+          'mobile-dock-label mt-1 text-[10.5px] font-bold leading-none tracking-[0.01em] transition-colors duration-200',
+          isActive
+            ? 'text-gd'
+            : 'text-gr/70 dark:text-white/45 group-hover:text-gd dark:group-hover:text-gd',
+        )}
+      >
+        {label}
+      </span>
+    </button>
+  ), []);
 
   return (
     <>
@@ -183,72 +248,40 @@ export const Sidebar = React.memo(({
         </div>
       </aside>
 
-      {/* Mobile Nav (5 Tabs Fixed) */}
+                              {/* Mobile Nav - Dynamic */}
       <nav className={cn(
-        "md:hidden fixed bottom-0 left-0 w-full backdrop-blur-lg border-t border-black/5 dark:border-white/5 flex justify-around items-end pb-6 pt-3 px-1 z-[110] shadow-[0_-10px_28px_rgba(0,0,0,0.05)] transition-colors duration-300 theme-chrome-surface",
-        "bg-sb/80"
+        "md:hidden fixed left-3 right-3 z-[110] rounded-[28px] border px-2.5 pb-[calc(env(safe-area-inset-bottom)+0.45rem)] pt-2.5 shadow-[0_16px_36px_rgba(15,23,42,0.18)] transition-colors duration-300 theme-chrome-surface theme-nav-dock",
+        "bottom-3"
       )}>
-        {/* Tab 1: Início */}
-        <button
-          onClick={() => {
-            setActiveTab('dashboard');
-            setIsMobileMenuOpen(false);
-          }}
-          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'dashboard' ? "text-gd" : "text-gr/60 dark:text-white/40")}
-        >
-          {activeTab === 'dashboard' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
-          <Home size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'dashboard' ? "scale-110 -translate-y-0.5" : "")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Início</span>
-        </button>
+        <div className="flex items-center gap-0.5 min-[390px]:gap-1">
+          {renderMobileDockButton({
+            id: 'dashboard',
+            label: 'Início',
+            icon: Home,
+            onClick: () => { setActiveTab('dashboard'); setIsMobileMenuOpen(false); },
+            isActive: activeTab === 'dashboard',
+          })}
 
-        {/* Tab 2: Treinos */}
-        <button
-          onClick={() => {
-            setActiveTab('treinos');
-            setIsMobileMenuOpen(false);
-          }}
-          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'treinos' ? "text-gd" : "text-gr/60 dark:text-white/40")}
-        >
-          {activeTab === 'treinos' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
-          <BicepsFlexed size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'treinos' ? "scale-110 -translate-y-0.5" : "")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Treinos</span>
-        </button>
+          {(state.settings.bottomNav || []).slice(0, 2).map((btnId) => {
+            const item = getMenuItemById(btnId);
+            if (!item) return null;
+            return renderMobileDockButton({
+              id: btnId,
+              label: item.label.split(' ')[0],
+              icon: item.icon,
+              onClick: () => { setActiveTab(btnId); setIsMobileMenuOpen(false); },
+              isActive: activeTab === btnId,
+            });
+          })}
 
-        {/* Tab 3: Rotina (Checklist) */}
-        <button
-          onClick={() => {
-            setActiveTab('checklist');
-            setIsMobileMenuOpen(false);
-          }}
-          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'checklist' ? "text-gd" : "text-gr/60 dark:text-white/40")}
-        >
-          {activeTab === 'checklist' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
-          <CheckSquare size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'checklist' ? "scale-110 -translate-y-0.5" : "")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Rotina</span>
-        </button>
-
-        {/* Tab 4: Mente */}
-        <button
-          onClick={() => {
-            setActiveTab('mental');
-            setIsMobileMenuOpen(false);
-          }}
-          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", activeTab === 'mental' ? "text-gd" : "text-gr/60 dark:text-white/40")}
-        >
-          {activeTab === 'mental' && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
-          <Brain size={21} className={cn("transition-all duration-300 relative z-10", activeTab === 'mental' ? "scale-110 -translate-y-0.5" : "")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Mente</span>
-        </button>
-
-        {/* Tab 5: Mais ··· */}
-        <button
-          onClick={() => setIsMobileMenuOpen(true)}
-          className={cn("flex flex-col items-center justify-center transition-all duration-300 relative group h-14 flex-1", isMobileMenuOpen ? "text-gd" : "text-gr/60 dark:text-white/40")}
-        >
-          {isMobileMenuOpen && <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-gd/10 dark:bg-gd/15 pointer-events-none transition-all duration-300" />}
-          <MenuIcon size={21} className={cn("transition-all duration-300 relative z-10", isMobileMenuOpen ? "scale-110 -translate-y-0.5" : "")} />
-          <span className="text-[9px] font-bold mt-1 tracking-wide relative z-10">Mais</span>
-        </button>
+          {renderMobileDockButton({
+            id: 'menu',
+            label: 'Mais',
+            icon: MenuIcon,
+            onClick: () => setIsMobileMenuOpen((prev) => !prev),
+            isActive: isMobileMenuOpen,
+          })}
+        </div>
       </nav>
 
       {/* Mobile Drawer Menu — UNCHANGED */}
@@ -280,32 +313,42 @@ export const Sidebar = React.memo(({
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 pb-12">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest px-2 mb-3 text-gd">
-                    Acesso Rapido
+                    Acesso Rápido
                   </p>
-                  <button
-                    onClick={() => {
-                      setActiveTab('passos');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={cn(
-                      "w-full flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all",
-                      activeTab === 'passos'
-                        ? "bg-gd/10 border-gd text-gd shadow-sm"
-                        : "bg-black/5 dark:bg-white/5 border-transparent text-gr dark:text-white/70 hover:bg-black/10"
-                    )}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-gd/10 flex items-center justify-center shrink-0">
-                        <Footprints size={19} />
-                      </div>
-                      <div className="text-left min-w-0">
-                        <p className="text-sm font-black truncate">Passos</p>
-                        <p className="text-[11px] font-medium opacity-80 truncate">Abrir monitoramento com mapa</p>
-                      </div>
-                    </div>
-                  </button>
+                  <div className="space-y-2">
+                    {(state.settings.quickAccess || []).map((btnId) => {
+                      const item = getMenuItemById(btnId);
+                      if (!item) return null;
+                      const Icon = item.icon;
+                      const isActive = activeTab === btnId;
+                      return (
+                        <button
+                          key={btnId}
+                          onClick={() => {
+                            setActiveTab(btnId);
+                            setIsMobileMenuOpen(false);
+                          }}
+                          className={cn(
+                            "w-full flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all",
+                            isActive
+                              ? "bg-gd/10 border-gd text-gd shadow-sm"
+                              : "bg-black/5 dark:bg-white/5 border-transparent text-gr dark:text-white/70 hover:bg-black/10"
+                          )}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-gd/10 flex items-center justify-center shrink-0">
+                              <Icon size={19} />
+                            </div>
+                            <div className="text-left min-w-0">
+                              <p className="text-sm font-black truncate">{item.label}</p>
+                            </div>
+                          </div>
+                          <ChevronRight size={15} className="text-gd/40 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-
                 {DESKTOP_GROUPS.map((group, i) => {
                   return (
                     <div key={i}>

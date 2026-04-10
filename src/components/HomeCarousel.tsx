@@ -98,7 +98,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
           onDragEnd={handleDragEnd}
           className={cn(
             'home-carousel-card bg-gradient-to-br rounded-3xl p-6 text-white relative overflow-hidden shadow-shl border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-white/5',
-            'from-gd to-gm',
+            'from-[#2563EB] via-[#1E78E8] to-[#18B7C9]',
             'h-[220px] flex flex-col justify-between cursor-grab active:cursor-grabbing',
           )}
           style={{ transform: 'translateZ(0)' }}
@@ -106,10 +106,10 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
           <div className="absolute w-[300px] h-[300px] bg-[radial-gradient(circle,rgba(255,255,255,0.15),transparent_70%)] -top-[100px] -right-[100px] rounded-full pointer-events-none" />
           <div className="relative z-10 flex flex-col gap-3 h-full">
             <div className="flex justify-between items-start">
-              <div className="bg-white/20 p-3 rounded-2xl border border-white/30 shadow-inner flex items-center justify-center w-12 h-12">
+              <div className="bg-white/18 p-3 rounded-2xl border border-white/24 shadow-inner flex items-center justify-center w-12 h-12 text-[#D8F3FF]">
                 {(() => {
                   const Icon = cards[currentIndex].icon;
-                  return <Icon size={24} className="text-gl" />;
+                  return <Icon size={24} className="text-current" />;
                 })()}
               </div>
               <div className="text-[10px] font-bold tracking-[2px] uppercase bg-white/10 px-3 py-1 rounded-full">
@@ -122,7 +122,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             </div>
             <button
               onClick={cards[currentIndex].action}
-              className="px-4 py-2 bg-white text-xs font-bold rounded-xl shadow-sm text-gd hover:bg-gl transition-all w-fit active:scale-95"
+              className="px-4 py-2 bg-white text-xs font-bold rounded-xl shadow-sm text-[#2563EB] hover:bg-[#E8F2FF] hover:text-[#1F5FD3] transition-all w-fit active:scale-95"
             >
               {cards[currentIndex].actionText}
             </button>

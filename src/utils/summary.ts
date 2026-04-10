@@ -34,7 +34,9 @@ export const calculateWeeklySummary = (state: AppState, currentDay: number) => {
     }
   }
 
-  return { completedTasks, workoutsDone, totalHydration, daysWithData };
+  const avgHydration = daysWithData > 0 ? Math.round(totalHydration / daysWithData) : 0;
+
+  return { completedTasks, workoutsDone, totalHydration, daysWithData, avgHydration };
 };
 
 export const calculateDiarySummary = (state: AppState, currentDay: number) => {
