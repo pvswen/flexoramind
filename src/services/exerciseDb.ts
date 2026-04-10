@@ -38,6 +38,8 @@ const pendingExerciseImageRequests = new Map<string, Promise<string | null>>();
 const pendingExerciseImageByIdRequests = new Map<string, Promise<string | null>>();
 const exerciseCatalogPageCache = new Map<string, ExerciseDbCatalogExercise[]>();
 const pendingExerciseCatalogPageRequests = new Map<string, Promise<ExerciseDbCatalogExercise[]>>();
+const exerciseCatalogSearchCache = new Map<string, ExerciseDbCatalogExercise[]>();
+const pendingCatalogSearchRequests = new Map<string, Promise<ExerciseDbCatalogExercise[]>>();
 
 let hasWarnedAboutMissingApiKey = false;
 
@@ -139,6 +141,34 @@ const CATEGORY_LABELS: Record<string, string> = {
   olympic_weightlifting: 'Levantamento olímpico',
   crossfit: 'Cross Training',
 };
+
+const CATALOG_SEARCH_STOP_WORDS = new Set([
+  'a',
+  'ao',
+  'aos',
+  'as',
+  'com',
+  'da',
+  'das',
+  'de',
+  'do',
+  'dos',
+  'e',
+  'em',
+  'na',
+  'nas',
+  'no',
+  'nos',
+  'o',
+  'of',
+  'os',
+  'para',
+  'por',
+  'the',
+  'um',
+  'uma',
+  'with',
+]);
 
 const FRIENDLY_NAME_REPLACEMENTS: Array<readonly [RegExp, string]> = [
   [/\bassisted hanging knee raise with throw down\b/g, 'elevação de joelhos suspensa assistida com descida forte'],
@@ -306,10 +336,16 @@ export const matchesExerciseCatalogSearch = (searchIndex: string, query: string)
     return true;
   }
 
-  return normalizedQuery
+  const meaningfulTokens = normalizedQuery
     .split(' ')
     .filter(Boolean)
-    .every((token) => searchIndex.includes(token));
+    .filter((token) => !CATALOG_SEARCH_STOP_WORDS.has(token));
+
+  if (!meaningfulTokens.length) {
+    return true;
+  }
+
+  return meaningfulTokens.every((token) => searchIndex.includes(token));
 };
 
 export const getExerciseCatalogPresentation = (
@@ -696,4 +732,132 @@ export const resolveExerciseImage = async (exerciseName: string): Promise<string
 
   pendingExerciseImageRequests.set(normalizedName, imageRequest);
   return imageRequest;
+};
+
+// ── Local PT → EN exercise search term mapping ─────────────────────────────
+// Used as a synchronous fallback when Google Translate is unavailable or slow.
+const PT_EN_SEARCH_TERMS: Record<string, string> = {
+  agachamento: 'squat',
+  flexao: 'push up',
+  remada: 'row',
+  prancha: 'plank',
+  abdominal: 'crunch',
+  elevacao: 'raise',
+  levantamento: 'deadlift',
+  supino: 'bench press',
+  rosca: 'curl',
+  triceps: 'triceps',
+  biceps: 'biceps',
+  afundo: 'lunge',
+  puxada: 'pulldown',
+  desenvolvimento: 'shoulder press',
+  panturrilha: 'calf raise',
+  gluteo: 'glute bridge',
+  costas: 'back',
+  peito: 'chest',
+  ombro: 'shoulder',
+  braco: 'arm',
+  perna: 'leg',
+  abdomen: 'abs',
+  cardio: 'cardio',
+  burpee: 'burpee',
+  stiff: 'stiff leg deadlift',
+  paralela: 'dips',
+  barrafixia: 'pull up',
+  crucifixo: 'fly',
+  mergulho: 'dip',
+  escalador: 'mountain climber',
+  bicicleta: 'bicycle crunch',
+  salto: 'jump',
+  corrida: 'run',
+  agachamentolivre: 'bodyweight squat',
+};
+
+/**
+ * Synchronously translates a Portuguese exercise search query to English
+ * using a local term mapping. Returns null if no mapping is found.
+ */
+export const localTranslatePtQueryToEn = (query: string): string | null => {
+  const normalized = normalizeExerciseKey(query);
+  if (!normalized) return null;
+
+  // Exact word match first
+  if (PT_EN_SEARCH_TERMS[normalized]) {
+    return PT_EN_SEARCH_TERMS[normalized];
+  }
+
+  // Try matching any PT key that appears as a whole token in the query
+  const queryTokens = normalized.split(' ').filter(Boolean);
+  const translated = queryTokens.map((token) => PT_EN_SEARCH_TERMS[token] || token);
+
+  // If any token was translated, return the assembled English string
+  const hasTranslation = translated.some((t, i) => t !== queryTokens[i]);
+  if (hasTranslation) {
+    return translated.join(' ');
+  }
+
+  return null;
+};
+
+/**
+ * Searches the ExerciseDB catalog by name via the API, returning full exercise
+ * objects. Results are cached to avoid redundant API calls.
+ */
+export const searchExerciseCatalogByName = async (
+  query: string,
+  limit = 20,
+): Promise<ExerciseDbCatalogExercise[]> => {
+  const normalizedQuery = normalizeExerciseKey(query);
+  if (!normalizedQuery) return [];
+
+  if (!EXERCISEDB_API_KEY) {
+    if (!hasWarnedAboutMissingApiKey) {
+      hasWarnedAboutMissingApiKey = true;
+      console.warn('[ExerciseDB] VITE_EXERCISEDB_RAPIDAPI_KEY ausente. A busca por nome não funcionará.');
+    }
+    return [];
+  }
+
+  const cacheKey = `name:${normalizedQuery}:${limit}`;
+  const cached = exerciseCatalogSearchCache.get(cacheKey);
+  if (cached) return cached;
+
+  const pending = pendingCatalogSearchRequests.get(cacheKey);
+  if (pending) return pending;
+
+  const request = (async () => {
+    try {
+      const response = await fetch(
+        `${EXERCISEDB_BASE_URL}/exercises/name/${encodeURIComponent(query.trim())}?limit=${limit}`,
+        { method: 'GET', headers: buildExerciseDbHeaders() },
+      );
+
+      if (!response.ok) {
+        console.warn('[ExerciseDB] Falha na busca por nome.', { query, status: response.status });
+        return [];
+      }
+
+      const payload = await response.json();
+      if (!Array.isArray(payload)) return [];
+
+      const exercises = payload.filter((exercise): exercise is ExerciseDbCatalogExercise => (
+        typeof exercise?.id === 'string' &&
+        typeof exercise?.name === 'string' &&
+        typeof exercise?.bodyPart === 'string' &&
+        typeof exercise?.equipment === 'string' &&
+        typeof exercise?.target === 'string'
+      ));
+
+      exerciseCatalogSearchCache.set(cacheKey, exercises);
+      return exercises;
+    } catch (error) {
+      console.warn('[ExerciseDB] Erro ao buscar exercícios por nome.', { query, error });
+      return [];
+    }
+  })().finally(() => {
+    pendingCatalogSearchRequests.delete(cacheKey);
+  });
+
+  pendingCatalogSearchRequests.set(cacheKey, request);
+  return request;
 };

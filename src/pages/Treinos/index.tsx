@@ -13,8 +13,11 @@ import {
   type ExerciseDbCatalogExercise,
   fetchExerciseCatalogPage,
   getExerciseCatalogPresentation,
+  localTranslatePtQueryToEn,
   matchesExerciseCatalogSearch,
+  searchExerciseCatalogByName,
 } from '../../services/exerciseDb';
+import { translatePortugueseQueryToEnglish } from '../../services/googleTranslate';
 import { Desafios } from '../Desafios';
 
 import { triggerHaptic } from '../../utils/haptic';
@@ -757,6 +760,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [hasAttemptedExerciseCatalogLoad, setHasAttemptedExerciseCatalogLoad] = useState(false);
   const [exerciseCatalogSearch, setExerciseCatalogSearch] = useState('');
   const deferredExerciseCatalogSearch = useDeferredValue(exerciseCatalogSearch);
+  const [translatedExerciseCatalogSearch, setTranslatedExerciseCatalogSearch] = useState('');
+  const [isExerciseCatalogSearchTranslating, setIsExerciseCatalogSearchTranslating] = useState(false);
+  const [exerciseCatalogApiResults, setExerciseCatalogApiResults] = useState<ExerciseDbCatalogExercise[]>([]);
+  const [isExerciseCatalogApiSearching, setIsExerciseCatalogApiSearching] = useState(false);
   const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
 
   // Workout Tracker State
@@ -1176,6 +1183,65 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     }
   }, [exerciseCatalog.length, showCustomModal]);
 
+  useEffect(() => {
+    const searchQuery = deferredExerciseCatalogSearch.trim();
+    if (!searchQuery) {
+      setTranslatedExerciseCatalogSearch('');
+      setIsExerciseCatalogSearchTranslating(false);
+      setExerciseCatalogApiResults([]);
+      setIsExerciseCatalogApiSearching(false);
+      return;
+    }
+
+    // Synchronous local dictionary translation as the immediate first pass
+    const localTranslation = localTranslatePtQueryToEn(searchQuery);
+    if (localTranslation && localTranslation !== searchQuery) {
+      setTranslatedExerciseCatalogSearch(localTranslation);
+    }
+
+    let isCancelled = false;
+    setIsExerciseCatalogSearchTranslating(true);
+    setIsExerciseCatalogApiSearching(true);
+
+    // Kick off async Google Translate for better coverage
+    const translatePromise = translatePortugueseQueryToEnglish(searchQuery)
+      .then((translatedQuery) => {
+        if (isCancelled) return translatedQuery;
+        setTranslatedExerciseCatalogSearch(translatedQuery);
+        setIsExerciseCatalogSearchTranslating(false);
+        return translatedQuery;
+      })
+      .catch(() => localTranslation ?? searchQuery);
+
+    // Use the best available translation for the API search
+    translatePromise.then((resolvedTranslation) => {
+      if (isCancelled) return;
+
+      // Prefer translated term; fall back to original query for API search
+      const apiSearchTerm = resolvedTranslation && resolvedTranslation !== searchQuery
+        ? resolvedTranslation
+        : searchQuery;
+
+      return searchExerciseCatalogByName(apiSearchTerm, 30)
+        .then((results) => {
+          if (isCancelled) return;
+          setExerciseCatalogApiResults(results);
+        })
+        .catch(() => {
+          if (!isCancelled) setExerciseCatalogApiResults([]);
+        });
+    }).finally(() => {
+      if (!isCancelled) {
+        setIsExerciseCatalogSearchTranslating(false);
+        setIsExerciseCatalogApiSearching(false);
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [deferredExerciseCatalogSearch]);
+
   const exerciseCatalogEntries = useMemo<ExerciseCatalogEntry[]>(() => (
     exerciseCatalog.map((exercise) => ({
       exercise,
@@ -1185,14 +1251,32 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const filteredExerciseCatalog = useMemo(() => {
     const searchQuery = deferredExerciseCatalogSearch.trim();
+
     if (!searchQuery) {
-      return exerciseCatalogEntries;
+      // No search active – merge API results (if any) with local catalog, no duplicates
+      const localIds = new Set(exerciseCatalogEntries.map((e) => e.exercise.id));
+      const apiEntries = exerciseCatalogApiResults
+        .filter((ex) => !localIds.has(ex.id))
+        .map((ex) => ({ exercise: ex, presentation: getExerciseCatalogPresentation(ex) }));
+      return [...apiEntries, ...exerciseCatalogEntries];
     }
 
-    return exerciseCatalogEntries.filter(({ presentation }) => (
+    const translatedQuery = translatedExerciseCatalogSearch.trim();
+
+    // Filter local catalog
+    const localResults = exerciseCatalogEntries.filter(({ presentation }) => (
       matchesExerciseCatalogSearch(presentation.searchIndex, searchQuery)
+      || (!!translatedQuery && translatedQuery !== searchQuery && matchesExerciseCatalogSearch(presentation.searchIndex, translatedQuery))
     ));
-  }, [deferredExerciseCatalogSearch, exerciseCatalogEntries]);
+
+    // Merge API search results (prepend, deduplicate against local)
+    const localIds = new Set(localResults.map((e) => e.exercise.id));
+    const apiEntries = exerciseCatalogApiResults
+      .filter((ex) => !localIds.has(ex.id))
+      .map((ex) => ({ exercise: ex, presentation: getExerciseCatalogPresentation(ex) }));
+
+    return [...apiEntries, ...localResults];
+  }, [deferredExerciseCatalogSearch, exerciseCatalogApiResults, exerciseCatalogEntries, translatedExerciseCatalogSearch]);
 
   const handleSelectExerciseFromCatalog = React.useCallback((idx: number, catalogEntry: ExerciseCatalogEntry) => {
     const { exercise, presentation } = catalogEntry;
@@ -1242,6 +1326,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     setCustomTitle('');
     setCustomExercises([createEmptyCustomExercise()]);
     setExerciseCatalogSearch('');
+    setExerciseCatalogApiResults([]);
     setActiveCustomExerciseIndex(0);
     setActiveWorkout(newWorkout.id);
   }, [customTitle, customExercises, addCustomWorkout, workoutType, playSound]);
@@ -2457,10 +2542,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           placeholder="Buscar por nome, região do corpo, músculo ou equipamento"
                           className="w-full rounded-xl border border-cd bg-white p-3 text-sm font-semibold text-dk focus:border-gd focus:outline-none dark:border-white/10 dark:bg-black/20 dark:text-white"
                         />
+                        {(isExerciseCatalogSearchTranslating || isExerciseCatalogApiSearching) && exerciseCatalogSearch.trim() && (
+                          <p className="mt-2 text-[11px] font-semibold text-gd">
+                            Buscando exercícios relacionados...
+                          </p>
+                        )}
                       </div>
 
                       <div className="mt-4 max-h-[56vh] space-y-2 overflow-y-auto pr-1">
-                        {isExerciseCatalogLoading && !filteredExerciseCatalog.length && (
+                        {isExerciseCatalogLoading && !filteredExerciseCatalog.length && !isExerciseCatalogApiSearching && (
                           <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
                         )}
 
@@ -2474,7 +2564,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           />
                         ))}
 
-                        {!isExerciseCatalogLoading && !exerciseCatalogError && !filteredExerciseCatalog.length && (
+                        {!isExerciseCatalogLoading && !isExerciseCatalogApiSearching && !exerciseCatalogError && !filteredExerciseCatalog.length && (
                           <div className="rounded-[20px] border border-dashed border-black/10 px-4 py-8 text-center text-sm font-semibold text-gr dark:border-white/10 dark:text-white/55">
                             Nenhum exercício encontrado para essa busca.
                           </div>

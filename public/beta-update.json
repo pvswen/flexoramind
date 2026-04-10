@@ -1,15 +1,15 @@
 {
-  "version": "0.45.0-beta.4",
+  "version": "0.45.0-beta.5",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.4",
-  "summary": "ExerciseDB integrada ao tracker, biblioteca personalizada melhorada e refinamentos gerais da beta.",
+  "title": "ZenFit 0.45.0-beta.5",
+  "summary": "Busca de exercicios corrigida na criacao de serie personalizada com traducao automatica e resultados em tempo real.",
   "notes": [
-    "Workout Tracker agora usa a ExerciseDB para imagens e biblioteca de exercicios",
-    "Nova serie personalizada ganhou lista completa da API com busca funcional, nomes amigaveis e loading animado",
-    "Treinos iniciante, intermediario e avancado foram ajustados com exercicios mais coerentes para casa e academia",
-    "Correcoes de textos e refinamentos de estabilidade para a nova beta"
+    "Corrige busca na biblioteca da serie personalizada: resultados agora aparecem ao digitar via ExerciseDB",
+    "Traducao automatica PT→EN via Google Translate + dicionario local para termos como agachamento, flexao e remada",
+    "Resultados da API sao mesclados com o catalogo local sem duplicatas, priorizando a relevancia",
+    "Indicador de carregamento atualizado durante a busca e traducao simultaneas"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": false,
-  "publishedAt": "2026-04-10T03:00:00.000Z"
+  "publishedAt": "2026-04-10T12:00:00.000Z"
 }
