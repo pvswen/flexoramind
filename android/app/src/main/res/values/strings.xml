@@ -4,4 +4,5 @@
     <string name="title_activity_main">ZenFit</string>
     <string name="package_name">com.zenfit.life</string>
     <string name="custom_url_scheme">com.zenfit.life</string>
+    <string name="default_web_client_id">143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com</string>
 </resources>

@@ -1,14 +1,13 @@
 {
-  "version": "0.46.0",
+  "version": "0.46.1",
   "channel": "beta",
-  "title": "ZenFit 0.46.0",
-  "summary": "Correcao critica: APK com assinatura valida (zipalign + apksigner na ordem correta)",
+  "title": "ZenFit 0.46.1",
+  "summary": "Correcao: Login com conta Google no app nativo",
   "notes": [
-    "Corrigido erro 'Ocorreu erro ao analisar o pacote' na instalacao do APK",
-    "APK agora assinado com apksigner (v2/v3 schemes) na sequencia correta: zipalign primeiro, sign depois",
-    "Url de download versionada para evitar cache do Android Download Manager"
+    "Corrigido o erro de login via provedor Google que impedia acesso usando biometria ou selecao de conta",
+    "Plugin @capacitor-firebase/auth agora possui default_web_client_id configurado corretamente no resource nativo"
   ],
-  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-0.46.0.apk",
+  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-0.46.1.apk",
   "force": false,
-  "publishedAt": "2026-04-11T19:30:00.000Z"
+  "publishedAt": "2026-04-11T20:00:00.000Z"
 }
