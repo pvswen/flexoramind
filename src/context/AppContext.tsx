@@ -635,6 +635,9 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType, deleteField } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
+const LAST_AUTH_PROVIDER_KEY = 'zenfit:last_auth_provider';
+const LAST_AUTH_EMAIL_KEY = 'zenfit:last_auth_email';
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<any>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
@@ -700,6 +703,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Auth Listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (typeof window !== 'undefined' && currentUser) {
+        const bestProvider =
+          currentUser.providerData?.find((provider) => provider.providerId && provider.providerId !== 'firebase')
+            ?.providerId ||
+          currentUser.providerData?.[0]?.providerId ||
+          '';
+        if (bestProvider) {
+          window.localStorage.setItem(LAST_AUTH_PROVIDER_KEY, bestProvider);
+        }
+        if (currentUser.email) {
+          window.localStorage.setItem(LAST_AUTH_EMAIL_KEY, currentUser.email.toLowerCase());
+        }
+      }
       setUser(currentUser);
       setIsAuthReady(true);
     });

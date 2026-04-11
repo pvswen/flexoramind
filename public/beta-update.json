@@ -2,13 +2,13 @@
   "version": "0.46.2",
   "channel": "beta",
   "title": "ZenFit 0.46.2",
-  "summary": "Atualizacao obrigatoria para estabilizacao da versao beta",
+  "summary": "Atualizacao obrigatoria com restauracao de sessao apos update",
   "notes": [
-    "Atualizacao marcada como obrigatoria para todos os usuarios beta",
-    "Ajustes de usabilidade no fluxo de foto de perfil",
-    "Estabilizacao do login com Google no app nativo"
+    "Correcao da restauracao de sessao apos atualizar o aplicativo",
+    "Persistencia de autenticacao reforcada no Firebase Auth",
+    "Ajustes de usabilidade no fluxo de foto de perfil"
   ],
   "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
   "force": true,
-  "publishedAt": "2026-04-11T21:25:00.000Z"
+  "publishedAt": "2026-04-11T21:40:00.000Z"
 }

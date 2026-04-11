@@ -80,6 +80,9 @@ const ATTEMPT_KEY = 'zenfit:onboarding:attempt:';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
 const SIGNUP_FILL_MIN_MS = 2500;
+const LAST_AUTH_PROVIDER_KEY = 'zenfit:last_auth_provider';
+const LAST_SEEN_VERSION_KEY = 'zenfit:last_seen_app_version';
+const PENDING_RESTORE_VERSION_KEY = 'zenfit:pending_google_restore_version';
 
 type AuthAction = 'google' | 'login' | 'forgot' | 'signup';
 
@@ -178,6 +181,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const autoRestoreAttemptedRef = useRef(false);
 
   const isGoogleUser = !!user?.providerData?.some((p) => p.providerId === 'google.com');
   const needPassword = !isGoogleUser && !auth.currentUser;
@@ -220,6 +224,23 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   const registerAuthSuccess = handleAuthSuccess;
 
+  const handleGoogleAuthComplete = useCallback((result: any) => {
+    const adds = getAdditionalUserInfo(result);
+    setEmail(normalizeEmail(result.user.email || ''));
+    setName(normalizeName(result.user.displayName || ''));
+    setPhotoBase64(result.user.photoURL || '');
+    registerAuthSuccess('google');
+
+    if (adds?.isNewUser || !state.name) {
+      setMode('signup');
+      setStep(1);
+      setSIgnupStartedAt(Date.now());
+      setInfoFeedback('Complete seu perfil para finalizar o cadastro.');
+    } else {
+      onComplete?.();
+    }
+  }, [state.name, registerAuthSuccess, setInfoFeedback, onComplete]);
+
   // Auto-advance slides
   useEffect(() => {
     if (mode !== 'welcome' || isPaused) return;
@@ -228,6 +249,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     }, 5000);
     return () => clearInterval(timer);
   }, [mode, isPaused]);
+
+  // Mark one-time recovery window when the app version changes.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const lastSeenVersion = window.localStorage.getItem(LAST_SEEN_VERSION_KEY);
+    if (lastSeenVersion && lastSeenVersion !== __APP_VERSION__) {
+      window.localStorage.setItem(PENDING_RESTORE_VERSION_KEY, __APP_VERSION__);
+    }
+    window.localStorage.setItem(LAST_SEEN_VERSION_KEY, __APP_VERSION__);
+  }, []);
 
   useEffect(() => {
     if (!user || !isDataLoaded) return;
@@ -275,22 +306,52 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     return () => { isMounted = false; };
   }, [isNativePlatform, setErrorFeedback, handleAuthFailure]);
 
-  const handleGoogleAuthComplete = useCallback((result: any) => {
-    const adds = getAdditionalUserInfo(result);
-    setEmail(normalizeEmail(result.user.email || ''));
-    setName(normalizeName(result.user.displayName || ''));
-    setPhotoBase64(result.user.photoURL || '');
-    registerAuthSuccess('google');
-
-    if (adds?.isNewUser || !state.name) {
-      setMode('signup');
-      setStep(1);
-      setSIgnupStartedAt(Date.now());
-      setInfoFeedback('Complete seu perfil para finalizar o cadastro.');
-    } else {
-      onComplete?.();
+  // If a native app update dropped the web Firebase session, try one silent Google restore.
+  useEffect(() => {
+    if (!isNativePlatform || user) return;
+    if (autoRestoreAttemptedRef.current) return;
+    if (typeof window === 'undefined') return;
+    if (window.localStorage.getItem(PENDING_RESTORE_VERSION_KEY) !== __APP_VERSION__) return;
+    if (window.localStorage.getItem(LAST_AUTH_PROVIDER_KEY) !== 'google.com') {
+      window.localStorage.removeItem(PENDING_RESTORE_VERSION_KEY);
+      return;
     }
-  }, [state.name, registerAuthSuccess, setInfoFeedback, onComplete]);
+    if (window.localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1') return;
+
+    autoRestoreAttemptedRef.current = true;
+    let active = true;
+
+    const tryRestore = async () => {
+      try {
+        setIsLoading(true);
+        const nativeResult = await FirebaseAuthentication.signInWithGoogle({
+          skipNativeAuth: true,
+          scopes: ['email', 'profile'],
+          useCredentialManager: true,
+        });
+        const idToken = nativeResult.credential?.idToken ?? null;
+        const accessToken = nativeResult.credential?.accessToken ?? null;
+        if (!idToken && !accessToken) throw new Error('Google credential missing during silent restore.');
+
+        const cred = GoogleAuthProvider.credential(idToken, accessToken);
+        const authResult = await signInWithCredential(auth, cred);
+        if (!active) return;
+
+        setInfoFeedback('Sessao restaurada automaticamente.');
+        handleGoogleAuthComplete(authResult);
+      } catch (error) {
+        // Silent recovery is best-effort; user can still log in manually.
+        console.info('[Onboarding] Silent Google restore skipped:', error);
+      } finally {
+        if (!active) return;
+        window.localStorage.removeItem(PENDING_RESTORE_VERSION_KEY);
+        setIsLoading(false);
+      }
+    };
+
+    void tryRestore();
+    return () => { active = false; };
+  }, [isNativePlatform, user, handleGoogleAuthComplete, setInfoFeedback]);
 
   const handleGoogleLogin = useCallback(async () => {
     clearMessages();

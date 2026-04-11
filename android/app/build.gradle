@@ -29,8 +29,8 @@ android {
         applicationId "com.zenfit.life"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 53
-        versionName "0.46.1"
+        versionCode 54
+        versionName "0.46.2"
         manifestPlaceholders = [
             GOOGLE_MAPS_API_KEY: mapsApiKey
         ]

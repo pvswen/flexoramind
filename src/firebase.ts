@@ -1,11 +1,20 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, getDocFromServer, deleteField } from 'firebase/firestore';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { firebaseConfig } from './firebase-config';
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+let auth: ReturnType<typeof getAuth>;
+try {
+  auth = initializeAuth(app, {
+    // Explicit fallback chain to avoid in-memory auth sessions on some Android WebView updates.
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+  });
+} catch {
+  auth = getAuth(app);
+}
+export { auth };
 // Use modern persistentLocalCache (replaces deprecated enableIndexedDbPersistence).
 // Supports multi-tab via persistentMultipleTabManager.
 // Wrapped in try/catch so Vite HMR re-imports don't crash with "already initialized" error.
