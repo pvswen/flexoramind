@@ -189,8 +189,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
     return (
         <div className="pb-24 space-y-4">
-
-            {/* â”€â”€ Tab bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+            {/* Tab bar */}
             <div className="flex gap-1 p-1 bg-cr dark:bg-white/5 rounded-2xl">
                 {([
                     { id: 'calendario' as const, label: 'Calendário', icon: CalendarIcon },
@@ -214,8 +213,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             </div>
 
             <AnimatePresence mode="wait">
-
-                {/* â”€â”€ Tab: Calendário â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+                {/* Tab: Calendário */}
                 {calTab === 'calendario' && (
                     <motion.div
                         key="calendario"
@@ -294,7 +292,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     </button>
                                 </div>
 
-                                {/* Day grid — larger touch targets */}
+                                {/* Day grid - larger touch targets */}
                                 <div className="grid grid-cols-7 gap-1.5">
                                     {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => (
                                         <div key={i} className="text-center text-[10px] font-bold text-gr uppercase mb-1">{d}</div>
@@ -359,7 +357,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                             </div>
                         </div>
 
-                        {/* Selected day panel — swipeable inner tabs */}
+                        {/* Selected day panel - swipeable inner tabs */}
                         <AnimatePresence>
                             {selectedDay && (
                                 <motion.div
@@ -491,8 +489,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         </AnimatePresence>
                     </motion.div>
                 )}
-
-                {/* â”€â”€ Tab: Lembretes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+                {/* Tab: Lembretes */}
                 {calTab === 'lembretes' && (
                     <motion.div
                         key="lembretes"
@@ -684,8 +681,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         </div>
                     </motion.div>
                 )}
-
-                {/* â”€â”€ Tab: Resumo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+                {/* Tab: Resumo */}
                 {calTab === 'resumo' && (
                     <motion.div
                         key="resumo"

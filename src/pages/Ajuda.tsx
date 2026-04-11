@@ -47,7 +47,6 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
       <PageHero
         eyebrow="Suporte e privacidade"
         icon={ShieldCheck}
-        title="Ajuda e Privacidade"
         actions={(
           <>
             <button

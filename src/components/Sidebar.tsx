@@ -29,7 +29,7 @@ export const DESKTOP_GROUPS = [
     items: [
       { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
       { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-      { id: 'checklist', icon: CheckSquare, label: 'Agenda' },
+      { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
       { id: 'saude', icon: Heart, label: 'Saúde' },
       { id: 'passos', icon: Footprints, label: 'Passos' },
     ],

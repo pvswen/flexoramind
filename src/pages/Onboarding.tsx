@@ -13,8 +13,8 @@ import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
-  Camera, Mail, Lock, Eye, EyeOff,
-  ArrowLeft, Trash2, CheckCircle2, RefreshCcw, AlertTriangle,
+  Camera, Eye, EyeOff,
+  ArrowLeft, Trash2, CheckCircle2, AlertTriangle,
   Smartphone, Dumbbell, Heart, Brain, TrendingUp,
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
@@ -24,43 +24,51 @@ import Logo from '../assets/logo.svg?url';
 // Welcome slides data
 const WELCOME_SLIDES = [
   {
-    title: 'Treinos na palma da mão',
-    subtitle: 'Planeje, execute e acompanhe seus treinos de qualquer lugar — sem depender de papel ou planilha.',
+    title: 'Treinos simples e diretos',
+    subtitle: 'Planeje e acompanhe seus treinos de qualquer lugar — chega de papel ou planilhas complicadas.',
     icon: Smartphone,
     color: 'from-cyan-500/40 to-blue-500/40',
   },
   {
-    title: 'Evolução a cada série',
-    subtitle: 'Registre cargas, séries e repetições em tempo real. Visualize seu progresso semana a semana.',
+    title: 'Evolua a cada dia',
+    subtitle: 'Marque suas séries e repetições na hora. Veja seu progresso crescendo semana após semana.',
     icon: Dumbbell,
     color: 'from-teal-500/40 to-cyan-500/40',
   },
   {
-    title: 'Saúde sob controle',
-    subtitle: 'Acompanhe hidratação, alimentação e metas diárias em um painel intuitivo e personalizado.',
+    title: 'Saúde em um só lugar',
+    subtitle: 'Controle sua água, alimentação e metas diárias de um jeito fácil e intuitivo.',
     icon: Heart,
     color: 'from-blue-500/40 to-indigo-500/40',
   },
   {
-    title: 'Mente e corpo em equilíbrio',
-    subtitle: 'Registre seu humor, mantenha um diário e cultive clareza mental como parte da sua rotina.',
+    title: 'Corpo e mente bem',
+    subtitle: 'Anote seu humor e mantenha um diário para cuidar do seu bem-estar todos os dias.',
     icon: Brain,
     color: 'from-indigo-500/40 to-purple-500/40',
   },
   {
-    title: 'Veja sua transformação',
-    subtitle: 'Ganhe XP, desbloqueie conquistas e acompanhe resumos que mantêm sua motivação em alta.',
+    title: 'Conquiste seus objetivos',
+    subtitle: 'Ganhe pontos, desbloqueie medalhas e veja como você está se transformando.',
     icon: TrendingUp,
     color: 'from-purple-500/40 to-pink-500/40',
   },
 ] as const;
 
-const SLIDE_IMAGES = [
-  '/onboarding/slide-treinos.png',
-  '/onboarding/slide-evolucao.png',
-  '/onboarding/slide-saude.png',
-  '/onboarding/slide-mente.png',
-  '/onboarding/slide-conquistas.png',
+const BG_GRADIENTS = [
+  'linear-gradient(135deg, #0d3b66 0%, #0d9488 100%)',
+  'linear-gradient(135deg, #0d9488 0%, #22d3ee 100%)',
+  'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
+  'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+  'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)',
+];
+
+const BTN_GRADIENTS = [
+  'linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%)',
+  'linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%)',
+  'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)',
+  'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+  'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
 ];
 
 const GRADIENT_COLOR = 'bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500';
@@ -133,8 +141,8 @@ function BrandLockup() {
           BETA
         </span>
       </div>
-      <div className="text-[28px] font-black leading-none tracking-tight text-white">
-        Zen<span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500 bg-clip-text text-transparent">Fit</span>
+      <div className="font-serif text-[28px] font-black leading-none tracking-tighter text-white">
+        Zen<span className="text-routine-gradient">Fit</span>
       </div>
     </div>
   );
@@ -217,7 +225,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     if (mode !== 'welcome' || isPaused) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % WELCOME_SLIDES.length);
-    }, 4000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [mode, isPaused]);
 
@@ -415,16 +423,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     e.preventDefault();
     clearMessages();
     if (securityTrap.trim()) {
-      setErrorFeedback('Validação de segurança falhou.');
+      setErrorFeedback('Não foi possível validar seu acesso.');
       return;
     }
     if (Date.now() - signupStartedAt < SIGNUP_FILL_MIN_MS) {
-      setErrorFeedback('Aguarde alguns segundos antes de continuar.');
+      setErrorFeedback('Aguarde um momento antes de continuar.');
       return;
     }
     if (!canAttempt('signup')) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setErrorFeedback('Sem conexão com a internet. Verifique e tente novamente.');
+      setErrorFeedback('Você está sem internet. Verifique e tente novamente.');
       return;
     }
     if (!acceptedTerms) {
@@ -604,43 +612,110 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     }
   }, [validateStep, clearMessages]);
 
+  const stepTitleByNumber: Record<number, string> = {
+    1: 'Sua conta',
+    2: 'Como te chamamos?',
+    3: 'Sobre você',
+    4: 'Seu corpo',
+    5: 'Seu nível',
+  };
+
+  const stepDescriptionByNumber: Record<number, string> = {
+    1: 'Escolha seu e-mail e crie uma senha segura.',
+    2: 'Seu nome e foto ajudam a personalizar o app.',
+    3: 'Esses dados nos ajudam a ajustar suas metas.',
+    4: 'Isso ajuda a calcular seus resultados com precisão.',
+    5: 'Escolha o nível que melhor combina com você hoje.',
+  };
+
+  const signupProgress = Math.min(100, Math.max(20, step * 20));
+
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-black">
-      {/* Background image */}
+    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#02030a]">
       <div className="absolute inset-0 overflow-hidden">
-        <AnimatePresence mode="sync">
-          <motion.img
-            key={currentSlide}
-            src={SLIDE_IMAGES[currentSlide]}
-            alt=""
-            className={cn(
-              'absolute inset-0 w-full h-full object-cover transition-[filter,transform] duration-700',
-              mode !== 'welcome' ? 'scale-110 blur-lg brightness-50' : 'scale-100 blur-none brightness-100'
-            )}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          />
-        </AnimatePresence>
-        <div className={cn('absolute inset-0 transition-all duration-700', mode !== 'welcome' ? 'bg-black/70' : 'bg-gradient-to-b from-black/30 via-black/50 to-black/75')} />
         <motion.div
-          className="absolute -left-32 -top-32 h-64 w-64 rounded-full blur-3xl"
-          style={{ background: 'rgba(34, 211, 238, 0.08)' }}
-          animate={{ x: [0, 32, -32, 0], y: [0, -32, 32, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+          key="background-gradient"
+          className="absolute inset-0 h-full w-full opacity-60"
+          animate={{
+            background: BG_GRADIENTS[currentSlide],
+          }}
+          transition={{ duration: 1.5, ease: 'easeInOut' }}
+        />
+        <div className="absolute inset-0 bg-[#02030a]/40" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(34,211,238,0.14),transparent_35%),radial-gradient(circle_at_85%_85%,rgba(59,130,246,0.18),transparent_42%),linear-gradient(180deg,rgba(2,3,10,0.4),rgba(2,3,10,0.92))]" />
+        <motion.div
+          className="absolute -left-28 top-16 size-64 rounded-full bg-cyan-400/10 blur-3xl"
+          animate={{ x: [0, 28, -18, 0], y: [0, -18, 24, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute -right-32 -bottom-32 h-64 w-64 rounded-full blur-3xl"
-          style={{ background: 'rgba(59, 130, 246, 0.08)' }}
-          animate={{ x: [0, -32, 32, 0], y: [0, 32, -32, 0] }}
-          transition={{ duration: 23, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -right-24 bottom-4 size-72 rounded-full bg-blue-500/10 blur-3xl"
+          animate={{ x: [0, -20, 12, 0], y: [0, 24, -14, 0] }}
+          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
         />
       </div>
 
-      {/* Main content */}
-      <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-center px-4 py-6">
-        <div className="w-full max-w-sm space-y-6">
+      <div className="relative z-10 flex min-h-[100dvh] items-center px-4 py-6 md:px-8 lg:px-10 lg:py-8">
+        <div className="mx-auto w-full max-w-[480px]">
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-8 rounded-[32px] border border-white/10 bg-[#050a1a]/75 p-6 shadow-2xl shadow-black/55 backdrop-blur-2xl sm:p-9"
+          >
+            <div className="flex flex-col items-center justify-center space-y-4">
+              <div className="flex flex-col items-center gap-4">
+                <BrandLockup />
+                <div className="rounded-full border border-cyan-300/35 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200">
+                  Saúde Física e Mental juntas
+                </div>
+              </div>
+
+              <div className="space-y-2 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-cyan-300/90">
+                  Feito para você
+                </p>
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.35 }}
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
+                >
+                  <div className="mb-3 flex items-center gap-3">
+                    <div className={cn('flex size-11 items-center justify-center rounded-xl bg-gradient-to-br shadow-md shadow-black/40', WELCOME_SLIDES[currentSlide].color)}>
+                      {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 21, className: 'text-white' })}
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-black text-white sm:text-xl">{WELCOME_SLIDES[currentSlide].title}</h2>
+                    </div>
+                  </div>
+                  <p className="text-sm leading-relaxed text-blue-50/80">{WELCOME_SLIDES[currentSlide].subtitle}</p>
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="mt-4 flex justify-center gap-1.5">
+                {WELCOME_SLIDES.map((slide, index) => (
+                  <button
+                    key={slide.title}
+                    onClick={() => { setCurrentSlide(index); setIsPaused(true); }}
+                    className={cn(
+                      'h-1.5 rounded-full transition-all duration-300',
+                      currentSlide === index
+                        ? 'w-6 bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.5)]'
+                        : 'w-1.5 bg-white/20 hover:bg-white/40'
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="h-px w-full bg-white/10" />
+
+            <div className="space-y-6">
           {/* Welcome mode */}
           {mode === 'welcome' && (
             <motion.div
@@ -648,130 +723,112 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               animate={{ opacity: 1, y: 0 }}
               className="space-y-6"
             >
-              <div className="flex justify-center pt-4">
-                <BrandLockup />
+              <div className="space-y-2">
+                <h2 className="text-3xl font-black leading-tight text-white">Sua jornada começa agora.</h2>
+                <p className="text-[15px] leading-relaxed text-blue-100/75">
+                  Em poucos passos você cria seu perfil e tem tudo pronto para treinar.
+                </p>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSlide}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                  className="space-y-4 text-center"
-                >
-                  <div className={cn('mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br shadow-xl shadow-black/50', WELCOME_SLIDES[currentSlide].color)}>
-                    {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 28, className: 'text-white' })}
-                  </div>
-                  <div className="space-y-2">
-                    <h2 className="text-2xl font-black tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
-                      {WELCOME_SLIDES[currentSlide].title}
-                    </h2>
-                    <p className="text-sm text-white/85 leading-relaxed [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">
-                      {WELCOME_SLIDES[currentSlide].subtitle}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="flex justify-center gap-1.5">
-                {WELCOME_SLIDES.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => { setCurrentSlide(i); setIsPaused(true); }}
-                    className={cn(
-                      'h-1.5 rounded-full transition-all duration-300',
-                      currentSlide === i ? 'w-6 bg-gradient-to-r from-cyan-400 to-blue-500' : 'w-1.5 bg-white/20'
-                    )}
-                  />
-                ))}
-              </div>
-
-              <div className="space-y-3">
-                <button
-                  onClick={() => setMode('choice')}
-                  className={cn('w-full rounded-xl px-4 py-4 text-[15px] font-black uppercase tracking-widest text-black shadow-lg shadow-cyan-500/20 hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}
+              <div className="space-y-4">
+                <motion.button
+                  onClick={() => { clearMessages(); setMode('choice'); }}
+                  animate={{ background: BTN_GRADIENTS[currentSlide] }}
+                  transition={{ duration: 1.2, ease: "easeInOut" }}
+                  className={cn(
+                    'w-full rounded-2xl px-4 py-4 text-[15px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.01] hover:opacity-90 active:scale-[0.98]'
+                  )}
                 >
                   Começar agora
-                </button>
+                </motion.button>
                 <button
-                  onClick={() => setMode('login')}
-                  className={SECONDARY_BTN_CLASS}
+                  onClick={() => { clearMessages(); setMode('login'); }}
+                  className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-4 text-[15px] font-bold text-white/90 backdrop-blur-sm')}
                 >
                   Já tenho uma conta
                 </button>
               </div>
+
+
             </motion.div>
           )}
 
           {/* Choice mode */}
           {mode === 'choice' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
-              <div className="text-center space-y-1">
-                <h2 className="text-xl font-black text-white">Crie sua conta</h2>
-                <p className="text-xs text-white/60">Escolha como deseja começar sua jornada</p>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="space-y-2">
+
+                <h2 className="text-2xl font-black text-white">Como prefere entrar?</h2>
+                <p className="text-sm text-blue-100/75">Escolha a forma mais rápida para você.</p>
               </div>
 
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><p>{errorMsg}</p></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-400" /><p>{infoMsg}</p></div>}
+              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><p>{errorMsg}</p></div>}
+              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><p>{infoMsg}</p></div>}
 
               <button
                 onClick={handleGoogleLogin}
                 disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-4 py-3 text-sm font-bold text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white px-4 py-3.5 text-sm font-bold text-black shadow-md transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
               >
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
                 Continuar com Google
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-xs text-white/40">ou</span>
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/15" />
+                <span className="text-xs text-white/45">ou</span>
+                <div className="h-px flex-1 bg-white/15" />
               </div>
 
               <button
                 onClick={() => { clearMessages(); setMode('signup'); setStep(1); setSIgnupStartedAt(Date.now()); }}
-                className={cn('w-full rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}
+                className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}
               >
-                Crie sua conta
+                Criar conta com email
               </button>
 
               <button
                 onClick={() => { clearMessages(); setMode('login'); }}
-                className={SECONDARY_BTN_CLASS}
+                className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-3.5')}
               >
                 Fazer login
+              </button>
+
+              <button
+                onClick={() => { clearMessages(); setMode('welcome'); }}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-white/55 transition hover:text-white"
+              >
+                <ArrowLeft size={14} />
+                Voltar
               </button>
             </motion.div>
           )}
 
           {/* Login mode */}
           {mode === 'login' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
-              <div className="text-center space-y-1">
-                <Lock size={20} className="mx-auto mb-1 text-blue-400" />
-                <h2 className="text-xl font-black text-white">Bem-vindo de volta</h2>
-                <p className="text-xs text-white/60">Acesse sua conta para continuar</p>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+              <div className="space-y-2">
+
+                <h2 className="text-2xl font-black text-white">Bom ver você de novo!</h2>
+                <p className="text-sm text-blue-100/75">Entre com seu e-mail ou conta Google.</p>
               </div>
 
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-400" /><span>{infoMsg}</span></div>}
+              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
 
               <button
                 onClick={handleGoogleLogin}
                 disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-4 py-3 text-sm font-bold text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white px-4 py-3.5 text-sm font-bold text-black shadow-md transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
               >
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
                 Entrar com Google
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-xs text-white/40">ou</span>
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/15" />
+                <span className="text-xs text-white/45">ou</span>
+                <div className="h-px flex-1 bg-white/15" />
               </div>
 
               <form onSubmit={handleEmailLogin} className="space-y-4">
@@ -788,17 +845,18 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     </button>
                   </div>
                 </div>
-                <button type="submit" disabled={isLoading} className={cn('w-full rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60', GRADIENT_COLOR)}>
+                <button type="submit" disabled={isLoading} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
                   {isLoading ? 'Entrando...' : 'Entrar'}
                 </button>
               </form>
 
-              <div className="flex items-center justify-between">
-                <button onClick={() => { clearMessages(); setResetSent(false); setMode('forgot'); }} className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button onClick={() => { clearMessages(); setResetSent(false); setMode('forgot'); }} className="text-xs font-semibold text-cyan-300 transition hover:text-cyan-200">
                   Esqueceu a senha?
                 </button>
-                <button onClick={() => { clearMessages(); setMode('choice'); }} className="text-xs text-white/40 hover:text-white/70 transition">
-                  ← Voltar
+                <button onClick={() => { clearMessages(); setMode('choice'); }} className="inline-flex items-center gap-1 text-xs text-white/55 transition hover:text-white">
+                  <ArrowLeft size={14} />
+                  Voltar
                 </button>
               </div>
             </motion.div>
@@ -806,15 +864,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* Forgot mode */}
           {mode === 'forgot' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
-              <div className="text-center space-y-1">
-                <Mail size={24} className="mx-auto mb-1 text-blue-400" />
-                <h2 className="text-xl font-black text-white">Recuperar senha</h2>
-                <p className="text-xs text-white/60">Enviaremos um link de redefinição para seu email</p>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+              <div className="space-y-2">
+
+                <h2 className="text-2xl font-black text-white">Recuperar acesso</h2>
+                <p className="text-sm text-blue-100/75">Vamos enviar um e-mail para você criar uma nova senha.</p>
               </div>
 
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-400" /><span>{infoMsg}</span></div>}
+              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
 
               {!resetSent ? (
                 <form onSubmit={handleForgotPassword} className="space-y-4">
@@ -822,59 +880,50 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     <label className="mb-1 block text-xs font-semibold text-white/60">Seu email cadastrado</label>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="email" className={INPUT_CLASS} />
                   </div>
-                  <button type="submit" disabled={isLoading} className={cn('w-full rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60', GRADIENT_COLOR)}>
+                  <button type="submit" disabled={isLoading} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
                     {isLoading ? 'Enviando...' : 'Enviar link'}
                   </button>
                 </form>
               ) : (
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-center text-sm text-emerald-100">
-                    <CheckCircle2 size={20} className="mx-auto mb-2 text-emerald-400" />
-                    Verifique sua caixa de entrada e spam.
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+                    <CheckCircle2 size={18} className="mb-2 text-emerald-300" />
+                    Se o email existir, você receberá as instruções em instantes.
                   </div>
-                  <button onClick={() => { clearMessages(); setResetSent(false); setMode('login'); }} className={cn('w-full rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}>
+                  <button onClick={() => { clearMessages(); setResetSent(false); setMode('login'); }} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>
                     Voltar ao login
                   </button>
                 </div>
               )}
 
-              <button onClick={() => { clearMessages(); setMode('login'); }} className="text-xs text-white/40 hover:text-white/70 transition">
-                ← Voltar ao login
+              <button onClick={() => { clearMessages(); setMode('login'); }} className="inline-flex items-center gap-1 text-xs text-white/55 transition hover:text-white">
+                <ArrowLeft size={14} />
+                Voltar ao login
               </button>
             </motion.div>
           )}
 
           {/* Signup mode */}
           {mode === 'signup' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-2xl p-5 space-y-6">
-              <div className="text-center space-y-1">
-                <h2 className="text-xl font-black text-white">
-                  {step === 1 && 'Acesso e segurança'}
-                  {step === 2 && 'Quem é você?'}
-                  {step === 3 && 'Dados pessoais'}
-                  {step === 4 && 'Suas medidas'}
-                  {step === 5 && 'Nível de experiência'}
-                </h2>
-                <p className="text-xs text-white/60">
-                  {step === 1 && 'Defina seu email e senha para acessar o app'}
-                  {step === 2 && 'Adicione seu nome e foto de perfil'}
-                  {step === 3 && 'Informações para personalizar sua experiência'}
-                  {step === 4 && 'Usaremos esses dados para calcular seu progresso'}
-                  {step === 5 && 'Escolha o nível que melhor descreve você'}
-                </p>
-                <div className="mt-3 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/30">Etapa {step} de 5</span>
-                    <span className="text-[10px] font-bold tabular-nums text-white/40">{step * 20}%</span>
-                  </div>
-                  <div className="h-1 w-full rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-500" style={{ width: `${step * 20}%` }} />
-                  </div>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">Criar conta</p>
+                <h2 className="text-2xl font-black text-white">{stepTitleByNumber[step]}</h2>
+                <p className="text-sm text-blue-100/75">{stepDescriptionByNumber[step]}</p>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+                  <span>Etapa {step} de 5</span>
+                  <span>{signupProgress}%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500 transition-all duration-500" style={{ width: `${signupProgress}%` }} />
                 </div>
               </div>
 
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/30 bg-blue-400/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-400" /><span>{infoMsg}</span></div>}
+              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
 
               <form onSubmit={handleSignupSubmit} className="space-y-4">
                 <input type="text" value={securityTrap} onChange={(e) => setSecurityTrap(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -882,14 +931,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 {step === 1 && (
                   <div className="space-y-4">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Email</label>
+                      <label className="mb-1 block text-xs font-semibold text-white/65">Email</label>
                       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isGoogleUser} placeholder="seu@email.com" autoComplete="email" className={cn(INPUT_CLASS, fieldErrors.email && 'border-red-500/60 focus:border-red-400/60 focus:ring-red-400/20')} />
                       {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
                     </div>
                     {needPassword && (
                       <>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-white/60">Senha</label>
+                          <label className="mb-1 block text-xs font-semibold text-white/65">Senha</label>
                           <div className="relative">
                             <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mín. 8 caracteres" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.password && 'border-red-500/60')} />
                             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
@@ -900,22 +949,22 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           {password && !fieldErrors.password && (
                             <div className="mt-2 space-y-1">
                               {[
-                                { test: password.length >= 8, label: '8+ caracteres' },
-                                { test: /[A-Z]/.test(password), label: 'Letra maiúscula' },
-                                { test: /[a-z]/.test(password), label: 'Letra minúscula' },
-                                { test: /\d/.test(password), label: 'Número' },
-                                { test: /[^A-Za-z\d\s]/.test(password), label: 'Símbolo (!@#$...)' },
+                                { test: password.length >= 8, label: '8 ou mais caracteres' },
+                                { test: /[A-Z]/.test(password), label: 'Uma letra maiúscula' },
+                                { test: /[a-z]/.test(password), label: 'Uma letra minúscula' },
+                                { test: /\d/.test(password), label: 'Um número' },
+                                { test: /[^A-Za-z\d\s]/.test(password), label: 'Um símbolo' },
                               ].map(({ test, label }) => (
                                 <div key={label} className="flex items-center gap-1.5">
                                   <div className={cn('size-1.5 rounded-full', test ? 'bg-emerald-400' : 'bg-white/20')} />
-                                  <span className={cn('text-[10px]', test ? 'text-emerald-300' : 'text-white/40')}>{label}</span>
+                                  <span className={cn('text-[10px]', test ? 'text-emerald-300' : 'text-white/45')}>{label}</span>
                                 </div>
                               ))}
                             </div>
                           )}
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-white/60">Confirmar senha</label>
+                          <label className="mb-1 block text-xs font-semibold text-white/65">Confirmar senha</label>
                           <div className="relative">
                             <input type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.confirmPassword && 'border-red-500/60')} />
                             <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}>
@@ -926,14 +975,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                         </div>
                       </>
                     )}
-                    <label className={cn('flex items-start gap-2 rounded-xl border p-3 text-xs cursor-pointer transition', acceptedTerms ? 'border-blue-400/40 bg-blue-400/5 text-white/80' : 'border-white/20 bg-white/5 text-white/60', fieldErrors.terms && 'border-red-500/60')}>
-                      <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-blue-400" />
-                      Li e aceito os termos de uso e política de privacidade
+                    <label className={cn('flex items-start gap-2 rounded-xl border p-3 text-xs cursor-pointer transition', acceptedTerms ? 'border-cyan-300/55 bg-cyan-300/10 text-white/90' : 'border-white/20 bg-white/[0.03] text-white/65', fieldErrors.terms && 'border-red-500/60')}>
+                      <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-cyan-400" />
+                      Li e aceito os termos de uso e a política de privacidade.
                     </label>
                     {fieldErrors.terms && <p className="text-xs text-red-400">{fieldErrors.terms}</p>}
                     <div className="flex gap-2">
-                      <button type="button" onClick={async () => { if (user) await signOut(auth); clearMessages(); setMode('choice'); }} className={cn('flex-1', SECONDARY_BTN_CLASS)}>← Voltar</button>
-                      <button type="button" onClick={() => advanceStep(1, 2)} className={cn('flex-1 rounded-xl px-4 py-2.5 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}>Próximo</button>
+                      <button type="button" onClick={async () => { if (user) await signOut(auth); clearMessages(); setMode('choice'); }} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                      <button type="button" onClick={() => advanceStep(1, 2)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
                     </div>
                   </div>
                 )}
@@ -969,8 +1018,8 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       {fieldErrors.name && <p className="mt-1 text-xs text-red-400">{fieldErrors.name}</p>}
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(1)} className={cn('flex-1', SECONDARY_BTN_CLASS)}>← Voltar</button>
-                      <button type="button" onClick={() => advanceStep(2, 3)} className={cn('flex-1 rounded-xl px-4 py-2.5 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}>Próximo</button>
+                      <button type="button" onClick={() => setStep(1)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                      <button type="button" onClick={() => advanceStep(2, 3)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
                     </div>
                   </div>
                 )}
@@ -983,14 +1032,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       {fieldErrors.dob && <p className="mt-1 text-xs text-red-400">{fieldErrors.dob}</p>}
                     </div>
                     <div>
-                      <label className="mb-2 block text-xs font-semibold text-white/60">Sexo biológico</label>
-                      <div className="grid grid-cols-3 gap-2">
+                      <label className="mb-2 block text-xs font-semibold text-white/60">Sexo</label>
+                      <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
                         {([
                           { value: 'male' as const, label: 'Masculino', emoji: '♂' },
                           { value: 'female' as const, label: 'Feminino', emoji: '♀' },
                           { value: 'other' as const, label: 'Outro', emoji: '⚧' },
                         ]).map((g) => (
-                          <button key={g.value} type="button" onClick={() => setGender(g.value)} className={cn('flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-xs font-bold transition', gender === g.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}>
+                          <button key={g.value} type="button" onClick={() => setGender(g.value)} className={cn('min-w-0 flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-center text-[11px] font-bold leading-tight whitespace-normal break-words transition sm:px-3 sm:text-xs', gender === g.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}>
                             <span className="text-lg">{g.emoji}</span>
                             {g.label}
                           </button>
@@ -998,8 +1047,8 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(2)} className={cn('flex-1', SECONDARY_BTN_CLASS)}>← Voltar</button>
-                      <button type="button" onClick={() => advanceStep(3, 4)} className={cn('flex-1 rounded-xl px-4 py-2.5 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}>Próximo</button>
+                      <button type="button" onClick={() => setStep(2)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                      <button type="button" onClick={() => advanceStep(3, 4)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
                     </div>
                   </div>
                 )}
@@ -1017,13 +1066,13 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       {fieldErrors.weight && <p className="mt-1 text-xs text-red-400">{fieldErrors.weight}</p>}
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Meta de peso (kg)</label>
+                      <label className="mb-1 block text-xs font-semibold text-white/60">Seu objetivo (kg)</label>
                       <input type="text" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="Ex: 65" className={cn(INPUT_CLASS, fieldErrors.targetWeight && 'border-red-500/60')} />
                       {fieldErrors.targetWeight && <p className="mt-1 text-xs text-red-400">{fieldErrors.targetWeight}</p>}
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(3)} className={cn('flex-1', SECONDARY_BTN_CLASS)}>← Voltar</button>
-                      <button type="button" onClick={() => advanceStep(4, 5)} className={cn('flex-1 rounded-xl px-4 py-2.5 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all', GRADIENT_COLOR)}>Próximo</button>
+                      <button type="button" onClick={() => setStep(3)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                      <button type="button" onClick={() => advanceStep(4, 5)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
                     </div>
                   </div>
                 )}
@@ -1048,9 +1097,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       ))}
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(4)} className={cn('flex-1', SECONDARY_BTN_CLASS)}>← Voltar</button>
-                      <button type="submit" disabled={isLoading} className={cn('flex-1 rounded-xl px-4 py-2.5 text-sm font-black uppercase tracking-widest text-black shadow-md hover:opacity-90 hover:scale-[1.02] transition-all disabled:opacity-60', GRADIENT_COLOR)}>
-                        {isLoading ? 'Criando...' : 'Finalizar'}
+                      <button type="button" onClick={() => setStep(4)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                      <button type="submit" disabled={isLoading} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
+                        {isLoading ? 'Finalizando...' : 'Finalizar cadastro'}
                       </button>
                     </div>
                   </div>
@@ -1058,6 +1107,8 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               </form>
             </motion.div>
           )}
+            </div>
+          </motion.section>
         </div>
       </div>
     </div>

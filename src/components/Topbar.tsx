@@ -49,6 +49,7 @@ export function Topbar({
     () => BADGES.find((badge) => badge.id === state.customization?.activeBadge),
     [state.customization?.activeBadge],
   );
+  const mobileProfileTitle = activeBadge?.name || 'Membro ZenFit';
 
   const today = new Date();
   const formattedDate = today.toLocaleDateString('pt-BR', {
@@ -156,22 +157,29 @@ export function Topbar({
                 className="flex min-[1180px]:hidden items-center transition-transform active:scale-95 hover:opacity-80 h-full px-1 min-w-0 max-w-[42vw] min-[430px]:max-w-[48vw] gap-1.5"
                 aria-label="Ir para o perfil"
               >
-                <div className="flex items-center gap-1 min-w-0">
-                  {activeBadge && (
-                    <div className="hidden min-[390px]:flex w-5 h-5 text-gd shrink-0 items-center justify-center">
-                      {activeBadge.icon('currentColor')}
-                    </div>
-                  )}
-                  <span className="hidden min-[430px]:inline text-sm font-bold text-dk dark:text-white leading-tight truncate max-w-[84px]">
-                    {state.name.split(' ')[0]}
+                <div className="hidden min-[430px]:flex min-w-0 flex-col items-end leading-tight">
+                  <span className="inline text-sm font-bold text-dk dark:text-white truncate max-w-[104px]">
+                    {state.name || 'Usuário'}
+                  </span>
+                  <span className="mt-0.5 inline text-[10px] font-bold text-gd truncate max-w-[114px]">
+                    {mobileProfileTitle}
                   </span>
                 </div>
-                <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-white/20 shadow-md shrink-0 bg-gd/10">
-                  {state.photoURL ? (
-                    <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  ) : (
-                    <div className="w-full h-full bg-gd flex items-center justify-center text-white text-xs font-bold">
-                      {state.name.charAt(0).toUpperCase()}
+                <div className="relative h-8 w-8 shrink-0">
+                  <div className="h-full w-full rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-sm bg-gd/10">
+                    {state.photoURL ? (
+                      <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
+                        {state.name?.charAt(0)?.toUpperCase() || '?'}
+                      </div>
+                    )}
+                  </div>
+                  {activeBadge && (
+                    <div className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
+                      <div className="h-3 w-3">
+                        {activeBadge.icon('currentColor')}
+                      </div>
                     </div>
                   )}
                 </div>

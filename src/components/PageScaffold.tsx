@@ -13,7 +13,7 @@ export function PageHero({
   className,
 }: {
   eyebrow: string;
-  title: string;
+  title?: string;
   description?: string;
   icon?: React.ElementType;
   actions?: React.ReactNode;
@@ -43,16 +43,20 @@ export function PageHero({
               {Icon ? <Icon size={12} /> : null}
               {eyebrow}
             </div>
-            <div>
-              <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-[2rem]">
-                {title}
-              </h1>
-              {description ? (
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
-                  {description}
-                </p>
-              ) : null}
-            </div>
+            {title || description ? (
+              <div>
+                {title ? (
+                  <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-[2rem]">
+                    {title}
+                  </h1>
+                ) : null}
+                {description ? (
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
+                    {description}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             {children}
           </div>
 

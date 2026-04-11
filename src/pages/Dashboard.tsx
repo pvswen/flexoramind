@@ -421,12 +421,11 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       </section>
 
       {/* 5. Atalhos Diretos */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
           { id: 'saude', subId: 'metrics', icon: Scale, title: 'Meu Peso', sub: `${state.weight} kg ${state.weightGoal ? `(Meta: ${state.weightGoal} kg)` : ''}` },
           { id: 'calendario', subId: null, icon: CalendarDays, title: 'Minha Agenda', sub: 'Acompanhe seu registro' },
-          { id: 'compartilhar', subId: null, icon: Share2, title: 'Compartilhar', sub: 'Gere um card visual' },
-          { id: 'changelog', subId: null, icon: RefreshCw, title: 'Changelog', sub: 'Veja as últimas mudanças' }
+          { id: 'compartilhar', subId: null, icon: Share2, title: 'Compartilhar', sub: 'Gere um card visual' }
         ].map((card, idx) => (
           <motion.div 
             key={idx}

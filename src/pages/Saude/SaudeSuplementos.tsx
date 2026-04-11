@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
 import { CardGlow } from '../../components/CardGlow';
 import {
   Sparkles,
   Plus,
-  History,
   CheckCircle2,
-  Clock,
-  Droplets,
-  Activity,
-  Utensils,
-  RotateCcw,
-  X,
+  Circle,
+  Clock3,
+  Pill,
+  CalendarDays,
+  PencilLine,
+  Trash2,
+  AlertTriangle,
+  Target,
+  FlaskConical,
+  TrendingUp,
+  ShieldCheck,
 } from 'lucide-react';
 import type { SupplementLog } from '../../context/AppContext';
 
@@ -46,17 +50,37 @@ interface SaudeSuplementosProps {
   saveMessage: string | null;
 }
 
+const getSupplementMeta = (supplement: SupplementLog) => ({
+  frequency: supplement.frequency || 'Diário',
+  type: supplement.type || 'Cápsula',
+  notes: supplement.notes || '',
+});
+
+const getDayStatusClass = (day: { allTaken: boolean; someTaken: boolean }) => {
+  if (day.allTaken) return 'bg-gd/20 border-gd/40 text-gd';
+  if (day.someTaken) return 'bg-[#3A86FF]/12 border-[#3A86FF]/35 text-[#3A86FF]';
+  return 'bg-black/5 dark:bg-white/5 border-white/10 text-gr dark:text-white/50';
+};
+
+const formatTodayLabel = (today: string) => {
+  const parsed = new Date(`${today}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return 'Hoje';
+  return parsed.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+  });
+};
+
 export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
   dailyLogs,
   supplementRecommendations,
   supplementWeekSummary,
   weeklyAdherence,
   setShowSuppModal,
-  editingSupplement,
   setEditingSupplement,
   suppForm,
   setSuppForm,
-  handleAddSupplement,
   toggleSupplement,
   deleteSupplement,
   today,
@@ -65,233 +89,404 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
   setShowDeleteConfirm,
   saveMessage,
 }) => {
+  const completedSupplements = useMemo(
+    () => dailyLogs.filter((item) => item.taken).length,
+    [dailyLogs]
+  );
+
+  const totalSupplements = dailyLogs.length;
+  const pendingSupplements = Math.max(0, totalSupplements - completedSupplements);
+  const dailyCompletion = totalSupplements ? Math.round((completedSupplements / totalSupplements) * 100) : 0;
+
+  const nextPending = useMemo(() => {
+    return [...dailyLogs]
+      .filter((item) => !item.taken)
+      .sort((a, b) => a.time.localeCompare(b.time))[0] || null;
+  }, [dailyLogs]);
+
+  const fullDaysInWeek = useMemo(
+    () => supplementWeekSummary.filter((item) => item.allTaken).length,
+    [supplementWeekSummary]
+  );
+
+  const weekProgress = supplementWeekSummary.length
+    ? Math.round((fullDaysInWeek / supplementWeekSummary.length) * 100)
+    : 0;
+
+  const todayLabel = formatTodayLabel(today);
+
   return (
     <motion.div
       key="supplements"
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.15 }}
-      className="space-y-6"
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.18 }}
+      className="space-y-5"
     >
-      <div className="flex justify-between items-center">
-        <h3 className="font-serif text-xl font-bold text-dk">Minha Suplementação</h3>
-        <button
-          onClick={() => { playSound('UI'); setShowSuppModal(true); }}
-          className="flex items-center gap-2 px-4 py-2 bg-gd text-white rounded-xl text-xs font-bold shadow-lg hover:scale-105 transition-all"
-        >
-          <Plus size={16} />
-          Adicionar
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {dailyLogs.map((s) => (
-          <div key={s.id} className={cn(glassCardClass, 'p-5 flex items-center justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10')}>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => { playSound('UI'); toggleSupplement(today, s.id); }}
-                className={cn(
-                  'w-10 h-10 rounded-full flex items-center justify-center transition-all',
-                  s.taken ? 'bg-gd text-white' : 'bg-gp text-gr border border-gl/10'
-                )}
-              >
-                {s.taken ? <CheckCircle2 size={20} /> : <div className="w-4 h-4 rounded-full border-2 border-gl/20" />}
-              </button>
-              <div>
-                <h4 className="font-bold text-dk text-sm">{s.name}</h4>
-                <div className="flex flex-wrap items-center gap-2 text-[10px] text-gr">
-                  <span className="flex items-center gap-1"><Clock size={10} /> {s.time}</span>
-                  <span>•</span>
-                  <span>{s.dosage}</span>
-                  <span>•</span>
-                  <span>{(s as any).type}</span>
-                  <span>•</span>
-                  <span>{(s as any).frequency}</span>
-                </div>
-                {(s as any).notes && <p className="text-[10px] text-gr/70 mt-1 italic">"{(s as any).notes}"</p>}
-              </div>
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+        <CardGlow />
+        <div className="relative z-10 flex flex-col gap-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-gr dark:text-white/55">Saúde e rotina</p>
+              <h3 className="font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Suplementação</h3>
+              <p className="text-[11px] text-gr dark:text-white/60 mt-1">Plano de hoje: {todayLabel}</p>
             </div>
-            <div className="flex items-center gap-2">
-              {s.taken && <span className="text-[10px] font-bold text-gd uppercase mr-2">Concluído</span>}
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  onClick={() => {
-                    setEditingSupplement(s);
-                    setSuppForm({
-                      name: s.name,
-                      dosage: s.dosage,
-                      time: s.time,
-                      frequency: (s as any).frequency || 'Diário',
-                      type: (s as any).type || 'Cápsula',
-                      notes: (s as any).notes || '',
-                    });
-                    setShowSuppModal(true);
-                  }}
-                  className="p-2 text-gr hover:text-gd transition-colors"
-                >
-                  <History size={16} />
-                </button>
-                <button
-                  onClick={() => { playSound('UI'); setShowDeleteConfirm({ show: true, id: s.id, name: s.name }); }}
-                  className="p-2 text-gr hover:text-red-500 transition-colors"
-                >
-                  <RotateCcw size={16} className="rotate-45" />
-                </button>
-              </div>
-            </div>
+            <button
+              onClick={() => {
+                playSound('UI');
+                setEditingSupplement(null);
+                setShowSuppModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl border border-gd/40 bg-gd/15 px-4 py-2 text-[11px] font-bold text-gd hover:bg-gd/25 transition-colors"
+            >
+              <Plus size={14} />
+              Adicionar suplemento
+            </button>
           </div>
-        ))}
-        {dailyLogs.length === 0 && (
-          <div className="col-span-full text-center py-12 text-gr">Nenhum suplemento registrado para hoje.</div>
-        )}
-      </div>
 
-      {/* Recomendações */}
-      <div className={cn(glassCardClass, 'p-8')}>
-        <h4 className="font-serif text-lg font-bold text-dk mb-6 flex items-center gap-2">
-          <Sparkles size={20} className="text-gd" />
-          Recomendações Inteligentes
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {supplementRecommendations.map((rec, i) => (
-            <div key={i} className="bg-cr p-4 rounded-2xl border border-gl/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gd/10">
-              <div className="text-xs font-bold text-dk mb-1 font-serif">{rec.name}</div>
-              <p className="text-[10px] text-gr mb-2 leading-relaxed">{rec.reason}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-gd">{rec.dose}</span>
-                <button
-                  onClick={() => {
-                    setSuppForm({ ...suppForm, name: rec.name, dosage: rec.dose });
-                    setShowSuppModal(true);
-                  }}
-                  className="text-[10px] font-bold text-gr hover:text-gd transition-colors"
-                >
-                  Adicionar +
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Histórico de Suplementação */}
-      <div className="mt-8">
-        <h4 className="font-serif text-lg font-bold text-dk mb-6 flex items-center gap-2">
-          <History size={20} className="text-gd" /> Histórico de Suplementação
-        </h4>
-        <div className={cn(glassCardClass, 'p-6')}>
-          <div className="flex items-center justify-between mb-6 overflow-x-auto pb-2">
-            <div className="flex gap-2 min-w-max">
-              {supplementWeekSummary.map((item, i) => (
-                <div key={i} className="flex flex-col items-center gap-1">
-                  <div className={cn(
-                    'w-10 h-10 rounded-xl flex items-center justify-center text-[10px] font-bold transition-all border',
-                    item.allTaken ? 'bg-gd text-white border-gd' : item.someTaken ? 'bg-gd/10 text-gd border-gd/20' : 'bg-gp text-gr border-gl/5'
-                  )}>
-                    {item.date.getDate()}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              {
+                label: 'Concluídos',
+                value: `${completedSupplements}/${totalSupplements || 0}`,
+                detail: `${dailyCompletion}% do plano`,
+                icon: Target,
+                tone: 'text-gd bg-gd/15 border-gd/30',
+              },
+              {
+                label: 'Pendentes',
+                value: `${pendingSupplements}`,
+                detail: nextPending ? `Próximo às ${nextPending.time}` : 'Nenhum pendente',
+                icon: Clock3,
+                tone: 'text-[#3A86FF] bg-[#3A86FF]/12 border-[#3A86FF]/30',
+              },
+              {
+                label: 'Adesão semanal',
+                value: weeklyAdherence,
+                detail: `${fullDaysInWeek} dias completos`,
+                icon: TrendingUp,
+                tone: 'text-gm bg-gm/15 border-gm/30',
+              },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-gr dark:text-white/55">{stat.label}</p>
+                  <div className={cn('rounded-lg border p-2', stat.tone)}>
+                    <stat.icon size={13} />
                   </div>
-                  <span className="text-[8px] uppercase font-bold text-gr/50">
+                </div>
+                <p className="text-xl font-black text-dk dark:text-white mt-2">{stat.value}</p>
+                <p className="text-[10px] text-gr dark:text-white/55 mt-0.5">{stat.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[1.35fr_0.95fr] gap-5">
+        <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 space-y-4')}>
+          <CardGlow />
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            <h4 className="font-serif text-lg font-black text-dk dark:text-white">Plano do dia</h4>
+            <span className="rounded-full border border-white/10 bg-black/5 dark:bg-white/5 px-3 py-1 text-[10px] font-bold text-gr dark:text-white/60 uppercase tracking-[0.16em]">
+              {dailyLogs.length} itens
+            </span>
+          </div>
+
+          <div className="relative z-10 h-2 rounded-full bg-black/8 dark:bg-white/8 overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${dailyCompletion}%` }}
+              transition={{ duration: 0.35 }}
+              className="h-full rounded-full bg-gradient-to-r from-gd to-gm"
+            />
+          </div>
+
+          {dailyLogs.length === 0 ? (
+            <div className="relative z-10 rounded-2xl border border-dashed border-gd/35 bg-gd/8 p-6 text-center space-y-3">
+              <FlaskConical size={26} className="mx-auto text-gd" />
+              <h5 className="text-sm font-black text-dk dark:text-white">Nenhum suplemento no plano de hoje</h5>
+              <p className="text-[11px] text-gr dark:text-white/60">Monte seu protocolo com horário, dose e tipo para acompanhar com mais clareza.</p>
+              <button
+                onClick={() => {
+                  playSound('UI');
+                  setEditingSupplement(null);
+                  setShowSuppModal(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-gd px-4 py-2 text-[11px] font-black text-white shadow-lg shadow-gd/30"
+              >
+                <Plus size={13} />
+                Criar primeiro suplemento
+              </button>
+            </div>
+          ) : (
+            <div className="relative z-10 space-y-3">
+              {dailyLogs.map((supplement) => {
+                const meta = getSupplementMeta(supplement);
+
+                return (
+                  <article
+                    key={supplement.id}
+                    className={cn(
+                      'rounded-2xl border p-4 transition-all',
+                      supplement.taken
+                        ? 'bg-gd/10 border-gd/30'
+                        : 'bg-black/5 dark:bg-white/5 border-white/10 hover:border-gd/30'
+                    )}
+                  >
+                    <div className="flex items-start gap-3">
+                      <button
+                        onClick={() => {
+                          playSound('UI');
+                          toggleSupplement(today, supplement.id);
+                        }}
+                        className={cn(
+                          'mt-0.5 h-8 w-8 rounded-full border flex items-center justify-center transition-colors shrink-0',
+                          supplement.taken
+                            ? 'bg-gd border-gd text-white'
+                            : 'bg-black/5 dark:bg-white/5 border-white/15 text-gr dark:text-white/55 hover:border-gd/40'
+                        )}
+                        title={supplement.taken ? 'Marcar como pendente' : 'Marcar como tomado'}
+                      >
+                        {supplement.taken ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+                      </button>
+
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h5 className="text-sm font-black text-dk dark:text-white">{supplement.name}</h5>
+                            <p className="text-[10px] text-gr dark:text-white/55 uppercase tracking-[0.14em] mt-0.5">
+                              {meta.type} - {meta.frequency}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => {
+                                playSound('UI');
+                                setEditingSupplement(supplement);
+                                setSuppForm({
+                                  name: supplement.name,
+                                  dosage: supplement.dosage,
+                                  time: supplement.time,
+                                  frequency: meta.frequency,
+                                  type: meta.type,
+                                  notes: meta.notes,
+                                });
+                                setShowSuppModal(true);
+                              }}
+                              className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-gd transition-colors"
+                              title="Editar suplemento"
+                            >
+                              <PencilLine size={13} />
+                            </button>
+                            <button
+                              onClick={() => {
+                                playSound('UI');
+                                setShowDeleteConfirm({ show: true, id: supplement.id, name: supplement.name });
+                              }}
+                              className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-red-500 transition-colors"
+                              title="Excluir suplemento"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                            <Clock3 size={11} />
+                            {supplement.time}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                            <Pill size={11} />
+                            {supplement.dosage || 'Sem dose'}
+                          </span>
+                        </div>
+
+                        {meta.notes && (
+                          <p className="rounded-xl border border-white/10 bg-black/4 dark:bg-white/4 px-3 py-2 text-[10px] leading-relaxed text-gr dark:text-white/60">
+                            {meta.notes}
+                          </p>
+                        )}
+
+                        {supplement.taken && (
+                          <p className="inline-flex items-center gap-1 rounded-full border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                            <ShieldCheck size={11} />
+                            Concluído hoje
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <div className="space-y-5">
+          <section className={cn(glassCardClass, 'relative overflow-hidden p-5 space-y-3')}>
+            <CardGlow />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <h4 className="font-serif text-base font-black text-dk dark:text-white">Sugestões inteligentes</h4>
+              <Sparkles size={15} className="text-gd" />
+            </div>
+
+            <div className="relative z-10 space-y-2.5">
+              {supplementRecommendations.length === 0 ? (
+                <p className="text-[11px] text-gr dark:text-white/60">Nenhuma sugestão disponível agora.</p>
+              ) : (
+                supplementRecommendations.map((recommendation, index) => (
+                  <article key={`${recommendation.name}-${index}`} className="rounded-xl border border-white/10 bg-black/5 dark:bg-white/5 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h5 className="text-sm font-black text-dk dark:text-white truncate">{recommendation.name}</h5>
+                        <p className="text-[10px] text-gr dark:text-white/60 mt-0.5 leading-relaxed">
+                          {recommendation.reason}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          playSound('UI');
+                          setEditingSupplement(null);
+                          setSuppForm({ ...suppForm, name: recommendation.name, dosage: recommendation.dose });
+                          setShowSuppModal(true);
+                        }}
+                        className="shrink-0 rounded-lg border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-bold text-gd hover:bg-gd/22 transition-colors"
+                      >
+                        Usar
+                      </button>
+                    </div>
+                    <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2 py-1 text-[10px] font-bold text-gr dark:text-white/60">
+                      <Pill size={10} />
+                      {recommendation.dose}
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+
+          <section className={cn(glassCardClass, 'relative overflow-hidden p-5 space-y-3')}>
+            <CardGlow />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <h4 className="font-serif text-base font-black text-dk dark:text-white">Resumo dos últimos 7 dias</h4>
+              <CalendarDays size={15} className="text-gd" />
+            </div>
+
+            <div className="relative z-10 grid grid-cols-7 gap-1.5">
+              {supplementWeekSummary.map((item) => (
+                <div
+                  key={item.date.toISOString()}
+                  className={cn(
+                    'rounded-xl border p-2 text-center',
+                    getDayStatusClass(item)
+                  )}
+                >
+                  <p className="text-[9px] font-black uppercase tracking-[0.08em]">
                     {item.date.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3)}
-                  </span>
+                  </p>
+                  <p className="text-xs font-black mt-1">{item.date.getDate()}</p>
+                  <p className="text-[9px] mt-1">{item.logs.length}</p>
                 </div>
               ))}
             </div>
-          </div>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-gp/30 border border-gl/5">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-gd/10 flex items-center justify-center text-gd">
-                  <Activity size={16} />
-                </div>
-                <span className="text-xs font-bold text-dk">Taxa de Adesão Semanal</span>
-              </div>
-              <span className="text-sm font-bold text-gd">{weeklyAdherence}</span>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Dicas de Suplementação */}
-      <div className="mt-8">
-        <h4 className="font-serif text-lg font-bold text-dk mb-6 flex items-center gap-2">
-          <Sparkles size={20} className="text-gd" /> Dicas de Suplementação
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { title: 'Consistência', text: 'Tome seus suplementos no mesmo horário todos os dias.', icon: Clock },
-            { title: 'Hidratação', text: 'Muitos suplementos exigem uma ingestão maior de água.', icon: Droplets },
-            { title: 'Alimentação', text: 'Verifique se deve ser tomado com comida ou em jejum.', icon: Utensils },
-            { title: 'Profissional', text: 'Consulte sempre um nutricionista ou médico.', icon: Activity },
-          ].map((tip, i) => (
-            <div key={i} className={cn(glassCardClass, 'p-4 flex gap-3')}>
-              <div className="w-8 h-8 rounded-lg bg-gp flex items-center justify-center text-gd shrink-0">
-                <tip.icon size={16} />
+            <div className="relative z-10 rounded-xl border border-white/10 bg-black/5 dark:bg-white/5 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">Eficiência da semana</p>
+                <span className="text-sm font-black text-gd">{weeklyAdherence}</span>
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-black/8 dark:bg-white/8 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-gd to-gm"
+                  style={{ width: `${weekProgress}%` }}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+            <CardGlow />
+            <div className="relative z-10 flex items-start gap-3">
+              <div className="rounded-xl border border-gm/35 bg-gm/15 p-2 text-gm shrink-0">
+                <AlertTriangle size={14} />
               </div>
               <div>
-                <h5 className="font-bold text-dk text-xs mb-1">{tip.title}</h5>
-                <p className="text-[10px] text-gr leading-relaxed">{tip.text}</p>
+                <h5 className="text-sm font-black text-dk dark:text-white">Lembrete rápido</h5>
+                <p className="text-[11px] text-gr dark:text-white/60 mt-1 leading-relaxed">
+                  Suplemento não substitui refeição. Use como complemento da dieta e ajuste doses com acompanhamento profissional.
+                </p>
               </div>
             </div>
-          ))}
+          </section>
         </div>
       </div>
 
-      {/* Save toast */}
       <AnimatePresence>
         {saveMessage && (
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-6 py-3 bg-dk text-white rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10"
+            exit={{ opacity: 0, y: 28 }}
+            className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-2xl border border-white/10 bg-dk px-5 py-3 shadow-2xl"
           >
-            <div className="w-6 h-6 rounded-full bg-gd flex items-center justify-center">
-              <CheckCircle2 size={14} />
+            <div className="flex items-center gap-2.5 text-white">
+              <CheckCircle2 size={15} className="text-gd" />
+              <span className="text-[12px] font-bold">{saveMessage}</span>
             </div>
-            <span className="text-sm font-bold">{saveMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Delete Confirm Modal */}
       <AnimatePresence>
         {showDeleteConfirm?.show && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-sb rounded-3xl p-6 w-full max-sm:max-w-xs max-w-sm shadow-2xl border border-red-500/20 dark:border-red-500/10 text-center"
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.98 }}
+              className={cn(glassCardClass, 'w-full max-w-sm p-5')}
             >
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <X className="text-red-500" size={32} />
+              <div className="flex items-start gap-3">
+                <div className="rounded-xl border border-red-500/35 bg-red-500/10 p-2 text-red-500 shrink-0">
+                  <Trash2 size={16} />
+                </div>
+                <div>
+                  <h4 className="text-base font-black text-dk dark:text-white">Excluir suplemento</h4>
+                  <p className="text-[11px] text-gr dark:text-white/60 mt-1 leading-relaxed">
+                    Deseja remover <span className="font-bold text-dk dark:text-white">{showDeleteConfirm.name}</span> da rotina de hoje?
+                  </p>
+                </div>
               </div>
-              <h3 className="text-xl font-black text-dk dark:text-white mb-2">Excluir Suplemento?</h3>
-              <p className="text-gr text-sm mb-6">
-                Tem certeza que deseja excluir "{showDeleteConfirm.name}"? Esta ação não pode ser desfeita.
-              </p>
-              <div className="space-y-3">
+
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    playSound('UI');
+                    setShowDeleteConfirm(null);
+                  }}
+                  className="rounded-xl border border-white/15 bg-black/5 dark:bg-white/5 py-2.5 text-[11px] font-bold text-gr dark:text-white/70 hover:border-white/25 transition-colors"
+                >
+                  Cancelar
+                </button>
                 <button
                   onClick={() => {
                     playSound('SUCCESS');
                     deleteSupplement(today, showDeleteConfirm.id);
                     setShowDeleteConfirm(null);
                   }}
-                  className="w-full py-3.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-black text-sm shadow-lg shadow-red-500/20 transition-all"
+                  className="rounded-xl bg-red-500 py-2.5 text-[11px] font-black text-white shadow-lg shadow-red-500/30 hover:bg-red-600 transition-colors"
                 >
-                  Sim, Excluir
-                </button>
-                <button
-                  onClick={() => { playSound('UI'); setShowDeleteConfirm(null); }}
-                  className="w-full py-3.5 bg-cr dark:bg-white/5 text-dk dark:text-white rounded-xl font-bold text-sm transition-all"
-                >
-                  Cancelar
+                  Excluir
                 </button>
               </div>
             </motion.div>
@@ -301,3 +496,4 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
     </motion.div>
   );
 };
+

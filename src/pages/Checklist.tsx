@@ -1,12 +1,53 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Circle,
+  Clock3,
+  Flame,
+  Info,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Target,
+  TimerReset,
+  X,
+  Zap,
+} from 'lucide-react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { useTimerContext } from '../context/TimerContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MODULES, TOTAL_TASKS } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import React, { useState, useRef, useMemo } from 'react';
-import { Maximize2, X, Info, Play, Pause, RotateCcw, Sparkles, Zap, Trophy, Flame, BicepsFlexed, Lightbulb, Star, CheckCircle2, Quote, Target, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+
+type RoutineTask = {
+  text: string;
+  icon: React.ReactNode;
+  actionTab?: string;
+};
+
+type RoutineModule = {
+  id: string;
+  title: string;
+  color: string;
+  icon: React.ReactNode;
+  tasks: RoutineTask[];
+};
+
+type SelectedTask = {
+  idx: number;
+  text: string;
+  moduleTitle: string;
+  actionTab?: string;
+};
+
+const ROUTINE_MODULES = MODULES as RoutineModule[];
+
+const FOCUS_SECONDS = 25 * 60;
+const BREAK_SECONDS = 5 * 60;
 
 export const Checklist = React.memo(function Checklist({
   setActiveTab,
@@ -18,475 +59,525 @@ export const Checklist = React.memo(function Checklist({
   const { state, toggleTask, awardXP } = useAppContext();
   const { pomodoro, updatePomodoro } = useTimerContext();
   const { playSound } = useSoundContext();
+
+  const focusCardRef = useRef<HTMLDivElement>(null);
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
-  const [selectedTask, setSelectedTask] = useState<{ name: string; idx: number } | null>(null);
-  const [isImmersive, setIsImmersive] = useState(false);
-  const pomodoroRef = useRef<HTMLDivElement>(null);
+  const [selectedTask, setSelectedTask] = useState<SelectedTask | null>(null);
 
   const today = useMemo(() => new Date(), []);
   const daysInMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), [today]);
-  const startDate = useMemo(() => new Date(state.startDate ? state.startDate + 'T00:00:00' : today.toISOString()), [state.startDate, today]);
+  const startDate = useMemo(
+    () => new Date(state.startDate ? `${state.startDate}T00:00:00` : today.toISOString()),
+    [state.startDate, today]
+  );
+
   const currentDay = useMemo(() => {
     const diffTime = Math.abs(today.getTime() - startDate.getTime());
     return Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
   }, [today, startDate, daysInMonth]);
 
-  const dayKey = useMemo(() => String(currentDay), [currentDay]);
-  const dayData = useMemo(() => (state.days[dayKey] as DayData) || { tasks: new Array(TOTAL_TASKS).fill(false), completed: false }, [state.days, dayKey]);
+  const dayKey = String(currentDay);
+  const dayData = useMemo(
+    () => (state.days[dayKey] as DayData) || { tasks: new Array(TOTAL_TASKS).fill(false), completed: false },
+    [state.days, dayKey]
+  );
+
   const doneCount = useMemo(() => dayData.tasks.filter(Boolean).length, [dayData.tasks]);
-  const pct = useMemo(() => TOTAL_TASKS > 0 ? Math.round((doneCount / TOTAL_TASKS) * 100) : 0, [doneCount]);
+  const pct = useMemo(() => (TOTAL_TASKS > 0 ? Math.round((doneCount / TOTAL_TASKS) * 100) : 0), [doneCount]);
 
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
-  const handleToggle = (idx: number) => {
-    const wasDone = dayData.tasks[idx];
-    toggleTask(currentDay, idx);
-    if (!wasDone) {
-      playSound('SUCCESS');
-      awardXP(10, 'Tarefa concluída');
-    } else {
-      awardXP(-10, 'Tarefa desmarcada');
+  const streak = useMemo(() => {
+    let value = 0;
+    for (let day = currentDay; day >= 1; day--) {
+      if (state.days[String(day)]?.completed) value += 1;
+      else break;
     }
-  };
+    return value;
+  }, [currentDay, state.days]);
 
-  const scrollToPomodoro = () => {
-    if (pomodoroRef.current) pomodoroRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
+  const activeModule = ROUTINE_MODULES[activeModuleIdx] || ROUTINE_MODULES[0];
 
-  const activeModule = useMemo(() => MODULES[activeModuleIdx] || MODULES[0], [activeModuleIdx]);
-  const startIdx = useMemo(() => MODULES.slice(0, activeModuleIdx).reduce((acc, mod) => acc + mod.tasks.length, 0), [activeModuleIdx]);
-  const modTasks = useMemo(() => dayData.tasks.slice(startIdx, startIdx + activeModule.tasks.length), [dayData.tasks, startIdx, activeModule.tasks.length]);
-  const modDone = useMemo(() => modTasks.filter(Boolean).length, [modTasks]);
-  const modPct = useMemo(() => activeModule.tasks.length > 0 ? Math.round((modDone / activeModule.tasks.length) * 100) : 0, [modDone, activeModule.tasks.length]);
+  const activeModuleStart = useMemo(
+    () => ROUTINE_MODULES.slice(0, activeModuleIdx).reduce((sum, item) => sum + item.tasks.length, 0),
+    [activeModuleIdx]
+  );
+
+  const activeModuleDone = useMemo(() => {
+    const tasks = dayData.tasks.slice(activeModuleStart, activeModuleStart + activeModule.tasks.length);
+    return tasks.filter(Boolean).length;
+  }, [dayData.tasks, activeModuleStart, activeModule.tasks.length]);
+
+  const activeModulePct = useMemo(
+    () => (activeModule.tasks.length ? Math.round((activeModuleDone / activeModule.tasks.length) * 100) : 0),
+    [activeModuleDone, activeModule.tasks.length]
+  );
+
+  const moduleBreakdown = useMemo(() => {
+    let cursor = 0;
+    return ROUTINE_MODULES.map((moduleItem) => {
+      const localTasks = dayData.tasks.slice(cursor, cursor + moduleItem.tasks.length);
+      const done = localTasks.filter(Boolean).length;
+      cursor += moduleItem.tasks.length;
+      return {
+        id: moduleItem.id,
+        title: moduleItem.title,
+        done,
+        total: moduleItem.tasks.length,
+        pct: moduleItem.tasks.length ? Math.round((done / moduleItem.tasks.length) * 100) : 0,
+      };
+    });
+  }, [dayData.tasks]);
+
+  const focusDuration = pomodoro.phase === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS;
+  const safePomodoroTime = Math.max(0, Math.min(pomodoro.time, focusDuration));
+  const progress = ((focusDuration - safePomodoroTime) / focusDuration) * 100;
+
+  const timerText = useMemo(() => {
+    const m = Math.floor(safePomodoroTime / 60);
+    const s = safePomodoroTime % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }, [safePomodoroTime]);
 
   const statusLabel = pct === 100
-    ? <span className="flex items-center gap-1">Dia completo! <Trophy size={10} className="inline text-gd" /></span>
-    : pct > 50
-      ? <span className="flex items-center gap-1">Metade do caminho! <Flame size={10} className="inline text-[#3A86FF]" /></span>
-      : <span className="flex items-center gap-1">Vamos começar! <BicepsFlexed size={10} className="inline text-gd" /></span>;
+    ? 'Rotina concluída com sucesso'
+    : pct >= 65
+      ? 'Dia muito consistente'
+      : pct >= 35
+        ? 'Bom ritmo até aqui'
+        : 'Hora de ganhar tração';
+
+  const handleToggle = (idx: number) => {
+    const wasDone = Boolean(dayData.tasks[idx]);
+    toggleTask(currentDay, idx);
+    if (wasDone) {
+      playSound('UI');
+      awardXP(-10, 'Tarefa desmarcada');
+      return;
+    }
+    playSound('SUCCESS');
+    awardXP(10, 'Tarefa concluída');
+  };
+
+  const handleStartFocus = (taskName: string) => {
+    updatePomodoro({ running: true, phase: 'focus', time: FOCUS_SECONDS, taskName });
+    focusCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const handleTaskNavigate = (actionTab?: string) => {
+    if (!actionTab || !setActiveTab) return;
+    playSound('UI');
+    setActiveTab(actionTab);
+  };
+
+  const handleResetPomodoro = () => {
+    updatePomodoro({ running: false, time: focusDuration });
+  };
+
+  const handleSwapPhase = () => {
+    const nextPhase = pomodoro.phase === 'focus' ? 'break' : 'focus';
+    updatePomodoro({
+      running: false,
+      phase: nextPhase,
+      time: nextPhase === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS,
+    });
+  };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.15 }}
-      className={cn(
-        'phys-page flex flex-col w-full max-w-full',
-        !isImmersive && 'h-full overflow-hidden',
-        isImmersive && 'fixed inset-0 z-[100] bg-sb p-3 sm:p-6 overflow-y-auto md:p-12 transition-all duration-500 space-y-4 sm:space-y-6'
-      )}
+      transition={{ duration: 0.2 }}
+      className={cn('phys-page pb-24', !isEmbedded && 'space-y-5')}
     >
-      {/* Immersive close */}
-      {isImmersive && (
-        <button
-          onClick={() => { playSound('UI'); setIsImmersive(false); }}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/60 hover:text-white transition-all"
-        >
-          <X size={28} />
-        </button>
-      )}
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-6')}>
+        <CardGlow />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-gd/10 via-transparent to-gl/10" />
 
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      {!isEmbedded && (
-        <div className="flex flex-col gap-4 sm:gap-6 pt-2 sm:pt-4 mb-4">
-
-          {/* Progress pill - NOW FULL WIDTH FOR BETTER VISUAL HIERARCHY */}
-          {!isImmersive && (
-            <div className={cn(glassCardClass, 'relative overflow-hidden flex flex-col gap-3 p-5 rounded-3xl w-full border-gd/10')}>
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col w-full">
-                <div className="flex justify-between items-end mb-2.5">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-black text-gd uppercase tracking-[3px] flex items-center gap-1.5">
-                      Dashboard Diário
-                    </span>
-                    <h4 className="text-sm font-black text-dk dark:text-white leading-none mt-1">Sua Consistência</h4>
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-serif font-black text-gd leading-none">{pct}%</span>
-                    <span className="text-[9px] font-bold text-gr dark:text-white/40 uppercase">Concluído</span>
-                  </div>
-                </div>
-                
-                <div className="w-full h-3 bg-black/8 dark:bg-white/8 rounded-full overflow-hidden mb-2 shadow-inner">
-                  <div
-                    className="h-full rounded-full transition-all duration-1000 bg-gradient-to-r from-gd to-gl relative overflow-hidden"
-                    style={{ width: `${pct}%` }}
-                  >
-                    <div className="absolute top-0 right-0 bottom-0 w-8 bg-white/30 blur-[4px] -skew-x-12 animate-[shimmer_2s_infinite]" />
-                  </div>
-                </div>
-                
-                <div className="flex justify-between items-center px-1">
-                  <span className="text-[10px] text-gr dark:text-white/50 font-semibold">{statusLabel}</span>
-                  <div className="flex items-center gap-1.5 px-3 py-1 bg-black/5 dark:bg-white/5 rounded-full border border-black/5 dark:border-white/10">
-                    <CheckCircle2 size={10} className="text-gd" />
-                    <span className="text-[10px] font-black text-dk dark:text-white">{doneCount} de {TOTAL_TASKS}</span>
-                  </div>
-                </div>
-              </div>
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] font-black text-gd">Rotina do Dia</p>
+              <h2 className="mt-1 font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Painel de consistência</h2>
             </div>
-          )}
+            <div className="rounded-2xl border border-gd/25 bg-gd/10 px-3 py-2 text-right">
+              <p className="text-[10px] uppercase tracking-[0.14em] font-black text-gd">Concluído</p>
+              <p className="text-2xl font-black text-dk dark:text-white leading-none">{pct}%</p>
+            </div>
+          </div>
+
+          <div className="h-3 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-gd via-gl to-gm transition-all duration-700"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
+              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Tarefas feitas</p>
+              <p className="mt-1 text-lg font-black text-dk dark:text-white">{doneCount}/{TOTAL_TASKS}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
+              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Sequência</p>
+              <p className="mt-1 flex items-center gap-1 text-lg font-black text-dk dark:text-white">
+                {streak}
+                <Flame size={14} className="text-gd" />
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
+              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Módulo ativo</p>
+              <p className="mt-1 text-sm font-black text-dk dark:text-white line-clamp-1">{activeModule.title}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
+              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Status</p>
+              <p className="mt-1 text-sm font-black text-gd line-clamp-2">{statusLabel}</p>
+            </div>
+          </div>
         </div>
-      )}
+      </section>
 
-      {/* ── Module Tabs ─────────────────────────────────────────────────────── */}
-      {/* ── Module Tabs ─────────────────────────────────────────────────────── */}
-      <div className="relative mb-6 sm:mb-8 mt-2 -mx-4 px-4 sm:-mx-0 sm:px-0">
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-4 pt-1 no-scrollbar sm:flex-wrap lg:flex-nowrap">
-          {MODULES.map((m, i) => (
-            <button
-              key={m.id}
-              onClick={() => { playSound('UI'); setActiveModuleIdx(i); }}
-              className={cn(
-                'relative px-5 sm:px-4 py-3 rounded-2xl text-[10px] sm:text-xs font-black whitespace-nowrap transition-all border flex items-center justify-center gap-2 shrink-0 group',
-                activeModuleIdx === i
-                  ? 'bg-gd text-white border-white/30 shadow-xl shadow-gd/30 -translate-y-0.5 scale-[1.03] ring-1 ring-white/10'
-                  : isImmersive
-                    ? 'bg-white/5 border-white/25 text-white/50 hover:bg-white/10 hover:border-white/40'
-                    : 'bg-white/5 dark:bg-white/3 border-white/15 text-gr dark:text-white/50 hover:border-gd/40 hover:bg-white/10 shadow-sm'
-              )}
-            >
-              {activeModuleIdx === i && (
-                <div className="absolute inset-0 bg-gradient-to-r from-white/15 to-transparent pointer-events-none" />
-              )}
-              <span className={cn('text-base sm:text-lg transition-transform group-hover:scale-110 duration-300', activeModuleIdx === i ? 'scale-110' : '')}>{m.icon}</span>
-              <span className="relative z-10">{m.title}</span>
-            </button>
-          ))}
+      <section className="-mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar sm:flex-wrap">
+          {ROUTINE_MODULES.map((moduleItem, idx) => {
+            const isActive = idx === activeModuleIdx;
+            const itemBreakdown = moduleBreakdown.find((item) => item.id === moduleItem.id);
+            return (
+              <button
+                key={moduleItem.id}
+                type="button"
+                onClick={() => {
+                  playSound('UI');
+                  setActiveModuleIdx(idx);
+                }}
+                className={cn(
+                  'shrink-0 rounded-2xl border px-4 py-3 transition-all min-w-[150px] text-left',
+                  isActive
+                    ? 'border-gd/45 bg-gd/12 shadow-[0_12px_24px_rgba(37,99,235,0.2)]'
+                    : 'border-white/10 bg-black/3 dark:bg-white/4 hover:border-gd/25'
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base" style={{ color: moduleItem.color }}>{moduleItem.icon}</span>
+                  <span className={cn('text-[10px] font-black', isActive ? 'text-gd' : 'text-gr dark:text-white/50')}>
+                    {itemBreakdown?.pct ?? 0}%
+                  </span>
+                </div>
+                <p className={cn('mt-1 text-xs font-black', isActive ? 'text-dk dark:text-white' : 'text-gr dark:text-white/70')}>
+                  {moduleItem.title}
+                </p>
+                <p className="text-[10px] text-gr dark:text-white/45 mt-0.5">
+                  {itemBreakdown?.done ?? 0}/{itemBreakdown?.total ?? moduleItem.tasks.length}
+                </p>
+              </button>
+            );
+          })}
         </div>
-        {/* Edge fade gradient for horizontal scroll visibility */}
-        <div className="absolute right-0 top-0 bottom-4 w-12 bg-gradient-to-l from-sb/20 to-transparent pointer-events-none hidden sm:hidden" />
-      </div>
+      </section>
 
-      {/* ── Main Grid ───────────────────────────────────────────────────────── */}
-      <div className={cn(
-        'w-full max-w-full overflow-hidden',
-        !isImmersive && 'flex-1 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 sm:gap-8',
-        isImmersive && 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 sm:gap-8 pb-10'
-      )}>
-
-        {/* ── Task List ─────────────────────────────────────────────────── */}
-        <div className={cn(glassCardClass, 'relative overflow-hidden w-full', isImmersive && 'bg-sb border-white/10')}>
-          {/* Top accent stripe */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl opacity-80" />
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_330px]">
+        <div className={cn(glassCardClass, 'relative overflow-hidden')}>
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
           <CardGlow />
-          <div className="relative z-10 p-4 sm:p-5">
 
-            {/* Module header */}
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm text-white shrink-0" style={{ backgroundColor: activeModule.color }}>
+          <div className="relative z-10 p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center text-white"
+                  style={{ backgroundColor: activeModule.color }}
+                >
                   {activeModule.icon}
                 </div>
-                <div>
-                  <h3 className={cn('text-sm font-black', isImmersive ? 'text-white' : 'text-dk dark:text-white')}>{activeModule.title}</h3>
-                  <p className={cn('text-[10px] font-medium', isImmersive ? 'text-white/40' : 'text-gr dark:text-white/50')}>
-                    {modDone} de {activeModule.tasks.length} tarefas
-                  </p>
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-dk dark:text-white line-clamp-1">{activeModule.title}</h3>
+                  <p className="text-[11px] text-gr dark:text-white/50">{activeModuleDone} de {activeModule.tasks.length} tarefas concluídas</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black px-3 py-1.5 rounded-full text-gd bg-gd/10 border border-gd/20">
-                  {modPct}%
-                </span>
-                {!isImmersive && (
-                  <button
-                    onClick={() => { playSound('UI'); setIsImmersive(true); }}
-                    className="p-2 rounded-xl transition-all bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-gr dark:text-white/50 hover:text-gd"
-                    title="Modo Imersivo"
-                  >
-                    <Maximize2 size={14} />
-                  </button>
-                )}
-              </div>
+
+              <span className="shrink-0 rounded-full border border-gd/25 bg-gd/12 px-3 py-1 text-[10px] font-black text-gd">
+                {activeModulePct}%
+              </span>
             </div>
 
-            {/* Progress bar */}
-            <div className="mb-5">
-              <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-700 bg-gradient-to-r from-gd to-gl" style={{ width: `${modPct}%` }} />
-              </div>
+            <div className="mb-4 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-gd to-gl transition-all duration-700"
+                style={{ width: `${activeModulePct}%` }}
+              />
             </div>
 
-            {/* Tasks */}
-            <div className={cn('space-y-2', !isImmersive && 'flex-1 overflow-y-auto')}>
-              {activeModule.tasks.map((taskObj, ti) => {
-                const globalIdx = startIdx + ti;
-                const isDone = dayData.tasks[globalIdx];
+            <div className="space-y-2.5">
+              {activeModule.tasks.map((task, taskIndex) => {
+                const globalIdx = activeModuleStart + taskIndex;
+                const done = Boolean(dayData.tasks[globalIdx]);
+
                 return (
-                  <div
-                    key={ti}
+                  <article
+                    key={`${activeModule.id}-${taskIndex}`}
                     className={cn(
-                      'flex items-center gap-3 p-3 sm:p-4 rounded-3xl cursor-pointer transition-all border group relative overflow-hidden',
-                      isDone
-                        ? isImmersive ? 'bg-gd/20 border-gd/30' : 'bg-gd/8 dark:bg-gd/15 border-gd/25'
-                        : isImmersive ? 'bg-white/5 border-white/20 hover:bg-white/10' : 'bg-black/3 dark:bg-white/3 border-white/15 hover:border-gd/20 hover:bg-white'
+                      'group rounded-2xl border p-3 sm:p-3.5 transition-all',
+                      done
+                        ? 'border-gd/30 bg-gd/10'
+                        : 'border-white/10 bg-black/3 dark:bg-white/4 hover:border-gd/20'
                     )}
-                    onClick={() => {
-                      playSound('UI');
-                      if (taskObj.actionTab && setActiveTab) setActiveTab(taskObj.actionTab);
-                      else handleToggle(globalIdx);
-                    }}
                   >
-                    {/* Checkbox */}
-                    <div className={cn(
-                      'w-5 h-5 sm:w-6 sm:h-6 border-2 rounded-lg flex items-center justify-center shrink-0 transition-all',
-                      isDone ? 'bg-gd border-gd' : isImmersive ? 'border-white/20' : 'border-black/15 dark:border-white/20'
-                    )}>
-                      {isDone && <CheckCircle2 size={13} className="text-white" />}
-                    </div>
-
-                    {/* Label */}
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <span className="text-lg shrink-0">{taskObj.icon}</span>
-                      <span className={cn(
-                        'text-[12px] font-medium leading-tight truncate',
-                        isDone
-                          ? 'line-through opacity-40 text-dk dark:text-white'
-                          : isImmersive ? 'text-white' : 'text-dk dark:text-white'
-                      )}>
-                        {taskObj.text}
-                      </span>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-3">
                       <button
-                        onClick={(e) => { e.stopPropagation(); playSound('UI'); setSelectedTask({ name: taskObj.text, idx: globalIdx }); }}
-                        className={cn(
-                          'p-1.5 rounded-xl transition-all opacity-0 group-hover:opacity-100',
-                          isImmersive ? 'bg-white/10 text-white/60 hover:text-white' : 'bg-black/5 dark:bg-white/8 text-gr hover:text-gd'
+                        type="button"
+                        onClick={() => handleToggle(globalIdx)}
+                        className="shrink-0"
+                        aria-label={done ? 'Desmarcar tarefa' : 'Concluir tarefa'}
+                      >
+                        {done ? (
+                          <CheckCircle2 size={20} className="text-gd" />
+                        ) : (
+                          <Circle size={20} className="text-gr dark:text-white/45" />
                         )}
-                      >
-                        <Info size={13} />
                       </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); updatePomodoro({ running: true, time: 25 * 60, phase: 'focus', taskName: taskObj.text }); scrollToPomodoro(); }}
-                        className="p-1.5 rounded-xl bg-gd/15 border border-gd/20 text-gd hover:bg-gd hover:text-white transition-all"
-                      >
-                        <Play size={13} fill="currentColor" />
-                      </button>
+
+                      <div className="min-w-0 flex-1">
+                        <p className={cn(
+                          'text-[13px] leading-tight',
+                          done
+                            ? 'line-through text-gr dark:text-white/45'
+                            : 'font-semibold text-dk dark:text-white'
+                        )}>
+                          {task.text}
+                        </p>
+                        {task.actionTab ? (
+                          <p className="mt-1 text-[10px] uppercase tracking-[0.12em] font-bold text-gd/75">Atalho disponível</p>
+                        ) : null}
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTask({ idx: globalIdx, text: task.text, moduleTitle: activeModule.title, actionTab: task.actionTab })}
+                          className="rounded-lg border border-white/12 bg-black/6 dark:bg-white/8 p-1.5 text-gr hover:text-gd transition-colors"
+                          aria-label="Detalhes da tarefa"
+                        >
+                          <Info size={13} />
+                        </button>
+
+                        {task.actionTab ? (
+                          <button
+                            type="button"
+                            onClick={() => handleTaskNavigate(task.actionTab)}
+                            className="rounded-lg border border-gd/25 bg-gd/10 p-1.5 text-gd hover:bg-gd hover:text-white transition-colors"
+                            aria-label="Abrir tela relacionada"
+                          >
+                            <ArrowUpRight size={13} />
+                          </button>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          onClick={() => handleStartFocus(task.text)}
+                          className="rounded-lg border border-gd/25 bg-gd/10 p-1.5 text-gd hover:bg-gd hover:text-white transition-colors"
+                          aria-label="Iniciar foco na tarefa"
+                        >
+                          <Play size={13} fill="currentColor" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
           </div>
         </div>
 
-        {/* ── Sidebar ───────────────────────────────────────────────────────── */}
-        <div className="space-y-4 min-w-0 w-full overflow-x-hidden">
-
-          {/* Pomodoro */}
-          <div id="pomodoro-timer-card" ref={pomodoroRef} className={cn(glassCardClass, 'relative overflow-hidden w-full flex flex-col items-center', isImmersive ? 'bg-sb border-white/10 text-white' : '')}>
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl opacity-70" />
+        <div className="space-y-5">
+          <div ref={focusCardRef} className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
             <CardGlow />
-            <div className="relative z-10 w-full flex flex-col items-center p-4 sm:p-5">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
 
-              {/* Header */}
-              <div className="w-full flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2 text-[10px] font-black tracking-[2.5px] uppercase text-gd bg-gd/10 px-3 py-1.5 rounded-full border border-gd/20">
-                  <Zap size={11} className="text-gd" />
-                  <span>Modo Foco</span>
-                </div>
-                {pomodoro.running && (
-                  <span className="flex h-2.5 w-2.5 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
-                  </span>
-                )}
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
+                  <Zap size={11} />
+                  Modo foco
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSwapPhase}
+                  className="rounded-lg border border-white/12 bg-black/6 dark:bg-white/8 p-1.5 text-gr hover:text-gd transition-colors"
+                  title="Alternar foco/pausa"
+                >
+                  <TimerReset size={14} />
+                </button>
               </div>
 
-              {/* SVG ring timer */}
-              <div className="relative w-44 h-44 sm:w-52 sm:h-52 mb-5 flex items-center justify-center">
-                <svg width="100%" height="100%" viewBox="0 0 200 200" className="-rotate-90 absolute inset-0">
-                  <defs>
-                    <linearGradient id="pomodoroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="var(--theme-gd)" />
-                      <stop offset="100%" stopColor="var(--theme-gl)" />
-                    </linearGradient>
-                  </defs>
-                  <circle className={cn('stroke-black/5 dark:stroke-white/5', isImmersive && 'stroke-white/5')} cx="100" cy="100" r="92" fill="none" strokeWidth="6" />
-                  <circle
-                    className="transition-all duration-500"
-                    cx="100" cy="100" r="92" fill="none" strokeWidth="8"
-                    stroke="url(#pomodoroGrad)"
-                    strokeDasharray={2 * Math.PI * 92}
-                    strokeDashoffset={2 * Math.PI * 92 * (1 - pomodoro.time / (pomodoro.phase === 'focus' ? 25 * 60 : 5 * 60))}
-                    strokeLinecap="round"
-                    style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))' }}
-                  />
-                </svg>
-                <div className="absolute flex flex-col items-center justify-center">
-                  <div className="font-black tabular-nums tracking-tighter text-4xl sm:text-[48px] leading-none text-dk dark:text-white">{formatTime(pomodoro.time)}</div>
-                  <div className="text-[9px] font-black tracking-[2.5px] mt-2 text-gd uppercase px-3 py-1 bg-gd/10 rounded-full border border-gd/15">
-                    {pomodoro.phase === 'focus' ? 'FOCO ATIVO' : 'PAUSA'}
+              <div className="mt-5 flex items-center justify-center">
+                <div className="relative h-44 w-44">
+                  <svg viewBox="0 0 180 180" className="h-full w-full -rotate-90">
+                    <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="10" />
+                    <circle
+                      cx="90"
+                      cy="90"
+                      r="72"
+                      fill="none"
+                      stroke="url(#routinePomodoro)"
+                      strokeWidth="10"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 72}
+                      strokeDashoffset={2 * Math.PI * 72 * (1 - progress / 100)}
+                    />
+                    <defs>
+                      <linearGradient id="routinePomodoro" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="var(--theme-gd)" />
+                        <stop offset="100%" stopColor="var(--theme-gl)" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <p className="text-4xl font-black tabular-nums text-dk dark:text-white">{timerText}</p>
+                    <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                      {pomodoro.phase === 'focus' ? 'Foco ativo' : 'Pausa'}
+                    </p>
                   </div>
                 </div>
               </div>
 
-              {/* Current task */}
-              <div className="w-full bg-black/3 dark:bg-white/5 p-3.5 rounded-2xl mb-4 flex items-center gap-3 border border-black/5 dark:border-white/8">
-                <div className="w-8 h-8 rounded-xl bg-gd/10 border border-gd/15 flex items-center justify-center shrink-0">
-                  <Lightbulb size={14} className="text-gd" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[9px] uppercase tracking-widest font-bold text-gr dark:text-white/40">Concentrando em</p>
-                  <p className="text-xs font-black truncate text-dk dark:text-white">{pomodoro.taskName || 'Nenhuma tarefa'}</p>
-                </div>
+              <div className="mt-4 rounded-2xl border border-white/10 bg-black/4 dark:bg-white/6 p-3">
+                <p className="text-[10px] uppercase tracking-[0.13em] font-black text-gr dark:text-white/50">Concentrando em</p>
+                <p className="mt-1 text-sm font-bold text-dk dark:text-white line-clamp-2">{pomodoro.taskName || 'Nenhuma tarefa definida'}</p>
               </div>
 
-              {/* Controls */}
-              <div className="flex gap-2.5 w-full">
+              <div className="mt-4 flex gap-2.5">
                 <button
-                  onClick={() => { playSound('UI'); updatePomodoro({ running: !pomodoro.running }); }}
-                  className="flex-[3] text-white py-3.5 rounded-2xl font-black text-sm transition-all shadow-lg shadow-gd/20 flex items-center justify-center gap-2 bg-gd hover:opacity-90 hover:-translate-y-0.5 active:scale-95"
+                  type="button"
+                  onClick={() => updatePomodoro({ running: !pomodoro.running })}
+                  className="flex-1 rounded-2xl bg-gd py-3 text-sm font-black text-white shadow-[0_14px_26px_rgba(37,99,235,0.25)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
                 >
-                  {pomodoro.running ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+                  {pomodoro.running ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}
                   {pomodoro.running ? 'Pausar' : 'Iniciar'}
                 </button>
                 <button
-                  onClick={() => { playSound('UI'); updatePomodoro({ running: false, time: pomodoro.phase === 'focus' ? 25 * 60 : 5 * 60 }); }}
-                  className={cn('flex-1 p-3.5 rounded-2xl transition-all flex items-center justify-center active:scale-95', isImmersive ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 hover:bg-black/10 dark:hover:bg-white/10 text-dk dark:text-white')}
-                  title="Reiniciar"
+                  type="button"
+                  onClick={handleResetPomodoro}
+                  className="rounded-2xl border border-white/12 bg-black/6 dark:bg-white/8 px-4 text-gr hover:text-gd transition-colors"
+                  title="Reiniciar tempo"
                 >
-                  <RotateCcw size={18} />
+                  <RotateCcw size={16} />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Resumo do Dia */}
-          {!isImmersive && (
-            <div className={cn(glassCardClass, 'relative overflow-hidden w-full')}>
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gd to-gl opacity-60" />
-              <CardGlow />
-              <div className="relative z-10 p-4 sm:p-5">
-                <div className="text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 text-gd">
-                  <Sparkles size={12} /> ✦ Resumo do Dia
-                </div>
+          <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
+            <CardGlow />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
 
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-xl bg-gd/10 flex items-center justify-center">
-                        <CheckCircle2 size={13} className="text-gd" />
-                      </div>
-                      <span className="text-xs font-black text-dk dark:text-white/80 uppercase tracking-wide">Concluídas</span>
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] font-black text-gd">
+                <Sparkles size={12} />
+                Resumo da rotina
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                {moduleBreakdown.map((item) => (
+                  <div key={item.id} className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-black text-dk dark:text-white">{item.title}</p>
+                      <span className="text-[10px] font-black text-gd">{item.done}/{item.total}</span>
                     </div>
-                    <span className="text-sm font-black text-dk dark:text-white">{doneCount} / {TOTAL_TASKS}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-xl bg-gd/10 flex items-center justify-center">
-                        <Trophy size={13} className="text-gd" />
-                      </div>
-                      <span className="text-[10px] font-black text-dk dark:text-white/80 uppercase tracking-wide">
-                        XP de Força
-                      </span>
+                    <div className="mt-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-gd to-gl" style={{ width: `${item.pct}%` }} />
                     </div>
-                    <span className="text-sm font-black text-gd flex items-center gap-1">
-                      +{doneCount * 10} <Zap size={13} fill="currentColor" />
-                    </span>
                   </div>
-                </div>
+                ))}
+              </div>
 
-                <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5">
-                  <p className="text-[11px] flex gap-2 items-start text-gr dark:text-white/50 italic leading-relaxed font-medium">
-                    <Quote size={13} className="text-gd shrink-0 mt-0.5 opacity-40" />
-                    "A constância e o sucesso nada mais são que a soma de pequenos esforços repetidos dia após dia."
-                  </p>
-                </div>
+              <div className="mt-4 rounded-2xl border border-gd/20 bg-gd/8 p-3.5">
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-gr dark:text-white/60 italic">
+                  <Target size={13} className="mt-0.5 shrink-0 text-gd" />
+                  Consistência diária supera intensidade isolada. Complete o que for possível hoje e avance amanhã.
+                </p>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-black/4 dark:bg-white/6 px-3 py-2.5">
+                <span className="text-[11px] font-black text-dk dark:text-white flex items-center gap-2">
+                  <Zap size={13} className="text-gd" />
+                  XP previsto hoje
+                </span>
+                <span className="text-sm font-black text-gd">+{doneCount * 10}</span>
               </div>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── Task Details Modal ─────────────────────────────────────────────── */}
       <AnimatePresence>
         {selectedTask && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 16 }}
-              className="relative bg-dk dark:bg-sb rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-white/10"
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.96 }}
+              className="w-full max-w-md rounded-3xl border border-white/10 bg-sb shadow-2xl overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
-
-              {/* Modal header */}
-              <div className="p-5 flex justify-between items-center border-b border-black/5 dark:border-white/8">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gd/10 border border-gd/20 flex items-center justify-center">
-                    <Lightbulb size={15} className="text-gd" />
+              <div className="h-1 bg-gradient-to-r from-gd to-gl" />
+              <div className="p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.14em] font-black text-gd">Detalhes da tarefa</p>
+                    <h4 className="mt-1 text-sm font-black text-white">{selectedTask.moduleTitle}</h4>
                   </div>
-                  <h3 className="text-sm font-black text-dk dark:text-white">Detalhes da Tarefa</h3>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTask(null)}
+                    className="rounded-lg border border-white/12 bg-white/6 p-1.5 text-white/70 hover:text-white transition-colors"
+                    aria-label="Fechar modal"
+                  >
+                    <X size={16} />
+                  </button>
                 </div>
-                <button onClick={() => { playSound('UI'); setSelectedTask(null); }} className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr hover:text-dk dark:hover:text-white transition-all">
-                  <X size={18} />
-                </button>
-              </div>
 
-              {/* Modal body */}
-              <div className="p-5 space-y-4">
-                <div className="p-4 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/8">
-                  <h4 className="text-sm font-black text-dk dark:text-white mb-1.5">{selectedTask.name}</h4>
-                  <p className="text-[11px] text-gr dark:text-white/60 leading-relaxed">
-                    Esta tarefa é fundamental para construir o hábito de {activeModule.title.toLowerCase()}.
-                    Tente realizá-la com atenção plena e foco total.
+                <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                  <p className="text-sm font-semibold text-white leading-relaxed">{selectedTask.text}</p>
+                  <p className="mt-2 text-[11px] text-white/60 flex items-center gap-1.5">
+                    <Clock3 size={12} className="text-gd" />
+                    A recompensa por tarefa concluída é de 10 XP.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-4 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8">
-                    <div className="text-[9px] font-black text-gd uppercase tracking-[2px] mb-2">Recompensa</div>
-                    <div className="text-base font-black text-gd flex items-center gap-1.5">10 XP <Zap size={15} fill="currentColor" /></div>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8">
-                    <div className="text-[9px] font-black text-gd uppercase tracking-[2px] mb-2">Dificuldade</div>
-                    <div className="text-base font-black text-dk dark:text-white flex items-center gap-1.5">Média <Star size={15} className="text-yellow-400" /></div>
-                  </div>
-                </div>
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleToggle(selectedTask.idx);
+                      setSelectedTask(null);
+                    }}
+                    className="rounded-2xl bg-gd px-3 py-3 text-xs font-black text-white hover:opacity-90 transition-opacity"
+                  >
+                    {dayData.tasks[selectedTask.idx] ? 'Desmarcar tarefa' : 'Concluir agora'}
+                  </button>
 
-                <div className="space-y-2.5">
-                  <h5 className="text-[10px] font-black text-dk dark:text-white uppercase tracking-wider">Como realizar:</h5>
-                  {[
-                    'Prepare o ambiente para evitar distrações.',
-                    'Use o Pomodoro (25 min) se for uma tarefa longa.',
-                    'Ao finalizar, marque no checklist para ganhar XP.',
-                  ].map((step, i) => (
-                    <div key={i} className="flex gap-3 items-start">
-                      <span className="text-gd font-black text-xs shrink-0">{i + 1}.</span>
-                      <span className="text-xs text-gr dark:text-white/60 leading-relaxed">{step}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleStartFocus(selectedTask.text);
+                      setSelectedTask(null);
+                    }}
+                    className="rounded-2xl border border-gd/30 bg-gd/10 px-3 py-3 text-xs font-black text-gd hover:bg-gd/20 transition-colors"
+                  >
+                    Iniciar foco
+                  </button>
 
-              {/* Modal footer */}
-              <div className="p-5 bg-black/3 dark:bg-white/3 border-t border-black/5 dark:border-white/8 flex gap-3">
-                <button
-                  onClick={() => { playSound('UI'); handleToggle(selectedTask.idx); setSelectedTask(null); }}
-                  className="flex-1 bg-gd text-white py-3 rounded-2xl font-black text-xs shadow-lg shadow-gd/20 hover:opacity-90 hover:scale-[1.01] transition-all"
-                >
-                  {dayData.tasks[selectedTask.idx] ? 'Desmarcar' : 'Concluir Agora'}
-                </button>
-                <button
-                  onClick={() => { playSound('UI'); updatePomodoro({ running: true, time: 25 * 60, phase: 'focus', taskName: selectedTask.name }); setSelectedTask(null); scrollToPomodoro(); }}
-                  className="flex-1 bg-black/5 dark:bg-white/5 border border-gd/30 text-gd py-3 rounded-2xl font-black text-xs hover:bg-gd/10 transition-all"
-                >
-                  Iniciar Foco
-                </button>
+                  {selectedTask.actionTab ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleTaskNavigate(selectedTask.actionTab);
+                        setSelectedTask(null);
+                      }}
+                      className="sm:col-span-2 rounded-2xl border border-white/12 bg-white/6 px-3 py-3 text-xs font-black text-white hover:bg-white/10 transition-colors"
+                    >
+                      Abrir tela relacionada
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </motion.div>
           </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { useAppContext, type AppSettings, type CustomizationState } from '../context/AppContext';
 import { DESKTOP_GROUPS } from '../components/Sidebar';
+import { THEMES } from '../constants';
 import { useBetaUpdate } from '../context/BetaUpdateContext';
 import { cn, glassCardClass } from '../lib/utils';
 import {
@@ -180,6 +181,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       .map((w) => w[0]?.toUpperCase() ?? '')
       .join('');
   })();
+  const activeThemeId = state.customization?.themeId || 'default';
+  const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
 
   // ── Micro-components ───────────────────────────────────────────────────────
   const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
@@ -710,20 +713,25 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               label="Tema"
               description="Visual padrão do app"
             >
-              <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                {(['light', 'system', 'dark'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => { triggerHaptic('light'); applySettingsPatch({ theme: t }); }}
-                    className={cn(
-                      'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors flex items-center gap-1',
-                      state.settings.theme === t ? 'bg-gd text-white' : 'text-gr',
-                    )}
-                  >
-                    {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
-                  </button>
-                ))}
+              <div className="flex flex-col items-end gap-1.5">
+                <p className="text-right text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
+                  Tema ativo: <span className="text-dk dark:text-white">{activeThemeName}</span>
+                </p>
+                <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+                  {(['light', 'system', 'dark'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => { triggerHaptic('light'); applySettingsPatch({ theme: t }); }}
+                      className={cn(
+                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors flex items-center gap-1',
+                        state.settings.theme === t ? 'bg-gd text-white' : 'text-gr',
+                      )}
+                    >
+                      {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
+                    </button>
+                  ))}
+                </div>
               </div>
             </Row>
             <Row

@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAppContext, HealthMetrics, SupplementLog } from '../../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn } from '../../lib/utils';
-import { Activity, Scale, Pill, Sparkles } from 'lucide-react';
+import { Activity, Scale, Pill, Sparkles, X } from 'lucide-react';
 
 import { SaudeDicas } from './SaudeDicas';
 import { SaudeCheckin } from './SaudeCheckin';
@@ -420,50 +421,65 @@ export const Saude = React.memo(({
 
       {/* Supplement Modal */}
       <AnimatePresence>
-        {showSuppModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { playSound('UI'); setShowSuppModal(false); }} className="absolute inset-0 bg-dk/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-md bg-sb rounded-[32px] p-8 shadow-2xl">
-              <h3 className="font-serif text-xl font-bold text-dk mb-6">{editingSupplement ? 'Editar Suplemento' : 'Adicionar Suplemento'}</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Nome</label>
-                  <input type="text" value={suppForm.name} onChange={(e) => setSuppForm({ ...suppForm, name: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Dosagem</label>
-                    <input type="text" value={suppForm.dosage} onChange={(e) => setSuppForm({ ...suppForm, dosage: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Tipo</label>
-                    <select value={suppForm.type} onChange={(e) => setSuppForm({ ...suppForm, type: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
-                      <option>Cápsula</option><option>Pó</option><option>Líquido</option><option>Comprimido</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Horário</label>
-                    <input type="time" value={suppForm.time} onChange={(e) => setSuppForm({ ...suppForm, time: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Frequência</label>
-                    <select value={suppForm.frequency} onChange={(e) => setSuppForm({ ...suppForm, frequency: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
-                      <option>Diário</option><option>Semanal</option><option>Conforme necessário</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Notas</label>
-                  <textarea value={suppForm.notes} onChange={(e) => setSuppForm({ ...suppForm, notes: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" rows={2} />
-                </div>
-                <button onClick={() => { playSound('UI'); handleAddSupplement(); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4">
-                  {editingSupplement ? 'Salvar Alterações' : 'Adicionar Suplemento'}
+        {showSuppModal && typeof document !== 'undefined' && createPortal(
+          <div className="fixed inset-0 z-[2999] bg-black/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 14 }}
+              className="relative h-full w-full overflow-y-auto bg-sb p-5 sm:p-6 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.1rem,env(safe-area-inset-bottom))]"
+            >
+              <div className="relative mx-auto w-full max-w-3xl">
+                <button
+                  onClick={() => { playSound('UI'); setShowSuppModal(false); setEditingSupplement(null); }}
+                  className="absolute top-0 right-0 text-gr hover:text-dk dark:hover:text-white transition-colors"
+                >
+                  <X size={18} />
+                  <span className="sr-only">Fechar</span>
                 </button>
+
+                <h3 className="font-serif text-xl font-bold text-dk mb-6 pr-8">{editingSupplement ? 'Editar Suplemento' : 'Adicionar Suplemento'}</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Nome</label>
+                    <input type="text" value={suppForm.name} onChange={(e) => setSuppForm({ ...suppForm, name: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Dosagem</label>
+                      <input type="text" value={suppForm.dosage} onChange={(e) => setSuppForm({ ...suppForm, dosage: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Tipo</label>
+                      <select value={suppForm.type} onChange={(e) => setSuppForm({ ...suppForm, type: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
+                        <option>Cápsula</option><option>Pó</option><option>Líquido</option><option>Comprimido</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Horário</label>
+                      <input type="time" value={suppForm.time} onChange={(e) => setSuppForm({ ...suppForm, time: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Frequência</label>
+                      <select value={suppForm.frequency} onChange={(e) => setSuppForm({ ...suppForm, frequency: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
+                        <option>Diário</option><option>Semanal</option><option>Conforme necessário</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Notas</label>
+                    <textarea value={suppForm.notes} onChange={(e) => setSuppForm({ ...suppForm, notes: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" rows={2} />
+                  </div>
+                  <button onClick={() => { playSound('UI'); handleAddSupplement(); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4">
+                    {editingSupplement ? 'Salvar Alterações' : 'Adicionar Suplemento'}
+                  </button>
+                </div>
               </div>
             </motion.div>
-          </div>
+          </div>,
+          document.body
         )}
       </AnimatePresence>
 

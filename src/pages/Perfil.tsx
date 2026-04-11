@@ -2,16 +2,18 @@ import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star
+  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
 import { auth, updateProfile as updateFirebaseProfile, storage, storageRef, uploadBytes, getDownloadURL, db, doc, setDoc } from '../firebase';
 import { cn, glassCardClass } from '../lib/utils';
-import { BADGES } from '../constants';
+import { MISSIONS } from '../constants';
+import { BADGES, type MissionBadgeId } from '../data/core/badges';
 
 const CROP_SIZE = 280;
 const CROP_OUTPUT = 400;
+type MissionMeta = { title: string; target: number };
 
 function dataURLToBlob(dataURL: string): Blob {
   const parts = dataURL.split(',');
@@ -266,7 +268,6 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentBadgeId = state.customization?.activeBadge || '';
-  const currentBadge = BADGES.find((badge) => badge.id === currentBadgeId);
 
   // Keep form state in sync with AppContext (handles Firestore updates from other devices)
   useEffect(() => {
@@ -326,6 +327,76 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       ]
     : [];
 
+  const missionMetaMap = useMemo(() => {
+    const byId = new Map<MissionBadgeId, MissionMeta>();
+    MISSIONS.forEach((mission) => {
+      byId.set(mission.id as MissionBadgeId, {
+        title: mission.title,
+        target: mission.target,
+      });
+    });
+    return byId;
+  }, []);
+
+  const missionProgress = useCallback((missionId: MissionBadgeId): number => {
+    if (missionId === 'w1') {
+      return Object.values(state.days || {}).filter((day) => day?.completed).length;
+    }
+    if (missionId === 'w2') {
+      return Object.values(state.days || {}).filter((day) => Number(day?.mood || 0) > 0).length;
+    }
+    if (missionId === 'w3') {
+      return Object.keys(state.diary || {}).length;
+    }
+    if (missionId === 'w4') {
+      return Object.values(state.days || {}).filter((day) => Boolean(day?.tasks?.[4])).length;
+    }
+    if (missionId === 'w5') {
+      return Object.values(state.dailyCheckins || {}).reduce((maxSteps, checkin) => {
+        const steps = Number(checkin?.steps || 0);
+        return Math.max(maxSteps, steps);
+      }, 0);
+    }
+    return 0;
+  }, [state.days, state.diary, state.dailyCheckins]);
+
+  const badgeStates = useMemo(() => {
+    return BADGES.map((badge) => {
+      const progress = Math.max(0, missionProgress(badge.missionId));
+      const unlockProgress = Math.min(progress, badge.unlockAt);
+      const missionMeta = missionMetaMap.get(badge.missionId);
+      return {
+        ...badge,
+        progress,
+        unlockProgress,
+        unlocked: progress >= badge.unlockAt,
+        missionTitle: missionMeta?.title || 'Missão',
+        missionTarget: missionMeta?.target ?? badge.unlockAt,
+      };
+    });
+  }, [missionMetaMap, missionProgress]);
+
+  const unlockedBadgeIds = useMemo(
+    () => new Set(badgeStates.filter((badge) => badge.unlocked).map((badge) => badge.id)),
+    [badgeStates]
+  );
+
+  const currentBadge = useMemo(
+    () => badgeStates.find((badge) => badge.id === currentBadgeId && badge.unlocked),
+    [badgeStates, currentBadgeId]
+  );
+  const profileBadgeTitle = currentBadge?.name || 'Membro ZenFit';
+  const unlockedBadgesCount = useMemo(
+    () => badgeStates.filter((badge) => badge.unlocked).length,
+    [badgeStates]
+  );
+
+  useEffect(() => {
+    if (currentBadgeId && !unlockedBadgeIds.has(currentBadgeId)) {
+      updateCustomization({ activeBadge: '' });
+    }
+  }, [currentBadgeId, unlockedBadgeIds, updateCustomization]);
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -338,6 +409,30 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     e.target.value = '';
   };
 
+  const uploadAndPersistProfilePhoto = useCallback(async (dataUrl: string) => {
+    if (!auth.currentUser) {
+      throw new Error('Usuario nao autenticado');
+    }
+
+    if (!dataUrl.startsWith('data:')) {
+      return dataUrl;
+    }
+
+    const blob = dataURLToBlob(dataUrl);
+    const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const photoRef = storageRef(storage, `profile-photos/${auth.currentUser.uid}.${ext}`);
+    await uploadBytes(photoRef, blob);
+    const url = await getDownloadURL(photoRef);
+
+    // Keep Auth and public profile in sync so Google users keep the app avatar.
+    await updateFirebaseProfile(auth.currentUser, { photoURL: url });
+    updateState({ photoURL: url });
+    await persistPublicState({ photoURL: url });
+    setPhotoBase64(url);
+
+    return url;
+  }, [persistPublicState, updateState]);
+
   const handleSavePhotoOnly = async (overrideBase64?: string) => {
     const dataUrl = overrideBase64 || photoBase64;
     if (!dataUrl.startsWith('data:') || !auth.currentUser) return;
@@ -345,14 +440,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     setMessage('');
     setError('');
     try {
-      const blob = dataURLToBlob(dataUrl);
-      const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-      const photoRef = storageRef(storage, `profile-photos/${auth.currentUser.uid}.${ext}`);
-      await uploadBytes(photoRef, blob);
-      const url = await getDownloadURL(photoRef);
-      await updateFirebaseProfile(auth.currentUser, { photoURL: url });
-      setPhotoBase64(url);
-      await persistPublicState({ photoURL: url });
+      await uploadAndPersistProfilePhoto(dataUrl);
       setMessage('Foto atualizada!');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
@@ -380,21 +468,15 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       let finalPhotoURL = state.photoURL;
       if (photoBase64.startsWith('data:') && auth.currentUser) {
         try {
-          const res = await fetch(photoBase64);
-          const blob = await res.blob();
-          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-          const photoRef = storageRef(storage, `profile-photos/${auth.currentUser.uid}.${ext}`);
-          await uploadBytes(photoRef, blob);
-          finalPhotoURL = await getDownloadURL(photoRef);
-          setPhotoBase64(finalPhotoURL);
+          finalPhotoURL = await uploadAndPersistProfilePhoto(photoBase64);
         } catch (uploadErr) {
-          // Photo upload failed — show warning but don't block profile save
+          // Photo upload failed - show warning but don't block profile save
           console.error('[Perfil] handleSaveProfile photo upload:', uploadErr);
           setError('Foto não foi salva (erro de upload). Os outros dados do perfil foram atualizados.');
           finalPhotoURL = state.photoURL;
         }
       } else if (!photoBase64.startsWith('data:')) {
-        finalPhotoURL = photoBase64;
+        finalPhotoURL = photoBase64 || state.photoURL;
       }
 
       // 2. Update Firebase Auth display name and photo URL (only valid URL, never base64)
@@ -500,22 +582,26 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 <div className="relative">
                   <div
                     className={cn(
-                      'relative h-[84px] w-[84px] rounded-[26px] border border-gd/30 bg-gd/[0.08] p-1.5 shadow-[0_20px_36px_rgba(0,0,0,0.28)] cursor-pointer ring-[3px] ring-gd/15',
+                      'relative h-[84px] w-[84px] rounded-full cursor-pointer',
                       !photoBase64 && 'flex items-center justify-center'
                     )}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <div className={cn('h-full w-full overflow-hidden rounded-[22px] bg-gp', !photoBase64 && 'flex items-center justify-center')}>
+                    <div className={cn('h-full w-full rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-sm bg-gd/10', !photoBase64 && 'flex items-center justify-center')}>
                       {photoBase64 ? (
                         <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       ) : (
-                        <span className="text-gd text-[1.75rem] font-black">{name.charAt(0).toUpperCase()}</span>
+                        <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-[1.55rem] font-black">
+                          {name?.charAt(0)?.toUpperCase() || '?'}
+                        </div>
                       )}
                     </div>
 
                     {currentBadge && (
-                      <div className="absolute -left-1 top-2 h-6 w-6 rounded-full border border-white/12 bg-black/35 text-white shadow-md flex items-center justify-center">
-                        {currentBadge.icon('currentColor')}
+                      <div className="absolute -left-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
+                        <div className="h-3.5 w-3.5">
+                          {currentBadge.icon('currentColor')}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -554,39 +640,29 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="max-w-full pr-2 font-serif text-[clamp(1.45rem,4.9vw,2.1rem)] font-black leading-[0.92] tracking-[-0.04em] text-white whitespace-normal [overflow-wrap:anywhere]">
+                <div className="relative min-h-[84px] pr-12 flex items-center">
+                  <div className="min-w-0 w-full flex flex-col items-start justify-center text-left">
+                    <h2 className="line-clamp-2 text-[clamp(1.45rem,4.9vw,2.1rem)] font-black leading-tight text-white">
                       {name || 'Meu Perfil'}
                     </h2>
+                    <p className="mt-1 line-clamp-1 text-[11px] font-bold text-gd">
+                      {profileBadgeTitle}
+                    </p>
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1.5">
+                      <Star size={10} className="text-gd" />
+                      <span className="text-[9px] font-black text-white/65 uppercase tracking-[0.16em] leading-none">
+                        {experienceLevelLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setActiveTab?.('compartilhar')}
-                    className="shrink-0 flex h-10 w-10 items-center justify-center rounded-[20px] border border-white/10 bg-white/[0.06] text-white/55 transition hover:bg-white/[0.10] hover:text-white"
+                    className="absolute right-0 top-0 shrink-0 flex h-10 w-10 items-center justify-center rounded-[20px] border border-white/10 bg-white/[0.06] text-white/55 transition hover:bg-white/[0.10] hover:text-white"
                   >
                     <Share2 size={17} />
                   </button>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {currentBadge && (
-                    <div className="inline-flex items-center gap-2 rounded-full border border-gd/25 bg-gd/12 px-2.5 py-1.5">
-                      <span className="text-gd h-3.5 w-3.5 shrink-0 inline-flex items-center justify-center">
-                        {currentBadge.icon('currentColor')}
-                      </span>
-                      <span className="text-[9px] font-black text-gd uppercase tracking-[0.16em] leading-none">
-                        {currentBadge.name}
-                      </span>
-                    </div>
-                  )}
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1.5">
-                    <Star size={10} className="text-gd" />
-                    <span className="text-[9px] font-black text-white/65 uppercase tracking-[0.16em] leading-none">
-                      {experienceLevelLabel}
-                    </span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -684,14 +760,14 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo Biológico</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
                 {(['male', 'female', 'other'] as const).map(g => (
                   <button
                     key={g}
                     type="button"
                     onClick={() => setGender(g)}
                     className={cn(
-                      'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
+                      'min-h-[54px] min-w-0 rounded-[20px] border px-2 py-2.5 text-[11px] font-black leading-tight whitespace-normal break-words text-center transition-all sm:min-h-[52px] sm:px-3 sm:text-sm',
                       gender === g
                         ? 'bg-gd/10 border-gd text-gd'
                         : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
@@ -705,14 +781,14 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Nível de Experiência</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
                 {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
                   <button
                     key={lv}
                     type="button"
                     onClick={() => setExperienceLevel(lv)}
                     className={cn(
-                      'min-h-[52px] rounded-[20px] border px-3 py-2.5 font-black text-sm transition-all',
+                      'min-h-[54px] min-w-0 rounded-[20px] border px-2 py-2.5 text-[11px] font-black leading-tight whitespace-normal break-words text-center transition-all sm:min-h-[52px] sm:px-3 sm:text-sm',
                       experienceLevel === lv
                         ? 'bg-gd/10 border-gd text-gd'
                         : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
@@ -793,35 +869,87 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         </div>
       </div>
 
-      {/* ── Badges ────────────────────────────────────────────────────────── */}
+      {/* Badges */}
       <div className={cn(glassCardClass, 'p-5')}>
-        <SectionHeader icon={Award} label="Badge Ativo" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
-        <div className="grid grid-cols-4 gap-2.5">
-          {BADGES.map((badge) => {
-            const isActive = currentBadgeId === badge.id;
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <SectionHeader icon={Award} label="Badges de Missão" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
+          <span className="rounded-full border border-gd/25 bg-gd/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-gd">
+            {unlockedBadgesCount}/{badgeStates.length}
+          </span>
+        </div>
+        <p className="mb-4 text-[11px] text-gr dark:text-white/55">
+          Cada badge é desbloqueado pelo progresso das missões da página de Progresso (XP).
+        </p>
+
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+          {badgeStates.map((badge) => {
+            const isActive = currentBadgeId === badge.id && badge.unlocked;
+            const color = isActive
+              ? 'var(--theme-gd)'
+              : badge.unlocked
+                ? state.settings?.theme === 'dark'
+                  ? 'rgba(255,255,255,0.45)'
+                  : 'rgba(0,0,0,0.3)'
+                : state.settings?.theme === 'dark'
+                  ? 'rgba(255,255,255,0.2)'
+                  : 'rgba(0,0,0,0.18)';
+
             return (
               <button
                 key={badge.id}
-                onClick={() => { playSound('UI'); updateCustomization({ activeBadge: isActive ? '' : badge.id }); }}
+                type="button"
+                title={badge.desc}
+                disabled={!badge.unlocked}
+                onClick={() => {
+                  if (!badge.unlocked) return;
+                  playSound('UI');
+                  updateCustomization({ activeBadge: isActive ? '' : badge.id });
+                }}
                 className={cn(
-                  'flex flex-col items-center justify-center py-3 px-1 transition-all duration-200 relative rounded-[18px] border-2',
-                  isActive
-                    ? 'bg-gd/10 border-gd shadow-sm scale-[1.04] z-10'
-                    : 'bg-cr dark:bg-white/[0.04] border-transparent hover:border-gd/25 hover:bg-gd/5'
+                  'relative flex min-h-[132px] flex-col items-center justify-start rounded-[18px] border px-2.5 py-3 text-center transition-all duration-200',
+                  badge.unlocked
+                    ? isActive
+                      ? 'bg-gd/10 border-gd shadow-sm scale-[1.02] z-10'
+                      : 'bg-cr dark:bg-white/[0.04] border-transparent hover:border-gd/25 hover:bg-gd/5'
+                    : 'bg-black/[0.03] dark:bg-white/[0.03] border-black/8 dark:border-white/10 opacity-80'
                 )}
               >
-                <div className="w-8 h-8 flex items-center justify-center">
-                  {badge.icon(isActive ? 'var(--theme-gd)' : (state.settings?.theme === 'dark' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.25)'))}
+                <div className="h-8 w-8 flex items-center justify-center">
+                  {badge.icon(color)}
                 </div>
-                <span className={cn(
-                  'mt-1.5 text-[8px] font-black uppercase tracking-tight text-center leading-none',
-                  isActive ? 'text-gd' : 'text-gr'
-                )}>
+
+                <span
+                  className={cn(
+                    'mt-2 line-clamp-2 min-h-[24px] text-[9px] font-black uppercase leading-tight tracking-tight',
+                    badge.unlocked ? (isActive ? 'text-gd' : 'text-gr') : 'text-gr/75'
+                  )}
+                >
                   {badge.name}
                 </span>
+
+                <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.12em] text-gr/75 dark:text-white/45">
+                  Nível {badge.tier}
+                </span>
+
+                {badge.unlocked ? (
+                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gd/80">
+                    {badge.missionTitle}
+                  </span>
+                ) : (
+                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gr/85 dark:text-white/45">
+                    {badge.unlockProgress}/{badge.unlockAt} {badge.unitLabel}
+                  </span>
+                )}
+
                 {isActive && (
-                  <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-gd text-white rounded-full flex items-center justify-center shadow-sm">
+                  <div className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-gd text-white shadow-sm">
                     <Check size={8} strokeWidth={4} />
+                  </div>
+                )}
+
+                {!badge.unlocked && (
+                  <div className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/35 text-white/70 dark:bg-white/12">
+                    <Lock size={8} />
                   </div>
                 )}
               </button>
@@ -830,7 +958,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         </div>
       </div>
 
-      {/* ── Toast ─────────────────────────────────────────────────────────── */}
+      {/* Toast */}
       <AnimatePresence>
         {(message || error) && (
           <motion.div

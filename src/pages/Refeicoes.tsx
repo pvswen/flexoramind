@@ -1,5 +1,6 @@
 import React, { useState, useEffect, FormEvent, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
 import {
   Apple, Info, Target, Dumbbell, Zap, Coffee, UtensilsCrossed, Soup,
   Droplets, Utensils, Timer, Play, Square, ChevronDown, ChevronUp,
@@ -540,15 +541,19 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
 
   return (
     <motion.div 
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className={cn(glassCardClass, 'p-6 w-full max-w-md relative')}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn(
+        glassCardClass,
+        'relative h-full w-full max-h-none max-w-none overflow-y-auto rounded-none border-0 p-5 sm:p-6 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.1rem,env(safe-area-inset-bottom))]'
+      )}
     >
       <button onClick={onClose} className="absolute top-4 right-4 text-gr hover:text-dk dark:hover:text-white">
         <X size={18} />
         <span className="sr-only">Fechar</span>
       </button>
-      
+
+      <div className="mx-auto w-full max-w-3xl">
       <SectionHeader icon={editMeal ? Edit3 : Plus} label={editMeal ? 'Editar Refeição' : `Nova Refeição - ${day}`} />
       
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -671,6 +676,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
           {editMeal ? 'Salvar Alterações' : 'Adicionar Refeição'}
         </button>
       </form>
+      </div>
     </motion.div>
   );
 }
@@ -797,9 +803,9 @@ export const Refeicoes = React.memo(() => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <DayTotalsBar dayIndex={selectedDay} />
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
               {(state.customMeals?.[dayName]?.length || 0) > 0 && (
                 <button
                   onClick={() => {
@@ -822,21 +828,22 @@ export const Refeicoes = React.memo(() => {
               )}
               <button
                 onClick={() => { playSound('UI'); setShowAddForm(true); }}
-                className="flex items-center gap-2 px-4 py-2 bg-gd/15 border border-gd/30 text-gd rounded-xl text-[11px] font-bold hover:bg-gd/25 transition-all shrink-0"
+                className="flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-gd/15 border border-gd/30 text-gd rounded-xl text-[11px] font-bold hover:bg-gd/25 transition-all shrink-0"
               >
                 <Plus size={14} /> Adicionar Refeição
               </button>
             </div>
           </div>
 
-          {showAddForm && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          {showAddForm && typeof document !== 'undefined' && createPortal(
+            <div className="fixed inset-0 z-[2999] bg-black/80 backdrop-blur-sm">
               <AddMealForm 
                 day={dayName} 
                 onClose={() => { setShowAddForm(false); setEditingMeal(null); }} 
                 editMeal={editingMeal}
               />
-            </div>
+            </div>,
+            document.body
           )}
 
           {/* Meal cards */}

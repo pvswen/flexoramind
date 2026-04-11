@@ -4,6 +4,14 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
 import { CardGlow } from '../../components/CardGlow';
+import {
+  GymAdvancedLevelIcon,
+  GymBeginnerLevelIcon,
+  GymIntermediateLevelIcon,
+  HomeAdvancedLevelIcon,
+  HomeBeginnerLevelIcon,
+  HomeIntermediateLevelIcon,
+} from '../../components/GymWorkoutLevelIcons';
 import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
 import { useSoundContext } from '../../context/SoundContext';
@@ -27,7 +35,7 @@ import { triggerHaptic } from '../../utils/haptic';
 export const WORKOUTS = {
   beginner: {
     title: 'Treino Iniciante',
-    icon: Heart,
+    icon: HomeBeginnerLevelIcon,
     color: 'text-gd dark:text-gl',
     bg: 'bg-gp dark:bg-gd/20',
     border: 'border-gl/30 dark:border-gd/50',
@@ -43,7 +51,7 @@ export const WORKOUTS = {
   },
   intermediate: {
     title: 'Treino Intermediário',
-    icon: Activity,
+    icon: HomeIntermediateLevelIcon,
     color: 'text-sky-600 dark:text-sky-400',
     bg: 'bg-sky-100 dark:bg-sky-900/30',
     border: 'border-sky-200 dark:border-sky-800',
@@ -62,7 +70,7 @@ export const WORKOUTS = {
   },
   advanced: {
     title: 'Treino Avançado',
-    icon: Dumbbell,
+    icon: HomeAdvancedLevelIcon,
     color: 'text-rose-600 dark:text-rose-400',
     bg: 'bg-rose-100 dark:bg-rose-900/30',
     border: 'border-rose-200 dark:border-rose-800',
@@ -86,7 +94,7 @@ export const WORKOUTS = {
 export const GYM_WORKOUTS = {
   beginner: {
     title: 'Treino Iniciante',
-    icon: Activity,
+    icon: GymBeginnerLevelIcon,
     color: 'text-emerald-600 dark:text-emerald-400',
     bg: 'bg-emerald-100 dark:bg-emerald-900/30',
     border: 'border-emerald-200 dark:border-emerald-800',
@@ -107,7 +115,7 @@ export const GYM_WORKOUTS = {
   },
   intermediate: {
     title: 'Treino Intermediário',
-    icon: Activity,
+    icon: GymIntermediateLevelIcon,
     color: 'text-sky-600 dark:text-sky-400',
     bg: 'bg-sky-100 dark:bg-sky-900/30',
     border: 'border-sky-200 dark:border-sky-800',
@@ -133,7 +141,7 @@ export const GYM_WORKOUTS = {
   },
   advanced: {
     title: 'Treino Avançado',
-    icon: Dumbbell,
+    icon: GymAdvancedLevelIcon,
     color: 'text-rose-600 dark:text-rose-400',
     bg: 'bg-rose-100 dark:bg-rose-900/30',
     border: 'border-rose-200 dark:border-rose-800',
@@ -759,6 +767,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [hasAttemptedExerciseCatalogLoad, setHasAttemptedExerciseCatalogLoad] = useState(false);
   const [exerciseCatalogSearch, setExerciseCatalogSearch] = useState('');
   const deferredExerciseCatalogSearch = useDeferredValue(exerciseCatalogSearch);
+  const hasExerciseCatalogSearch = exerciseCatalogSearch.trim().length > 0;
   const [translatedExerciseCatalogSearch, setTranslatedExerciseCatalogSearch] = useState('');
   const [isExerciseCatalogSearchTranslating, setIsExerciseCatalogSearchTranslating] = useState(false);
   const [exerciseCatalogApiResults, setExerciseCatalogApiResults] = useState<ExerciseDbCatalogExercise[]>([]);
@@ -2286,14 +2295,17 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className={cn(glassCardClass, "overflow-hidden w-full max-w-lg shadow-2xl")}
+              className={cn(
+                glassCardClass,
+                "flex max-h-[92vh] w-[min(96vw,980px)] flex-col overflow-hidden shadow-2xl"
+              )}
             >
-              <div className="relative h-64 sm:h-80 w-full bg-black/5 dark:bg-white/5 flex items-center justify-center">
+              <div className="relative h-[46vh] min-h-[280px] w-full shrink-0 bg-black/5 dark:bg-white/5 sm:h-[54vh] sm:min-h-[340px]">
                 <ResolvedExerciseImage
                   exerciseName={selectedExercise.name}
                   overrideSrc={selectedExercise.image}
                   alt={selectedExercise.name}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                   fallbackClassName="bg-cd text-sm p-4 text-center"
                   iconSize={48}
                   emptyLabel="Sem imagem"
@@ -2318,7 +2330,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 </div>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-6">
+              <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
                 <div className="space-y-3">
                   <h4 className="text-xs font-black uppercase tracking-[2px] text-gd">Instruções de Execução</h4>
                   <p className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
@@ -2379,7 +2391,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[2999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 z-[2999] bg-black/80 backdrop-blur-sm"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setShowCustomModal(false);
               }}
@@ -2389,7 +2401,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 initial={{ scale: 0.9, opacity: 0, y: 20 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                className={cn(glassCardClass, "relative z-[3000] max-h-[90vh] w-full max-w-6xl overflow-y-auto p-6 shadow-2xl")}
+                className={cn(
+                  glassCardClass,
+                  "relative z-[3000] h-full w-full max-h-none max-w-none overflow-y-auto rounded-none border-0 p-5 shadow-none sm:p-6 md:p-7 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.1rem,env(safe-area-inset-bottom))]"
+                )}
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-center mb-6">
@@ -2449,7 +2464,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       </div>
 
                       <div className="mt-4 max-h-[56vh] space-y-2 overflow-y-auto pr-1">
-                        {isExerciseCatalogLoading && !filteredExerciseCatalog.length && !isExerciseCatalogApiSearching && (
+                        {hasExerciseCatalogSearch && isExerciseCatalogLoading && !filteredExerciseCatalog.length && !isExerciseCatalogApiSearching && (
                           <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
                         )}
 
@@ -2470,7 +2485,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         )}
                       </div>
 
-                      {isExerciseCatalogLoading && filteredExerciseCatalog.length > 0 && (
+                      {hasExerciseCatalogSearch && isExerciseCatalogLoading && filteredExerciseCatalog.length > 0 && (
                         <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} compact />
                       )}
 

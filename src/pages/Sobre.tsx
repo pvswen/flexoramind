@@ -1,379 +1,600 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { cn, glassCardClass } from '../lib/utils';
+import { useAppContext, DayData } from '../context/AppContext';
+import { BADGES } from '../data/core/badges';
+import { MISSIONS } from '../constants';
 import {
   Activity,
   ArrowRight,
+  Bell,
   BookOpen,
   Brain,
   CalendarDays,
   CheckSquare,
+  ChevronRight,
   Dumbbell,
+  Flame,
   Footprints,
   Heart,
   Home,
+  LayoutGrid,
   Moon,
+  Palette,
+  Share2,
+  Shield,
   Sparkles,
   Target,
   Trophy,
+  User,
   Utensils,
-  Zap,
+  Wind,
+  Settings,
+  FileText,
+  Clock3,
+  MessageCircle,
 } from 'lucide-react';
 
 type TabId =
   | 'dashboard'
+  | 'checklist'
   | 'saude'
+  | 'treinos'
+  | 'refeicoes'
   | 'mental'
-  | 'xp'
-  | 'passos'
+  | 'diario'
+  | 'meditacao'
+  | 'sono'
   | 'calendario'
-  | 'checklist';
+  | 'passos'
+  | 'xp'
+  | 'perfil'
+  | 'compartilhar'
+  | 'customizacao'
+  | 'config'
+  | 'ajuda'
+  | 'changelog';
 
-type JourneyStep = {
+type FeatureCard = {
+  id: string;
+  tab: TabId;
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: React.ElementType;
+  chips: string[];
+  accentClass: string;
+};
+
+type FeatureGroup = {
   id: string;
   eyebrow: string;
   title: string;
-  desc: string;
   icon: React.ElementType;
-  tab: TabId;
-  cta: string;
-  accent: string;
-  pill: string;
+  cards: FeatureCard[];
 };
 
-type FocusCard = {
+const FEATURE_GROUPS: FeatureGroup[] = [
+  {
+    id: 'core',
+    eyebrow: 'Nucleo Diario',
+    title: 'Tudo para executar o seu dia com clareza',
+    icon: LayoutGrid,
+    cards: [
+      {
+        id: 'dashboard',
+        tab: 'dashboard',
+        title: 'Inicio inteligente',
+        subtitle: 'Painel central do dia',
+        description:
+          'Reune progresso diario, atalhos rapidos, status de rotina, saude e foco em uma unica tela.',
+        icon: Home,
+        chips: ['Resumo diario', 'Atalhos', 'Nivel atual', 'Alertas'],
+        accentClass: 'from-[#3A86FF]/18 via-[#3A86FF]/7 to-transparent',
+      },
+      {
+        id: 'checklist',
+        tab: 'checklist',
+        title: 'Rotina com modo foco',
+        subtitle: 'Checklist modular',
+        description:
+          'Organiza tarefas por modulo, mostra consistencia, streak e oferece foco com cronometro pomodoro integrado.',
+        icon: CheckSquare,
+        chips: ['Modulos diarios', 'Pomodoro', 'XP por tarefa', 'Status em tempo real'],
+        accentClass: 'from-[#2EC4B6]/18 via-[#2EC4B6]/7 to-transparent',
+      },
+      {
+        id: 'calendario',
+        tab: 'calendario',
+        title: 'Agenda geral',
+        subtitle: 'Calendario, lembretes e resumo',
+        description:
+          'Centraliza calendario de progresso, lembretes recorrentes e resumo de historico em uma unica area.',
+        icon: CalendarDays,
+        chips: ['Calendario', 'Lembretes', 'Resumo semanal', 'Historico'],
+        accentClass: 'from-indigo-400/18 via-indigo-400/8 to-transparent',
+      },
+      {
+        id: 'saude',
+        tab: 'saude',
+        title: 'Saude em 4 abas',
+        subtitle: 'Visao completa de bem-estar',
+        description:
+          'Traz check-in diario, metricas corporais, suplementos com lembretes e dicas praticas em fluxo unico.',
+        icon: Heart,
+        chips: ['Check-in', 'Metricas', 'Suplementos', 'Dicas'],
+        accentClass: 'from-emerald-400/20 via-emerald-400/8 to-transparent',
+      },
+      {
+        id: 'mental',
+        tab: 'mental',
+        title: 'Mente e autorregulacao',
+        subtitle: 'Ferramentas emocionais completas',
+        description:
+          'Inclui desapego, pensamentos positivos, scan corporal, reflexao guiada e praticas de respiracao.',
+        icon: Brain,
+        chips: ['Desapego', 'Scan corporal', 'Respiracao', 'Reflexao'],
+        accentClass: 'from-[#3A86FF]/20 via-[#3A86FF]/8 to-transparent',
+      },
+    ],
+  },
+  {
+    id: 'performance',
+    eyebrow: 'Corpo e Evolucao',
+    title: 'Treino, nutricao, passos e progresso em ciclo continuo',
+    icon: Activity,
+    cards: [
+      {
+        id: 'treinos',
+        tab: 'treinos',
+        title: 'Treinos completos',
+        subtitle: 'Casa, academia e personalizado',
+        description:
+          'Oferece series por nivel, criacao de series personalizadas, tracker com timer, historico e desafios.',
+        icon: Dumbbell,
+        chips: ['Casa e academia', 'Series personalizadas', 'Tracker', 'Desafios'],
+        accentClass: 'from-cyan-400/20 via-cyan-400/8 to-transparent',
+      },
+      {
+        id: 'refeicoes',
+        tab: 'refeicoes',
+        title: 'Nutricao e jejum',
+        subtitle: 'Planejamento alimentar pratico',
+        description:
+          'Combina plano de refeicoes, macros, jejum intermitente, lista de compras e refeicoes customizadas.',
+        icon: Utensils,
+        chips: ['Plano alimentar', 'Macros', 'Jejum', 'Lista de compras'],
+        accentClass: 'from-amber-400/20 via-amber-300/9 to-transparent',
+      },
+      {
+        id: 'passos',
+        tab: 'passos',
+        title: 'Passos e mapa ao vivo',
+        subtitle: 'Rastreio no celular',
+        description:
+          'Usa sensores do dispositivo para passos, rota, distancia, desafios diarios e analise semanal.',
+        icon: Footprints,
+        chips: ['Sensor nativo', 'Mapa ao vivo', 'Desafios', 'Grafico semanal'],
+        accentClass: 'from-violet-400/20 via-violet-400/8 to-transparent',
+      },
+      {
+        id: 'xp',
+        tab: 'xp',
+        title: 'Progresso (XP)',
+        subtitle: 'Evolucao visual e metas',
+        description:
+          'Mostra nivel, XP fisico e mental, missoes, streak, roadmap e consolidacao de desempenho geral.',
+        icon: Trophy,
+        chips: ['Niveis', 'Missoes', 'XP fisico/mental', 'Roadmap'],
+        accentClass: 'from-fuchsia-400/20 via-fuchsia-400/8 to-transparent',
+      },
+      {
+        id: 'sono',
+        tab: 'sono',
+        title: 'Balanco de sono',
+        subtitle: 'Recuperacao monitorada',
+        description:
+          'Registra horas e qualidade, calcula score de sono e traz protocolo noturno para melhorar recuperacao.',
+        icon: Moon,
+        chips: ['Horas e qualidade', 'Score', 'Saldo semanal', 'Protocolo noturno'],
+        accentClass: 'from-sky-400/20 via-sky-300/8 to-transparent',
+      },
+    ],
+  },
+  {
+    id: 'tools',
+    eyebrow: 'Conta e Personalizacao',
+    title: 'Controle total de identidade, aparencia e suporte',
+    icon: Settings,
+    cards: [
+      {
+        id: 'perfil',
+        tab: 'perfil',
+        title: 'Meu perfil',
+        subtitle: 'Dados, foto e badges',
+        description:
+          'Permite editar dados corporais, preferencias, foto e acompanhar os 15 badges desbloqueaveis por missao.',
+        icon: User,
+        chips: ['Foto e dados', 'Preferencias', '15 badges', 'Metas pessoais'],
+        accentClass: 'from-rose-400/20 via-rose-400/8 to-transparent',
+      },
+      {
+        id: 'compartilhar',
+        tab: 'compartilhar',
+        title: 'Compartilhar resultados',
+        subtitle: 'Cards para redes sociais',
+        description:
+          'Gera cards em Story e Feed com tema do app, estatisticas reais e mensagem personalizada para download.',
+        icon: Share2,
+        chips: ['Story 9:16', 'Feed 1:1', 'Temas', 'Download'],
+        accentClass: 'from-[#3A86FF]/20 via-[#2EC4B6]/10 to-transparent',
+      },
+      {
+        id: 'customizacao',
+        tab: 'customizacao',
+        title: 'Temas e atmosfera',
+        subtitle: 'Visual totalmente customizavel',
+        description:
+          'Entrega catalogo de temas, filtros por estilo, opacidade de fundo e nivel de glass blur.',
+        icon: Palette,
+        chips: ['Catalogo de temas', 'Filtros', 'Opacidade', 'Glass blur'],
+        accentClass: 'from-teal-400/20 via-teal-300/9 to-transparent',
+      },
+      {
+        id: 'config',
+        tab: 'config',
+        title: 'Configuracoes e conta',
+        subtitle: 'Seguranca, notificacoes e atualizacao',
+        description:
+          'Concentra preferencias gerais, notificacoes, canal beta, acoes de conta e controles de seguranca.',
+        icon: Shield,
+        chips: ['Notificacoes', 'Canal beta', 'Conta', 'Privacidade'],
+        accentClass: 'from-slate-400/18 via-slate-300/8 to-transparent',
+      },
+      {
+        id: 'ajuda',
+        tab: 'ajuda',
+        title: 'Ajuda e privacidade',
+        subtitle: 'Suporte e transparencia',
+        description:
+          'Reune FAQ, orientacoes de suporte e politicas de privacidade para uso seguro da plataforma.',
+        icon: MessageCircle,
+        chips: ['FAQ', 'Suporte', 'Privacidade', 'Transparencia'],
+        accentClass: 'from-lime-400/20 via-lime-300/8 to-transparent',
+      },
+      {
+        id: 'changelog',
+        tab: 'changelog',
+        title: 'Notas de atualizacao',
+        subtitle: 'Historico da evolucao do produto',
+        description:
+          'Exibe releases, agrupamento por datas e tudo que foi entregue nas versoes recentes.',
+        icon: FileText,
+        chips: ['Historico', 'Versoes', 'Datas', 'Releases'],
+        accentClass: 'from-orange-400/20 via-orange-300/8 to-transparent',
+      },
+    ],
+  },
+];
+
+const SPECIAL_SHORTCUTS: Array<{
   id: string;
-  title: string;
-  subtitle: string;
-  desc: string;
-  icon: React.ElementType;
   tab: TabId;
-  cta: string;
-  chipColor: string;
-  chips: string[];
-};
-
-const JOURNEY_STEPS: JourneyStep[] = [
+  title: string;
+  description: string;
+  icon: React.ElementType;
+}> = [
   {
-    id: 'inicio',
-    eyebrow: 'PASSO 01',
-    title: 'Abra o ZenFit e veja seu dia em um só lugar',
-    desc: 'No Início você acompanha rotina, progresso, hidratação e sono com atalhos rápidos.',
-    icon: Home,
-    tab: 'dashboard',
-    cta: 'Abrir Início',
-    accent: 'from-[#3A86FF]/18 via-[#3A86FF]/6 to-transparent',
-    pill: 'text-[#3A86FF] bg-[#3A86FF]/10',
+    id: 'diario',
+    tab: 'diario',
+    title: 'Diario emocional',
+    description: 'Registre humor, energia, tags e reflexoes pessoais com ganho de XP.',
+    icon: BookOpen,
   },
   {
-    id: 'foco',
-    eyebrow: 'PASSO 02',
-    title: 'Escolha o foco do momento',
-    desc: 'Para corpo, use Saúde. Para mente, use Diário, Meditação e Sono.',
-    icon: Target,
-    tab: 'saude',
-    cta: 'Ir para Saúde',
-    accent: 'from-[#2EC4B6]/18 via-[#2EC4B6]/6 to-transparent',
-    pill: 'text-[#2EC4B6] bg-[#2EC4B6]/10',
+    id: 'meditacao',
+    tab: 'meditacao',
+    title: 'Meditacao guiada',
+    description: 'Sessoes de foco, alivio de ansiedade e preparacao para sono profundo.',
+    icon: Wind,
   },
   {
-    id: 'constancia',
-    eyebrow: 'PASSO 03',
-    title: 'Mantenha constância com ações simples',
-    desc: 'Passos, refeições, humor e treino se conectam para mostrar seu progresso diário.',
-    icon: Zap,
-    tab: 'xp',
-    cta: 'Ver meu progresso',
-    accent: 'from-amber-400/20 via-amber-300/8 to-transparent',
-    pill: 'text-amber-400 bg-amber-400/10',
+    id: 'sono',
+    tab: 'sono',
+    title: 'Rotina de sono',
+    description: 'Painel de qualidade de sono com score, tendencia e recomendacoes.',
+    icon: Clock3,
   },
 ];
 
-const FOCUS_CARDS: FocusCard[] = [
-  {
-    id: 'corpo',
-    title: 'Corpo',
-    subtitle: 'Treinos, alimentação e métricas.',
-    desc: 'Planeje treinos, registre refeições e acompanhe os principais indicadores do dia.',
-    icon: Heart,
-    tab: 'saude',
-    cta: 'Explorar Saúde',
-    chipColor: 'text-[#2EC4B6] border-[#2EC4B6]/20 bg-[#2EC4B6]/10',
-    chips: ['Treinos', 'Refeições', 'Rotina', 'Métricas'],
-  },
-  {
-    id: 'mente',
-    title: 'Mente',
-    subtitle: 'Diário, meditação e sono.',
-    desc: 'Registre como você está, faça pausas guiadas e acompanhe sua recuperação.',
-    icon: Brain,
-    tab: 'mental',
-    cta: 'Explorar Mente',
-    chipColor: 'text-[#3A86FF] border-[#3A86FF]/20 bg-[#3A86FF]/10',
-    chips: ['Mente', 'Diário', 'Meditação', 'Sono'],
-  },
-  {
-    id: 'movimento',
-    title: 'Movimento',
-    subtitle: 'Passos e deslocamento no dia.',
-    desc: 'A tela Passos mostra caminhada, tempo ativo e ritmo usando sensores do celular.',
-    icon: Footprints,
-    tab: 'passos',
-    cta: 'Abrir Passos',
-    chipColor: 'text-indigo-300 border-indigo-300/20 bg-indigo-400/10',
-    chips: ['Mapa', 'Passos', 'Tempo', 'Ritmo'],
-  },
-  {
-    id: 'progresso',
-    title: 'Progresso',
-    subtitle: 'XP, metas e sequência.',
-    desc: 'Cada atividade registrada vira evolução visível para manter sua rotina.',
-    icon: Trophy,
-    tab: 'xp',
-    cta: 'Abrir XP',
-    chipColor: 'text-amber-400 border-amber-400/20 bg-amber-400/10',
-    chips: ['XP', 'Streak', 'Metas', 'Histórico'],
-  },
-];
-
-const QUICK_ACCESS = [
-  { label: 'Início', icon: Home, tab: 'dashboard' as TabId },
-  { label: 'Agenda', icon: CalendarDays, tab: 'calendario' as TabId },
-  { label: 'Rotina', icon: CheckSquare, tab: 'checklist' as TabId },
-  { label: 'Passos', icon: Footprints, tab: 'passos' as TabId },
-  { label: 'Treinos', icon: Dumbbell, tab: 'saude' as TabId },
-  { label: 'Refeições', icon: Utensils, tab: 'saude' as TabId },
-  { label: 'Diário', icon: BookOpen, tab: 'mental' as TabId },
-  { label: 'Sono', icon: Moon, tab: 'mental' as TabId },
-];
+function getMissionProgress(state: ReturnType<typeof useAppContext>['state'], missionId: string): number {
+  if (missionId === 'w1') {
+    return Object.values(state.days || {}).filter((day: any) => day?.completed).length;
+  }
+  if (missionId === 'w2') {
+    return Object.values(state.days || {}).filter((day: any) => Number(day?.mood || 0) > 0).length;
+  }
+  if (missionId === 'w3') {
+    return Object.keys(state.diary || {}).length;
+  }
+  if (missionId === 'w4') {
+    return Object.values(state.days || {}).filter((day: any) => Boolean(day?.tasks?.[4])).length;
+  }
+  if (missionId === 'w5') {
+    return Object.values(state.dailyCheckins || {}).reduce((maxSteps: number, checkin: any) => {
+      const steps = Number(checkin?.steps || 0);
+      return Math.max(maxSteps, steps);
+    }, 0);
+  }
+  return 0;
+}
 
 export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) {
+  const { state } = useAppContext();
+
+  const daysCompleted = useMemo(
+    () => (Object.values(state.days || {}) as DayData[]).filter((day) => day?.completed).length,
+    [state.days],
+  );
+
+  const streak = useMemo(() => {
+    const today = new Date();
+    const startDate = new Date(`${state.startDate}T00:00:00`);
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const diff = Math.abs(today.getTime() - startDate.getTime());
+    const currentDay = Math.min(daysInMonth, Math.floor(diff / 86400000) + 1);
+
+    let value = 0;
+    for (let d = currentDay; d >= 1; d -= 1) {
+      if (state.days?.[String(d)]?.completed) value += 1;
+      else break;
+    }
+    return value;
+  }, [state.days, state.startDate]);
+
+  const diaryEntries = useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
+
+  const workoutSessions = useMemo(() => state.workoutHistory?.length || 0, [state.workoutHistory]);
+
+  const customSeries = useMemo(
+    () => Object.values(state.customWorkouts || {}).reduce((sum, list: any) => sum + (list?.length || 0), 0),
+    [state.customWorkouts],
+  );
+
+  const unlockedBadges = useMemo(() => {
+    return BADGES.filter((badge) => {
+      const progress = getMissionProgress(state, badge.missionId);
+      const missionTarget = MISSIONS.find((mission) => mission.id === badge.missionId)?.target ?? badge.unlockAt;
+      return progress >= Math.min(badge.unlockAt, missionTarget);
+    }).length;
+  }, [state]);
+
+  const allCardsCount = FEATURE_GROUPS.reduce((sum, group) => sum + group.cards.length, 0);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.24 }}
-      className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-0 md:pt-0"
+      transition={{ duration: 0.22 }}
+      className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 pb-[calc(7rem+env(safe-area-inset-bottom))]"
     >
-      <section className={cn(glassCardClass, 'relative overflow-hidden rounded-[32px] px-5 py-6 sm:px-6 sm:py-7')}>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(58,134,255,0.22),transparent_38%),radial-gradient(circle_at_bottom_left,rgba(46,196,182,0.18),transparent_36%)]" />
-        <div className="absolute right-[-32px] top-[-42px] h-28 w-28 rounded-full bg-[#3A86FF]/12 blur-3xl" />
-        <div className="absolute bottom-[-48px] left-[-18px] h-28 w-28 rounded-full bg-[#2EC4B6]/14 blur-3xl" />
+      <section className={cn(glassCardClass, 'relative overflow-hidden rounded-[34px] px-5 py-6 sm:px-7 sm:py-7')}>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(58,134,255,0.24),transparent_34%),radial-gradient(circle_at_bottom_left,rgba(46,196,182,0.18),transparent_32%)]" />
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#3A86FF]/14 blur-3xl" />
+        <div className="absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-[#2EC4B6]/14 blur-3xl" />
 
-        <div className="relative z-10 space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/20 bg-[#3A86FF]/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-[#3A86FF]">
+        <div className="relative z-10 space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/25 bg-[#3A86FF]/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#3A86FF]">
             <Sparkles size={12} />
-            ZenFit no celular
+            Ecossistema ZenFit
           </div>
 
-          <div className="space-y-3">
-            <h1 className="max-w-sm font-serif text-[34px] font-black leading-[0.98] tracking-[-0.04em] text-dk dark:text-white">
-              O que é o ZenFit?
+          <div className="max-w-3xl space-y-2">
+            <h1 className="font-serif text-[2rem] font-black leading-[0.95] tracking-[-0.03em] text-dk dark:text-white sm:text-[2.45rem]">
+              O que e o ZenFit hoje
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-gr dark:text-white/65">
-              O ZenFit reúne corpo, mente e constância em um app simples para usar todo dia no celular.
+            <p className="text-sm leading-relaxed text-gr dark:text-white/62 sm:text-[15px]">
+              Um app unico para executar rotina, saude, mente, treino, nutricao e evolucao com feedback diario real.
+              Esta pagina mostra todas as funcionalidades ativas da aplicacao em um mapa completo.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: '1 app', value: 'Tudo junto' },
-              { label: '2 pilares', value: 'Corpo + mente' },
-              { label: 'Uso real', value: 'Feito para mobile' },
-            ].map((item) => (
-              <div key={item.label} className="rounded-[22px] border border-black/5 bg-black/5 px-3 py-3 text-center dark:border-white/10 dark:bg-white/5">
-                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-gr">{item.label}</div>
-                <div className="mt-2 text-[13px] font-bold leading-tight text-dk dark:text-white">{item.value}</div>
+              { label: 'Modulos mapeados', value: allCardsCount, icon: LayoutGrid },
+              { label: 'Dias concluidos', value: daysCompleted, icon: CheckSquare },
+              { label: 'Streak atual', value: streak, icon: Flame },
+              { label: 'Entradas diario', value: diaryEntries, icon: BookOpen },
+              { label: 'Treinos logados', value: workoutSessions, icon: Dumbbell },
+              { label: 'Badges liberados', value: `${unlockedBadges}/${BADGES.length}`, icon: Trophy },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-[22px] border border-black/6 bg-black/4 px-3 py-3 dark:border-white/10 dark:bg-white/4"
+                >
+                  <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/48">
+                    <Icon size={12} className="text-[#3A86FF]" />
+                    {item.label}
+                  </div>
+                  <div className="mt-2 text-lg font-black leading-none text-dk dark:text-white">{item.value}</div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className="inline-flex items-center justify-center gap-2 rounded-[22px] bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.16em] text-white shadow-[0_16px_32px_rgba(58,134,255,0.22)] transition hover:opacity-95"
+            >
+              Abrir inicio
+              <ArrowRight size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('checklist')}
+              className="inline-flex items-center justify-center gap-2 rounded-[22px] border border-black/8 bg-black/4 px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.16em] text-dk transition hover:border-[#3A86FF]/28 hover:bg-[#3A86FF]/6 dark:border-white/10 dark:bg-white/4 dark:text-white"
+            >
+              Ir para rotina
+              <CheckSquare size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('xp')}
+              className="inline-flex items-center justify-center gap-2 rounded-[22px] border border-black/8 bg-black/4 px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.16em] text-dk transition hover:border-[#3A86FF]/28 hover:bg-[#3A86FF]/6 dark:border-white/10 dark:bg-white/4 dark:text-white"
+            >
+              Ver progresso
+              <Trophy size={15} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {FEATURE_GROUPS.map((group) => {
+        const GroupIcon = group.icon;
+        return (
+          <section key={group.id} className="space-y-3">
+            <div className="px-1">
+              <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#3A86FF]">
+                <GroupIcon size={12} />
+                {group.eyebrow}
               </div>
-            ))}
+              <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">{group.title}</h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+              {group.cards.map((card, index) => {
+                const Icon = card.icon;
+                return (
+                  <motion.button
+                    key={card.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.03, duration: 0.22 }}
+                    onClick={() => setActiveTab(card.tab)}
+                    className={cn(
+                      glassCardClass,
+                      'group relative w-full overflow-hidden rounded-[28px] p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#3A86FF]/25',
+                    )}
+                  >
+                    <div className={cn('absolute inset-0 bg-gradient-to-br', card.accentClass)} />
+
+                    <div className="relative z-10 flex h-full flex-col gap-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[#3A86FF]/25 bg-[#3A86FF]/10 text-[#3A86FF]">
+                            <Icon size={20} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">{card.subtitle}</p>
+                            <h3 className="mt-1 text-[20px] font-black leading-tight text-dk dark:text-white">{card.title}</h3>
+                          </div>
+                        </div>
+                        <ChevronRight size={16} className="mt-0.5 shrink-0 text-gr transition-transform group-hover:translate-x-0.5 dark:text-white/55" />
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-gr dark:text-white/62">{card.description}</p>
+
+                      <div className="flex flex-wrap gap-2">
+                        {card.chips.map((chip) => (
+                          <span
+                            key={chip}
+                            className="rounded-full border border-[#3A86FF]/20 bg-[#3A86FF]/10 px-2.5 py-1 text-[11px] font-bold text-[#3A86FF]"
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+
+      <section className={cn(glassCardClass, 'rounded-[32px] p-5 sm:p-6')}>
+        <div className="flex flex-col gap-2">
+          <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#3A86FF]">
+            <Target size={12} />
+            Atalhos especializados
           </div>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-[22px] bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-4 text-sm font-black uppercase tracking-[0.18em] text-white shadow-[0_18px_40px_rgba(58,134,255,0.22)] transition hover:opacity-95"
-          >
-            Começar pelo Início
-            <ArrowRight size={16} />
-          </button>
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div className="px-1">
-          <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#3A86FF]">Como funciona no celular</div>
-          <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
-            Uma jornada simples para usar todo dia
+          <h2 className="font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
+            Acessos diretos para Diario, Meditacao e Sono
           </h2>
         </div>
 
-        <div className="space-y-3">
-          {JOURNEY_STEPS.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <motion.button
-                key={step.id}
-                type="button"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.04 * index, duration: 0.22 }}
-                onClick={() => setActiveTab(step.tab)}
-                className={cn(glassCardClass, 'group relative w-full overflow-hidden rounded-[28px] p-5 text-left')}
-              >
-                <div className={cn('absolute inset-0 bg-gradient-to-br', step.accent)} />
-                <div className="relative z-10 flex items-start gap-4">
-                  <div className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px]', step.pill)}>
-                    <Icon size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className={cn('inline-flex rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em]', step.pill)}>
-                      {step.eyebrow}
-                    </div>
-                    <h3 className="mt-3 text-lg font-black leading-snug text-dk dark:text-white">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/60">{step.desc}</p>
-                    <div className="mt-4 inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.16em] text-dk dark:text-white">
-                      {step.cta}
-                      <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                  </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div className="px-1">
-          <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#2EC4B6]">Escolha seu foco</div>
-          <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
-            O app muda junto com o objetivo do dia
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {FOCUS_CARDS.map((card, index) => {
-            const Icon = card.icon;
-            return (
-              <motion.button
-                key={card.id}
-                type="button"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * index, duration: 0.24 }}
-                onClick={() => setActiveTab(card.tab)}
-                className={cn(glassCardClass, 'group flex h-full flex-col gap-4 rounded-[28px] p-5 text-left')}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className={cn('flex h-12 w-12 items-center justify-center rounded-[18px] border', card.chipColor)}>
-                    <Icon size={22} />
-                  </div>
-                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gr">Touch-first</div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gr">{card.subtitle}</div>
-                  <h3 className="mt-2 text-[22px] font-black leading-none text-dk dark:text-white">{card.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">{card.desc}</p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {card.chips.map((chip) => (
-                    <span key={chip} className={cn('rounded-full border px-3 py-1.5 text-[11px] font-bold', card.chipColor)}>
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-auto inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.16em] text-dk dark:text-white">
-                  {card.cta}
-                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className={cn(glassCardClass, 'rounded-[30px] p-5 sm:p-6')}>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">Acesso rápido</div>
-            <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
-              O que você encontra aqui dentro
-            </h2>
-          </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-[18px] bg-amber-400/10 text-amber-400">
-            <Activity size={22} />
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {QUICK_ACCESS.map((item) => {
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {SPECIAL_SHORTCUTS.map((item, index) => {
             const Icon = item.icon;
             return (
-              <button
-                key={item.label}
+              <motion.button
+                key={item.id}
                 type="button"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.04, duration: 0.2 }}
                 onClick={() => setActiveTab(item.tab)}
-                className="flex min-h-[88px] flex-col items-start justify-between rounded-[22px] border border-black/6 bg-black/4 px-4 py-3 text-left transition hover:border-[#3A86FF]/20 hover:bg-[#3A86FF]/5 dark:border-white/8 dark:bg-white/5"
+                className="group rounded-[24px] border border-black/7 bg-black/4 p-4 text-left transition-all hover:border-[#3A86FF]/25 hover:bg-[#3A86FF]/6 dark:border-white/10 dark:bg-white/4"
               >
-                <Icon size={18} className="text-[#3A86FF]" />
-                <span className="text-sm font-bold text-dk dark:text-white">{item.label}</span>
-              </button>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-[#3A86FF]/25 bg-[#3A86FF]/10 text-[#3A86FF]">
+                    <Icon size={18} />
+                  </div>
+                  <ChevronRight size={15} className="text-gr transition-transform group-hover:translate-x-0.5 dark:text-white/55" />
+                </div>
+                <h3 className="mt-3 text-base font-black text-dk dark:text-white">{item.title}</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-gr dark:text-white/62">{item.description}</p>
+              </motion.button>
             );
           })}
         </div>
       </section>
 
       <section className={cn(glassCardClass, 'rounded-[32px] p-5 sm:p-6')}>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-md">
-            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#3A86FF]">Resumo curto</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1.25fr_0.75fr] md:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#2EC4B6]">
+              <Bell size={12} />
+              Fluxo recomendado
+            </div>
             <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-dk dark:text-white">
-              O ZenFit existe para reduzir atrito
+              Comece no Inicio, execute a Rotina e feche no Progresso
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">
-              Em vez de abrir vários apps para lembrar treino, registrar humor, acompanhar alimentação e medir constância, você faz tudo em um único lugar e enxerga o impacto da semana inteira.
+            <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/62">
+              O ciclo mais eficiente no ZenFit e: planejar no Inicio, executar na Rotina, registrar nos modulos e revisar tudo no XP.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:w-[260px]">
-            {[
-              { icon: Dumbbell, label: 'Corpo' },
-              { icon: Brain, label: 'Mente' },
-              { icon: Footprints, label: 'Passos' },
-              { icon: Trophy, label: 'XP' },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.label} className="rounded-[20px] border border-black/6 bg-black/4 px-4 py-3 dark:border-white/8 dark:bg-white/5">
-                  <Icon size={18} className="text-[#2EC4B6]" />
-                  <div className="mt-3 text-sm font-bold text-dk dark:text-white">{item.label}</div>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-1 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('dashboard')}
+              className="inline-flex items-center justify-center gap-2 rounded-[20px] bg-gradient-to-r from-[#3A86FF] to-[#2EC4B6] px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-white transition hover:opacity-95"
+            >
+              Etapa 1: Inicio
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('checklist')}
+              className="inline-flex items-center justify-center gap-2 rounded-[20px] border border-black/8 bg-black/4 px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-dk transition hover:border-[#3A86FF]/25 hover:bg-[#3A86FF]/6 dark:border-white/10 dark:bg-white/4 dark:text-white"
+            >
+              Etapa 2: Rotina
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('xp')}
+              className="inline-flex items-center justify-center gap-2 rounded-[20px] border border-black/8 bg-black/4 px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-dk transition hover:border-[#3A86FF]/25 hover:bg-[#3A86FF]/6 dark:border-white/10 dark:bg-white/4 dark:text-white"
+            >
+              Etapa 3: Progresso
+            </button>
           </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
-            className="inline-flex items-center justify-center gap-2 rounded-[22px] bg-gradient-to-r from-[#3A86FF] to-[#2EC4B6] px-5 py-4 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:opacity-95"
-          >
-            Abrir o app
-            <ArrowRight size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('xp')}
-            className="inline-flex items-center justify-center gap-2 rounded-[22px] border border-black/8 bg-black/4 px-5 py-4 text-sm font-black uppercase tracking-[0.18em] text-dk transition hover:border-[#3A86FF]/20 hover:bg-[#3A86FF]/5 dark:border-white/10 dark:bg-white/5 dark:text-white"
-          >
-            Ver progresso
-            <Trophy size={16} />
-          </button>
         </div>
       </section>
     </motion.div>

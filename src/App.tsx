@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startT
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
+import { collectDueDailyReminderNotifications, shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -347,6 +348,7 @@ function AppContent() {
   const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
   
   const activeTabRef = useRef(activeTab);
+  const deliveredNotificationKeysRef = useRef<Record<string, number>>({});
   useEffect(() => {
     activeTabRef.current = activeTab;
   }, [activeTab]);
@@ -398,6 +400,38 @@ function AppContent() {
     [],
   );
   const isAndroidPassosMode = isAndroidNative && activeTab === 'passos';
+  const dispatchSystemNotification = useCallback((payload: {
+    key: string;
+    title: string;
+    body: string;
+    icon?: string;
+  }) => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+
+    const now = Date.now();
+    const delivered = deliveredNotificationKeysRef.current;
+
+    for (const [key, timestamp] of Object.entries(delivered)) {
+      if (now - timestamp > 1000 * 60 * 60 * 30) {
+        delete delivered[key];
+      }
+    }
+
+    if (delivered[payload.key]) return;
+
+    delivered[payload.key] = now;
+    try {
+      new Notification(payload.title, {
+        body: payload.body,
+        icon: payload.icon || '/logo.svg',
+        silent: !state.settings?.notificationSound,
+        vibrate: notificationVibrationPattern as any,
+      } as any);
+    } catch {
+      // Notification can fail on some browser/device combinations.
+    }
+  }, [notificationVibrationPattern, state.settings?.notificationSound]);
 
   useEffect(() => {
     if (!isAndroidNative) return;
@@ -494,7 +528,7 @@ function AppContent() {
     };
   }, [isAndroidPassosMode]);
 
-  // Hydration Reminder Logic
+  // Daily reminder engine
   useEffect(() => {
     const handlePreloadError = (event: any) => {
       window.location.reload();
@@ -504,34 +538,52 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (state.settings?.hydrationReminders) {
-      const intervalId = setInterval(() => {
-        if (Notification.permission === 'granted') {
-          new Notification('Hora de beber água!', {
-            body: 'Mantenha-se hidratado para alcançar sua meta diária.',
-            icon: '/droplet-icon.png',
-            silent: !state.settings?.notificationSound,
-            vibrate: notificationVibrationPattern as any
-          } as any);
-        }
-      }, 2 * 60 * 60 * 1000);
-      return () => clearInterval(intervalId);
-    }
-  }, [notificationVibrationPattern, state.settings?.hydrationReminders, state.settings?.notificationSound]);
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+
+    const runReminderTick = () => {
+      const now = new Date();
+      const todayKey = now.toISOString().split('T')[0];
+      const dueNotifications = collectDueDailyReminderNotifications({
+        now,
+        reminders: state.reminders || [],
+        supplementLogs: state.supplementLogs?.[todayKey] || [],
+        notificationsEnabled: !!state.settings?.notifications,
+        hydrationRemindersEnabled: !!state.settings?.hydrationReminders,
+      });
+
+      dueNotifications.forEach((notification) => {
+        dispatchSystemNotification(notification);
+      });
+    };
+
+    runReminderTick();
+    const intervalId = window.setInterval(runReminderTick, 30 * 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [
+    dispatchSystemNotification,
+    state.reminders,
+    state.settings?.hydrationReminders,
+    state.settings?.notifications,
+    state.supplementLogs,
+  ]);
 
   useEffect(() => {
-    let inactivityTimer: NodeJS.Timeout;
+    if (typeof window === 'undefined') return;
+    let inactivityTimer: number | null = null;
+
     const resetInactivityTimer = () => {
-      clearTimeout(inactivityTimer);
-      inactivityTimer = setTimeout(() => {
-        if ('Notification' in window && Notification.permission === 'granted' && state.settings?.notifications) {
-          new Notification('Ei, não desista!', {
-            body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no ZenFit!',
-            icon: '/logo.svg',
-            silent: !state.settings?.notificationSound,
-            vibrate: notificationVibrationPattern as any
-          } as any);
-        }
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      inactivityTimer = window.setTimeout(() => {
+        if (!state.settings?.notifications) return;
+
+        dispatchSystemNotification({
+          key: `inactivity:${new Date().toISOString().slice(0, 10)}:${Math.floor(Date.now() / (15 * 60 * 1000))}`,
+          title: 'Ei, nao desista!',
+          body: 'Voce esta inativo ha algum tempo. Volte para continuar sua jornada no ZenFit!',
+          icon: '/logo.svg',
+        });
       }, 15 * 60 * 1000);
     };
 
@@ -540,26 +592,37 @@ function AppContent() {
     window.addEventListener('touchstart', resetInactivityTimer, { passive: true });
     resetInactivityTimer();
     
-    if (state.lastLoginDate) {
-      const lastLogin = new Date(state.lastLoginDate);
-      const now = new Date();
-      const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
-      
-      if (diffDays >= 2 && 'Notification' in window && Notification.permission === 'granted' && state.settings?.notifications) {
-        new Notification('Sentimos sua falta!', {
-          body: `Você não treina há ${diffDays} dias. Vamos retomar o foco hoje?`,
-          icon: '/logo.svg'
-        });
-      }
-    }
-    
     return () => {
-      clearTimeout(inactivityTimer);
+      if (inactivityTimer) clearTimeout(inactivityTimer);
       window.removeEventListener('mousemove', resetInactivityTimer);
       window.removeEventListener('keypress', resetInactivityTimer);
       window.removeEventListener('touchstart', resetInactivityTimer);
     };
-  }, [notificationVibrationPattern, state.lastLoginDate, state.settings?.notificationSound, state.settings?.notifications]);
+  }, [dispatchSystemNotification, state.settings?.notifications]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!state.settings?.notifications) return;
+    if (!state.lastLoginDate) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    const now = new Date();
+    if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
+
+    const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
+    const sessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+    if (sessionStorage.getItem(sessionKey)) return;
+
+    const lastLogin = new Date(state.lastLoginDate);
+    const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
+    dispatchSystemNotification({
+      key: `comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`,
+      title: 'Sentimos sua falta!',
+      body: `Voce nao treina ha ${diffDays} dias. Vamos retomar o foco hoje?`,
+      icon: '/logo.svg',
+    });
+    sessionStorage.setItem(sessionKey, '1');
+  }, [dispatchSystemNotification, state.lastLoginDate, state.settings?.notifications]);
 
 
 
@@ -642,7 +705,7 @@ function AppContent() {
               )}>
               {/* Mobile Brand Header */}
               {activeTab === 'dashboard' && (
-                <div className="md:hidden flex items-center justify-start gap-0 mb-3 transition-all duration-500 animate-fade-down">
+                <div className="min-[1180px]:hidden flex items-center justify-start gap-0 mb-3 transition-all duration-500 animate-fade-down">
                   <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
                     <defs>
                       <linearGradient id="logo-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">

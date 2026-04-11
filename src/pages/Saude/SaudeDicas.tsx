@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn, glassCardClass } from '../../lib/utils';
@@ -6,311 +6,443 @@ import { CardGlow } from '../../components/CardGlow';
 import {
   Sparkles,
   ChevronRight,
-  Zap,
+  CheckCircle2,
+  Activity,
   Droplets,
   Moon,
-  Heart,
   Sun,
-  Activity,
-  Utensils,
   Brain,
-  Scale,
+  Utensils,
   Pill,
-  Smile,
+  Scale,
+  HeartPulse,
+  Target,
 } from 'lucide-react';
 
+type TipCategory = 'Rotina' | 'Sono' | 'Nutrição' | 'Mental' | 'Suplementação' | 'Métricas';
+
+type TipTargetTab = 'overview' | 'supplements' | 'metrics';
+
 interface HealthTip {
+  id: string;
   title: string;
-  category: string;
-  icon: any;
-  color: string;
-  description: string;
+  category: TipCategory;
+  summary: string;
   benefits: string[];
-  guidance: string;
-  precautions: string;
+  steps: string[];
+  caution: string;
+  targetTab?: TipTargetTab;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  accentClass: string;
 }
 
-export const HEALTH_TIPS: HealthTip[] = [
+const HEALTH_TIPS: HealthTip[] = [
   {
+    id: 'hidratacao-inteligente',
     title: 'Hidratação Inteligente',
-    category: 'Nutrição',
+    category: 'Rotina',
+    summary: 'Pequenas doses de água ao longo do dia melhoram energia, digestão e foco.',
+    benefits: [
+      'Mais energia e menor fadiga no período da tarde.',
+      'Melhor desempenho em treino e recuperação muscular.',
+      'Menor chance de dor de cabeça ligada à desidratação.',
+    ],
+    steps: [
+      'Defina meta diária: peso corporal x 35ml.',
+      'Use lembretes a cada 60-90 minutos.',
+      'Mantenha uma garrafa visível na mesa ou bolsa.',
+    ],
+    caution: 'Se tiver restrições médicas renais ou cardíacas, ajuste a meta com profissional.',
+    targetTab: 'overview',
     icon: Droplets,
-    color: 'text-gm',
-    description: 'A água é o combustível essencial para todas as funções metabólicas do seu corpo.',
-    benefits: [
-      'Melhora a elasticidade e viço da pele.',
-      'Aumenta os níveis de energia e foco mental.',
-      'Auxilia na regulação da temperatura corporal.',
-      'Facilita a digestão e absorção de nutrientes.'
-    ],
-    guidance: 'Calcule 35ml por cada quilo de peso corporal. Se você pesa 70kg, sua meta é 2.45L. Tente beber pequenos goles ao longo do dia em vez de grandes volumes de uma vez.',
-    precautions: 'Evite o consumo excessivo de água imediatamente antes de dormir para não interromper o ciclo do sono com idas ao banheiro.'
+    accentClass: 'text-gm bg-gm/15 border-gm/35',
   },
   {
+    id: 'higiene-do-sono',
     title: 'Higiene do Sono',
-    category: 'Recuperação',
+    category: 'Sono',
+    summary: 'Sono consistente regula hormônios, humor e recuperação física.',
+    benefits: [
+      'Melhora da disposição ao acordar.',
+      'Recuperação muscular e cognitiva mais eficiente.',
+      'Maior controle de apetite no dia seguinte.',
+    ],
+    steps: [
+      'Durma e acorde em horários parecidos todos os dias.',
+      'Reduza luz de tela por 60 minutos antes de deitar.',
+      'Mantenha o quarto escuro, silencioso e fresco.',
+    ],
+    caution: 'Cafeína no fim da tarde pode prejudicar o sono profundo.',
+    targetTab: 'overview',
     icon: Moon,
-    color: 'text-gd',
-    description: 'O sono é quando seu corpo se recupera, cresce e restabelece o equilíbrio hormonal.',
-    benefits: [
-      'Apoia a recuperação muscular durante a noite.',
-      'Melhora a memória e o aprendizado.',
-      'Ajuda a reduzir o estresse e a tensão acumulada.',
-      'Fortalece o sistema imunológico.'
-    ],
-    guidance: 'Mantenha o quarto escuro e fresco. Evite telas (celular, TV) pelo menos 60 minutos antes de deitar. Tente manter horários consistentes para acordar e dormir.',
-    precautions: 'Cuidado com a cafeína após as 15h ou 16h, pois ela pode permanecer no sistema por até 8 horas, prejudicando o sono profundo.'
+    accentClass: 'text-[#3A86FF] bg-[#3A86FF]/12 border-[#3A86FF]/35',
   },
   {
-    title: 'Alimentação Consciente',
+    id: 'cafe-da-manha-com-proteina',
+    title: 'Café da Manhã com Proteína',
     category: 'Nutrição',
-    icon: Heart,
-    color: 'text-gm',
-    description: 'Não é apenas o que você come, mas como você come que determina seu bem-estar digestivo.',
+    summary: 'Começar o dia com proteína facilita controle de fome e constância.',
     benefits: [
-      'Melhora a percepção de quando você está satisfeito.',
-      'Redução de episódios de compulsão alimentar.',
-      'Melhora a digestão dos alimentos.',
-      'Menor sensação de inchaço após as refeições.'
+      'Melhor saciedade entre refeições.',
+      'Apoio à preservação de massa magra.',
+      'Menos picos de fome no final do dia.',
     ],
-    guidance: 'Mastigue cada garfada pelo menos 20 vezes. Desligue a TV e afaste o celular durante as refeições. Saboreie as texturas e aromas dos alimentos.',
-    precautions: 'Comer rápido demais pode levar à ingestão excessiva de ar e calorias, além de causar desconforto gástrico.'
-  },
-  {
-    title: 'Exposição Solar Matinal',
-    category: 'Saúde',
-    icon: Sun,
-    color: 'text-[#3A86FF]',
-    description: 'A luz do sol pela manhã é o principal regulador do seu relógio biológico.',
-    benefits: [
-      'Ajuda a regular o sono e o ritmo do seu dia.',
-      'Estimula a produção de vitamina D.',
-      'Aumenta os níveis de serotonina (hormônio do humor).',
-      'Melhora o estado de alerta matinal.'
+    steps: [
+      'Inclua 20-35g de proteína no café da manhã.',
+      'Combine com fibra: aveia, frutas ou pão integral.',
+      'Planeje opções rápidas para dias corridos.',
     ],
-    guidance: 'Tente se expor à luz solar direta (sem óculos escuros ou janelas) por 10 a 30 minutos logo após acordar.',
-    precautions: 'Evite exposição excessiva sem proteção nos horários de pico de radiação UV (entre 10h e 16h).'
-  },
-  {
-    title: 'Pausas Ativas',
-    category: 'Movimento',
-    icon: Activity,
-    color: 'text-gd',
-    description: 'Quebrar o sedentarismo ao longo do dia é tão importante quanto o treino em si.',
-    benefits: [
-      'Melhora a circulação sanguínea.',
-      'Alivia a tensão muscular no pescoço e costas.',
-      'Aumenta o gasto de energia ao longo do dia.',
-      'Restaura o foco e a produtividade.'
-    ],
-    guidance: 'A cada 60 minutos de trabalho sentado, levante-se por 5 minutos. Caminhe, alongue-se ou faça alguns agachamentos.',
-    precautions: 'Se você tem problemas articulares, adapte os movimentos para não causar dor durante as pausas.'
-  },
-  {
-    title: 'Saúde Intestinal',
-    category: 'Nutrição',
+    caution: 'Ajuste por alergias ou intolerancias alimentares.',
+    targetTab: 'overview',
     icon: Utensils,
-    color: 'text-gm',
-    description: 'O intestino é o seu segundo cérebro e a base do seu sistema imunológico.',
-    benefits: [
-      'Melhora a absorção de nutrientes.',
-      'Fortalece a imunidade contra infecções.',
-      'Regula o humor e o bem-estar geral.',
-      'Reduz processos inflamatórios no corpo.'
-    ],
-    guidance: 'Inclua alimentos ricos em fibras (frutas, vegetais, grãos integrais) e probióticos naturais (iogurte, kefir, kombucha) na sua dieta.',
-    precautions: 'Aumente a ingestão de fibras gradualmente e beba bastante água para evitar constipação temporária.'
+    accentClass: 'text-gd bg-gd/15 border-gd/35',
   },
   {
-    title: 'Gerenciamento de Estresse',
+    id: 'respiracao-anti-estresse',
+    title: 'Respiração Anti-Estresse',
     category: 'Mental',
+    summary: 'Respirar com intenção reduz resposta de estresse em poucos minutos.',
+    benefits: [
+      'Redução da tensão física e mental.',
+      'Melhor foco para estudo e trabalho.',
+      'Mais estabilidade emocional em dias intensos.',
+    ],
+    steps: [
+      'Inspire por 4 segundos.',
+      'Segure por 2 segundos.',
+      'Expire por 6 segundos durante 2 a 5 minutos.',
+    ],
+    caution: 'Se houver tontura, pare e retome com ciclos mais curtos.',
+    targetTab: 'overview',
     icon: Brain,
-    color: 'text-indigo-500',
-    description: 'O estresse crônico sabota seus resultados físicos e seu bem-estar mental.',
-    benefits: [
-      'Reduz a pressão arterial e a frequência cardíaca.',
-      'Melhora a qualidade do sono e a recuperação.',
-      'Diminui a compulsão por doces e carboidratos.',
-      'Aumenta a clareza mental e a resiliência.'
-    ],
-    guidance: 'Pratique 5 a 10 minutos de respiração profunda, meditação ou mindfulness diariamente. Encontre um hobby relaxante.',
-    precautions: 'Se o estresse estiver incontrolável e afetando sua vida diária, procure ajuda de um profissional de bem-estar mental.'
+    accentClass: 'text-indigo-400 bg-indigo-500/12 border-indigo-500/35',
   },
   {
-    title: 'Mobilidade e Postura',
-    category: 'Treino',
+    id: 'suplemento-com-horario-fixo',
+    title: 'Suplemento com Horário Fixo',
+    category: 'Suplementação',
+    summary: 'Associar suplementos a horários fixos reduz esquecimentos.',
+    benefits: [
+      'Maior adesão ao protocolo semanal.',
+      'Menos doses perdidas por rotina corrida.',
+      'Melhor previsibilidade de resultados.',
+    ],
+    steps: [
+      'Escolha horário ancorado a uma refeição.',
+      'Cadastre nome, dose e frequência no app.',
+      'Revise protocolo uma vez por semana.',
+    ],
+    caution: 'Não misture suplementos sem avaliar interações.',
+    targetTab: 'supplements',
+    icon: Pill,
+    accentClass: 'text-gm bg-gm/15 border-gm/35',
+  },
+  {
+    id: 'monitoramento-de-peso',
+    title: 'Monitoramento de Peso com Contexto',
+    category: 'Métricas',
+    summary: 'Peso diário oscila; a tendência semanal é o que importa.',
+    benefits: [
+      'Decisões mais racionais sobre dieta e treino.',
+      'Menos ansiedade por variações curtas.',
+      'Ajustes mais precisos em metas de composição corporal.',
+    ],
+    steps: [
+      'Meça 2-3 vezes por semana no mesmo horário.',
+      'Observe média semanal em vez do número isolado.',
+      'Combine com cintura, fotos e desempenho no treino.',
+    ],
+    caution: 'Não use a balança como única medida de progresso.',
+    targetTab: 'metrics',
+    icon: Scale,
+    accentClass: 'text-[#3A86FF] bg-[#3A86FF]/12 border-[#3A86FF]/35',
+  },
+  {
+    id: 'sol-da-manha',
+    title: 'Luz Solar pela Manhã',
+    category: 'Rotina',
+    summary: 'Exposição matinal à luz natural ajuda a regular energia e sono.',
+    benefits: [
+      'Melhor alerta nas primeiras horas do dia.',
+      'Ajuste do ritmo circadiano.',
+      'Apoio indireto para qualidade do sono noturno.',
+    ],
+    steps: [
+      'Pegue 10 a 20 minutos de luz natural ao acordar.',
+      'Se puder, caminhe em área aberta.',
+      'Evite o celular nesse primeiro bloco do dia.',
+    ],
+    caution: 'Em horários de UV alto, use proteção adequada.',
+    targetTab: 'overview',
+    icon: Sun,
+    accentClass: 'text-amber-500 bg-amber-500/12 border-amber-500/35',
+  },
+  {
+    id: 'movimento-ao-longo-do-dia',
+    title: 'Movimento ao Longo do Dia',
+    category: 'Rotina',
+    summary: 'Pausas ativas de 3 a 5 minutos reduzem rigidez e melhoram foco.',
+    benefits: [
+      'Menor dor de costas em dias sentados.',
+      'Melhor circulação sanguínea.',
+      'Mais energia para o treino principal.',
+    ],
+    steps: [
+      'Levante a cada 60 minutos.',
+      'Faça 10 agachamentos ou 2 minutos de caminhada.',
+      'Repita 4 a 6 vezes por dia.',
+    ],
+    caution: 'Respeite dor articular e adapte o movimento.',
+    targetTab: 'overview',
     icon: Activity,
-    color: 'text-gd',
-    description: 'Um corpo flexível é um corpo resiliente e menos propenso a lesões crônicas.',
-    benefits: [
-      'Aumento da amplitude de movimento nos treinos.',
-      'Redução de dores lombares e cervicais.',
-      'Melhora a circulação sanguínea no corpo.',
-      'Postura mais confiante e alinhada.'
-    ],
-    guidance: 'Dedique 5 a 10 minutos por dia para alongamentos dinâmicos. Se trabalha sentado, levante-se a cada 50 minutos para caminhar e mobilizar as articulações.',
-    precautions: 'Nunca force um alongamento até sentir dor aguda. O movimento deve ser fluido e controlado, respeitando os limites do seu corpo.'
+    accentClass: 'text-gd bg-gd/15 border-gd/35',
   },
   {
+    id: 'gestao-de-estresse',
     title: 'Gestão de Estresse',
     category: 'Mental',
-    icon: Smile,
-    color: 'text-gm',
-    description: 'O bem-estar mental é o alicerce para manter a constância em qualquer rotina física.',
+    summary: 'Reduzir estresse crônico melhora constância alimentar e de treino.',
     benefits: [
-      'Melhora na qualidade das decisões diárias.',
-      'Redução de tensão e inflamação no corpo.',
-      'Maior paciência e resiliência emocional.',
-      'Equilíbrio na pressão arterial.'
+      'Menos impulsos por comida emocional.',
+      'Sono e recuperação mais consistentes.',
+      'Mais clareza para manter plano de longo prazo.',
     ],
-    guidance: 'Pratique a técnica de respiração 4-7-8 (inspire por 4s, segure por 7s, expire por 8s) em momentos de tensão. Reserve 15 minutos de silêncio absoluto por dia.',
-    precautions: 'Dicas de bem-estar não substituem acompanhamento profissional. Se sentir ansiedade ou tristeza persistente, busque um psicólogo ou psiquiatra.'
+    steps: [
+      'Bloqueie 10 minutos de pausa mental por dia.',
+      'Defina uma rotina curta de desaceleração noturna.',
+      'Use registro rápido de humor no app.',
+    ],
+    caution: 'Se estresse impactar o dia a dia, busque suporte profissional.',
+    targetTab: 'overview',
+    icon: HeartPulse,
+    accentClass: 'text-rose-400 bg-rose-500/12 border-rose-500/35',
   },
-  {
-    title: 'Suplementação Estratégica',
-    category: 'Suplementação',
-    icon: Pill,
-    color: 'text-gd',
-    description: 'Suplementos são ferramentas para otimizar sua performance, não a base do seu bem-estar.',
-    benefits: [
-      'Preenchimento de lacunas nutricionais.',
-      'Aumento da performance em treinos intensos.',
-      'Melhora na recuperação muscular.',
-      'Apoia memória e concentração.'
-    ],
-    guidance: 'Foque primeiro na dieta. Use suplementos como creatina, ômega 3 ou vitaminas apenas se houver necessidade comprovada ou recomendação profissional.',
-    precautions: 'Não substitua refeições sólidas por suplementos. O excesso de certas vitaminas pode ser tóxico.'
-  },
-  {
-    title: 'Monitoramento de Peso',
-    category: 'Métricas',
-    icon: Scale,
-    color: 'text-gm',
-    description: 'O peso é apenas uma métrica. A composição corporal é o que realmente importa.',
-    benefits: [
-      'Maior clareza sobre o progresso real.',
-      'Motivação baseada em dados concretos.',
-      'Ajustes mais precisos na dieta e treino.',
-      'Melhor compreensão do seu corpo.'
-    ],
-    guidance: 'Pese-se no mesmo horário, preferencialmente em jejum, uma ou duas vezes por semana. Não se prenda ao número diário, pois flutuações de água são normais.',
-    precautions: 'Se o peso for uma fonte de ansiedade excessiva, foque em medidas de roupas ou fotos de progresso em vez da balança.'
-  }
 ];
 
-export const HealthTipCard: React.FC<{ tip: HealthTip; onRedirect?: (tab: string) => void }> = ({ tip, onRedirect }) => {
-  const { playSound } = useSoundContext();
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  return (
-    <motion.div
-      layout
-      onClick={() => {
-        playSound('UI');
-        setIsExpanded(!isExpanded);
-      }}
-      className={cn(glassCardClass, isExpanded ? 'p-6' : 'p-4')}
-    >
-      <CardGlow />
-      <div className="flex items-start gap-4 relative z-10">
-        <div className={cn('p-3 rounded-2xl bg-gp shrink-0', tip.color)}>
-          <tip.icon size={24} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="text-[10px] font-bold text-gr uppercase tracking-wider">{tip.category}</span>
-              <h4 className="font-serif text-lg font-bold text-dk line-clamp-2">{tip.title}</h4>
-            </div>
-            <div className="p-2 bg-gp/50 rounded-full">
-              <ChevronRight size={20} className={cn('text-gl/40 transition-transform', isExpanded && 'rotate-90')} />
-            </div>
-          </div>
-          {!isExpanded && (
-            <p className="text-xs text-gr line-clamp-2 mt-1 leading-relaxed">{tip.description}</p>
-          )}
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="pt-6 space-y-6">
-              <p className="text-sm text-gr leading-relaxed">{tip.description}</p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <h5 className="text-xs font-bold text-dk flex items-center gap-2">
-                    <Sparkles size={14} className="text-gd" /> Benefícios
-                  </h5>
-                  <ul className="space-y-2">
-                    {tip.benefits.map((b, i) => (
-                      <li key={i} className="text-xs text-gr flex items-start gap-2">
-                        <div className="w-1 h-1 rounded-full bg-gd mt-1.5 shrink-0" />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-3">
-                  <h5 className="text-xs font-bold text-dk flex items-center gap-2">
-                    <Zap size={14} className="text-gm" /> Guia Prático
-                  </h5>
-                  <p className="text-xs text-gr leading-relaxed bg-gm/5 dark:bg-gm/10 p-3 rounded-xl border border-gm/10 dark:border-gm/20">
-                    {tip.guidance}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-gl/5 flex justify-between items-center">
-                <div className="text-xs text-gr italic">{tip.precautions}</div>
-                {onRedirect && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const target = tip.category === 'Suplementação' ? 'supplements' : 'overview';
-                      onRedirect(target);
-                    }}
-                    className="px-4 py-2 bg-gd text-white text-xs font-bold rounded-xl hover:scale-105 transition-all"
-                  >
-                    Praticar agora
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
-  );
+const TARGET_LABEL: Record<TipTargetTab, string> = {
+  overview: 'Abrir Início',
+  supplements: 'Abrir Suplementação',
+  metrics: 'Abrir Métricas',
 };
 
 interface SaudeDicasProps {
   handleSetActiveTab: (tab: string) => void;
 }
 
+interface TipCardProps {
+  tip: HealthTip;
+  expanded: boolean;
+  onToggle: () => void;
+  onRedirect: (tab: TipTargetTab) => void;
+}
+
+const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }) => {
+  const { playSound } = useSoundContext();
+
+  return (
+    <motion.article
+      layout
+      onClick={() => {
+        playSound('UI');
+        onToggle();
+      }}
+      className={cn(glassCardClass, 'relative overflow-hidden cursor-pointer')}
+    >
+      <CardGlow />
+      <div className="relative z-10 p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <div className={cn('rounded-xl border p-2.5 shrink-0', tip.accentClass)}>
+            <tip.icon size={16} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-gr dark:text-white/55">{tip.category}</p>
+                <h4 className="text-sm sm:text-base font-black text-dk dark:text-white leading-tight mt-0.5">{tip.title}</h4>
+              </div>
+              <div className="rounded-full border border-white/15 bg-black/5 dark:bg-white/5 p-1.5">
+                <ChevronRight
+                  size={14}
+                  className={cn('text-gr dark:text-white/55 transition-transform', expanded && 'rotate-90')}
+                />
+              </div>
+            </div>
+
+            <p className="text-[11px] text-gr dark:text-white/60 mt-2 leading-relaxed">{tip.summary}</p>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {expanded && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-4 pt-4 border-t border-white/10 space-y-4">
+                <section>
+                  <h5 className="text-[10px] uppercase tracking-[0.14em] font-black text-dk dark:text-white mb-2">Benefícios</h5>
+                  <ul className="space-y-1.5">
+                    {tip.benefits.map((benefit) => (
+                      <li key={benefit} className="flex items-start gap-2 text-[11px] text-gr dark:text-white/65">
+                        <CheckCircle2 size={13} className="text-gd mt-0.5 shrink-0" />
+                        <span>{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section>
+                  <h5 className="text-[10px] uppercase tracking-[0.14em] font-black text-dk dark:text-white mb-2">Como aplicar hoje</h5>
+                  <ol className="space-y-1.5">
+                    {tip.steps.map((step, index) => (
+                      <li key={step} className="flex items-start gap-2 text-[11px] text-gr dark:text-white/65">
+                        <span className="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-gd/40 bg-gd/12 text-[9px] font-black text-gd shrink-0">
+                          {index + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+
+                <section className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-3">
+                  <p className="text-[10px] uppercase tracking-[0.14em] font-black text-amber-500 mb-1">Atenção</p>
+                  <p className="text-[11px] leading-relaxed text-gr dark:text-white/65">{tip.caution}</p>
+                </section>
+
+                {tip.targetTab && (
+                  <button
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      playSound('UI');
+                      onRedirect(tip.targetTab as TipTargetTab);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/22 transition-colors"
+                  >
+                    <Target size={13} />
+                    {TARGET_LABEL[tip.targetTab]}
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.article>
+  );
+};
+
 export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) => {
+  const { playSound } = useSoundContext();
+  const [expandedTipId, setExpandedTipId] = useState<string | null>(HEALTH_TIPS[0]?.id || null);
+  const [activeCategory, setActiveCategory] = useState<'Todas' | TipCategory>('Todas');
+
+  const categories = useMemo(
+    () => ['Todas', ...Array.from(new Set(HEALTH_TIPS.map((tip) => tip.category)))] as Array<'Todas' | TipCategory>,
+    []
+  );
+
+  const visibleTips = useMemo(() => {
+    if (activeCategory === 'Todas') return HEALTH_TIPS;
+    return HEALTH_TIPS.filter((tip) => tip.category === activeCategory);
+  }, [activeCategory]);
+
   return (
     <motion.div
       key="tips"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
-      className="space-y-6"
+      transition={{ duration: 0.18 }}
+      className="space-y-5"
     >
-      <h3 className="font-serif text-xl font-bold text-dk">Dicas de Saúde</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {HEALTH_TIPS.map((tip, i) => (
-          <HealthTipCard key={i} tip={tip} onRedirect={handleSetActiveTab} />
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+        <CardGlow />
+        <div className="relative z-10 space-y-4">
+          <div className="flex items-center gap-2">
+            <div className="rounded-lg border border-gd/35 bg-gd/15 p-2 text-gd">
+              <Sparkles size={15} />
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-gr dark:text-white/55">Guia prático</p>
+              <h3 className="font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Dicas de saúde</h3>
+            </div>
+          </div>
+
+          <p className="text-[11px] leading-relaxed text-gr dark:text-white/60 max-w-3xl">
+            Conteúdo objetivo para transformar orientações gerais em ações simples no seu dia a dia. Abra uma dica,
+            aplique hoje e use os atalhos para ir direto para a aba relacionada.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => {
+                playSound('UI');
+                handleSetActiveTab('overview');
+              }}
+              className="rounded-xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 px-3 py-2 text-[11px] font-bold text-[#3A86FF] hover:bg-[#3A86FF]/20 transition-colors"
+            >
+              Ir para Início
+            </button>
+            <button
+              onClick={() => {
+                playSound('UI');
+                handleSetActiveTab('supplements');
+              }}
+              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/20 transition-colors"
+            >
+              Abrir Suplementação
+            </button>
+            <button
+              onClick={() => {
+                playSound('UI');
+                handleSetActiveTab('metrics');
+              }}
+              className="rounded-xl border border-gm/35 bg-gm/12 px-3 py-2 text-[11px] font-bold text-gm hover:bg-gm/20 transition-colors"
+            >
+              Abrir Métricas
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className={cn(glassCardClass, 'p-4 sm:p-5')}>
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => {
+                playSound('UI');
+                setActiveCategory(category);
+              }}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors',
+                activeCategory === category
+                  ? 'border-gd/45 bg-gd/15 text-gd'
+                  : 'border-white/10 bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:border-gd/30'
+              )}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {visibleTips.map((tip) => (
+          <TipCard
+            key={tip.id}
+            tip={tip}
+            expanded={expandedTipId === tip.id}
+            onToggle={() => setExpandedTipId((current) => (current === tip.id ? null : tip.id))}
+            onRedirect={(tab) => handleSetActiveTab(tab)}
+          />
         ))}
-      </div>
+      </section>
     </motion.div>
   );
 };
+
