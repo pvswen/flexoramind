@@ -11,8 +11,11 @@ import { cn, glassCardClass } from '../lib/utils';
 import { MISSIONS } from '../constants';
 import { BADGES, type MissionBadgeId } from '../data/core/badges';
 
-const CROP_SIZE = 280;
+const CROP_MAX_SIZE = 280;
+const CROP_MIN_SIZE = 220;
 const CROP_OUTPUT = 400;
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 4;
 type MissionMeta = { title: string; target: number };
 
 function dataURLToBlob(dataURL: string): Blob {
@@ -49,30 +52,65 @@ function ImageCropper({ src, onConfirm, onCancel }: {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [cropSize, setCropSize] = useState(CROP_MAX_SIZE);
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [imgSize, setImgSize] = useState({ w: 0, h: 0 });
   const [baseScale, setBaseScale] = useState(1);
 
   useEffect(() => {
+    const updateCropSize = () => {
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const maxByWidth = viewportWidth - 92;
+      const maxByHeight = viewportHeight - 520;
+      const nextSize = Math.max(CROP_MIN_SIZE, Math.min(CROP_MAX_SIZE, maxByWidth, maxByHeight));
+      setCropSize(Number.isFinite(nextSize) ? nextSize : CROP_MAX_SIZE);
+    };
+
+    updateCropSize();
+    window.addEventListener('resize', updateCropSize);
+    return () => window.removeEventListener('resize', updateCropSize);
+  }, []);
+
+  useEffect(() => {
     const img = new window.Image();
     img.onload = () => {
       const { naturalWidth: w, naturalHeight: h } = img;
       setImgSize({ w, h });
-      const scale = Math.max(CROP_SIZE / w, CROP_SIZE / h);
+      const scale = Math.max(cropSize / w, cropSize / h);
       setBaseScale(scale);
+      setOffset({ x: 0, y: 0 });
+      setZoom(1);
     };
     img.src = src;
-  }, [src]);
+  }, [src, cropSize]);
 
   const currentW = imgSize.w * baseScale * zoom;
   const currentH = imgSize.h * baseScale * zoom;
 
-  const maxOffsetX = Math.max(0, (currentW - CROP_SIZE) / 2);
-  const maxOffsetY = Math.max(0, (currentH - CROP_SIZE) / 2);
+  const maxOffsetX = Math.max(0, (currentW - cropSize) / 2);
+  const maxOffsetY = Math.max(0, (currentH - cropSize) / 2);
 
   const clampedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, offset.x));
   const clampedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offset.y));
+
+  const clampZoom = useCallback((value: number) => {
+    return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+  }, []);
+
+  const handleZoomChange = useCallback((value: number) => {
+    setZoom(clampZoom(value));
+  }, [clampZoom]);
+
+  const nudgeZoom = useCallback((delta: number) => {
+    setZoom((prev) => clampZoom(Number((prev + delta).toFixed(2))));
+  }, [clampZoom]);
+
+  const resetFraming = useCallback(() => {
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -103,10 +141,10 @@ function ImageCropper({ src, onConfirm, onCancel }: {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, CROP_OUTPUT, CROP_OUTPUT);
 
-    const scaleRatio = CROP_OUTPUT / CROP_SIZE;
+    const scaleRatio = CROP_OUTPUT / cropSize;
     ctx.save();
     ctx.scale(scaleRatio, scaleRatio);
-    ctx.translate(CROP_SIZE / 2, CROP_SIZE / 2);
+    ctx.translate(cropSize / 2, cropSize / 2);
     ctx.translate(clampedX, clampedY);
     
     const img = new window.Image();
@@ -119,16 +157,19 @@ function ImageCropper({ src, onConfirm, onCancel }: {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,8,18,0.82)] backdrop-blur-md p-4">
+    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-[rgba(4,8,18,0.82)] backdrop-blur-md p-3 sm:p-4">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className={cn(glassCardClass, 'theme-frosted-surface w-full max-w-sm overflow-hidden rounded-[32px] p-6 sm:p-7')}
+        className={cn(
+          glassCardClass,
+          'theme-frosted-surface w-full max-w-[430px] max-h-[calc(100dvh-0.75rem)] overflow-y-auto rounded-[30px] p-4 sm:p-6'
+        )}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gd/80">Avatar</p>
-            <h3 className="mt-2 font-black text-dk dark:text-white text-[1.9rem] leading-none">Ajustar Foto</h3>
+            <h3 className="mt-2 font-black text-dk dark:text-white text-[1.75rem] leading-none">Ajustar Foto</h3>
             <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/55">
               Arraste a imagem para alinhar o rosto e use o zoom para fechar o enquadramento final.
             </p>
@@ -154,7 +195,7 @@ function ImageCropper({ src, onConfirm, onCancel }: {
                 'relative overflow-hidden rounded-full border border-white/10 ring-[5px] ring-gd/35 bg-black shadow-[0_26px_60px_rgba(0,0,0,0.32)] cursor-grab touch-none',
                 isDragging && 'cursor-grabbing'
               )}
-              style={{ width: CROP_SIZE, height: CROP_SIZE }}
+              style={{ width: cropSize, height: cropSize }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
@@ -170,8 +211,8 @@ function ImageCropper({ src, onConfirm, onCancel }: {
                   style={{
                     width: currentW,
                     height: currentH,
-                    left: CROP_SIZE / 2 - currentW / 2 + clampedX,
-                    top: CROP_SIZE / 2 - currentH / 2 + clampedY,
+                    left: cropSize / 2 - currentW / 2 + clampedX,
+                    top: cropSize / 2 - currentH / 2 + clampedY,
                   }}
                 />
               )}
@@ -184,20 +225,46 @@ function ImageCropper({ src, onConfirm, onCancel }: {
               <span className="h-1 w-1 rounded-full bg-current opacity-35" />
               <span>Recorte final redondo</span>
             </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => nudgeZoom(-0.1)}
+                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+              >
+                - Zoom
+              </button>
+              <button
+                type="button"
+                onClick={resetFraming}
+                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+              >
+                Centralizar
+              </button>
+              <button
+                type="button"
+                onClick={() => nudgeZoom(0.1)}
+                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+              >
+                + Zoom
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+        <div className="mt-4 rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
           <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
             <span>Zoom</span>
             <span>{Math.round(zoom * 100)}%</span>
           </div>
           <input 
             type="range" 
-            min="1" max="4" step="0.01" 
+            min={ZOOM_MIN}
+            max={ZOOM_MAX}
+            step="0.01" 
             value={zoom} 
-            onChange={e => setZoom(parseFloat(e.target.value))} 
-            className="mt-4 w-full accent-gd h-1.5 bg-black/10 dark:bg-white/10 rounded-full cursor-pointer" 
+            onChange={e => handleZoomChange(parseFloat(e.target.value))} 
+            className="mt-4 w-full accent-gd h-2 bg-black/10 dark:bg-white/10 rounded-full cursor-pointer" 
           />
           <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-gr dark:text-white/50">
             <span>Mais contexto</span>
@@ -205,21 +272,23 @@ function ImageCropper({ src, onConfirm, onCancel }: {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 pt-1">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="py-3.5 rounded-[22px] bg-black/[0.05] dark:bg-white/[0.05] font-bold text-sm text-gr dark:text-white/70 hover:bg-black/[0.08] dark:hover:bg-white/[0.08] transition"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            className="py-3.5 rounded-[22px] bg-gd font-black text-sm text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] hover:opacity-95 transition"
-          >
-            Confirmar
-          </button>
+        <div className="sticky bottom-0 mt-4 -mx-1 bg-gradient-to-t from-[#0a1021]/95 via-[#0a1021]/85 to-transparent px-1 pt-4 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="py-3.5 rounded-[22px] bg-black/[0.05] dark:bg-white/[0.05] font-bold text-sm text-gr dark:text-white/70 hover:bg-black/[0.08] dark:hover:bg-white/[0.08] transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirm}
+              className="py-3.5 rounded-[22px] bg-gd font-black text-sm text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] hover:opacity-95 transition"
+            >
+              Salvar recorte
+            </button>
+          </div>
         </div>
         
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />

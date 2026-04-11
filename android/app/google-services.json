@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "143237925145-i5uccl1colfl1i87ek7v3ku6ct9t6ou9.apps.googleusercontent.com",
+          "client_id": "143237925145-2r225te1gqeontqotdrim7iac45o4g9o.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.zenfit.life",
-            "certificate_hash": "7c44334533fb165e61da90324393395861cd162b"
+            "certificate_hash": "670690d6b5c03229fb57bef90ecc48666529099b"
           }
         },
         {
