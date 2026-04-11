@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NotificationSettingsPlugin.class);
         super.onCreate(savedInstanceState);
 
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

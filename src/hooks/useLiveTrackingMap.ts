@@ -147,6 +147,38 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
     );
   }, []);
 
+  const syncCurrentLocationLayer = React.useCallback(
+    async ({ promptPermission = false }: { promptPermission?: boolean } = {}) => {
+      const mapService = mapServiceRef.current;
+      const locationService = locationServiceRef.current;
+      if (!mapService || !locationService || !mountedRef.current) return;
+
+      try {
+        const permission = await locationService.requestPermissions({
+          prompt: promptPermission,
+          backgroundMode: 'pause',
+        });
+        if (!permission.granted) return;
+
+        await mapService.enableCurrentLocation(true);
+
+        const current = await locationService
+          .getCurrentLocation({ timeoutMs: 7000, maximumAgeMs: 2000, enableHighAccuracy: true })
+          .catch(() => null);
+
+        if (!current || !mountedRef.current) return;
+
+        const point: LatLng = { lat: current.latitude, lng: current.longitude };
+        setLastAccuracy(Math.round(current.accuracy));
+        await mapService.updateUserMarker(point.lat, point.lng);
+        await mapService.setCenter(point.lat, point.lng, true);
+      } catch {
+        // best-effort: location can still be obtained after tracking starts
+      }
+    },
+    [],
+  );
+
   const initMap = React.useCallback(async () => {
     const mapService = mapServiceRef.current;
     const container = nativeContainerRef.current;
@@ -184,7 +216,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
       setMapLifecycle('ready');
       setMapErrorCode(null);
       refreshMapLayoutBurst();
-      await mapService.enableCurrentLocation(true);
+      await syncCurrentLocationLayer({ promptPermission: false });
     } else {
       // Restore backgrounds if map failed — no point keeping them transparent
       restoreAncestors(savedStylesRef.current);
@@ -195,7 +227,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
       setMapErrorCode(reasonCode);
       setLocationError('Nao foi possivel iniciar o mapa no momento.');
     }
-  }, [isAndroid, refreshMapLayoutBurst]);
+  }, [isAndroid, refreshMapLayoutBurst, syncCurrentLocationLayer]);
 
   const setNativeMapHost = React.useCallback(
     (el: HTMLElement | null) => {
@@ -272,6 +304,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
     setElapsedSeconds(0);
     startedAtRef.current = Date.now();
     setIsTracking(true);
+    await syncCurrentLocationLayer({ promptPermission: false });
 
     if (tickerRef.current) clearInterval(tickerRef.current);
     tickerRef.current = setInterval(() => {
@@ -308,7 +341,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
     );
 
     return true;
-  }, []);
+  }, [syncCurrentLocationLayer]);
 
   const stopTracking = React.useCallback(async () => {
     if (tickerRef.current) { clearInterval(tickerRef.current); tickerRef.current = null; }

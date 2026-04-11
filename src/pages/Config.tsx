@@ -15,6 +15,7 @@ import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
+import { openSystemNotificationSettings } from '../utils/notificationSettings';
 import { PageHero, PageMetaPill, PagePanel, PageSectionLabel } from '../components/PageScaffold';
 
 // ✓ Config mobile — redesign completo (v0.43.0)
@@ -72,6 +73,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   }, [persistPublicState, updateCustomization]);
 
   // ── Notification helpers ───────────────────────────────────────────────────
+  const openNotificationSettingsAndRefresh = React.useCallback(async () => {
+    await openSystemNotificationSettings();
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      setNotifPermission(Notification.permission);
+    }
+  }, []);
+
   const requestAndToggleNotif = async (key: 'notifications' | 'hydrationReminders') => {
     const newState = !state.settings[key];
     if (newState && typeof window !== 'undefined' && 'Notification' in window) {
@@ -80,7 +88,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         setNotifPermission(permission);
         if (permission !== 'granted') return;
       } else if (Notification.permission === 'denied') {
-        setActiveTab('notificacoes-ajuda');
+        await openNotificationSettingsAndRefresh();
         return;
       }
     }
@@ -794,13 +802,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             {notifPermission === 'denied' && (
               <button
                 type="button"
-                onClick={() => setActiveTab('notificacoes-ajuda')}
+                onClick={() => { void openNotificationSettingsAndRefresh(); }}
                 className="w-full flex items-center gap-3 mx-auto px-4 py-3 mb-1 mt-1 bg-amber-50 dark:bg-amber-900/15 border-b border-amber-200/50 dark:border-amber-800/20 text-left group active:bg-amber-100 dark:active:bg-amber-900/30 transition-colors"
               >
                 <BellOff size={16} className="text-amber-500 shrink-0" />
                 <div className="flex-1">
                   <p className="text-[12.5px] font-bold text-amber-900 dark:text-amber-100">Notificações bloqueadas</p>
-                  <p className="text-[11px] text-amber-700/70 dark:text-amber-300/60">Toque para ver como ativar</p>
+                  <p className="text-[11px] text-amber-700/70 dark:text-amber-300/60">Toque para abrir as permissoes do sistema</p>
                 </div>
                 <ChevronRight size={14} className="text-amber-400" />
               </button>

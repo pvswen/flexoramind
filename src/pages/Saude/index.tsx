@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn } from '../../lib/utils';
 import { Activity, Scale, Pill, Sparkles, X } from 'lucide-react';
+import { openSystemNotificationSettings } from '../../utils/notificationSettings';
 
 import { SaudeDicas } from './SaudeDicas';
 import { SaudeCheckin } from './SaudeCheckin';
@@ -65,7 +66,7 @@ export const Saude = React.memo(({
         const permission = await Notification.requestPermission();
         if (permission !== 'granted') return;
       } else if (Notification.permission === 'denied') {
-        setGlobalActiveTab('notificacoes-ajuda');
+        await openSystemNotificationSettings();
         return;
       }
     }

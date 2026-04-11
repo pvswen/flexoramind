@@ -4,6 +4,7 @@ import { WORKOUTS } from '../Treinos';
 import { CheckinGrid } from '../../components/CheckinGrid';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn, glassCardClass } from '../../lib/utils';
+import { openSystemNotificationSettings } from '../../utils/notificationSettings';
 import { CardGlow } from '../../components/CardGlow';
 import React, { useState, useEffect } from 'react';
 import { Book, Dumbbell, CheckCircle2, Circle, Search, Calendar as CalendarIcon, CheckSquare, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -107,6 +108,13 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
         }
     }, [showAddReminder]);
 
+    const openNotificationSettingsAndRefresh = React.useCallback(async () => {
+        await openSystemNotificationSettings();
+        if (typeof window !== 'undefined' && 'Notification' in window) {
+            setNotifPermission(Notification.permission);
+        }
+    }, []);
+
     const handleToggleReminder = React.useCallback(async (id: string, currentlyActive: boolean) => {
         if (!currentlyActive && typeof window !== 'undefined' && 'Notification' in window) {
             if (Notification.permission === 'default') {
@@ -114,12 +122,12 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 setNotifPermission(permission);
                 if (permission !== 'granted') return;
             } else if (Notification.permission === 'denied') {
-                setActiveTab('notificacoes-ajuda');
+                await openNotificationSettingsAndRefresh();
                 return;
             }
         }
         toggleReminder(id);
-    }, [setActiveTab, toggleReminder]);
+    }, [openNotificationSettingsAndRefresh, toggleReminder]);
 
     const wc = React.useMemo(() => text.trim() ? text.trim().split(/\s+/).length : 0, [text]);
     const hasBonus = wc >= 200;

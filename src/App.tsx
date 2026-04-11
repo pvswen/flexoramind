@@ -36,7 +36,6 @@ const loadPerfil = () => import('./pages/Perfil').then(m => ({ default: m.Perfil
 const loadOnboarding = () => import('./pages/Onboarding').then(m => ({ default: m.Onboarding }));
 const loadSobre = () => import('./pages/Sobre').then(m => ({ default: m.Sobre }));
 const loadAjuda = () => import('./pages/Ajuda').then(m => ({ default: m.Ajuda }));
-const loadNotificacoesAjuda = () => import('./pages/NotificacoesAjuda').then(m => ({ default: m.NotificacoesAjuda }));
 const loadChangelog = () => import('./pages/Changelog').then(m => ({ default: m.Changelog }));
 const loadCustomizacao = () => import('./pages/Customizacao');
 const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m => ({ default: m.SleepTracker }));
@@ -57,7 +56,6 @@ const Perfil = lazy(loadPerfil);
 const Onboarding = lazy(loadOnboarding);
 const Sobre = lazy(loadSobre);
 const Ajuda = lazy(loadAjuda);
-const NotificacoesAjuda = lazy(loadNotificacoesAjuda);
 const Changelog = lazy(loadChangelog);
 const Customizacao = lazy(loadCustomizacao);
 const SleepTrackerPage = lazy(loadSleepTrackerPage);
@@ -80,7 +78,6 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   sobre: loadSobre,
   ajuda: loadAjuda,
   changelog: loadChangelog,
-  'notificacoes-ajuda': loadNotificacoesAjuda,
   customizacao: loadCustomizacao,
 };
 
@@ -330,7 +327,6 @@ const PTITLES: Record<string, string> = {
   perfil: 'Meu Perfil',
   sobre: 'O que é o ZenFit?',
   ajuda: 'Ajuda e Privacidade',
-  'notificacoes-ajuda': 'Ativar Notificações',
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
   sono: 'Balanço de Sono',
@@ -777,7 +773,6 @@ function AppContent() {
                     {activeTab === 'sobre' && <Sobre setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'ajuda' && <Ajuda onBack={() => handleSetActiveTab('config')} onGoToChangelog={() => handleSetActiveTab('changelog')} />}
                     {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
-                    {activeTab === 'notificacoes-ajuda' && <NotificacoesAjuda onBack={() => handleSetActiveTab('config')} />}
                     {activeTab === 'customizacao' && <Customizacao />}
                   </Suspense>
                 </motion.div>

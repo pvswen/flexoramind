@@ -24,7 +24,6 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   sobre: 'Visão geral do ZenFit.',
   ajuda: 'Suporte e privacidade.',
   changelog: 'Últimas mudanças.',
-  'notificacoes-ajuda': 'Lembretes do app.',
   compartilhar: 'Compartilhar progresso.',
 };
 

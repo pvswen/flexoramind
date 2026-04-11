@@ -13,13 +13,17 @@ if (rootEnvFile.exists()) {
 }
 
 def mapsApiKey = (project.findProperty("GOOGLE_MAPS_API_KEY")
+        ?: project.findProperty("VITE_GOOGLE_MAPS_API_KEY")
         ?: System.getenv("GOOGLE_MAPS_API_KEY")
+        ?: System.getenv("VITE_GOOGLE_MAPS_API_KEY")
         ?: rootEnv.getProperty("GOOGLE_MAPS_API_KEY")
+        ?: rootEnv.getProperty("VITE_GOOGLE_MAPS_API_KEY")
         ?: localProps.getProperty("GOOGLE_MAPS_API_KEY")
+        ?: localProps.getProperty("VITE_GOOGLE_MAPS_API_KEY")
         ?: "").toString().trim()
 
 if (!mapsApiKey) {
-    logger.warn("GOOGLE_MAPS_API_KEY is empty. Google Maps can render em branco no app nativo.")
+    logger.warn("Google Maps API key is empty (GOOGLE_MAPS_API_KEY / VITE_GOOGLE_MAPS_API_KEY). Mapa nativo pode nao exibir localizacao.")
 }
 
 android {
