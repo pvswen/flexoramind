@@ -1,15 +1,14 @@
 {
-  "version": "0.45.0-beta.7",
+  "version": "0.46.0",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.7",
-  "summary": "Busca de exercicios simplificada, mais rapida e com menos consumo das APIs.",
+  "title": "ZenFit 0.46.0",
+  "summary": "Correcao critica: APK com assinatura valida (zipalign + apksigner na ordem correta)",
   "notes": [
-    "Busca da serie personalizada agora carrega so uma previa leve da ExerciseDB em vez da biblioteca inteira",
-    "Busca remota so acontece quando necessario, reduzindo chamadas para ExerciseDB e Google Translate",
-    "Traducao PT→EN ficou local-primeiro, com Google Translate usado apenas como fallback",
-    "Updater e landing continuam apontando para a build mais nova com cache-control sem armazenar manifesto e APK"
+    "Corrigido erro 'Ocorreu erro ao analisar o pacote' na instalacao do APK",
+    "APK agora assinado com apksigner (v2/v3 schemes) na sequencia correta: zipalign primeiro, sign depois",
+    "Url de download versionada para evitar cache do Android Download Manager"
   ],
-  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
+  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-0.46.0.apk",
   "force": false,
-  "publishedAt": "2026-04-10T20:05:00.000Z"
+  "publishedAt": "2026-04-11T19:30:00.000Z"
 }
