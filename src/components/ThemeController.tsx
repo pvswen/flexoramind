@@ -1,17 +1,61 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
+import type { CustomTheme } from '../context/AppContext';
 import { THEMES } from '../constants';
 
-// Background images are lazy-loaded by browser to optimize for weak connections.
+// Shared <style> element injected into <head> for batch CSS variable updates.
+// Using a single stylesheet write causes one style recalculation instead of
+// one per setProperty call - important for smooth theme switching on mobile.
+let _themeStyleEl: HTMLStyleElement | null = null;
+function getThemeStyleEl(): HTMLStyleElement {
+  if (!_themeStyleEl || !document.head.contains(_themeStyleEl)) {
+    _themeStyleEl = document.createElement('style');
+    _themeStyleEl.id = 'theme-vars';
+    document.head.appendChild(_themeStyleEl);
+  }
+  return _themeStyleEl;
+}
+
+type ThemeModeColors = {
+  primary: string;
+  secondary: string;
+  accent: string;
+  bg: string;
+  card: string;
+  text: string;
+};
+
+function resolveCustomThemeColors(theme: CustomTheme, appearance: 'light' | 'dark'): ThemeModeColors {
+  return appearance === 'dark'
+    ? {
+        primary: theme.primaryDark,
+        secondary: theme.secondaryDark,
+        accent: theme.accentDark,
+        bg: theme.bgDark,
+        card: theme.cardDark,
+        text: theme.textDark,
+      }
+    : {
+        primary: theme.primaryLight,
+        secondary: theme.secondaryLight,
+        accent: theme.accentLight,
+        bg: theme.bgLight,
+        card: theme.cardLight,
+        text: theme.textLight,
+      };
+}
 
 export const ThemeController = () => {
   const { state } = useAppContext();
   const prevPropsRef = useRef<string>('');
   const prevBgRef = useRef<string>('none');
+  const prevVisualKeyRef = useRef<string>('');
+  const bgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const lastPreloadHrefRef = useRef<string>('');
+  const lastRequestIdRef = useRef<number>(0);
 
-  // Memoize the key inputs to avoid re-running expensive logic
   const themeId = state.customization?.themeId || 'default';
-
   const settingsTheme = state.settings?.theme || 'light';
   const showBg = state.customization?.showThemeBackground === true;
   const themeMode = state.customization?.themeModes?.[themeId] || '';
@@ -21,7 +65,7 @@ export const ThemeController = () => {
   const animationProfile = rawAnimationProfile === 'lite' || rawAnimationProfile === 'off' ? rawAnimationProfile : 'full';
   const allAnimationsEnabled = state.settings?.allAnimations !== false;
 
-  // Build a stable key to detect actual changes and skip no-op DOM writes
+  // Stable key to skip no-op DOM work.
   const propsKey = `${themeId}|${settingsTheme}|${showBg}|${themeMode}|${bgOpacity}|${glassBlur}|${animationProfile}|${allAnimationsEnabled}`;
 
   const themeData = useMemo(() => {
@@ -29,125 +73,146 @@ export const ThemeController = () => {
       ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       : settingsTheme) as 'light' | 'dark';
 
-    // @ts-ignore
-    const theme = THEMES[themeId] || THEMES.default;
+    const customTheme = state.customization?.customThemes?.find((t) => t.id === themeId);
+
+    if (customTheme) {
+      const appearance = (themeMode || systemAppearance) as 'light' | 'dark';
+      return {
+        appearance,
+        isDefault: false,
+        modeColors: resolveCustomThemeColors(customTheme, appearance),
+        bgImage: customTheme.bgImageUrl || '',
+      };
+    }
+
+    const theme = (THEMES as Record<string, any>)[themeId] || THEMES.default;
     const appearance = (themeMode || systemAppearance) as 'light' | 'dark';
-    const isDefault = themeId === 'default';
-
-    // @ts-ignore
-    const modeColors = theme[appearance] || THEMES.default.light;
-
-    // Resolve the correct background image for this appearance
-    // @ts-ignore
     const bgImageFallback = theme.bgImage || '';
-    // @ts-ignore
     const bgImage = appearance === 'dark'
-      ? ((theme as any).bgImageDark || bgImageFallback)
-      : ((theme as any).bgImageLight || bgImageFallback);
+      ? (theme.bgImageDark || bgImageFallback)
+      : (theme.bgImageLight || bgImageFallback);
 
-    return { theme, appearance, isDefault, modeColors, bgImage };
-  }, [themeId, settingsTheme, themeMode]);
-
-  const lastRequestIdRef = useRef<number>(0);
+    return {
+      appearance,
+      isDefault: themeId === 'default',
+      modeColors: (theme[appearance] || THEMES.default.light) as ThemeModeColors,
+      bgImage,
+    };
+  }, [themeId, settingsTheme, themeMode, state.customization?.customThemes]);
 
   useEffect(() => {
-    // Skip DOM operations if nothing actually changed
     if (prevPropsRef.current === propsKey) return;
     prevPropsRef.current = propsKey;
 
-    const { theme, appearance, isDefault, modeColors, bgImage } = themeData;
+    const { appearance, isDefault, modeColors, bgImage } = themeData;
     const root = document.documentElement;
     const requestId = ++lastRequestIdRef.current;
+    const hasBg = showBg && !!bgImage;
+    const bgValue = hasBg ? `url("${bgImage}")` : 'none';
+
     const isLiteMotion =
       animationProfile === 'lite' ||
       root.classList.contains('perf-lite') ||
       root.classList.contains('no-animations');
-    const shouldAnimateThemeSwitch = allAnimationsEnabled && animationProfile !== 'off' && !isLiteMotion;
 
-    // --- Dynamic Image Preloading / Prefetching ---
-    // We preload the image and ONLY apply it to the CSS variable once it's ready.
-    // This creates an "atomic" transition with no partial loading or white flashes.
-    const runImageLoading = async () => {
-      if (showBg && bgImage) {
-        const img = new Image();
-        // @ts-ignore - fetchPriority is supported in modern browsers
-        img.fetchPriority = 'high';
-        
-        const imageLoadPromise = new Promise((resolve) => {
-          img.onload = resolve;
-          img.onerror = resolve; // Continue even on error to not block UI
-        });
-        
-        img.src = bgImage;
-        await imageLoadPromise;
-        
-        // If a new request has started since we began loading, abort this one
-        if (requestId !== lastRequestIdRef.current) return;
+    const visualKey = `${themeId}|${appearance}|${hasBg ? bgImage : 'none'}`;
+    const shouldAnimateThemeSwitch =
+      allAnimationsEnabled &&
+      animationProfile !== 'off' &&
+      !isLiteMotion &&
+      prevVisualKeyRef.current.length > 0 &&
+      prevVisualKeyRef.current !== visualKey;
+    prevVisualKeyRef.current = visualKey;
 
-        const bgValue = `url("${bgImage}")`;
-        const prevBg = prevBgRef.current;
-
-        if (prevBg !== bgValue) {
-          root.style.setProperty('--theme-bg-image', bgValue);
-
-          if (shouldAnimateThemeSwitch) {
-            root.style.setProperty('--theme-bg-image-prev', prevBg);
-            root.classList.remove('bg-image-transitioning');
-            void root.offsetHeight; // force reflow
-            root.classList.add('bg-image-transitioning');
-
-            const previousTimer = (root as any).__bgTimer as ReturnType<typeof setTimeout> | undefined;
-            if (previousTimer) clearTimeout(previousTimer);
-
-            const bgTimer = setTimeout(() => {
-              if (requestId === lastRequestIdRef.current) {
-                root.classList.remove('bg-image-transitioning');
-                root.style.removeProperty('--theme-bg-image-prev');
-              }
-            }, 360);
-            (root as any).__bgTimer = bgTimer;
-          } else {
-            root.classList.remove('bg-image-transitioning');
-            root.style.removeProperty('--theme-bg-image-prev');
-          }
-
-          prevBgRef.current = bgValue;
-        }
-      } else {
-        // No background image (either disabled or not present)
-        const bgValue = 'none';
-        const prevBg = prevBgRef.current;
-
-        if (prevBg !== bgValue) {
-          root.style.setProperty('--theme-bg-image', bgValue);
-          root.style.removeProperty('--theme-bg-image-prev');
-          prevBgRef.current = bgValue;
-        }
-      }
-    };
-
-    // Add the transition class BEFORE changes so CSS picks it up
     if (shouldAnimateThemeSwitch) {
       root.classList.add('theme-switching');
     } else {
       root.classList.remove('theme-switching');
     }
 
-    // Inject <link rel="preload"> so the browser fetches the image at highest priority
-    if (showBg && themeData.bgImage) {
+    if (hasBg && bgImage && !bgImage.startsWith('data:') && lastPreloadHrefRef.current !== bgImage) {
+      lastPreloadHrefRef.current = bgImage;
       const existingPreload = document.head.querySelector<HTMLLinkElement>('link[data-theme-preload]');
       if (existingPreload) existingPreload.remove();
       const link = document.createElement('link');
       link.rel = 'preload';
       link.as = 'image';
-      link.href = themeData.bgImage;
+      link.href = bgImage;
       link.dataset.themePreload = '1';
       document.head.appendChild(link);
     }
 
-    // Use requestAnimationFrame to batch all DOM writes in one frame
-    requestAnimationFrame(() => {
-      // --- Appearance classes ---
+    let cancelled = false;
+    let themeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const applyBackgroundValue = () => {
+      const prevBg = prevBgRef.current;
+      if (prevBg === bgValue) return;
+
+      root.style.setProperty('--theme-bg-image', bgValue);
+
+      if (hasBg && shouldAnimateThemeSwitch && prevBg !== 'none') {
+        root.style.setProperty('--theme-bg-image-prev', prevBg);
+        root.classList.remove('bg-image-transitioning');
+        void root.offsetWidth;
+        root.classList.add('bg-image-transitioning');
+
+        if (bgTimerRef.current) clearTimeout(bgTimerRef.current);
+        bgTimerRef.current = setTimeout(() => {
+          if (!cancelled && requestId === lastRequestIdRef.current) {
+            root.classList.remove('bg-image-transitioning');
+            root.style.removeProperty('--theme-bg-image-prev');
+          }
+          bgTimerRef.current = null;
+        }, 340);
+      } else {
+        if (bgTimerRef.current) {
+          clearTimeout(bgTimerRef.current);
+          bgTimerRef.current = null;
+        }
+        root.classList.remove('bg-image-transitioning');
+        root.style.removeProperty('--theme-bg-image-prev');
+      }
+
+      prevBgRef.current = bgValue;
+    };
+
+    const runImageLoading = async () => {
+      if (!hasBg) {
+        applyBackgroundValue();
+        return;
+      }
+
+      if (prevBgRef.current === bgValue) return;
+
+      if (!bgImage || bgImage.startsWith('data:')) {
+        applyBackgroundValue();
+        return;
+      }
+
+      const img = new Image();
+      img.decoding = 'async';
+      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'high';
+
+      const imageLoadPromise = new Promise<void>((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+
+      img.src = bgImage;
+      await imageLoadPromise;
+
+      if (cancelled || requestId !== lastRequestIdRef.current) return;
+      applyBackgroundValue();
+    };
+
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+    }
+
+    rafRef.current = requestAnimationFrame(() => {
+      if (cancelled || requestId !== lastRequestIdRef.current) return;
+
       if (appearance === 'dark') {
         root.classList.add('dark');
         root.classList.remove('light');
@@ -156,15 +221,11 @@ export const ThemeController = () => {
         root.classList.add('light');
       }
 
-      const hasBg = !!(showBg && bgImage);
       if (hasBg) {
         root.classList.add('has-bg-image');
       } else {
         root.classList.remove('has-bg-image');
       }
-
-      // Start the async image loading process
-      runImageLoading();
 
       const mapping: Record<string, string> = {
         '--theme-gd': modeColors.primary,
@@ -182,30 +243,29 @@ export const ThemeController = () => {
         '--color-phys': modeColors.secondary,
       };
 
-      if (!isDefault) {
-        Object.entries(mapping).forEach(([key, value]) => root.style.setProperty(key, value));
+      const styleEl = getThemeStyleEl();
+      if (isDefault) {
+        styleEl.textContent = '';
       } else {
-        Object.keys(mapping).forEach(key => root.style.removeProperty(key));
+        const rules = Object.entries(mapping).map(([k, v]) => `${k}:${v}`).join(';');
+        styleEl.textContent = `:root{${rules}}`;
       }
 
-      root.removeAttribute('data-theme-style');
       root.style.setProperty('--glass-blur', isDefault ? '0px' : '18px');
       root.style.setProperty('--glass-opacity', isDefault ? '1' : appearance === 'dark' ? '0.84' : '0.92');
       root.style.setProperty('--card-radius', '24px');
 
       root.setAttribute('data-theme-id', isDefault ? 'default' : 'themed');
       root.setAttribute('data-theme-name', themeId);
-
       root.setAttribute('data-theme-appearance', appearance);
 
-      // Apply user-controlled bgOpacity
       if (bgOpacity !== undefined) {
-        root.style.setProperty('--bg-opacity', String(bgOpacity));
+        const clampedOpacity = Math.min(1, Math.max(0, bgOpacity));
+        root.style.setProperty('--bg-opacity', String(clampedOpacity));
       } else {
         root.style.removeProperty('--bg-opacity');
       }
 
-      // Apply user-controlled glass blur override
       if (glassBlur === 'none') {
         root.setAttribute('data-glass-blur', 'none');
       } else if (glassBlur === 'strong') {
@@ -214,16 +274,31 @@ export const ThemeController = () => {
         root.removeAttribute('data-glass-blur');
       }
 
-      // Remove the transitioning class after the animation completes
-      const timer = setTimeout(() => {
-        root.classList.remove('theme-switching');
-      }, shouldAnimateThemeSwitch ? 200 : 0);
+      themeTimer = setTimeout(() => {
+        if (!cancelled && requestId === lastRequestIdRef.current) {
+          root.classList.remove('theme-switching');
+        }
+      }, shouldAnimateThemeSwitch ? 150 : 0);
 
-      // Cleanup in case component unmounts mid-transition
-      return () => clearTimeout(timer);
+      void runImageLoading();
     });
 
-  }, [allAnimationsEnabled, animationProfile, propsKey, themeData, bgOpacity, glassBlur]);
+    return () => {
+      cancelled = true;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (themeTimer) {
+        clearTimeout(themeTimer);
+      }
+      if (bgTimerRef.current) {
+        clearTimeout(bgTimerRef.current);
+        bgTimerRef.current = null;
+      }
+    };
+  }, [allAnimationsEnabled, animationProfile, propsKey, themeData, bgOpacity, glassBlur, showBg, themeId]);
 
   return null;
 };
+

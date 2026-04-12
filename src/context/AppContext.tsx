@@ -33,8 +33,32 @@ export type ThemeId =
   | 'solarpunk'
   | 'deep-sea';
 
+/** A theme fully created by the user. Colors sync via Firestore; bgImageUrl points to Firebase Storage. */
+export interface CustomTheme {
+  /** Unique ID, e.g. `custom_1713900000000` */
+  id: string;
+  name: string;
+  /** Light-mode colors */
+  primaryLight: string;
+  secondaryLight: string;
+  accentLight: string;
+  bgLight: string;
+  cardLight: string;
+  textLight: string;
+  /** Dark-mode colors */
+  primaryDark: string;
+  secondaryDark: string;
+  accentDark: string;
+  bgDark: string;
+  cardDark: string;
+  textDark: string;
+  /** Firebase Storage download URL for the optional background image (BETA) */
+  bgImageUrl?: string;
+  createdAt: string;
+}
+
 export interface CustomizationState {
-  themeId: ThemeId;
+  themeId: ThemeId | string;   // string allows custom theme IDs
   activeBadge: string;
   unlockedThemes: ThemeId[];
   unlockedBadges: string[];
@@ -43,6 +67,10 @@ export interface CustomizationState {
   themeModes?: Record<string, 'light' | 'dark'>;
   bgOpacity?: number;
   glassBlur?: 'none' | 'soft' | 'strong';
+  /** User-created custom themes, synced via Firestore + Firebase Storage */
+  customThemes?: CustomTheme[];
+  /** ID of the active custom theme when a custom theme is selected */
+  activeCustomThemeId?: string | null;
 }
 
 export interface PomodoroState {
