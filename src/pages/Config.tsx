@@ -190,7 +190,40 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       .join('');
   })();
   const activeThemeId = state.customization?.themeId || 'default';
+  const currentAnimationProfile =
+    state.settings.animationProfile === 'lite' || state.settings.animationProfile === 'off'
+      ? state.settings.animationProfile
+      : 'full';
   const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
+  const syncThemePreference = React.useCallback((theme: AppSettings['theme']) => {
+    const themeModes = {
+      ...(state.customization?.themeModes || {}),
+    };
+
+    // Keep default theme bound to the global app setting.
+    delete themeModes.default;
+
+    if (activeThemeId !== 'default') {
+      if (theme === 'system') {
+        delete themeModes[activeThemeId];
+      } else {
+        themeModes[activeThemeId] = theme;
+      }
+    }
+
+    updateSettings({ theme });
+    updateCustomization({ themeModes });
+    void persistPublicState({
+      settings: { theme },
+      customization: { themeModes },
+    });
+  }, [
+    activeThemeId,
+    persistPublicState,
+    state.customization?.themeModes,
+    updateCustomization,
+    updateSettings,
+  ]);
 
   // ── Micro-components ───────────────────────────────────────────────────────
   const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
@@ -199,14 +232,14 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       disabled={disabled}
       onClick={() => { triggerHaptic('light'); onToggle(); }}
       className={cn(
-        'w-12 h-6.5 rounded-full transition-colors relative shrink-0',
-        value ? 'bg-gd' : 'bg-black/10 dark:bg-white/10',
+        'w-12 h-6 rounded-full relative flex-shrink-0 transition-all duration-200 ease-out active:scale-95',
+        value ? 'bg-gd shadow-[0_4px_12px_rgba(58,134,255,0.35)]' : 'bg-gray-300 dark:bg-gray-600',
         disabled && 'opacity-40 cursor-not-allowed',
       )}
     >
       <div className={cn(
-        'w-5 h-5 bg-white rounded-full absolute top-[3px] transition-transform shadow',
-        value ? 'translate-x-[26px]' : 'translate-x-[3px]',
+        'w-4 h-4 bg-white rounded-full absolute top-1 transition-transform duration-200 ease-out shadow',
+        value ? 'translate-x-7' : 'translate-x-1',
       )} />
     </button>
   );
@@ -730,10 +763,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     <button
                       key={t}
                       type="button"
-                      onClick={() => { triggerHaptic('light'); applySettingsPatch({ theme: t }); }}
+                      onClick={() => { triggerHaptic('light'); syncThemePreference(t); }}
                       className={cn(
-                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors flex items-center gap-1',
-                        state.settings.theme === t ? 'bg-gd text-white' : 'text-gr',
+                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96] flex items-center gap-1',
+                        state.settings.theme === t
+                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                       )}
                     >
                       {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
@@ -780,8 +815,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       type="button"
                       onClick={() => { triggerHaptic('light'); applySettingsPatch({ animationProfile: v }); }}
                       className={cn(
-                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
-                        (state.settings.animationProfile || 'full') === v ? 'bg-gd text-white' : 'text-gr',
+                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
+                        currentAnimationProfile === v
+                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                       )}
                     >
                       {v === 'full' ? 'Completo' : v === 'lite' ? 'Leve' : 'Off'}
@@ -852,29 +889,17 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               label="Haptics"
               description="Feedback tátil global do app"
             >
-              <button
-                type="button"
-                onClick={() => {
-                   triggerHaptic('light');
-                   const nextEnabled = !(state.settings.hapticsEnabled ?? false);
-                   const currentLevel = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
-                   applySettingsPatch({
-                     hapticsEnabled: nextEnabled,
-                     ...(nextEnabled ? { notificationVibration: currentLevel } : {}),
-                   });
+              <Toggle
+                value={state.settings.hapticsEnabled ?? false}
+                onToggle={() => {
+                  const nextEnabled = !(state.settings.hapticsEnabled ?? false);
+                  const currentLevel = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
+                  applySettingsPatch({
+                    hapticsEnabled: nextEnabled,
+                    ...(nextEnabled ? { notificationVibration: currentLevel } : {}),
+                  });
                 }}
-                className={cn(
-                  'w-12 h-6 rounded-full transition-colors relative',
-                  (state.settings.hapticsEnabled ?? false) ? 'bg-gd' : 'bg-cr dark:bg-white/10'
-                )}
-              >
-                <div
-                  className={cn(
-                    'w-5 h-5 rounded-full bg-white absolute top-0.5 transition-transform shadow-md',
-                    (state.settings.hapticsEnabled ?? false) ? 'translate-x-6' : 'translate-x-0.5'
-                  )}
-                />
-              </button>
+              />
             </Row>
 
             {isNativeAndroid && (state.settings.hapticsEnabled ?? false) && (
@@ -897,8 +922,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                           applySettingsPatch({ notificationVibration: v });
                         }}
                         className={cn(
-                          'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
-                          current === v ? 'bg-gd text-white' : 'text-gr',
+                          'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
+                          current === v
+                            ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                            : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                         )}
                       >
                         {v === 'light' ? 'Leve' : 'Forte'}
@@ -923,8 +950,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     type="button"
                     onClick={() => { triggerHaptic('light'); applySettingsPatch({ stepTrackingBackgroundMode: v }); }}
                     className={cn(
-                      'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors',
-                      (state.settings.stepTrackingBackgroundMode || 'pause') === v ? 'bg-gd text-white' : 'text-gr',
+                      'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
+                      (state.settings.stepTrackingBackgroundMode || 'pause') === v
+                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                        : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                     )}
                   >
                     {v === 'pause' ? 'Pausar' : 'Continuar'}
@@ -1199,5 +1228,3 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     </>
   );
 }
-
-

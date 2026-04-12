@@ -261,8 +261,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             { id: 'calendario', title: 'Constância', icon: <Flame size={32} />, val: streak, sub: 'Dias Seguidos' },
             { id: 'xp', title: 'Força', icon: <StrengthXPIcon />, val: state.xpPhysical, sub: 'XP Físico' },
             { id: 'xp', title: 'Paz', icon: <SerenityXPIcon />, val: state.xpMental, sub: 'XP Mental' }
-          ].map((item, i) => (
-            <div key={i} className="col-span-1">
+          ].map((item, i, arr) => (
+            <div key={i} className={cn("col-span-1", i === arr.length - 1 ? "col-span-2 md:col-span-4 lg:col-span-1" : "")}>
               <motion.div 
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04, duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => { playSound('UI'); setActiveTab(item.id); }}

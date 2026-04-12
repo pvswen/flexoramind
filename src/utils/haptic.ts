@@ -1,8 +1,16 @@
 import { Capacitor } from '@capacitor/core';
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 // Module-level vibration setting — synced from AppContext settings
 let vibrationLevel: 'off' | 'light' | 'strong' = 'light';
+type HapticsModule = typeof import('@capacitor/haptics');
+let hapticsModulePromise: Promise<HapticsModule> | null = null;
+
+const loadHapticsModule = () => {
+  if (!hapticsModulePromise) {
+    hapticsModulePromise = import('@capacitor/haptics');
+  }
+  return hapticsModulePromise;
+};
 
 export type VibrationPreference = 'off' | 'light' | 'strong' | boolean | undefined;
 
@@ -31,19 +39,23 @@ export const triggerHaptic = (type: 'light' | 'medium' | 'heavy' | 'success' | '
   if (vibrationLevel === 'off') return;
 
   if (Capacitor.isNativePlatform()) {
-    // Map vibration level + type to ImpactStyle
-    const useHeavy = vibrationLevel === 'strong' && (type === 'heavy' || type === 'medium');
-    const style = useHeavy ? ImpactStyle.Heavy : vibrationLevel === 'strong' ? ImpactStyle.Medium : ImpactStyle.Light;
+    void loadHapticsModule()
+      .then(({ Haptics, ImpactStyle, NotificationType }) => {
+        // Map vibration level + type to ImpactStyle
+        const useHeavy = vibrationLevel === 'strong' && (type === 'heavy' || type === 'medium');
+        const style = useHeavy ? ImpactStyle.Heavy : vibrationLevel === 'strong' ? ImpactStyle.Medium : ImpactStyle.Light;
 
-    if (type === 'success') {
-      void Haptics.notification({ type: NotificationType.Success });
-    } else if (type === 'error') {
-      void Haptics.notification({ type: NotificationType.Error });
-    } else if (type === 'warning') {
-      void Haptics.notification({ type: NotificationType.Warning });
-    } else {
-      void Haptics.impact({ style });
-    }
+        if (type === 'success') {
+          void Haptics.notification({ type: NotificationType.Success });
+        } else if (type === 'error') {
+          void Haptics.notification({ type: NotificationType.Error });
+        } else if (type === 'warning') {
+          void Haptics.notification({ type: NotificationType.Warning });
+        } else {
+          void Haptics.impact({ style });
+        }
+      })
+      .catch(() => undefined);
     return;
   }
 

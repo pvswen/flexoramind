@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
-import { auth, updateProfile as updateFirebaseProfile, storage, storageRef, uploadBytes, getDownloadURL, db, doc, setDoc } from '../firebase';
+import { auth, updateProfile as updateFirebaseProfile, db, doc, setDoc } from '../firebase';
+import { storage, storageRef, uploadBytes, getDownloadURL } from '../firebase-storage';
 import { cn, glassCardClass } from '../lib/utils';
 import { MISSIONS } from '../constants';
 import { BADGES, type MissionBadgeId } from '../data/core/badges';

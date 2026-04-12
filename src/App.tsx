@@ -1,8 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { App as CapApp } from '@capacitor/app';
 import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
-import { collectDueDailyReminderNotifications, shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
@@ -91,8 +89,17 @@ const IDLE_PREFETCHERS = [
 
 type ConfettiLauncher = (options?: any) => unknown;
 let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
+type DailyReminderEngineModule = typeof import('./services/notifications/dailyReminderEngine');
+let dailyReminderEnginePromise: Promise<DailyReminderEngineModule> | null = null;
 type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
 type ResolvedAnimationMode = 'full' | 'lite' | 'off';
+
+function loadDailyReminderEngine() {
+  if (!dailyReminderEnginePromise) {
+    dailyReminderEnginePromise = import('./services/notifications/dailyReminderEngine');
+  }
+  return dailyReminderEnginePromise;
+}
 
 function runWhenIdle(task: () => void) {
   if (typeof window === 'undefined') return () => undefined;
@@ -126,56 +133,14 @@ function shouldPrefetchRoutes() {
 function resolveAdaptiveAnimationMode({
   allAnimations,
   animationProfile,
-  isMobileViewport,
 }: {
   allAnimations: boolean;
   animationProfile?: AnimationProfile;
-  isMobileViewport: boolean;
 }): ResolvedAnimationMode {
   if (!allAnimations) return 'off';
-
-  const profile = animationProfile || 'auto';
-  if (profile === 'off') return 'off';
-  if (profile === 'full') return 'full';
-  if (profile === 'lite') return 'lite';
-
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-    return isMobileViewport ? 'lite' : 'full';
-  }
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return 'off';
-  }
-
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    hardwareConcurrency?: number;
-    userAgentData?: { mobile?: boolean };
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-
-  const isMobileDevice =
-    isMobileViewport ||
-    !!nav.userAgentData?.mobile ||
-    /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-
-  if (!isMobileDevice) return 'full';
-
-  const memory = nav.deviceMemory ?? 4;
-  const cores = nav.hardwareConcurrency ?? 8;
-  const connection = nav.connection;
-  let pressureScore = 0;
-
-  if (memory <= 6) pressureScore += 1;
-  if (memory <= 4) pressureScore += 1;
-  if (memory <= 2) pressureScore += 2;
-  if (cores <= 6) pressureScore += 1;
-  if (cores <= 4) pressureScore += 1;
-  if (connection?.saveData) pressureScore += 2;
-  if (connection?.effectiveType === '3g') pressureScore += 1;
-  if (connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') pressureScore += 2;
-
-  return pressureScore >= 1 ? 'lite' : 'full';
+  if (animationProfile === 'off') return 'off';
+  if (animationProfile === 'lite') return 'lite';
+  return 'full';
 }
 
 function triggerLevelUpConfetti(liteMode = false) {
@@ -400,9 +365,8 @@ function AppContent() {
       resolveAdaptiveAnimationMode({
         allAnimations: state.settings.allAnimations !== false,
         animationProfile: state.settings.animationProfile,
-        isMobileViewport,
       }),
-    [isMobileViewport, state.settings.allAnimations, state.settings.animationProfile],
+    [state.settings.allAnimations, state.settings.animationProfile],
   );
   const isLiteAnimations = resolvedAnimationMode === 'lite';
   const animationsDisabled = resolvedAnimationMode === 'off';
@@ -452,15 +416,28 @@ function AppContent() {
     if (!isAndroidNative) return;
 
     let listener: any = null;
-    CapApp.addListener('backButton', () => {
-      if (activeTabRef.current === 'dashboard') {
-        CapApp.exitApp();
-      } else {
-        handleSetActiveTab('dashboard');
-      }
-    }).then(l => { listener = l; });
+    let disposed = false;
+    void import('@capacitor/app')
+      .then(({ App: CapApp }) => {
+        if (disposed) return;
+        void CapApp.addListener('backButton', () => {
+          if (activeTabRef.current === 'dashboard') {
+            CapApp.exitApp();
+          } else {
+            handleSetActiveTab('dashboard');
+          }
+        }).then((subscription) => {
+          if (disposed) {
+            void subscription.remove();
+            return;
+          }
+          listener = subscription;
+        });
+      })
+      .catch(() => undefined);
 
     return () => {
+      disposed = true;
       if (listener) listener.remove();
     };
   }, [isAndroidNative, handleSetActiveTab]);
@@ -565,17 +542,21 @@ function AppContent() {
       } = reminderStateRef.current;
       const now = new Date();
       const todayKey = now.toISOString().split('T')[0];
-      const dueNotifications = collectDueDailyReminderNotifications({
-        now,
-        reminders,
-        supplementLogs: supplementLogs?.[todayKey] || [],
-        notificationsEnabled,
-        hydrationRemindersEnabled,
-      });
+      void loadDailyReminderEngine()
+        .then(({ collectDueDailyReminderNotifications }) => {
+          const dueNotifications = collectDueDailyReminderNotifications({
+            now,
+            reminders,
+            supplementLogs: supplementLogs?.[todayKey] || [],
+            notificationsEnabled,
+            hydrationRemindersEnabled,
+          });
 
-      dueNotifications.forEach((notification) => {
-        dispatchSystemNotification(notification);
-      });
+          dueNotifications.forEach((notification) => {
+            dispatchSystemNotification(notification);
+          });
+        })
+        .catch(() => undefined);
     };
 
     runReminderTick();
@@ -631,24 +612,40 @@ function AppContent() {
     if (!state.lastLoginDate) return;
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
-    const now = new Date();
-    if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
+    let cancelled = false;
 
-    const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
-    const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
-    const legacySessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
-    if (sessionStorage.getItem(sessionKey) || sessionStorage.getItem(legacySessionKey)) return;
+    const handleComebackNotification = async () => {
+      try {
+        const { shouldTriggerComebackReminder } = await loadDailyReminderEngine();
+        if (cancelled) return;
 
-    const lastLogin = new Date(state.lastLoginDate);
-    const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
-    dispatchSystemNotification({
-      key: `comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`,
-      title: 'Sentimos sua falta!',
-      body: `Voce nao treina ha ${diffDays} dias. Vamos retomar o foco hoje?`,
-      icon: '/logo.svg',
-    });
-    sessionStorage.setItem(sessionKey, '1');
-    sessionStorage.setItem(legacySessionKey, '1');
+        const now = new Date();
+        if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
+
+        const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
+        const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+        const legacySessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+        if (sessionStorage.getItem(sessionKey) || sessionStorage.getItem(legacySessionKey)) return;
+
+        const lastLogin = new Date(state.lastLoginDate);
+        const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
+        dispatchSystemNotification({
+          key: `comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`,
+          title: 'Sentimos sua falta!',
+          body: `Voce nao treina ha ${diffDays} dias. Vamos retomar o foco hoje?`,
+          icon: '/logo.svg',
+        });
+        sessionStorage.setItem(sessionKey, '1');
+        sessionStorage.setItem(legacySessionKey, '1');
+      } catch {
+        // Keep silent when the lazy-loaded reminder engine fails.
+      }
+    };
+
+    void handleComebackNotification();
+    return () => {
+      cancelled = true;
+    };
   }, [dispatchSystemNotification, state.lastLoginDate, state.settings?.notifications]);
 
 
@@ -733,16 +730,33 @@ function AppContent() {
               {/* Mobile Brand Header */}
               {activeTab === 'dashboard' && (
                 <div className="min-[1180px]:hidden flex items-center justify-start gap-0 mb-3 transition-all duration-500 animate-fade-down">
-                  <svg width="64" height="64" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
+                  <svg width="64" height="64" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 rounded-2xl shadow-md bg-cr/50 p-2">
                     <defs>
-                      <linearGradient id="logo-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <linearGradient id="logo-grad-mobile-left" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" style={{ stopColor: 'var(--color-gm)', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: 'var(--color-gd)', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: 'var(--color-gm)', stopOpacity: 0.7 }} />
+                      </linearGradient>
+                      <linearGradient id="logo-grad-mobile-right" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style={{ stopColor: 'var(--color-gd)', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: 'var(--color-gd)', stopOpacity: 0.7 }} />
                       </linearGradient>
                     </defs>
-                    <path d="M20 2C10.06 2 2 10.06 2 20C2 29.94 10.06 38 20 38C29.94 38 38 29.94 38 20C38 10.06 29.94 2 20 2ZM20 34C12.28 34 6 27.72 6 20C6 12.28 12.28 6 20 6C27.72 6 34 12.28 34 20C34 27.72 27.72 34 20 34Z" fill="url(#logo-grad-mobile)"/>
-                    <path d="M20 10C15 10 10 15 10 20C10 25 15 30 20 30C25 30 30 25 30 20C30 15 25 10 20 10ZM20 26C17.24 26 15 23.76 15 21C15 18.24 17.24 16 20 16C22.76 16 25 18.24 25 21C25 23.76 22.76 26 20 26Z" fill="url(#logo-grad-mobile)"/>
-                    <path d="M20 10V30" stroke="url(#logo-grad-mobile)" strokeWidth="2"/>
+                    <g transform="translate(512,512)">
+                      <path d="M 0,-450 A 450,450 0 0 0 0,450 Z" fill="url(#logo-grad-mobile-left)" />
+                      <path d="M 0,450 A 450,450 0 0 0 0,-450 Z" fill="url(#logo-grad-mobile-right)" />
+                      <line x1="0" y1="-450" x2="0" y2="450" stroke="#FFFFFF" strokeWidth="8" opacity="0.7" />
+                      <g transform="translate(-220,0) scale(1.1)">
+                        <rect x="-110" y="-12" width="220" height="24" rx="6" fill="#FFFFFF" />
+                        <rect x="-125" y="-75" width="45" height="150" rx="12" fill="#FFFFFF" />
+                        <rect x="80" y="-75" width="45" height="150" rx="12" fill="#FFFFFF" />
+                        <rect x="-155" y="-55" width="30" height="110" rx="8" fill="#FFFFFF" opacity="0.85" />
+                        <rect x="125" y="-55" width="30" height="110" rx="8" fill="#FFFFFF" opacity="0.85" />
+                      </g>
+                      <g transform="translate(220,0) scale(1.1)">
+                        <path d="M 0,170 C 0,170 140,110 140,-30 C 140,-170 0,-210 0,-210 C 0,-210 -140,-170 -140,-30 C -140,110 0,170 0,170 Z" fill="#FFFFFF" />
+                        <path d="M 0,170 L 0,-210" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.3" />
+                      </g>
+                    </g>
                   </svg>
                   <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px] flex items-center gap-2">
                     <span>Flexora<span className="text-routine-gradient">Mind</span></span>

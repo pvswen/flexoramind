@@ -9,3 +9,12 @@ coverage/
 !.env.example
 firebase-applet-config.json
 public/downloads/*.apk
+
+# Temporary diagnostics and local debug artifacts
+/logo.svg
+/diff_treinos.diff
+/temp_db.json
+/temp_fix.txt
+/temp_lines.txt
+/log_stat.txt
+/ts_errors*.txt

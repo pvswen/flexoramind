@@ -17,7 +17,8 @@ export const ThemeController = () => {
   const themeMode = state.customization?.themeModes?.[themeId] || '';
   const bgOpacity = state.customization?.bgOpacity;
   const glassBlur = state.customization?.glassBlur || 'soft';
-  const animationProfile = state.settings?.animationProfile || 'auto';
+  const rawAnimationProfile = state.settings?.animationProfile;
+  const animationProfile = rawAnimationProfile === 'lite' || rawAnimationProfile === 'off' ? rawAnimationProfile : 'full';
   const allAnimationsEnabled = state.settings?.allAnimations !== false;
 
   // Build a stable key to detect actual changes and skip no-op DOM writes

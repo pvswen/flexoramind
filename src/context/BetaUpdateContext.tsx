@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Browser } from '@capacitor/browser';
 
 type UpdateManifest = {
   version: string;
@@ -145,10 +144,27 @@ function buildVersionedUrl(url: string, options?: { version?: string; publishedA
   return parsedUrl.toString();
 }
 
+function runWhenIdle(task: () => void, timeout = 1800) {
+  if (typeof window === 'undefined') return () => undefined;
+  const w = window as Window & {
+    requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number;
+    cancelIdleCallback?: (id: number) => void;
+  };
+
+  if (typeof w.requestIdleCallback === 'function') {
+    const idleId = w.requestIdleCallback(() => task(), { timeout });
+    return () => w.cancelIdleCallback?.(idleId);
+  }
+
+  const timeoutId = window.setTimeout(task, 350);
+  return () => window.clearTimeout(timeoutId);
+}
+
 async function openUpdateUrl(url: string) {
   if (!url) return;
 
   if (Capacitor.isNativePlatform()) {
+    const { Browser } = await import('@capacitor/browser');
     await Browser.open({ url });
     return;
   }
@@ -273,8 +289,13 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
   }, [manifest]);
 
   useEffect(() => {
-    void checkForUpdates({ silent: true });
-  }, [checkForUpdates]);
+    if (!isNativeAndroid || !MANIFEST_URL) return;
+
+    const cancelIdle = runWhenIdle(() => {
+      void checkForUpdates({ silent: true });
+    });
+    return cancelIdle;
+  }, [checkForUpdates, isNativeAndroid]);
 
   useEffect(() => {
     if (!isNativeAndroid || typeof document === 'undefined') return;

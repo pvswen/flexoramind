@@ -4,9 +4,9 @@
   Must be a white silhouette on transparent background — the OS tints it
   with the user's color palette automatically.
 
-  Paths are the FlexoraMind concentric-circles logo (original 40×40 SVG).
-  scale = 54/40 = 1.35 → logo fills 54dp (centered in 108dp canvas)
-  translate = (108 - 54) / 2 = 27dp
+  Represents the new FlexoraMind logo: split circle with dumbbell (left) and leaf (right).
+  Canvas: 108dp × 108dp. Circle centered at (54,54) r=33.
+  translate = 27, scale = 1.35 to fill safe zone (54dp).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -14,21 +14,45 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-  <group
-      android:scaleX="1.35"
-      android:scaleY="1.35"
-      android:translateX="27"
-      android:translateY="27">
+  <!-- Left half circle silhouette -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M54,21 A33,33 0 0 0 54,87 Z"/>
 
-    <!-- Outer ring -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M20,2C10.06,2 2,10.06 2,20C2,29.94 10.06,38 20,38C29.94,38 38,29.94 38,20C38,10.06 29.94,2 20,2ZM20,34C12.28,34 6,27.72 6,20C6,12.28 12.28,6 20,6C27.72,6 34,12.28 34,20C34,27.72 27.72,34 20,34Z" />
+  <!-- Right half circle silhouette -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M54,87 A33,33 0 0 0 54,21 Z"
+      android:fillAlpha="0.85"/>
 
-    <!-- Inner ring -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M20,10C15,10 10,15 10,20C10,25 15,30 20,30C25,30 30,25 30,20C30,15 25,10 20,10ZM20,26C17.24,26 15,23.76 15,21C15,18.24 17.24,16 20,16C22.76,16 25,18.24 25,21C25,23.76 22.76,26 20,26Z" />
+  <!-- Dumbbell bar (left) -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M36,52.5 L52,52.5 L52,55.5 L36,55.5 Z"/>
 
-  </group>
+  <!-- Dumbbell left weight outer -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M33,47 L37.5,47 L37.5,61 L33,61 Z"/>
+
+  <!-- Dumbbell left weight inner -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M30.5,49.5 L33.5,49.5 L33.5,58.5 L30.5,58.5 Z"/>
+
+  <!-- Dumbbell right weight outer -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M50.5,47 L55,47 L55,61 L50.5,61 Z"/>
+
+  <!-- Dumbbell right weight inner -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M54.5,49.5 L57.5,49.5 L57.5,58.5 L54.5,58.5 Z"/>
+
+  <!-- Leaf main shape (right) -->
+  <path
+      android:fillColor="#1A1A1A"
+      android:pathData="M71,54 C71,54 77,48 77,40 C77,32 71,30 71,30 C71,30 65,32 65,40 C65,48 71,54 71,54 Z"/>
+
 </vector>

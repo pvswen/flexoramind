@@ -79,6 +79,14 @@ function computeSleepScore(hours: number, quality: number) {
   return Math.round(hourScore * 0.56 + qualityScore * 0.44);
 }
 
+function getSleepScoreLabel(score: number) {
+  if (score >= 90) return 'Excelente';
+  if (score >= 75) return 'Boa';
+  if (score >= 60) return 'Regular';
+  if (score >= 45) return 'Ruim';
+  return 'Muito ruim';
+}
+
 function formatDayLabel(date: string) {
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return '--';
@@ -198,6 +206,7 @@ export const SleepTracker = React.memo(() => {
   }, [last7Nights]);
 
   const todayScore = useMemo(() => computeSleepScore(sleepHours, sleepQuality), [sleepHours, sleepQuality]);
+  const scoreLabel = useMemo(() => getSleepScoreLabel(todayScore), [todayScore]);
   const roundedQuality = clamp(Math.round(sleepQuality), 1, 5);
   const qualityMeta = QUALITY_META[roundedQuality] || QUALITY_META[3];
 
@@ -293,7 +302,7 @@ export const SleepTracker = React.memo(() => {
               <div className="w-full max-w-[200px] rounded-3xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 px-6 py-5 text-center">
                 <p className="text-[11px] uppercase tracking-[0.15em] font-bold text-[#3A86FF]/85">Score atual</p>
                 <p className="text-5xl font-black text-[#3A86FF] leading-none mt-2">{todayScore}</p>
-                <p className="text-sm font-semibold text-gr dark:text-white/70 mt-2">{qualityMeta.label}</p>
+                <p className="text-sm font-semibold text-gr dark:text-white/70 mt-2">{scoreLabel}</p>
               </div>
             </div>
           </div>
