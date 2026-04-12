@@ -1,7 +1,7 @@
 ﻿{
-  "version": "0.46.2",
+  "version": "0.46.3",
   "channel": "beta",
-  "title": "FlexoraMind 0.46.2",
+  "title": "FlexoraMind 0.46.3",
   "summary": "Atualizacao obrigatoria com melhorias de estabilidade, login web e notas de atualizacao refeitas",
   "notes": [
     "Pagina de Notas de Atualizacao refeita com leitura mais clara e filtros por tipo",
@@ -9,8 +9,8 @@
     "Erros de autenticacao no onboarding exibem causa real para diagnostico rapido",
     "Limpeza de caracteres quebrados nas telas de texto da aplicacao"
   ],
-  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-beta.apk",
+  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-0.46.3.apk",
   "force": true,
-  "publishedAt": "2026-04-12T21:30:00.000Z"
+  "publishedAt": "2026-04-12T16:40:00.000Z"
 }
 
