@@ -26,6 +26,26 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --theme-bg-page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #F5F7FB;
+}
+@property --theme-bg-card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --theme-bg-sidebar {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --theme-text-main {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #142033;
+}
 
 @layer utilities {
   .custom-scrollbar::-webkit-scrollbar {
@@ -799,21 +819,43 @@
 }
 
 /* --- THEME TRANSITION (targeted, non-blocking) --- */
-/* Only runs during the brief transition window when ThemeController adds this class */
+/* Only runs during the brief transition window when ThemeController adds this class.
+   CSS custom properties registered via @property can be interpolated directly,
+   propagating smooth color changes to every element that consumes them.
+   200 ms is the sweet spot: visible on fast devices, not heavy on weak ones. */
+:root.theme-switching {
+  transition:
+    --theme-gd 0.2s ease,
+    --theme-gm 0.2s ease,
+    --theme-gl 0.2s ease,
+    --theme-gp 0.2s ease,
+    --theme-gxp 0.2s ease,
+    --theme-bg-page 0.2s ease,
+    --theme-bg-card 0.2s ease,
+    --theme-bg-sidebar 0.2s ease,
+    --theme-text-main 0.2s ease;
+}
 .theme-switching body,
 .theme-switching aside,
 .theme-switching main,
-.theme-switching .theme-frosted-surface {
+.theme-switching #bg-layer,
+.theme-switching .theme-frosted-surface,
+.theme-switching .theme-chrome-surface,
+.theme-switching .theme-nav-dock {
   transition:
-    background-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    background-color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
-.theme-switching .glass {
+.theme-switching .glass,
+.theme-switching .mode-overlay-card {
   transition:
-    background-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.35s ease;
+    background-color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
 }
 
 /* Stable backdrop-filter class for CriadorTemas preview elements.

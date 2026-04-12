@@ -75,7 +75,7 @@ const HEALTH_TIPS: HealthTip[] = [
     caution: 'Cafeína no fim da tarde pode prejudicar o sono profundo.',
     targetTab: 'overview',
     icon: Moon,
-    accentClass: 'text-[#3A86FF] bg-[#3A86FF]/12 border-[#3A86FF]/35',
+    accentClass: 'text-gd bg-gd/12 border-gd/35',
   },
   {
     id: 'cafe-da-manha-com-proteina',
@@ -155,7 +155,7 @@ const HEALTH_TIPS: HealthTip[] = [
     caution: 'Não use a balança como única medida de progresso.',
     targetTab: 'metrics',
     icon: Scale,
-    accentClass: 'text-[#3A86FF] bg-[#3A86FF]/12 border-[#3A86FF]/35',
+    accentClass: 'text-gd bg-gd/12 border-gd/35',
   },
   {
     id: 'sol-da-manha',
@@ -383,7 +383,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
                 playSound('UI');
                 handleSetActiveTab('overview');
               }}
-              className="rounded-xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 px-3 py-2 text-[11px] font-bold text-[#3A86FF] hover:bg-[#3A86FF]/20 transition-colors"
+              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/20 transition-colors"
             >
               Ir para Início
             </button>

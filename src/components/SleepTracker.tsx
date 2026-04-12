@@ -232,7 +232,7 @@ export const SleepTracker = React.memo(() => {
         value: last7Nights.length ? `${averageHours7d.toFixed(1)}h` : '--',
         helper: 'meta ideal: 7h a 9h',
         icon: Clock3,
-        accent: 'text-[#3A86FF]',
+        accent: 'text-gd',
       },
       {
         id: 'quality',
@@ -240,7 +240,7 @@ export const SleepTracker = React.memo(() => {
         value: last7Nights.length ? averageQuality7d.toFixed(1) : '--',
         helper: 'escala de 1 a 5',
         icon: Star,
-        accent: 'text-[#3A86FF]',
+        accent: 'text-gd',
       },
       {
         id: 'consistency',
@@ -248,7 +248,7 @@ export const SleepTracker = React.memo(() => {
         value: `${regularityRate}%`,
         helper: 'noites entre 7h e 9h',
         icon: Target,
-        accent: 'text-[#3A86FF]',
+        accent: 'text-gd',
       },
       {
         id: 'balance',
@@ -292,16 +292,16 @@ export const SleepTracker = React.memo(() => {
               <p className="text-[11px] text-gr dark:text-white/65 max-w-[46ch]">
                 Registre sua noite, acompanhe a tendência semanal e ajuste sua rotina para dormir melhor.
               </p>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3A86FF]/30 bg-[#3A86FF]/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#3A86FF]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-gd/30 bg-gd/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-gd">
                 <Sunrise size={12} />
                 Insight de hoje
               </div>
             </div>
 
             <div className="flex justify-center">
-              <div className="w-full max-w-[200px] rounded-3xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 px-6 py-5 text-center">
-                <p className="text-[11px] uppercase tracking-[0.15em] font-bold text-[#3A86FF]/85">Score atual</p>
-                <p className="text-5xl font-black text-[#3A86FF] leading-none mt-2">{todayScore}</p>
+              <div className="w-full max-w-[200px] rounded-3xl border border-gd/35 bg-gd/12 px-6 py-5 text-center">
+                <p className="text-[11px] uppercase tracking-[0.15em] font-bold text-gd/85">Score atual</p>
+                <p className="text-5xl font-black text-gd leading-none mt-2">{todayScore}</p>
                 <p className="text-sm font-semibold text-gr dark:text-white/70 mt-2">{scoreLabel}</p>
               </div>
             </div>
@@ -334,14 +334,14 @@ export const SleepTracker = React.memo(() => {
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h4 className="font-serif text-base sm:text-lg font-black text-dk dark:text-white flex items-center gap-2">
-              <TrendingUp size={16} className="text-[#3A86FF]" />
+              <TrendingUp size={16} className="text-gd" />
               Termômetro semanal
             </h4>
             <span className="text-[10px] uppercase tracking-[0.12em] font-bold text-gr dark:text-white/55">{trendLabel}</span>
           </div>
 
           {last7Nights.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#3A86FF]/35 bg-[#3A86FF]/8 p-4 text-center">
+            <div className="rounded-2xl border border-dashed border-gd/35 bg-gd/8 p-4 text-center">
               <p className="text-sm font-black text-dk dark:text-white">Sem dados de sono ainda</p>
               <p className="text-[11px] text-gr dark:text-white/60 mt-1">Salve seu primeiro registro para montar sua linha de base.</p>
             </div>
@@ -357,7 +357,7 @@ export const SleepTracker = React.memo(() => {
                     <div className="h-20 mt-1.5 rounded-lg bg-black/10 dark:bg-white/10 overflow-hidden flex items-end">
                       {entry ? (
                         <div
-                          className="w-full rounded-lg bg-gradient-to-t from-[#3A86FF] to-[#73adff]"
+                          className="w-full rounded-lg bg-linear-to-t from-gd to-gd/40"
                           style={{ height: `${barHeight}%` }}
                           title={`${entry.sleepHours.toFixed(1)}h`}
                         />
@@ -374,8 +374,8 @@ export const SleepTracker = React.memo(() => {
           )}
 
           {bestNight && (
-            <div className="rounded-2xl border border-[#3A86FF]/25 bg-[#3A86FF]/10 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[10px] uppercase tracking-[0.12em] font-bold text-[#3A86FF]">Melhor noite recente</p>
+            <div className="rounded-2xl border border-gd/25 bg-gd/10 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[10px] uppercase tracking-[0.12em] font-bold text-gd">Melhor noite recente</p>
               <p className="text-[11px] font-bold text-dk dark:text-white">
                 {formatShortDate(bestNight.date)} - {bestNight.sleepHours.toFixed(1)}h - Qualidade {bestNight.sleepQuality}/5
               </p>
@@ -388,14 +388,14 @@ export const SleepTracker = React.memo(() => {
         <CardGlow />
         <div className="relative z-10 space-y-4">
           <div className="flex items-center gap-2">
-            <Moon size={16} className="text-[#3A86FF]" />
+            <Moon size={16} className="text-gd" />
             <h4 className="font-serif text-base sm:text-lg font-black text-dk dark:text-white">Registro diário</h4>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <label className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">Horas dormidas</label>
-              <p className="text-sm font-black text-[#3A86FF]">{sleepHours.toFixed(1)}h</p>
+              <p className="text-sm font-black text-gd">{sleepHours.toFixed(1)}h</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -415,7 +415,8 @@ export const SleepTracker = React.memo(() => {
                 step={0.25}
                 value={sleepHours}
                 onChange={(event) => setSleepHours(Number(event.target.value))}
-                className="flex-1 accent-[#3A86FF]"
+                aria-label="Horas dormidas"
+                className="flex-1 accent-gd"
               />
               <button
                 onClick={() => {
@@ -432,7 +433,7 @@ export const SleepTracker = React.memo(() => {
           <div className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <label className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">Qualidade da noite</label>
-              <p className="text-[11px] font-bold text-[#3A86FF]">{qualityMeta.label}</p>
+              <p className="text-[11px] font-bold text-gd">{qualityMeta.label}</p>
             </div>
 
             <div className="grid grid-cols-5 gap-2">
@@ -446,8 +447,8 @@ export const SleepTracker = React.memo(() => {
                   className={cn(
                     'rounded-xl border py-2 text-center transition-all',
                     sleepQuality === value
-                      ? 'bg-[#3A86FF] border-[#3A86FF] text-white shadow-lg shadow-[#3A86FF]/25'
-                      : 'bg-black/5 dark:bg-white/5 border-white/10 text-gr dark:text-white/65 hover:border-[#3A86FF]/35'
+                      ? 'bg-gd border-gd text-white shadow-lg shadow-gd/25'
+                      : 'bg-black/5 dark:bg-white/5 border-white/10 text-gr dark:text-white/65 hover:border-gd/35'
                   )}
                 >
                   <p className="text-sm font-black leading-none">{value}</p>
@@ -470,13 +471,13 @@ export const SleepTracker = React.memo(() => {
               onChange={(event) => setSleepNotes(event.target.value)}
               placeholder="Ex.: despertares, estresse, ambiente, refeição noturna"
               rows={3}
-              className="w-full rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 px-3 py-2.5 text-sm text-dk dark:text-white placeholder:text-gr/70 outline-none focus:border-[#3A86FF]/45 resize-none"
+              className="w-full rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 px-3 py-2.5 text-sm text-dk dark:text-white placeholder:text-gr/70 outline-none focus:border-gd/45 resize-none"
             />
           </div>
 
           <button
             onClick={handleSave}
-            className="w-full rounded-2xl bg-[#3A86FF] py-3 text-white text-xs font-black uppercase tracking-[0.12em] shadow-lg shadow-[#3A86FF]/35 hover:bg-[#337ce9] transition-colors"
+            className="w-full rounded-2xl bg-gd py-3 text-white text-xs font-black uppercase tracking-[0.12em] shadow-lg shadow-gd/35 hover:opacity-90 transition-colors"
           >
             Salvar registro de sono
           </button>
@@ -503,7 +504,7 @@ export const SleepTracker = React.memo(() => {
         <CardGlow />
         <div className="relative z-10 space-y-3">
           <h4 className="font-serif text-base sm:text-lg font-black text-dk dark:text-white flex items-center gap-2">
-            <Lightbulb size={16} className="text-[#3A86FF]" />
+            <Lightbulb size={16} className="text-gd" />
             Protocolo de Higiene do Sono
           </h4>
 
@@ -511,11 +512,11 @@ export const SleepTracker = React.memo(() => {
             {NIGHT_PROTOCOL.map((tip) => (
               <article key={tip.title} className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-3">
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 text-[#3A86FF] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl border border-gd/35 bg-gd/12 text-gd flex items-center justify-center shrink-0">
                     <tip.icon size={14} />
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.12em] font-bold text-[#3A86FF]">{tip.title}</p>
+                    <p className="text-[10px] uppercase tracking-[0.12em] font-bold text-gd">{tip.title}</p>
                     <p className="text-[11px] text-gr dark:text-white/60 mt-1 leading-relaxed">{tip.text}</p>
                     <p className="text-[10px] font-bold text-dk dark:text-white mt-1.5">{tip.window}</p>
                   </div>

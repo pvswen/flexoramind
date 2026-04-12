@@ -9,20 +9,19 @@ import { DIARY_TAGS, MOOD_DATA, AFFIRMATIONS, JOURNALING_PROMPTS } from '../../c
 import { calculateWeeklySummary } from '../../utils/summary';
 import { POSITIVE_THOUGHTS } from '../../data/positiveThoughts';
 
-// ── Accent tokens ─────────────────────────────────────────────────────────────
-const A = '#3A86FF';
+// ── Accent tokens (mapped to active theme primary/secondary) ─────────────────
 const accent = {
-  text:    'text-[#3A86FF]',
-  textLt:  'text-[#3A86FF]/80',
-  bg:      'bg-[#3A86FF]',
-  bgLt:    'bg-[#3A86FF]/10',
-  bgMd:    'bg-[#3A86FF]/20',
-  border:  'border-[#3A86FF]/30',
-  borderX: 'border-[#3A86FF]/50',
-  ring:    'ring-[#3A86FF]/30',
-  shadow:  'shadow-[#3A86FF]/20',
-  grad:    'from-[#3A86FF] to-[#2EC4B6]',
-  gradOv:  'from-[#3A86FF]/20 via-transparent to-[#2EC4B6]/10',
+  text:    'text-gd',
+  textLt:  'text-gd/80',
+  bg:      'bg-gd',
+  bgLt:    'bg-gd/10',
+  bgMd:    'bg-gd/20',
+  border:  'border-gd/30',
+  borderX: 'border-gd/50',
+  ring:    'ring-gd/30',
+  shadow:  'shadow-gd/20',
+  grad:    'from-gd to-gm',
+  gradOv:  'from-gd/20 via-transparent to-gm/10',
 };
 
 const BODY_SCAN_AREAS = [
@@ -235,7 +234,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
 
           {/* Afirmação do Dia */}
           <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
             <CardGlow />
             <div className="relative z-10">
               <SectionHeader icon={Quote} label="Afirmação do Dia" />
@@ -261,7 +260,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       value={releaseText}
                       onChange={(e) => setReleaseText(e.target.value)}
                       placeholder="O que está pesando hoje?"
-                      className={`w-full min-h-[120px] p-4 border-2 ${accent.border} dark:border-white/10 rounded-2xl bg-black/3 dark:bg-white/3 text-sm dark:text-white focus:border-[#3A86FF] outline-none resize-none transition-all`}
+                      className={`w-full min-h-[120px] p-4 border-2 ${accent.border} dark:border-white/10 rounded-2xl bg-black/3 dark:bg-white/3 text-sm dark:text-white focus:border-gd outline-none resize-none transition-all`}
                     />
                     <button
                       onClick={handleRelease}
@@ -269,7 +268,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       className={cn(
                         'w-full py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all',
                         releaseText.trim()
-                          ? `bg-gradient-to-r ${accent.grad} text-white shadow-lg hover:opacity-90 hover:scale-[1.01]`
+                          ? `bg-linear-to-r ${accent.grad} text-white shadow-lg hover:opacity-90 hover:scale-[1.01]`
                           : 'bg-black/5 dark:bg-white/5 text-gr cursor-not-allowed'
                       )}
                     >
@@ -278,7 +277,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                   </motion.div>
                 ) : (
                   <motion.div key="released" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center p-8 gap-4">
-                    <Wind size={40} className="text-[#3A86FF]/80 animate-pulse" />
+                    <Wind size={40} className="text-gd/80 animate-pulse" />
                     <p className="text-sm text-gr italic font-serif">Pensamento liberado para o vento...</p>
                   </motion.div>
                 )}
@@ -404,8 +403,8 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         className={cn(
                           'rounded-[24px] border p-4 text-left transition-all duration-300',
                           isScanned
-                            ? `${accent.bgLt} ${accent.border} shadow-sm shadow-[#3A86FF]/10`
-                            : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20 hover:-translate-y-0.5'
+                            ? `${accent.bgLt} ${accent.border} shadow-sm shadow-gd/10`
+                            : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-gd/20 hover:-translate-y-0.5'
                         )}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -418,7 +417,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                           </div>
                           <div className={cn(
                             'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl border',
-                            isScanned ? `${accent.bg} border-[#3A86FF] text-white` : 'border-black/5 text-gr dark:border-white/10 dark:text-white/40'
+                            isScanned ? `${accent.bg} border-gd text-white` : 'border-black/5 text-gr dark:border-white/10 dark:text-white/40'
                           )}>
                             {isScanned ? <CheckCircle2 size={16} /> : <Square size={16} />}
                           </div>
@@ -432,7 +431,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                               exit={{ height: 0, opacity: 0 }}
                               className="overflow-hidden"
                             >
-                              <div className="mt-3 rounded-2xl border border-[#3A86FF]/15 bg-white/45 px-3.5 py-3 dark:bg-black/10">
+                              <div className="mt-3 rounded-2xl border border-gd/15 bg-white/45 px-3.5 py-3 dark:bg-black/10">
                                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Soltura rapida</p>
                                 <p className={`mt-1 text-xs leading-relaxed ${accent.text}`}>{area.tip}</p>
                               </div>
@@ -470,7 +469,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       className={cn(
                         'px-3 py-1.5 rounded-full text-[11px] font-bold transition-all duration-300 border flex items-center gap-1.5',
                         isChecked
-                          ? 'bg-[#3A86FF] border-[#3A86FF] text-white scale-105 shadow-sm'
+                          ? 'bg-gd border-gd text-white scale-105 shadow-sm'
                           : `bg-black/3 dark:bg-white/3 border-white/10 hover:${accent.border} text-dk dark:text-white/80`
                       )}
                     >
@@ -493,7 +492,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 {cognitiveDistortions.map((item, idx) => (
                   <div key={idx} className={cn(
                     'rounded-2xl border overflow-hidden transition-all duration-300',
-                    activeReframing === idx ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20'
+                    activeReframing === idx ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-gd/20'
                   )}>
                     <button
                       onClick={() => {
@@ -511,11 +510,11 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          className="px-4 pb-4 border-t border-[#3A86FF]/10"
+                          className="px-4 pb-4 border-t border-gd/10"
                         >
                           <div className="pt-3 flex gap-3 items-start">
-                            <Sparkles size={15} className="text-[#3A86FF]/80 shrink-0 mt-0.5" />
-                            <p className="text-xs font-medium italic text-[#3A86FF] dark:text-[#3A86FF]/80 leading-relaxed">{item.good}</p>
+                            <Sparkles size={15} className="text-gd/80 shrink-0 mt-0.5" />
+                            <p className="text-xs font-medium italic text-gd dark:text-gd/80 leading-relaxed">{item.good}</p>
                           </div>
                         </motion.div>
                       )}
@@ -528,7 +527,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
 
           {/* Aterramento 5-4-3-2-1 */}
           <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
             <CardGlow />
             <div className="relative z-10">
               <SectionHeader icon={Hand} label="Aterramento: Método 5-4-3-2-1" />
@@ -543,7 +542,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                   { n: 2, icon: Flower2, title: 'Olfato — 2 Cheiros próximos', desc: 'Traga sua atenção afiada para o longo de cada narina. Sinta 2 odores (ou foque mentalmente em evocar aromas calmos caso não haja cheiros, lembrando do frescor de grama ou lavanda).' },
                   { n: 1, icon: Coffee, title: 'Paladar — 1 Sabor que reconheça', desc: 'Concentre-se lentamente em toda interior da sua boca. Dê um gole de água natural, pegue uma bala, ou sequer apenas sintonize no gosto que flui da saliva do momento atual.' },
                 ].map((item) => (
-                  <div key={item.n} className="flex items-start gap-4 rounded-2xl border border-black/5 bg-black/3 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3A86FF]/20 hover:shadow-sm dark:border-white/8 dark:bg-white/3">
+                  <div key={item.n} className="flex items-start gap-4 rounded-2xl border border-black/5 bg-black/3 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gd/20 hover:shadow-sm dark:border-white/8 dark:bg-white/3">
                     <div className={`w-10 h-10 rounded-xl ${accent.bgLt} ${accent.text} flex items-center justify-center font-black text-lg shrink-0 mt-0.5`}>{item.n}</div>
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-2 text-sm text-dk dark:text-white font-bold">
@@ -607,9 +606,9 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
             </div>
 
             {/* CVV */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 bg-dk dark:bg-white/5 border-[#3A86FF]/20')}>
+            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 bg-dk dark:bg-white/5 border-gd/20')}>
               <div className={`absolute inset-0 bg-gradient-to-br ${accent.gradOv} pointer-events-none`} />
-              <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#3A86FF]/8 blur-2xl pointer-events-none" />
+              <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-gd/8 blur-2xl pointer-events-none" />
               <div className="relative z-10 flex items-start gap-4">
                 <div className={`w-12 h-12 rounded-2xl ${accent.bgLt} ${accent.text} flex items-center justify-center shrink-0`}>
                   <Phone size={22} />
@@ -621,7 +620,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                   </p>
                   <a
                     href="tel:188"
-                    className="inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 hover:scale-[1.01] transition-all text-sm"
+                    className="inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 hover:scale-[1.01] transition-all text-sm"
                   >
                     <Phone size={16} /> Ligue 188
                   </a>
@@ -638,7 +637,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
 
           {/* Resumo Semanal */}
           <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
             <CardGlow />
             <div className="relative z-10">
               <div className={`text-[10px] font-bold tracking-[2.5px] uppercase mb-3 flex items-center gap-2 ${accent.text}`}>
@@ -651,11 +650,11 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 {weeklySummary.completedTasks > 0 ? (
                   <>
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                      Uau! Você completou <span className="font-black text-[#3A86FF]/80">{weeklySummary.completedTasks} tarefas</span> e arrasou em <span className="font-black text-blue-400">{weeklySummary.workoutsDone} treinos</span>!{' '}
+                      Uau! Você completou <span className="font-black text-gd/80">{weeklySummary.completedTasks} tarefas</span> e arrasou em <span className="font-black text-gm">{weeklySummary.workoutsDone} treinos</span>!{' '}
                     </motion.span>
                     <br />
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
-                      Sua hidratação média foi de <span className="font-black text-blue-400">{weeklySummary.avgHydration}ml</span>.{' '}
+                      Sua hidratação média foi de <span className="font-black text-gm">{weeklySummary.avgHydration}ml</span>.{' '}
                       {weeklySummary.completedTasks > 5 ? <>Você está imparável! 🔥</> : <>Continue mantendo o ritmo! ✨</>}
                     </motion.span>
                   </>
@@ -687,7 +686,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 )}
                 <textarea
                   className={cn(
-                    'w-full min-h-[180px] flex-1 p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-black/3 dark:bg-white/3 focus:border-[#3A86FF] outline-none transition-all resize-none',
+                    'w-full min-h-[180px] flex-1 p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-black/3 dark:bg-white/3 focus:border-gd outline-none transition-all resize-none',
                     textError ? 'border-red-500' : 'border-black/5 dark:border-white/8'
                   )}
                   placeholder="Como foi seu dia? O que está em sua mente?"
@@ -702,7 +701,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       onClick={() => setTags(prev => prev.includes(tag.label) ? prev.filter(t => t !== tag.label) : [...prev, tag.label])}
                       className={cn(
                         'px-2.5 py-1 rounded-full text-[9px] font-black transition-all border flex items-center gap-1',
-                        tags.includes(tag.label) ? `bg-[#3A86FF] border-[#3A86FF] text-white` : `bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60`
+                        tags.includes(tag.label) ? `bg-gd border-gd text-white` : `bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60`
                       )}
                     >
                       {tag.icon} {tag.label}
@@ -712,7 +711,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 <div className="mt-4">
                   <button
                     onClick={handleSaveDiary}
-                    className={`w-full py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 hover:scale-[1.01] transition-all`}
+                    className={`w-full py-3.5 bg-gd text-white rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg shadow-gd/25 hover:opacity-90 hover:scale-[1.01] transition-all`}
                   >
                     <CheckCircle2 size={18} /> Salvar Diário
                   </button>
@@ -736,7 +735,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         onClick={() => setMood(m.v)}
                         className={cn(
                           'flex-1 flex items-center justify-center py-3 rounded-2xl text-2xl transition-all',
-                          mood === m.v ? 'bg-[#3A86FF] scale-110 shadow-lg shadow-[#3A86FF]/30' : 'bg-black/3 dark:bg-white/3 grayscale opacity-50 hover:opacity-70'
+                          mood === m.v ? 'bg-gd scale-110 shadow-lg shadow-gd/30' : 'bg-black/3 dark:bg-white/3 grayscale opacity-50 hover:opacity-70'
                         )}
                       >
                         {m.em}
@@ -752,7 +751,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         ? 'bg-green-500 text-white shadow-lg scale-[1.02]'
                         : mood === 0
                           ? 'bg-black/5 dark:bg-white/5 text-gr cursor-not-allowed'
-                          : 'bg-[#3A86FF] text-white hover:opacity-90 shadow-lg shadow-[#3A86FF]/25'
+                          : 'bg-gd text-white hover:opacity-90 shadow-lg shadow-gd/25'
                     )}
                   >
                     {moodSaved ? (
@@ -783,7 +782,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                         }}
                         placeholder={`Gratidão ${i + 1}...`}
                         className={cn(
-                          'w-full p-3.5 rounded-xl bg-black/3 dark:bg-white/3 border text-xs dark:text-white outline-none focus:border-[#3A86FF] transition-all',
+                          'w-full p-3.5 rounded-xl bg-black/3 dark:bg-white/3 border text-xs dark:text-white outline-none focus:border-gd transition-all',
                           gratitudeError && !g.trim() ? 'border-red-500' : 'border-black/5 dark:border-white/8'
                         )}
                       />
@@ -798,7 +797,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                   </div>
                   <button
                     onClick={handleSaveGratitude}
-                    className={`w-full py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 hover:scale-[1.01] transition-all mt-4`}
+                    className={`w-full py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 hover:scale-[1.01] transition-all mt-4`}
                   >
                     Salvar Gratidões
                   </button>
@@ -815,7 +814,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
 
           {/* Técnicas de Respiração */}
           <div id="selfcare-timer-card" className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
             <CardGlow />
             <div className="relative z-10">
               <SectionHeader icon={Wind} label="Técnicas de Respiração" />
@@ -829,7 +828,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       className={cn(
                         'px-5 py-2.5 rounded-xl text-[11px] font-black transition-all border',
                         selfCareTimer.time === seconds
-                          ? `bg-[#3A86FF] text-white border-[#3A86FF] shadow-lg shadow-[#3A86FF]/25`
+                          ? `bg-gd text-white border-gd shadow-lg shadow-gd/25`
                           : `bg-black/3 dark:bg-white/3 text-dk dark:text-white/70 border-white/10 hover:${accent.border}`
                       )}
                     >
@@ -839,11 +838,11 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                 </div>
 
                 {/* Timer ring */}
-                <div className="relative w-44 h-44 rounded-full border-8 border-[#3A86FF]/10 flex items-center justify-center">
+                <div className="relative w-44 h-44 rounded-full border-8 border-gd/10 flex items-center justify-center">
                   <motion.div
                     animate={{ scale: selfCareTimer.running ? [1, 1.6, 1] : 1 }}
                     transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="w-28 h-28 rounded-full bg-gradient-to-br from-[#3A86FF] to-[#2EC4B6] opacity-70 blur-sm"
+                    className="w-28 h-28 rounded-full bg-gradient-to-br from-gd to-gm opacity-70 blur-sm"
                   />
                   <span className="absolute font-black text-3xl text-dk dark:text-white">
                     {Math.floor(selfCareTimer.time / 60)}:{String(selfCareTimer.time % 60).padStart(2, '0')}
@@ -857,7 +856,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                       if (!selfCareTimer.running && selfCareTimer.time === 0) updateSelfCareTimer({ running: true, time: 60 });
                       else updateSelfCareTimer({ running: !selfCareTimer.running });
                     }}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#3A86FF] text-white rounded-2xl font-black shadow-lg shadow-[#3A86FF]/25 hover:opacity-90 transition-all`}
+                    className={`flex-1 flex items-center justify-center gap-2 py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 transition-all`}
                   >
                     {selfCareTimer.running ? <Pause size={20} /> : <Play size={20} />}
                     {selfCareTimer.running ? 'Pausar' : selfCareTimer.time === 0 ? 'Iniciar' : 'Retomar'}
@@ -865,6 +864,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                   {(selfCareTimer.time > 0 || selfCareTimer.running) && (
                     <button
                       onClick={handleStopBreathing}
+                      aria-label="Parar"
                       className="px-5 py-3.5 bg-red-500/90 text-white rounded-2xl font-black shadow-sm hover:opacity-90 transition-all"
                     >
                       <Square size={20} />
@@ -890,7 +890,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                     key={med.id}
                     className={cn(
                       'rounded-2xl border overflow-hidden transition-all duration-300',
-                      activeMeditation === med.id ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-[#3A86FF]/20'
+                      activeMeditation === med.id ? `${accent.bgLt} ${accent.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-gd/20'
                     )}
                   >
                     <button
@@ -914,7 +914,7 @@ export const MentalPage = React.memo(({ activeTab = 'mental' }: { activeTab?: st
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          className="px-4 pb-4 border-t border-[#3A86FF]/10"
+                          className="px-4 pb-4 border-t border-gd/10"
                         >
                           <div className="pt-4 space-y-2.5">
                             {med.steps.map((step, i) => (

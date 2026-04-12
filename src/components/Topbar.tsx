@@ -1,5 +1,5 @@
 import { Menu, X, Search, ArrowLeft } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
@@ -27,7 +27,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   compartilhar: 'Compartilhar progresso.',
 };
 
-export function Topbar({
+export const Topbar = memo(function Topbar({
   title,
   toggleSidebar,
   isSidebarCollapsed,
@@ -167,7 +167,7 @@ export function Topbar({
                 <div className="relative h-8 w-8 shrink-0">
                   <div className="h-full w-full rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-sm bg-gd/10">
                     {state.photoURL ? (
-                      <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" loading="lazy" />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
                         {state.name?.charAt(0)?.toUpperCase() || '?'}
@@ -189,4 +189,4 @@ export function Topbar({
       </AnimatePresence>
     </div>
   );
-}
+});

@@ -229,10 +229,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
     <button
       type="button"
+      role="switch"
+      aria-checked={value}
+      aria-label={value ? 'Desativar' : 'Ativar'}
       disabled={disabled}
       onClick={() => { triggerHaptic('light'); onToggle(); }}
       className={cn(
-        'w-12 h-6 rounded-full relative flex-shrink-0 transition-all duration-200 ease-out active:scale-95',
+        'w-12 h-6 rounded-full relative shrink-0 transition-all duration-200 ease-out active:scale-95',
         value ? 'bg-gd shadow-[0_4px_12px_rgba(58,134,255,0.35)]' : 'bg-gray-300 dark:bg-gray-600',
         disabled && 'opacity-40 cursor-not-allowed',
       )}
@@ -552,7 +555,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           <div className="relative p-5 flex items-center gap-4">
             <div className="relative shrink-0">
               {state.photoURL ? (
-                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-full object-cover ring-4 ring-white/25 bg-white" />
+                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-full object-cover ring-4 ring-white/25 bg-white" loading="lazy" />
               ) : (
                 <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center ring-4 ring-white/20">
                   <span className="text-2xl font-black text-white">{userInitials}</span>
@@ -574,6 +577,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             <button
               type="button"
               onClick={() => { triggerHaptic('light'); setActiveTab('perfil'); }}
+              aria-label="Ir para o perfil"
               className="shrink-0 w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 self-start"
             >
               <User size={16} className="text-white" />
@@ -767,7 +771,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       className={cn(
                         'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96] flex items-center gap-1',
                         state.settings.theme === t
-                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                           : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                       )}
                     >
@@ -817,7 +821,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       className={cn(
                         'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
                         currentAnimationProfile === v
-                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                           : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                       )}
                     >
@@ -843,7 +847,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 className={cn(
                   'mx-3 mt-3 mb-2 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-2xl',
                   'border border-amber-300/45 dark:border-amber-700/35',
-                  'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30',
+                  'bg-linear-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30',
                   'px-3.5 py-3 text-left shadow-[0_6px_18px_rgba(245,158,11,0.16)]',
                   'transition-all active:scale-[0.995] active:brightness-[0.98]',
                 )}
@@ -924,9 +928,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                         className={cn(
                           'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
                           current === v
-                            ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                            ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                             : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                         )}
+                        aria-label={`Set vibration intensity to ${v}`}
                       >
                         {v === 'light' ? 'Leve' : 'Forte'}
                       </button>
@@ -952,7 +957,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     className={cn(
                       'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
                       (state.settings.stepTrackingBackgroundMode || 'pause') === v
-                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-[1px]'
+                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                         : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
                     )}
                   >
@@ -988,7 +993,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             <Card className="overflow-hidden">
               {/* Gradient header — uses theme colors */}
               <div className="relative overflow-hidden rounded-t-[inherit] px-5 pt-5 pb-4">
-                <div className="absolute inset-0 bg-gradient-to-br from-gd via-gm/70 to-gd/60" />
+                <div className="absolute inset-0 bg-linear-to-br from-gd via-gm/70 to-gd/60" />
                 <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10 blur-3xl" />
                 <div className="pointer-events-none absolute -left-4 bottom-0 h-24 w-24 rounded-full bg-white/8 blur-2xl" />
 
@@ -1050,7 +1055,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
                 {/* Current / available manifest card */}
                 {manifest ? (
-                  <div className="rounded-2xl bg-black/5 dark:bg-white/[0.04] p-4 ring-1 ring-black/5 dark:ring-white/8">
+                  <div className="rounded-2xl bg-black/5 dark:bg-white/4 p-4 ring-1 ring-black/5 dark:ring-white/8">
                     <div className={cn(
                       'mb-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest',
                       isUpdateAvailable
@@ -1097,7 +1102,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     className={cn(
                       'flex w-full items-center justify-center gap-2.5 rounded-[18px] py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_10px_28px_rgba(58,134,255,0.20)] transition active:scale-[0.97]',
                       isUpdateAvailable
-                        ? 'bg-gradient-to-r from-gm to-gd'
+                        ? 'bg-linear-to-r from-gm to-gd'
                         : 'bg-gd',
                     )}
                   >

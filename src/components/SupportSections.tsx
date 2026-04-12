@@ -27,9 +27,9 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
   };
 
   const sections = [
-    { id: 'privacy' as Section, title: 'Política de Privacidade', icon: Shield, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-    { id: 'bugs' as Section, title: 'Reportar Bug ou Sugestão', icon: Bug, color: 'text-[#3A86FF]', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-    { id: 'faq' as Section, title: 'Perguntas Frequentes (FAQ)', icon: HelpCircle, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/20' },
+    { id: 'privacy' as Section, title: 'Política de Privacidade', icon: Shield, color: 'text-gd', bg: 'bg-gd/8 dark:bg-gd/12' },
+    { id: 'bugs' as Section, title: 'Reportar Bug ou Sugestão', icon: Bug, color: 'text-gd', bg: 'bg-gd/8 dark:bg-gd/12' },
+    { id: 'faq' as Section, title: 'Perguntas Frequentes (FAQ)', icon: HelpCircle, color: 'text-gm', bg: 'bg-gm/8 dark:bg-gm/12' },
   ];
 
   const filteredSections = hideOtherSections && initialSection 

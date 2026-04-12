@@ -669,6 +669,7 @@ interface AppContextType {
   // updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
   unlockBadge: (badgeId: string) => void;
+  toggleFavoriteExercise: (exerciseId: string) => void;
   user: any;
   isAuthReady: boolean;
   isDataLoaded: boolean;
@@ -1630,10 +1631,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const saveWorkoutSession = React.useCallback((session: WorkoutSession) => {
     setState((prev) => ({
       ...prev,
-      workoutHistory: [session, ...(prev.workoutHistory || [])],
-      xp: prev.xp + 50, // Bonus for completing a full session
+      workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
+      xp: prev.xp + 50,
       xpPhysical: (prev.xpPhysical || 0) + 50
     }));
+  }, []);
+
+  const toggleFavoriteExercise = React.useCallback((exerciseId: string) => {
+    setState((prev) => {
+      const curr = prev.favoriteExercises || [];
+      const next = curr.includes(exerciseId)
+        ? curr.filter((id) => id !== exerciseId)
+        : [...curr, exerciseId];
+      return { ...prev, favoriteExercises: next };
+    });
   }, []);
 
   // Global Timers Logic
@@ -1730,14 +1741,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
   }), [
     state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
   ]);
 

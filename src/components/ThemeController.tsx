@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
 import { THEMES } from '../constants';
@@ -48,6 +48,17 @@ function resolveCustomThemeColors(theme: CustomTheme, appearance: 'light' | 'dar
 export const ThemeController = () => {
   const { state } = useAppContext();
   const prevPropsRef = useRef<string>('');
+
+  const [systemIsDark, setSystemIsDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
   const prevBgRef = useRef<string>('none');
   const prevVisualKeyRef = useRef<string>('');
   const bgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,7 +81,7 @@ export const ThemeController = () => {
 
   const themeData = useMemo(() => {
     const systemAppearance = (settingsTheme === 'system'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      ? (systemIsDark ? 'dark' : 'light')
       : settingsTheme) as 'light' | 'dark';
 
     const customTheme = state.customization?.customThemes?.find((t) => t.id === themeId);
@@ -98,7 +109,7 @@ export const ThemeController = () => {
       modeColors: (theme[appearance] || THEMES.default.light) as ThemeModeColors,
       bgImage,
     };
-  }, [themeId, settingsTheme, themeMode, state.customization?.customThemes]);
+  }, [themeId, settingsTheme, themeMode, state.customization?.customThemes, systemIsDark]);
 
   useEffect(() => {
     if (prevPropsRef.current === propsKey) return;
@@ -278,7 +289,7 @@ export const ThemeController = () => {
         if (!cancelled && requestId === lastRequestIdRef.current) {
           root.classList.remove('theme-switching');
         }
-      }, shouldAnimateThemeSwitch ? 150 : 0);
+      }, shouldAnimateThemeSwitch ? 220 : 0);
 
       void runImageLoading();
     });
