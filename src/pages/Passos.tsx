@@ -43,7 +43,7 @@ const CHALLENGES = [
   },
   {
     id: 'core',
-    title: 'Meta ZenFit',
+    title: 'Meta FlexoraMind',
     description: 'Volume equilibrado para saude e condicionamento.',
     target: 6000,
   },

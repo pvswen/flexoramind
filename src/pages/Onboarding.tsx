@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Capacitor } from '@capacitor/core';
 import { cn } from '../lib/utils';
 import {
-  auth, googleProvider, signInWithPopup, getRedirectResult, signOut,
+  auth, googleProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile as updateFirebaseProfile, getAdditionalUserInfo,
   sendPasswordResetEmail, db
@@ -75,33 +75,69 @@ const GRADIENT_COLOR = 'bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500'
 const INPUT_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-blue-400/60 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20';
 const SECONDARY_BTN_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 hover:scale-[1.02] hover:bg-white/10 hover:border-white/30 shadow-md';
 const PRIVATE_FIELDS = ['weight', 'height', 'weightGoal', 'hydrationGoal', 'weightHistory', 'healthHistory', 'supplementLogs', 'diary'];
-const GOOGLE_REDIRECT_PENDING_KEY = 'zenfit_google_redirect_pending';
-const ATTEMPT_KEY = 'zenfit:onboarding:attempt:';
+const GOOGLE_REDIRECT_PENDING_KEY = 'flexoramind_google_redirect_pending';
+const GOOGLE_REDIRECT_PENDING_KEY_LEGACY = 'zenfit_google_redirect_pending';
+const ATTEMPT_KEY = 'flexoramind:onboarding:attempt:';
+const ATTEMPT_KEY_LEGACY = 'zenfit:onboarding:attempt:';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
 const SIGNUP_FILL_MIN_MS = 2500;
-const LAST_AUTH_PROVIDER_KEY = 'zenfit:last_auth_provider';
-const LAST_SEEN_VERSION_KEY = 'zenfit:last_seen_app_version';
-const PENDING_RESTORE_VERSION_KEY = 'zenfit:pending_google_restore_version';
+const LAST_AUTH_PROVIDER_KEY = 'flexoramind:last_auth_provider';
+const LAST_AUTH_PROVIDER_KEY_LEGACY = 'zenfit:last_auth_provider';
+const LAST_SEEN_VERSION_KEY = 'flexoramind:last_seen_app_version';
+const LAST_SEEN_VERSION_KEY_LEGACY = 'zenfit:last_seen_app_version';
+const PENDING_RESTORE_VERSION_KEY = 'flexoramind:pending_google_restore_version';
+const PENDING_RESTORE_VERSION_KEY_LEGACY = 'zenfit:pending_google_restore_version';
+const SHOW_RAW_ONBOARDING_AUTH_ERRORS = true;
 
 type AuthAction = 'google' | 'login' | 'forgot' | 'signup';
 
 const normalizeEmail = (value: string) => value.trim().toLowerCase();
 const normalizeName = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 60);
+const readStorageWithLegacy = (currentKey: string, legacyKey?: string) => {
+  if (typeof window === 'undefined') return null;
+  const currentValue = window.localStorage.getItem(currentKey);
+  if (currentValue !== null) return currentValue;
+  if (!legacyKey) return null;
+  const legacyValue = window.localStorage.getItem(legacyKey);
+  if (legacyValue !== null) {
+    try {
+      window.localStorage.setItem(currentKey, legacyValue);
+    } catch {}
+  }
+  return legacyValue;
+};
+const writeStorageMirrored = (currentKey: string, value: string, legacyKey?: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(currentKey, value);
+    if (legacyKey) {
+      window.localStorage.setItem(legacyKey, value);
+    }
+  } catch {}
+};
+const removeStorageMirrored = (currentKey: string, legacyKey?: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(currentKey);
+    if (legacyKey) {
+      window.localStorage.removeItem(legacyKey);
+    }
+  } catch {}
+};
 const readAttemptState = (action: AuthAction) => {
   if (typeof window === 'undefined') return { count: 0, lockUntil: 0, lastAt: 0 };
   try {
-    return JSON.parse(window.localStorage.getItem(`${ATTEMPT_KEY}${action}`) || '{"count":0,"lockUntil":0,"lastAt":0}');
+    return JSON.parse(
+      readStorageWithLegacy(`${ATTEMPT_KEY}${action}`, `${ATTEMPT_KEY_LEGACY}${action}`)
+        || '{"count":0,"lockUntil":0,"lastAt":0}'
+    );
   } catch {
     return { count: 0, lockUntil: 0, lastAt: 0 };
   }
 };
 const writeAttemptState = (action: AuthAction, payload: { count: number; lockUntil: number; lastAt: number }) => {
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(`${ATTEMPT_KEY}${action}`, JSON.stringify(payload));
-    } catch {}
-  }
+  writeStorageMirrored(`${ATTEMPT_KEY}${action}`, JSON.stringify(payload), `${ATTEMPT_KEY_LEGACY}${action}`);
 };
 const getRemainigLockTime = (action: AuthAction) => Math.max(0, readAttemptState(action).lockUntil - Date.now());
 const markActionSuccess = (action: AuthAction) => writeAttemptState(action, { count: 0, lockUntil: 0, lastAt: Date.now() });
@@ -128,24 +164,41 @@ const getAuthErrorMessage = (err: unknown, isMobile = false) => {
   if (code === 'auth/weak-password') return 'Senha fraca. Use 8+caracteres, maiúscula, minúscula, número e símbolo.';
   if (code === 'native/google-token-missing') return 'Falha ao obter credencial Google.';
   if (code === 'auth/popup-blocked') return 'Popup de login bloqueado.';
+  if (code === 'auth/cancelled-popup-request') return 'Tentativa de login interrompida. Tente novamente.';
+  if (code === 'auth/operation-not-supported-in-this-environment') return 'Seu navegador nao suporta popup de login.';
+  if (code === 'auth/unauthorized-domain') return 'Este dominio nao esta autorizado no Firebase Auth.';
+  if (code === 'auth/operation-not-allowed') return 'Login com Google nao esta habilitado no Firebase Auth.';
   return 'Algo deu errado. Tente novamente.';
 };
 const isGoogleUserCancelledError = (err: unknown) => {
   const code = (err as { code?: string })?.code;
   return code === 'auth/popup-closed-by-user' || code === 'native/google-cancelled';
 };
+const getRawAuthErrorMessage = (err: unknown, fallback: string) => {
+  if (!err) return fallback;
+  if (typeof err === 'string') return err;
+  if (typeof err !== 'object') return fallback;
+
+  const code = (err as { code?: unknown }).code;
+  const message = (err as { message?: unknown }).message;
+  const details = [typeof code === 'string' ? code : '', typeof message === 'string' ? message : '']
+    .filter(Boolean)
+    .join(' - ');
+
+  return details || fallback;
+};
 
 function BrandLockup() {
   return (
     <div className="flex items-center gap-3">
       <div className="relative size-14 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-400/20 to-blue-500/20 p-1.5 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
-        <img src={Logo} alt="ZenFit" className="size-full object-contain" />
+        <img src={Logo} alt="FlexoraMind" className="size-full object-contain" />
         <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-blue-400/40 bg-black/60 px-1 py-0.5 text-[6px] font-black uppercase tracking-wider text-blue-300">
           BETA
         </span>
       </div>
       <div className="font-serif text-[28px] font-black leading-none tracking-tighter text-white">
-        Zen<span className="text-routine-gradient">Fit</span>
+        Flexora<span className="text-routine-gradient">Mind</span>
       </div>
     </div>
   );
@@ -213,7 +266,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [setErrorFeedback]);
 
   const handleAuthFailure = useCallback((action: AuthAction, err: unknown, fallback: string) => {
-    const lockTime = recordActionFailure(action);
+    if (SHOW_RAW_ONBOARDING_AUTH_ERRORS) {
+      const rawMessage = getRawAuthErrorMessage(err, fallback);
+      console.error('[Onboarding][Auth][RAW]', { action, err });
+      setErrorFeedback(rawMessage);
+      return;
+    }
+
+    // Google login can fail for popup/domain/browser reasons and should not trigger brute-force lockouts.
+    const shouldApplyLock = action !== 'google';
+    const lockTime = shouldApplyLock ? recordActionFailure(action) : 0;
     const msg = getAuthErrorMessage(err, isNativePlatform);
     setErrorFeedback(lockTime ? `${msg} Aguarde ${formatLockTime(lockTime)}.` : msg || fallback);
   }, [isNativePlatform, setErrorFeedback]);
@@ -253,11 +315,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   // Mark one-time recovery window when the app version changes.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const lastSeenVersion = window.localStorage.getItem(LAST_SEEN_VERSION_KEY);
+    const lastSeenVersion = readStorageWithLegacy(LAST_SEEN_VERSION_KEY, LAST_SEEN_VERSION_KEY_LEGACY);
     if (lastSeenVersion && lastSeenVersion !== __APP_VERSION__) {
-      window.localStorage.setItem(PENDING_RESTORE_VERSION_KEY, __APP_VERSION__);
+      writeStorageMirrored(PENDING_RESTORE_VERSION_KEY, __APP_VERSION__, PENDING_RESTORE_VERSION_KEY_LEGACY);
     }
-    window.localStorage.setItem(LAST_SEEN_VERSION_KEY, __APP_VERSION__);
+    writeStorageMirrored(LAST_SEEN_VERSION_KEY, __APP_VERSION__, LAST_SEEN_VERSION_KEY_LEGACY);
   }, []);
 
   useEffect(() => {
@@ -273,9 +335,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [user, isDataLoaded, mode, state.name, name, photoBase64, email, isGoogleUser]);
 
   useEffect(() => {
-    if (!isNativePlatform) return;
     let isMounted = true;
-    const hadPending = localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1';
+    const hadPending =
+      readStorageWithLegacy(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY) === '1';
     if (hadPending) setIsLoading(true);
 
     const handleGoogleRedirect = async () => {
@@ -283,20 +345,20 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         const result = await getRedirectResult(auth);
         if (!isMounted) return;
         if (result) {
-          localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+          removeStorageMirrored(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY);
           handleGoogleAuthComplete(result);
           setIsLoading(false);
           return;
         }
 
         if (hadPending) {
-          localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+          removeStorageMirrored(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY);
           setErrorFeedback('Login com Google cancelado.');
           setIsLoading(false);
         }
       } catch (err: any) {
         if (!isMounted) return;
-        localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+        removeStorageMirrored(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY);
         handleAuthFailure('google', err, 'Falha ao realizar login com Google.');
         setIsLoading(false);
       }
@@ -304,19 +366,21 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
     handleGoogleRedirect();
     return () => { isMounted = false; };
-  }, [isNativePlatform, setErrorFeedback, handleAuthFailure]);
+  }, [setErrorFeedback, handleAuthFailure]);
 
   // If a native app update dropped the web Firebase session, try one silent Google restore.
   useEffect(() => {
     if (!isNativePlatform || user) return;
     if (autoRestoreAttemptedRef.current) return;
     if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(PENDING_RESTORE_VERSION_KEY) !== __APP_VERSION__) return;
-    if (window.localStorage.getItem(LAST_AUTH_PROVIDER_KEY) !== 'google.com') {
-      window.localStorage.removeItem(PENDING_RESTORE_VERSION_KEY);
+    if (
+      readStorageWithLegacy(PENDING_RESTORE_VERSION_KEY, PENDING_RESTORE_VERSION_KEY_LEGACY) !== __APP_VERSION__
+    ) return;
+    if (readStorageWithLegacy(LAST_AUTH_PROVIDER_KEY, LAST_AUTH_PROVIDER_KEY_LEGACY) !== 'google.com') {
+      removeStorageMirrored(PENDING_RESTORE_VERSION_KEY, PENDING_RESTORE_VERSION_KEY_LEGACY);
       return;
     }
-    if (window.localStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1') return;
+    if (readStorageWithLegacy(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY) === '1') return;
 
     autoRestoreAttemptedRef.current = true;
     let active = true;
@@ -344,7 +408,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         console.info('[Onboarding] Silent Google restore skipped:', error);
       } finally {
         if (!active) return;
-        window.localStorage.removeItem(PENDING_RESTORE_VERSION_KEY);
+        removeStorageMirrored(PENDING_RESTORE_VERSION_KEY, PENDING_RESTORE_VERSION_KEY_LEGACY);
         setIsLoading(false);
       }
     };
@@ -355,11 +419,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   const handleGoogleLogin = useCallback(async () => {
     clearMessages();
-    if (!canAttempt('google')) return;
     try {
       triggerHaptic('medium');
       setIsLoading(true);
-      localStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+      removeStorageMirrored(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY);
 
       if (isNativePlatform) {
         let result: any;
@@ -386,8 +449,25 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         const authResult = await signInWithCredential(auth, cred);
         handleGoogleAuthComplete(authResult);
       } else {
-        const result = await signInWithPopup(auth, googleProvider);
-        handleGoogleAuthComplete(result);
+        try {
+          const result = await signInWithPopup(auth, googleProvider);
+          handleGoogleAuthComplete(result);
+        } catch (popupErr: any) {
+          if (isGoogleUserCancelledError(popupErr)) throw popupErr;
+
+          const code = popupErr?.code;
+          const shouldFallbackToRedirect = [
+            'auth/popup-blocked',
+            'auth/operation-not-supported-in-this-environment',
+            'auth/cancelled-popup-request',
+          ].includes(code || '');
+
+          if (!shouldFallbackToRedirect) throw popupErr;
+
+          writeStorageMirrored(GOOGLE_REDIRECT_PENDING_KEY, '1', GOOGLE_REDIRECT_PENDING_KEY_LEGACY);
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
       }
     } catch (err: any) {
       if (isGoogleUserCancelledError(err)) {
@@ -398,7 +478,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     } finally {
       setIsLoading(false);
     }
-  }, [isNativePlatform, clearMessages, canAttempt, setInfoFeedback, handleAuthFailure, handleGoogleAuthComplete]);
+  }, [isNativePlatform, clearMessages, setInfoFeedback, handleAuthFailure, handleGoogleAuthComplete]);
 
   const handleEmailLogin = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();

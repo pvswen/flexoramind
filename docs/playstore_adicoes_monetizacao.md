@@ -1,7 +1,7 @@
-# ZenFit: Plano de Adicoes + Monetizacao (Play Store)
+# FlexoraMind: Plano de Adicoes + Monetizacao (Play Store)
 
 ## 1) Diagnostico do Produto Atual
-- O ZenFit ja entrega valor diario com pilares fortes: treino, saude, habitos, diario, gamificacao (XP/missoes) e personalizacao visual.
+- O FlexoraMind ja entrega valor diario com pilares fortes: treino, saude, habitos, diario, gamificacao (XP/missoes) e personalizacao visual.
 - A proposta atual favorece retencao: uso recorrente por check-ins, progresso de treinos e acompanhamento de rotina.
 - O principal gap para monetizacao e empacotamento: hoje ha muito valor disponivel, mas sem estrutura clara de `Free x Premium` e sem funil de assinatura em camadas.
 - Para Play Store, o app ja tem base para escalar:
@@ -14,7 +14,7 @@
 ### Fase 0-30 dias (Go-live + Fundacao de Receita)
 - Implementar paywall v1 com teste gratis (7 dias) e plano mensal/anual.
 - Definir gating inicial sem quebrar valor do gratuito (ver matriz abaixo).
-- Adicionar tela "ZenFit Premium" dentro de Config/Perfil com beneficios claros e CTA.
+- Adicionar tela "FlexoraMind Premium" dentro de Config/Perfil com beneficios claros e CTA.
 - Instrumentar analytics de funil: install -> onboarding -> ativacao -> paywall view -> trial start -> subscribe.
 - Publicar na Play Store com listagem otimizada (ASO inicial) e criativos de features principais.
 
@@ -28,7 +28,7 @@
 - Iniciar estrategia de comunidade leve (desafios tematicos mensais).
 
 ### Fase 91-180 dias (Escala + LTV)
-- Lancar "ZenFit Coach" (recomendacoes personalizadas por historico do usuario).
+- Lancar "FlexoraMind Coach" (recomendacoes personalizadas por historico do usuario).
 - Adicionar planos tematicos sazonais (ex.: emagrecimento, hipertrofia, constancia de habitos).
 - Estruturar upsell anual com bundles (plano anual + bonus digital).
 - Implementar win-back para assinantes cancelados (oferta de retorno + plano anual com desconto controlado).
@@ -59,7 +59,7 @@
 - Planos inteligentes por objetivo e nivel.
 - Relatorios avancados (tendencias, consistencia, previsao de progresso).
 - Biblioteca premium de programas/series guiadas.
-- Recomendacoes personalizadas (ZenFit Coach).
+- Recomendacoes personalizadas (FlexoraMind Coach).
 - Pack expandido de temas/experiencias visuais premium.
 - Exportacao e comparativos historicos avancados.
 

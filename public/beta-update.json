@@ -1,15 +1,16 @@
-{
-    "version":  "0.46.2",
-    "channel":  "beta",
-    "title":  "ZenFit 0.46.2",
-    "summary":  "Atualizacao obrigatoria com notificacoes diretas no sistema e sessao mais estavel",
-    "notes":  [
-                  "Fluxo de notificacoes agora abre direto as permissoes do sistema",
-                  "Sessao do usuario mantida com mais confianca apos atualizar",
-                  "Melhorias de usabilidade no ajuste da foto de perfil",
-                  "Localizacao atual no mapa com inicializacao mais consistente"
-              ],
-    "downloadUrl":  "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
-    "force":  true,
-    "publishedAt":  "2026-04-11T22:22:35.000Z"
+﻿{
+  "version": "0.46.2",
+  "channel": "beta",
+  "title": "FlexoraMind 0.46.2",
+  "summary": "Atualizacao obrigatoria com melhorias de estabilidade, login web e notas de atualizacao refeitas",
+  "notes": [
+    "Pagina de Notas de Atualizacao refeita com leitura mais clara e filtros por tipo",
+    "Login com Google no web mais estavel com fallback de popup para redirect",
+    "Erros de autenticacao no onboarding exibem causa real para diagnostico rapido",
+    "Limpeza de caracteres quebrados nas telas de texto da aplicacao"
+  ],
+  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-beta.apk",
+  "force": true,
+  "publishedAt": "2026-04-12T21:30:00.000Z"
 }
+

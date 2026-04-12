@@ -204,7 +204,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-gd/30 bg-gd/12 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
               <Trophy size={12} />
-              Progresso ZenFit
+              Progresso FlexoraMind
             </div>
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl font-black text-dk dark:text-white">Seu painel de evolução</h1>

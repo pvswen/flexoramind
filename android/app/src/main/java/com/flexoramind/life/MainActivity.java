@@ -1,4 +1,4 @@
-package com.zenfit.life;
+package com.flexoramind.life;
 
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;

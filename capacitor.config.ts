@@ -3,8 +3,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.zenfit.life',
-  appName: 'ZenFit',
+  appId: 'com.flexoramind.life',
+  appName: 'FlexoraMind',
   webDir: 'dist',
   server: {
     androidScheme: 'https'

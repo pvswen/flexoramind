@@ -803,14 +803,28 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               <button
                 type="button"
                 onClick={() => { void openNotificationSettingsAndRefresh(); }}
-                className="w-full flex items-center gap-3 mx-auto px-4 py-3 mb-1 mt-1 bg-amber-50 dark:bg-amber-900/15 border-b border-amber-200/50 dark:border-amber-800/20 text-left group active:bg-amber-100 dark:active:bg-amber-900/30 transition-colors"
+                className={cn(
+                  'mx-3 mt-3 mb-2 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-2xl',
+                  'border border-amber-300/45 dark:border-amber-700/35',
+                  'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30',
+                  'px-3.5 py-3 text-left shadow-[0_6px_18px_rgba(245,158,11,0.16)]',
+                  'transition-all active:scale-[0.995] active:brightness-[0.98]',
+                )}
               >
-                <BellOff size={16} className="text-amber-500 shrink-0" />
-                <div className="flex-1">
-                  <p className="text-[12.5px] font-bold text-amber-900 dark:text-amber-100">Notificações bloqueadas</p>
-                  <p className="text-[11px] text-amber-700/70 dark:text-amber-300/60">Toque para abrir as permissoes do sistema</p>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-400/10">
+                  <BellOff size={16} className="text-amber-600 dark:text-amber-300" />
                 </div>
-                <ChevronRight size={14} className="text-amber-400" />
+                <div className="flex-1">
+                  <p className="text-[13px] font-extrabold leading-tight text-amber-950 dark:text-amber-100">
+                    Notificacoes bloqueadas
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-amber-800/85 dark:text-amber-200/75">
+                    Toque para abrir as permissoes do sistema
+                  </p>
+                </div>
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/15 dark:bg-amber-300/10">
+                  <ChevronRight size={14} className="text-amber-700 dark:text-amber-300" />
+                </div>
               </button>
             )}
             <Row
@@ -1178,7 +1192,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
         {/* App version footnote */}
         <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
-          ZenFit {currentVersion} · canal {channel}
+          FlexoraMind {currentVersion} · canal {channel}
         </p>
 
       </motion.div>

@@ -9,7 +9,7 @@ const replaceInDir = (dir) => {
     } else if (fullPath.endsWith('.tsx') || fullPath.endsWith('.ts')) {
       let content = fs.readFileSync(fullPath, 'utf8');
       if (content.includes('FitRoutine')) {
-        content = content.replace(/FitRoutine/g, 'ZenFit');
+        content = content.replace(/FitRoutine/g, 'FlexoraMind');
         fs.writeFileSync(fullPath, content);
         console.log('Updated', fullPath);
       }

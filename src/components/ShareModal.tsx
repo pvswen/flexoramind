@@ -81,7 +81,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     // Header
     ctx.font = 'bold 36px "DM Sans", sans-serif'; ctx.fillStyle = st.ac; ctx.textAlign = 'center';
     ctx.letterSpacing = '12px';
-    ctx.fillText('ZENFIT', W / 2, 140);
+    ctx.fillText('FLEXORAMIND', W / 2, 140);
     ctx.letterSpacing = '0px';
 
     // Day Badge
@@ -154,12 +154,12 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     // Footer
     ctx.font = 'bold 32px "DM Sans", sans-serif'; ctx.fillStyle = st.sub;
     ctx.letterSpacing = '2px';
-    ctx.fillText('GERADO EM ZENFIT.APP', W / 2, 1840);
+    ctx.fillText('GERADO EM FLEXORAMIND.APP', W / 2, 1840);
   };
 
   const download = () => {
     const link = document.createElement('a');
-    link.download = `zenfit-dia${currentDay}.png`;
+    link.download = `flexoramind-dia${currentDay}.png`;
     link.href = canvasRef.current?.toDataURL('image/png') || '';
     link.click();
   };
@@ -173,7 +173,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
       if (navigator.share) {
         await navigator.share({
           files: [file],
-          title: 'Meu Progresso - ZenFit',
+          title: 'Meu Progresso - FlexoraMind',
           text: msg
         });
       } else {
@@ -293,7 +293,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                   <div>
                     <h4 className="text-xs font-bold text-gd uppercase tracking-wide mb-1">Dica de Sucesso</h4>
                     <p className="text-[11px] text-gd/80 leading-relaxed">
-                      Marque a hashtag <span className="font-bold">#ZenFit</span> para que possamos ver sua evolução!
+                      Marque a hashtag <span className="font-bold">#FlexoraMind</span> para que possamos ver sua evolução!
                     </p>
                   </div>
                 </div>

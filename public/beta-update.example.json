@@ -1,15 +1,16 @@
 ﻿{
-  "version": "0.45.0-beta.4",
+  "version": "0.46.2",
   "channel": "beta",
-  "title": "ZenFit 0.45.0-beta.4",
-  "summary": "ExerciseDB integrada ao tracker, biblioteca personalizada melhorada e refinamentos gerais da beta.",
+  "title": "FlexoraMind 0.46.2",
+  "summary": "Atualizacao obrigatoria com melhorias de estabilidade, login web e notas de atualizacao refeitas",
   "notes": [
-    "Workout Tracker agora usa a ExerciseDB para imagens e biblioteca de exercicios",
-    "Nova serie personalizada ganhou lista completa da API com busca funcional, nomes amigaveis e loading animado",
-    "Treinos iniciante, intermediario e avancado foram ajustados com exercicios mais coerentes para casa e academia",
-    "Correcoes de textos e refinamentos de estabilidade para a nova beta"
+    "Pagina de Notas de Atualizacao refeita com leitura mais clara e filtros por tipo",
+    "Login com Google no web mais estavel com fallback de popup para redirect",
+    "Erros de autenticacao no onboarding exibem causa real para diagnostico rapido",
+    "Limpeza de caracteres quebrados nas telas de texto da aplicacao"
   ],
-  "downloadUrl": "https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk",
-  "force": false,
-  "publishedAt": "2026-04-10T03:00:00.000Z"
+  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-beta.apk",
+  "force": true,
+  "publishedAt": "2026-04-12T21:30:00.000Z"
 }
+

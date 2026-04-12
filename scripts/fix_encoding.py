@@ -1,6 +1,6 @@
-import sys
+from pathlib import Path
 
-path = r'c:\zenfit-app\src\pages\Calendario\index.tsx'
+path = Path(__file__).resolve().parents[1] / 'src' / 'pages' / 'Calendario' / 'index.tsx'
 with open(path, 'r', encoding='utf-8-sig') as f:
     text = f.read()
 

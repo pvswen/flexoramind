@@ -141,7 +141,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
           </div>
 
           <p className="text-[13px] text-gr dark:text-white/50 mb-4 leading-relaxed bg-black/5 dark:bg-white/5 p-4 rounded-2xl border border-black/5 dark:border-white/5">
-            O <strong className="text-dk dark:text-white font-black">ZenFit</strong> valoriza sua privacidade. Seus dados são armazenados com infraestrutura Tier-1 do Firebase (Google).
+            O <strong className="text-dk dark:text-white font-black">FlexoraMind</strong> valoriza sua privacidade. Seus dados são armazenados com infraestrutura Tier-1 do Firebase (Google).
           </p>
 
           <div className="space-y-2.5">
@@ -161,7 +161,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
           <div className="mt-4 p-4 bg-amber-500/10 rounded-2xl border border-amber-500/10 flex items-start gap-3">
             <Info size={15} className="text-amber-500 shrink-0 mt-0.5" />
             <p className="text-[11.5px] text-amber-600/80 dark:text-amber-500/70 leading-relaxed font-medium">
-              Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o ZenFit, você concorda com o processamento seguro de seus dados.
+              Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o FlexoraMind, você concorda com o processamento seguro de seus dados.
             </p>
           </div>
 

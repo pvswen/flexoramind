@@ -387,12 +387,12 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
         <div className="relative z-10 space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#3A86FF]/25 bg-[#3A86FF]/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#3A86FF]">
             <Sparkles size={12} />
-            Ecossistema ZenFit
+            Ecossistema FlexoraMind
           </div>
 
           <div className="max-w-3xl space-y-2">
             <h1 className="font-serif text-[2rem] font-black leading-[0.95] tracking-[-0.03em] text-dk dark:text-white sm:text-[2.45rem]">
-              O que e o ZenFit hoje
+              O que e o FlexoraMind hoje
             </h1>
             <p className="text-sm leading-relaxed text-gr dark:text-white/62 sm:text-[15px]">
               Um app unico para executar rotina, saude, mente, treino, nutricao e evolucao com feedback diario real.
@@ -568,7 +568,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               Comece no Inicio, execute a Rotina e feche no Progresso
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/62">
-              O ciclo mais eficiente no ZenFit e: planejar no Inicio, executar na Rotina, registrar nos modulos e revisar tudo no XP.
+              O ciclo mais eficiente no FlexoraMind e: planejar no Inicio, executar na Rotina, registrar nos modulos e revisar tudo no XP.
             </p>
           </div>
 

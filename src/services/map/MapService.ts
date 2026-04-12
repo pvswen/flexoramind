@@ -172,7 +172,7 @@ export class MapService {
       this.nativeMarkerId = await this.nativeMap.addMarker({
         coordinate: this.userMarkerPoint,
         title: 'Posicao atual',
-        snippet: 'ZenFit',
+        snippet: 'FlexoraMind',
       });
     } catch (error) {
       console.error('[MapService] Failed to update marker.', error);
@@ -252,7 +252,7 @@ export class MapService {
   async openInGoogleMaps(options: OpenInGoogleMapsOptions): Promise<boolean> {
     const routePath = options.path?.length ? options.path : this.routePath;
     const point = { lat: options.latitude, lng: options.longitude };
-    const label = options.label || 'ZenFit';
+    const label = options.label || 'FlexoraMind';
 
     const routeUrl = routePath.length > 1 ? this.buildDirectionsUrl(routePath) : null;
     const placeUrl = this.buildPlaceUrl(point, label);

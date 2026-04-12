@@ -4,7 +4,7 @@
   Must be a white silhouette on transparent background — the OS tints it
   with the user's color palette automatically.
 
-  Paths are the ZenFit concentric-circles logo (original 40×40 SVG).
+  Paths are the FlexoraMind concentric-circles logo (original 40×40 SVG).
   scale = 54/40 = 1.35 → logo fills 54dp (centered in 108dp canvas)
   translate = (108 - 54) / 2 = 27dp
 -->

@@ -29,7 +29,7 @@ function formatPace(distanceM: number, durationSec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-const MAP_ID = 'zenfit-live-map';
+const MAP_ID = 'flexoramind-live-map';
 const LAYOUT_REFRESH_DELAYS_MS = [120, 320, 700, 1200, 1800, 2500, 3300, 4300];
 
 export type UseLiveTrackingMapApi = {

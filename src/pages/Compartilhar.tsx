@@ -15,7 +15,7 @@ const THEME_KEYS = Object.keys(THEMES) as (keyof typeof THEMES)[];
 const QUICK_MESSAGES = [
   'A disciplina me trouxe até aqui. O foco me levará adiante! 🚀',
   'Cada dia mais forte, mais focado, mais eu! 💪',
-  'Sem atalhos, só constância. #ZenFit 🌱',
+  'Sem atalhos, só constância. #FlexoraMind 🌱',
   'O resultado é consequência da rotina. 🎯',
 ];
 
@@ -166,7 +166,7 @@ export function Compartilhar() {
       ctx.font = '700 28px "DM Sans", system-ui, sans-serif';
       ctx.fillStyle = ac;
       ctx.letterSpacing = '12px';
-      ctx.fillText('ZENFIT', W / 2, 120);
+      ctx.fillText('FLEXORAMIND', W / 2, 120);
       ctx.letterSpacing = '0px';
 
       // ── Accent line
@@ -267,7 +267,7 @@ export function Compartilhar() {
       ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
       ctx.fillStyle = hexToRgba(ac, 0.4);
       ctx.letterSpacing = '6px';
-      ctx.fillText('ZENFIT.APP', W / 2, H - 80);
+      ctx.fillText('FLEXORAMIND.APP', W / 2, H - 80);
       ctx.letterSpacing = '0px';
 
     } else {
@@ -279,7 +279,7 @@ export function Compartilhar() {
       ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
       ctx.fillStyle = ac;
       ctx.letterSpacing = '10px';
-      ctx.fillText('ZENFIT', cx, 100);
+      ctx.fillText('FLEXORAMIND', cx, 100);
       ctx.letterSpacing = '0px';
 
       const lineGrd = ctx.createLinearGradient(cx - 25, 0, cx + 25, 0);
@@ -360,7 +360,7 @@ export function Compartilhar() {
       ctx.fillStyle = hexToRgba(ac, 0.35);
       ctx.letterSpacing = '6px';
       ctx.textAlign = 'center';
-      ctx.fillText('ZENFIT.APP', W / 2, H - 60);
+      ctx.fillText('FLEXORAMIND.APP', W / 2, H - 60);
       ctx.letterSpacing = '0px';
     }
   }, [msg, selectedTheme, cardMode, format, state, stats]);
@@ -371,7 +371,7 @@ export function Compartilhar() {
 
   const download = useCallback(() => {
     const link = document.createElement('a');
-    link.download = `zenfit-dia${stats.currentDay}.png`;
+    link.download = `flexoramind-dia${stats.currentDay}.png`;
     link.href = canvasRef.current?.toDataURL('image/png') || '';
     link.click();
   }, [stats.currentDay]);
@@ -381,9 +381,9 @@ export function Compartilhar() {
     try {
       const blob = await new Promise<Blob | null>(res => canvasRef.current?.toBlob(res));
       if (!blob) return;
-      const file = new File([blob], `zenfit-dia${stats.currentDay}.png`, { type: 'image/png' });
+      const file = new File([blob], `flexoramind-dia${stats.currentDay}.png`, { type: 'image/png' });
       if (navigator.share) {
-        await navigator.share({ files: [file], title: 'Meu Progresso - ZenFit', text: msg });
+        await navigator.share({ files: [file], title: 'Meu Progresso - FlexoraMind', text: msg });
       } else {
         download();
       }

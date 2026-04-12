@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "143237925145",
-    "project_id": "zenfit-app-2732f",
-    "storage_bucket": "zenfit-app-2732f.firebasestorage.app"
+    "project_number": "947804725809",
+    "project_id": "flexoramind",
+    "storage_bucket": "flexoramind.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:143237925145:android:17f69a75adbd64093d5d88",
+        "mobilesdk_app_id": "1:947804725809:android:4c53142ef8a73b2f07ab10",
         "android_client_info": {
-          "package_name": "com.zenfit.life"
+          "package_name": "com.flexoramind.life"
         }
       },
       "oauth_client": [
         {
-          "client_id": "143237925145-2r225te1gqeontqotdrim7iac45o4g9o.apps.googleusercontent.com",
+          "client_id": "947804725809-lh148rpq7duiv80sbocvd3jc61pe89nv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.zenfit.life",
+            "package_name": "com.flexoramind.life",
             "certificate_hash": "670690d6b5c03229fb57bef90ecc48666529099b"
           }
         },
         {
-          "client_id": "143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com",
+          "client_id": "947804725809-71oi9hgk5vf7ta0vdncil2kfptribibq.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBNMbrIM0ZSGs0j_w4SoDtMxYxEVRXxBeM"
+          "current_key": "AIzaSyCtB1z80P5Ybte3c8b_w61M2s4XWlGuhU8"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com",
+              "client_id": "947804725809-71oi9hgk5vf7ta0vdncil2kfptribibq.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

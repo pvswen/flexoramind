@@ -1,286 +1,280 @@
-import React from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
-import { fixMojibake } from '../lib/text';
-import { ArrowLeft, Rocket, Sparkles, Zap, Shield, Bug, Heart, Calendar, BicepsFlexed, Code, Layout, Database, Smartphone, Activity, Coffee, Brain, Lock, RefreshCw, Award, User, ShieldCheck, Info } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Filter,
+  Info,
+  Layout,
+  RefreshCw,
+  Rocket,
+  ShieldCheck,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import { PageHero, PageMetaPill, PagePanel } from '../components/PageScaffold';
 
 interface ChangelogProps {
   onBack: () => void;
 }
 
-// Full commit history
-const ALL_COMMITS = [
-  { v: "v0.46.2", t: "Notificacoes: ativacao direta nas permissoes do sistema", d: "Agora, ao tocar para ativar notificacoes com permissao bloqueada, o app abre direto as configuracoes do sistema, sem tela intermediaria de instrucoes. O fluxo ficou mais rapido e claro para o usuario final. (Config.tsx, Calendario/index.tsx, Saude/index.tsx, App.tsx)", type: "fix", icon: Smartphone, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.46.2", t: "Sessao: login mantido apos atualizacao do app", d: "Reforcamos a persistencia de autenticacao para evitar que o usuario precise entrar novamente depois de atualizar o aplicativo, deixando a experiencia mais continua e confiavel. (Firebase Auth / fluxo de inicializacao)", type: "fix", icon: ShieldCheck, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.46.2", t: "Perfil: ajustar foto com usabilidade mais intuitiva", d: "A interface de ajuste da foto de perfil foi refinada para facilitar centralizacao do rosto e controle de zoom, com foco em uma experiencia mais simples para qualquer usuario. (Perfil.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.46.2", t: "Passos: localizacao atual mais estavel no mapa nativo", d: "Corrigimos o fluxo de permissao/localizacao para garantir que a posicao atual apareca no mapa de forma mais consistente ao iniciar o rastreio. (useLiveTrackingMap.ts, build.gradle)", type: "fix", icon: Activity, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.46.0", t: "Onboarding: Redesign Premium com Card Unificado", d: "A tela de onboarding foi totalmente redesenhada em um único card centralizado, com fundos degradê animados e botões que mudam de cor dinamicamente para uma experiência imersiva. (Onboarding.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.46.0", t: "Branding: Identidade Visual Centralizada e BETA em Tablets", d: "O logotipo e o nome ZenFit agora aparecem centralizados no onboarding e visíveis no cabeçalho de tablets e smartphones, reforçando a marca em todos os dispositivos. (Onboarding.tsx, App.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.46.0", t: "UX: Simplificação de Formulários e Indicadores Pílula", d: "Remoção de legendas técnicas redundantes e substituição de números por indicadores em pílula, proporcionando um fluxo de entrada mais limpo e minimalista. (Onboarding.tsx)", type: "ui", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.45.1", t: "Rotina: pagina refeita e menu renomeado de Agenda para Rotina", d: "A pagina de rotina foi reconstruida com novo layout e melhor organizacao dos blocos diarios. A navegacao lateral tambem foi atualizada para exibir 'Rotina' no lugar de 'Agenda', mantendo os fluxos existentes. (Checklist.tsx, Sidebar.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.1", t: "Perfil: 15 badges originais vinculados as missoes", d: "Todos os badges do perfil foram redesenhados com identidade visual inedita. Agora sao 15 badges desbloqueaveis de acordo com as missoes e progressos reais do app. (src/data/core/badges.tsx, src/pages/Perfil.tsx)", type: "feat", icon: Award, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.45.1", t: "Dashboard: remocao do card de Changelog", d: "A dashboard passou a exibir apenas o card de Notas de Atualizacao, removendo o atalho redundante de changelog para deixar a area de atalhos mais objetiva. (Dashboard.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.1", t: "Progresso (XP): interface refeita mantendo funcionalidades", d: "A tela de progresso foi redesenhada com nova hierarquia visual e mesma base funcional, preservando as metricas, evolucao de XP e indicadores ja existentes. (XPPage.tsx)", type: "ui", icon: Rocket, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.1", t: "Treinos Academia: icones ineditos por nivel", d: "Os niveis Iniciante, Intermediario e Avancado da serie de academia receberam novos icones SVG criados do zero, alinhados ao contexto de treino. (GymWorkoutLevelIcons.tsx, Treinos/index.tsx)", type: "ui", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.45.1", t: "Treinos em Casa: novos icones 100% originais", d: "A serie de treinos em casa tambem recebeu um novo conjunto de icones exclusivos por nivel, sem reutilizacao de icones antigos da aplicacao. (GymWorkoutLevelIcons.tsx, Treinos/index.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.45.1", t: "Workout Tracker: modal expandido para GIF/imagem completa", d: "O modal de exercicio foi ajustado para ampliar a area de midia e exibir imagens/GIFs por completo, sem cortes agressivos no topo da visualizacao. (Treinos/index.tsx)", type: "fix", icon: Smartphone, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.45.1", t: "Perfil mobile: correcao de overflow em botoes no Galaxy Z Fold 5", d: "Ajustes responsivos evitaram estouro de palavras em seletores e botoes de preferencia, principalmente em larguras compactas como 344px. (Perfil.tsx, index.css)", type: "fix", icon: Smartphone, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.45.1", t: "Saude: acentuacao revisada em Suplementos e Dicas", d: "Textos das paginas de Suplementos e Dicas foram revisados para corrigir acentos e evitar caracteres quebrados na renderizacao. (SaudeSuplementos.tsx, SaudeDicas.tsx)", type: "fix", icon: Heart, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.45.1", t: "Sono: refinamento da pagina de balanco de sono", d: "A pagina de balanco de sono recebeu revisao textual com acentuacao correta e limpeza de inconsistencias de escrita, preservando o comportamento da tela. (SleepTracker.tsx)", type: "ui", icon: Brain, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.1", t: "Correcao global de mojibake: Sidebar e paginas criticas", d: "Foi feita uma varredura ampla para identificar e corrigir caracteres quebrados (mojibake), incluindo ajustes em Sidebar, Calendario e demais areas sensiveis de interface. (Sidebar.tsx, Calendario/index.tsx, demais paginas)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.45.1", t: "Notas de Atualizacao: historico expandido desde 07 de abril", d: "A pagina de changelog foi atualizada com todas as mudancas recentes aplicadas desde 07/04, mantendo o historico completo mais transparente e rastreavel. (Changelog.tsx)", type: "ref", icon: RefreshCw, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.45.0", t: "Navegacao: Indicador Pill na Nav Inferior", d: "A barra de navegacao mobile ganhou um indicador visual de destaque: ao selecionar uma aba, um pill arredondado surge suavemente atras do icone ativo. Icones tambem ganham leve escala e elevacao ao serem ativados, com labels levemente maiores para melhor legibilidade. (Sidebar.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.0", t: "Navegacao: Sidebar Desktop Redesenhada", d: "O estado ativo na sidebar desktop passou de pill solido branco para fill sutil com tint da cor primaria do grupo, melhorando a leitura visual sem perder a hierarquia de navegacao. (Sidebar.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.45.0", t: "Fix: Mapa de Passos Inicializando Corretamente", d: "O Google Maps nao inicializava porque a chave de API estava ausente no bundle web. A chave foi movida para variavel de ambiente VITE_GOOGLE_MAPS_API_KEY, resolvendo o erro API_KEY_INVALID_OR_MISSING e restaurando o rastreio de rota no mapa nativo Android. (.env, vite-env.d.ts)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.45.0", t: "Seguranca: Config do Firebase em Variaveis de Ambiente", d: "As 8 chaves de configuracao do Firebase foram removidas do arquivo JSON commitado e movidas para variaveis de ambiente VITE_FIREBASE_*. O firebase-applet-config.json foi adicionado ao .gitignore e um .env.example foi criado para novos colaboradores. (firebase-config.ts, firebase.ts, .gitignore, .env.example)", type: "sec", icon: Lock, color: "text-purple-500", bg: "bg-purple-50" },
-  { v: "v0.44.0", t: "Temas: Paleta Completa com 14 Opcoes Redesenhadas", d: "Todos os 14 temas tiveram suas cores primarias, secundarias e de superficie revisadas para maior coesao visual e contraste. O tema padrao agora usa fundo solido (sem blur) por default, e uma nova variavel CSS --color-phys foi adicionada para o grupo Fisico. (constants.tsx, index.css)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.44.0", t: "Performance: Imagens Convertidas para WebP", d: "As 25 imagens PNG de exercicios foram convertidas para WebP com script sharp, reduzindo o total de 120MB para 7.77MB (-93.5%). Preload das imagens de fundo dos temas adicionado via ThemeController para eliminar flash de tela branca na troca de temas. (ThemeController.tsx, index.css)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.44.0", t: "Feature: Exercicios Favoritos Sincronizados", d: "A lista de exercicios favoritos, antes mantida apenas no localStorage, agora e sincronizada com o Firebase Firestore. Favoritos persistem entre dispositivos e sao carregados junto com os demais dados do usuario. (AppContext.tsx)", type: "feat", icon: Database, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.44.0", t: "Feature: Rastreio de Passos em Segundo Plano", d: "O hook useDeviceSteps passou a ouvir o evento visibilitychange para retomar o rastreio quando o usuario volta para o app apos colocar a tela em espera, evitando a perda de contagem por inatividade de aba. (useDeviceSteps.ts)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.44.0", t: "Config: Vibracao com Tres Niveis de Intensidade", d: "O toggle binario de vibracao foi substituido por um seletor segmentado com tres opcoes: Desativado, Suave e Forte. O campo vibration no estado do app passou de boolean para 'off'|'light'|'strong', com suporte completo no Config.tsx. (Config.tsx, AppContext.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.43.0", t: "Compartilhar: Integracao com Temas do App", d: "A pagina de compartilhamento agora utiliza os 14 temas reais do app (THEMES) em vez de estilos fixos. O card inicia com o tema ativo do usuario, com toggle Escuro/Claro para alternar paletas, suporte a imagem de fundo do tema no canvas e gradiente primary-secondary no anel de progresso. (Compartilhar.tsx, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.43.0", t: "Compartilhar: Redesign Completo da Pagina", d: "Reescrita total da pagina de compartilhamento com novo seletor de formato (Story 9:16 / Feed 1:1), 4 mensagens rapidas, limite de 120 caracteres, canvas refinado com grid sutil, stats cards com bordas outlined e calculo real de streak consecutivo. (Compartilhar.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.43.0", t: "Customizacao: Redesign com Hero e Filtros", d: "Pagina de customizacao completamente redesenhada com hero section mostrando tema ativo, sistema de filtros por categoria (Todos/Clean/Imersivo/Bold), cards de tema com faixa de background real, e secao Atmosfera expandida com slider de opacidade (5-80%) e seletor de glass blur (Nenhum/Suave/Forte). (Customizacao.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.43.0", t: "Atmosfera: Controle de Fundo e Vidro", d: "Novos campos bgOpacity e glassBlur no estado de customizacao, com suporte completo no ThemeController (CSS var --bg-opacity e atributo data-glass-blur) e estilos correspondentes no CSS global. Permite controle fino da opacidade do fundo e intensidade do glassmorphism. (AppContext.tsx, ThemeController.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.43.0", t: "Fix: Toggle de Animacoes Restaurava Paginas", d: "Corrigido bug onde reativar animacoes globais nao restaurava as animacoes de transicao de pagina. A key do motion.div agora inclui sufixo do estado de animacao para forcar remontagem do componente. (App.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.43.0", t: "Config: Modos Claro e Escuro Renomeados", d: "Os modos de aparencia 'Solar' e 'Lunar' foram renomeados para 'Claro' e 'Escuro' para maior clareza e acessibilidade. (Config.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.42.0", t: "Topbar: Remocao de Descricoes de Aba", d: "As descricoes exibidas abaixo dos titulos de cada aba na topbar foram removidas. A excecao e a aba Inicio, que continua exibindo a data atual do dia abaixo do titulo. (Topbar.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.42.0", t: "Fix: Redimensionador de Foto com Zoom Correto", d: "Corrigido bug no ImageCropper em que aumentar o zoom deslocava a imagem para a esquerda. O problema era que natRef e baseRef eram refs simples que nao disparavam re-render ao serem preenchidos no onload; adicionado setImgReady(true) para forcara atualizacao antes do primeiro ajuste de zoom. (Perfil.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.42.0", t: "Config: Vibracao Exclusiva para Android Nativo", d: "A opcao de vibraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nas configuracoes agora aparece apenas em instalacoes Android nativas via Capacitor (isNativeAndroid). Em browsers e PWA, o toggle permanece oculto. (Config.tsx)", type: "ui", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.41.0", t: "Atualizacao Beta via Pagina Web", d: "A secao de atualizacao do app mobile passou a abrir uma pagina oficial de release com versao e notas da build, mantendo o fluxo simples para beta-testers. (BetaUpdateContext.tsx, Config.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.41.0", t: "Distribuicao de APK no Google Drive", d: "O canal de instalacao beta foi ajustado para usar Google Drive como origem do APK, sem dependencia de upload de executaveis no Firebase Hosting. (.env, Config.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.39.0", t: "Sobre Mobile: Pagina O que e o ZenFit? Refeita", d: "A pagina Sobre foi redesenhada com foco total em dispositivos moveis, trocando a antiga grade tecnica por uma jornada guiada, mais clara e muito mais facil de tocar e entender no celular. (Sobre.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.39.0", t: "Sobre Mobile: Jornada Guiada e Blocos Touch-First", d: "A nova experiencia organiza o app em passos de uso, focos do dia, acessos rapidos e CTAs grandes para reduzir atrito e explicar o ecossistema ZenFit de forma mais natural. (Sobre.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.39.0", t: "Changelog Atualizado com a Nova Tela Sobre", d: "As notas de atualizacao passaram a registrar a nova versao mobile da pagina O que e o ZenFit?, mantendo o historico recente alinhado com a release atual. (Changelog.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.38.0", t: "Passos: Mapa Nativo Isolado e Estavel", d: "A tela de Passos foi reconstruida para manter o Google Maps nativo isolado do restante da interface, com renderizacao fixa dentro do container e sem interferencia no fluxo de rastreio no Android. (Passos.tsx, App.tsx, index.css)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.38.0", t: "Passos: Layout Mobile Edge-to-Edge", d: "O mapa agora ocupa toda a largura util logo abaixo da topbar, enquanto os cards receberam novo espacamento lateral e centralizacao mais consistente nas telas pequenas. (Passos.tsx, App.tsx, index.css)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.38.0", t: "Passos: Fundos dos Temas Restaurados", d: "A pagina voltou a exibir corretamente as imagens de fundo dos temas por meio de um clone local do background, preservando o visual tematico sem encostar no mapa nativo. (index.css, Passos.tsx)", type: "ui", icon: Sparkles, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.38.0", t: "Notas da Release Sincronizadas", d: "O changelog e o card de notas de atualizacao da Dashboard foram atualizados para refletir a release atual do Passos e manter o historico recente alinhado. (Changelog.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.37.0", t: "Dashboard: Card de Changelog em Atalhos", d: "Adicionado atalho dedicado para abrir o Changelog diretamente da seÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Atalhos Diretos na Dashboard, acelerando o acesso ao histÃƒÆ’Ã‚Â³rico completo de atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Dashboard.tsx)", type: "feat", icon: RefreshCw, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.37.0", t: "Loja de Temas: Novo Tema Vidro (Claro e Escuro)", d: "IncluÃƒÆ’Ã‚Â­do o tema Vidro na loja de temas com variaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes para modo claro e modo escuro, mantendo a identidade visual translÃƒÆ’Ã‚Âºcida como opÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o personalizada para quem quiser esse estilo. (Customizacao.tsx, constants.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.37.0", t: "Visual PadrÃƒÆ’Ã‚Â£o Sem Glass Completo", d: "A interface padrÃƒÆ’Ã‚Â£o foi ajustada para um estilo mais limpo e sÃƒÆ’Ã‚Â³lido, removendo o glassmorphism global do tema default para melhorar legibilidade e previsibilidade visual. (index.css, ThemeController.tsx)", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.37.0", t: "Changelog Atualizado com Release de Temas", d: "Notas de atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o renovadas com os itens da nova release, incluindo tema Vidro, padrÃƒÆ’Ã‚Â£o visual sem glass e acesso rÃƒÆ’Ã‚Â¡pido via dashboard. (Changelog.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.36.0", t: "Release Mobile: Rastreio de Passos Dedicado", d: "Nova pÃƒÆ’Ã‚Â¡gina exclusiva de passos para dispositivos mÃƒÆ’Ã‚Â³veis, com experiÃƒÆ’Ã‚Âªncia focada em uso real no celular e bloqueio explÃƒÆ’Ã‚Â­cito no desktop para evitar comportamento inconsistente. (Passos.tsx, StepTracker.tsx, App.tsx, Sidebar.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.36.0", t: "PedÃƒÆ’Ã‚Â´metro Anti-Falso Positivo", d: "Refino completo do algoritmo de detecÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de passos com filtros dinÃƒÆ’Ã‚Â¢micos de ruÃƒÆ’Ã‚Â­do, validaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de ritmo e calibraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de sequÃƒÆ’Ã‚Âªncia para impedir contagem por movimentos isolados ou tremores aleatÃƒÆ’Ã‚Â³rios. (StepTracker.tsx)", type: "perf", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.36.0", t: "Fluidez Mobile e OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Render", d: "Ajustes de carregamento no mobile e otimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de desempenho com memoizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de cÃƒÆ’Ã‚Â¡lculos pesados nas pÃƒÆ’Ã‚Â¡ginas de Dashboard, SaÃƒÆ’Ã‚Âºde e Treinos, reduzindo trabalho por render e melhorando a suavidade geral. (App.tsx, Dashboard.tsx, Saude.tsx, Treinos.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.36.0", t: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Completa de PWA", d: "Removidos arquivos e configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de PWA para alinhar a aplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o ao fluxo mobile nativo via Android, incluindo limpeza de manifest e hooks relacionados. (vite.config.ts, package.json, public/manifest.json, src/hooks/usePWAInstall.ts)", type: "ref", icon: RefreshCw, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.35.0", t: "RefeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes Customizadas & macros em Tempo Real", d: "Agora vocÃƒÆ’Ã‚Âª pode criar suas prÃƒÆ’Ã‚Â³prias refeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes com contagem detalhada de ProteÃƒÆ’Ã‚Â­nas, Carboidratos e Gorduras. O sistema calcula automaticamente o total diÃƒÆ’Ã‚Â¡rio para te ajudar a bater suas metas nutricionais.", type: "feat", icon: Coffee, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.35.0", t: "GestÃƒÆ’Ã‚Â£o SugestÃƒÆ’Ã‚Âµes & Disclaimer de NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o", d: "Implementamos a possibilidade de ocultar as refeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes sugeridas pelo app, permitindo um plano alimentar 100% autoral. Adicionado tambÃƒÆ’Ã‚Â©m um aviso visual de 'Aviso' elegante para maior clareza.", type: "ui", icon: Info, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.35.0", t: "Tipos de RefeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Personalizados & UI UX Refresh", d: "Liberdade total para criar novos tipos de refeiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (ex: PÃƒÆ’Ã‚Â³s-Treino, Ceia) alÃƒÆ’Ã‚Â©m dos padrÃƒÆ’Ã‚Âµes. O formulÃƒÆ’Ã‚Â¡rio de inclusÃƒÆ’Ã‚Â£o foi redesenhado com melhor usabilidade e ÃƒÆ’Ã‚Â­cone de fechar 'X' intuitivo.", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.34.4", t: "PersistÃƒÆ’Ã‚Âªncia Nativa de Temas & Level Card Refresh", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Falha Silenciosa de Estado (`AppContext`): UsuÃƒÆ’Ã‚Â¡rios com contas antigas falhavam em carregar o ThemeId sob re-login porque a sincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o substituÃƒÆ’Ã‚Â­a todo o bloco em vez de dar Merge nos Defaults de CustomizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o (resolvido injetando merge profundo no onSnapshot). O card 'NÃƒÆ’Ã‚Â­vel' na Dashboard sofreu Redesign para consertar o desaparecimento sumÃƒÆ’Ã‚Â¡rio de ÃƒÆ’Ã‚Â­cones SVG com classes gradient (adicionado base shield/box), resultando em um visual muito mais robusto. E o atalho 'MÃƒÆ’Ã‚Â©tricas Corporais' agora se chama orgulhosamente apenas 'SaÃƒÆ’Ã‚Âºde' na navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o lateral/celular.", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.34.3", t: "Polimento Premium & Responsive Deck", d: "Ajuste cirÃƒÆ’Ã‚Âºrgico do Grid Layout no tutorial interativo 'Sobre', onde os painÃƒÆ’Ã‚Â©is de GamificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e SaÃƒÆ’Ã‚Âºde perfeitamente se alinham em displays grandes. No Carrossel Inicial da Dashboard, implementado engine invisÃƒÆ’Ã‚Â­vel de padding/margins nativos (`py-6 -my-6`) que resolve o estrangulamento da animaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Hover shadow-2xl. O aviso de instalaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no mobile agora some inteligentemente nos modos Desktop (ÃƒÂ¢Ã¢â‚¬Â°Ã‚Â¥768px) e cede lugar para a frase DiÃƒÆ’Ã‚Â¡ria. Por fim, chancelada a emblemÃƒÆ’Ã‚Â¡tica e sublime tag 'BETA' ao lado de todos os logotipos na barra de status celular e sidebar.", type: "ui", icon: Layout, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.34.1", t: "Fix: PosiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Absoluta do CalendÃƒÆ’Ã‚Â¡rio (Z-Index Engine)", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o crÃƒÆ’Ã‚Â­tica de 'Stacking Context' no DatePicker. No modo 'Meu Perfil', o modal de Data de Nascimento afundava por trÃƒÆ’Ã‚Â¡s de elementos de fundo e acompanhava a rolagem por estar confinado no elemento pai animado (motion.div). Agora foi isolado utilizando RenderizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o via React Portal (createPortal), garantindo o travamento visual autÃƒÆ’Ã‚Âªntico do calendÃƒÆ’Ã‚Â¡rio sobre toda a interface limpa. (DatePicker.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.34.0", t: "Jornadas & Sistema de Conquistas (Badges)", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nativa do novo motor de simulaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o por missÃƒÆ’Ã‚Âµes. Ao concluir treinamentos vitais e tarefas centrais do App, usuÃƒÆ’Ã‚Â¡rios sÃƒÆ’Ã‚Â£o recompensados com exclusivas Badges SVGs atravÃƒÆ’Ã‚Â©s de uma notificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Toast cintilante flutuante. As antigas trilhas foram reconstruidas totalmente do Zero criando as imersivas 'Jornada de Bem-Estar' e 'Jornada de ForÃƒÆ’Ã‚Â§a'. (BadgeToast.tsx, Gamification)", type: "feat", icon: Award, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.34.0", t: "UX Premium no Tracker de Treinos (Mobile)", d: "Reengenharia arquitetÃƒÆ’Ã‚Â´nica responsiva em telas pequenas: Topbar no Tracker alcanÃƒÆ’Ã‚Â§ando largura Edge-to-Edge real. Layout Timer flex-centrado em displays compactos (<376px). EliminaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da quebra grotesca da UI dos cards de ExercÃƒÆ’Ã‚Â­cios com um Grid otimizado de 5-cols [26px_1fr_1fr_1.5fr_38px] ancorando de vez o Check de sÃƒÆ’Ã‚Â©rie ÃƒÆ’Ã‚Â  direita da ÃƒÆ’Ã‚Â¡rea touch. (Treinos.tsx)", type: "ui", icon: Smartphone, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.34.0", t: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Anti-Abandono & Polimentos DiÃƒÆ’Ã‚Â¡rios", d: "IntegraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do evento global [app-back-request] forÃƒÆ’Ã‚Â§ando o BotÃƒÆ’Ã‚Â£o Voltar Navbar a comunicar as telas ativas antes de pular rota. Em treinos correntes, clicar em 'voltar' ÃƒÆ’Ã‚Â© fisicamente vetado com 'e.preventDefault()' chamando o Modal de ConfirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o com seguranÃƒÆ’Ã‚Â§a. RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Scroll horizontal desfavorÃƒÆ’Ã‚Â¡vel do bloco de HistÃƒÆ’Ã‚Â³rico/XP Mobile. (Topbar.tsx, Treinos.tsx, App.tsx)", type: "sec", icon: Shield, color: "text-purple-500", bg: "bg-purple-50" },
-  { v: "v0.33.2", t: "HarmonizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Inputs (Onboarding)", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o visual no gatilho do DatePicker dentro da tela de Onboarding. O botÃƒÆ’Ã‚Â£o de abrir o seletor agora condiz totalmente com os outros campos, possuindo efeito glassmorphism (bg-white/5), bordas suaves (border-white/10) e formato em pÃƒÆ’Ã‚Â­lula (rounded-full). (Onboarding.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.33.1", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Velocidade (Zero Delay)", d: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o dos delays artificiais de carregamento apÃƒÆ’Ã‚Â³s login e registro. O tempo de transiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da tela de carregamento para a Dashboard caiu de 1.5s/3.0s para apenas 50ms/100ms, proporcionando uma entrada instantÃƒÆ’Ã‚Â¢nea na aplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o imediatamente apÃƒÆ’Ã‚Â³s os dados estarem disponÃƒÆ’Ã‚Â­veis na nuvem. (App.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.33.0", t: "DatePicker Drum-Roll Premium", d: "Reescrita completa do seletor de data de nascimento: substituÃƒÆ’Ã‚Â­do o calendÃƒÆ’Ã‚Â¡rio de grade por colunas de scroll estilo iOS (drum-roll) com efeito glassmorphism idÃƒÆ’Ã‚Âªntico ao Onboarding. Inclui fades seamless, barra de seleÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o destacada, cantos arredondados por coluna, preview da data e botÃƒÆ’Ã‚Âµes alinhados ÃƒÆ’Ã‚Â  paleta ZenFit (#2EC4B6 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ #3A86FF). (DatePicker.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.33.0", t: "Glassmorphism Global - Tema Padrao", d: "Estetica glassmorphism do Onboarding propagada para todas as paginas da aplicacao via intensificacao do token `.glass` no tema default: blur(28px) no light, blur(40px) no dark, fundos mais translucidos, bordas mais sutis e sombras mais profundas. Nenhum dos 13 temas personalizados foi alterado. (index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.33.0", t: "Fix: Foto de Perfil Google no Onboarding", d: "Foto de perfil de contas Google nÃƒÆ’Ã‚Â£o era exibida no Onboarding e na pÃƒÆ’Ã‚Â¡gina de Perfil devido a bloqueio CORS/Referrer Policy dos servidores lh3.googleusercontent.com. Corrigido adicionando referrerPolicy='no-referrer' nas tags img relevantes. (Onboarding.tsx, Perfil.tsx)", type: "fix", icon: ShieldCheck, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.32.0", t: "ReforÃƒÆ’Ã‚Â§o de SeguranÃƒÂ§a & Privacidade", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de verificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de e-mail obrigatÃƒÆ’Ã‚Â³ria, isolamento de dados sensÃƒÆ’Ã‚Â­veis em subcoleÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o privada no Firestore e migraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do acesso de desenvolvedor para o banco de dados. (AppContext.tsx, firestore.rules)", type: "feat", icon: ShieldCheck, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.31.0", t: "MigraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de RepositÃƒÆ’Ã‚Â³rio & Docs", d: "AtualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de todos os links de documentaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e clones para o novo repositÃƒÆ’Ã‚Â³rio oficial no GitHub: zenfit-app. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.31.0", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de EspaÃƒÆ’Ã‚Â§amento Mobile", d: "ReduÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de margens entre o logotipo e o carrossel na Dashboard para melhorar a densidade de informaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em telas pequenas. (App.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.30.0", t: "Redesign do Perfil & CentralizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Badges", d: "RemodelaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da aba Perfil com Novo Card de Identidade Visual, migraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do seletor de Badges para o Perfil e inclusÃƒÆ’Ã‚Â£o de feedbacks para ediÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de foto. (Perfil.tsx, Customizacao.tsx)", type: "feat", icon: User, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.30.0", t: "Ajustes Responsivos & Bugs de Layout", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de alinhamento do ÃƒÆ’Ã‚Â­cone de badge em nomes com quebra de linha, aumento de escala de ÃƒÆ’Ã‚Â­cones na Topbar e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do card de evoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o redundante. (Perfil.tsx, Topbar.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.29.0", t: "Redesign da Rotina & Dash DiÃƒÆ’Ã‚Â¡rio", d: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o completa da pÃƒÆ’Ã‚Â¡gina de Checklist com a nova seÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o 'Dashboard DiÃƒÆ’Ã‚Â¡rio' em largura total, navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o por categorias em scroll horizontal no mobile e bordas em glassmorphism refinadas. (Checklist.tsx, index.css)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.28.0", t: "EvoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da Agenda e HistÃƒÆ’Ã‚Â³rico de DiÃƒÆ’Ã‚Â¡rio", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o definitiva do bug de sobreposiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de meses no DiÃƒÆ’Ã‚Â¡rio atravÃƒÆ’Ã‚Â©s de chaves temporais ÃƒÆ’Ã‚Âºnicas. ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de exclusÃƒÆ’Ã‚Â£o de registros com modal de confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o in-app e navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o inteligente no calendÃƒÆ’Ã‚Â¡rio ao clicar em entradas do histÃƒÆ’Ã‚Â³rico. (Calendario.tsx, MentalPage.tsx, AppContext.tsx)", type: "feat", icon: Calendar, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.27.0", t: "ZenFit Rebranding & Tutorial Interativo", d: "Redesign completo da pÃƒÆ’Ã‚Â¡gina 'Sobre' para um tutorial interativo passo a passo. ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de redirecionamento automÃƒÆ’Ã‚Â¡tico pÃƒÆ’Ã‚Â³s-cadastro para o tutorial e padronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da nomenclatura: 'Mente' e 'SaÃƒÆ’Ã‚Âºde'. (Sobre.tsx, App.tsx, Sidebar.tsx)", type: "feat", icon: Rocket, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.27.0", t: "Premium Blue Migration (#3A86FF)", d: "MigraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o total da paleta de cores dos mÃƒÆ’Ã‚Â³dulos Mental e Sono para o azul premium #3A86FF, eliminando tons residuais de ÃƒÆ’Ã‚Â­ndigo e violeta para uma experiÃƒÆ’Ã‚Âªncia visual unificada. (MentalPage.tsx, SleepTracker.tsx, index.css)", type: "ui", icon: Sparkles, color: "text-[#3A86FF]", bg: "bg-[#3A86FF]/10" },
-  { v: "v0.26.0", t: "Redesign Premium Glass & Identidade Visual", d: "Interface convertida para o padrÃƒÆ’Ã‚Â£o dark premium (vidro fosco estendido), adoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o unificada da paleta gradiente #2EC4B6 a #3A86FF na Dashboard e PÃƒÆ’Ã‚Â¡ginas Mentais, e renomeaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o definitiva e orgÃƒÆ’Ã‚Â¢nica do mÃƒÆ’Ã‚Â³dulo 'Checklist DiÃƒÆ’Ã‚Â¡rio' para 'Rotina' em toda a aplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. (Dashboard.tsx, MentalPage.tsx, Sidebar.tsx)", type: "ui", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.26.0", t: "Topbar DinÃƒÆ’Ã‚Â¢mica & Responsividade", d: "Barra superior reestruturada: Campo de busca expansivo ancorado no centro para Desktop, e botÃƒÆ’Ã‚Â£o condensado milimetricamente ao avatar no Mobile (<400px). OcultaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o inteligente de miniatura de perfil em tablets/PCs para focar a visÃƒÆ’Ã‚Â£o na Sidebar sem duplicidade de informaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Topbar.tsx, SearchBar.tsx)", type: "ui", icon: Smartphone, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.25.0", t: "Jejum Intermitente - Fasting Tracker", d: "Nova secao premium de Jejum Intermitente em Refeicoes com tracker circular SVG animado em tempo real, 3 protocolos (16:8, 18:6, Oscilante), contador hh:mm ao vivo e indicadores de janela alimentar. (Refeicoes.tsx)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.25.0", t: "Modal Level-Up com Confetes", d: "Componente global LevelUpModal que detecta automaticamente quando o XP cruza um threshold de nÃƒÆ’Ã‚Â­vel e dispara 3 bursts de confetes coloridos via canvas-confetti, exibindo a nova patente com animaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o spring. (App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.25.0", t: "GrÃƒÆ’Ã‚Â¡ficos de HistÃƒÆ’Ã‚Â³rico Semanal", d: "Dois AreaCharts interativos (recharts) na pÃƒÆ’Ã‚Â¡gina de Progresso mostrando Humor e Sono dos ÃƒÆ’Ã‚Âºltimos 7 dias com gradientes temÃƒÆ’Ã‚Â¡ticos, tooltips customizados e fallback informativo quando nÃƒÆ’Ã‚Â£o hÃƒÆ’Ã‚Â¡ dados. (XPPage.tsx)", type: "feat", icon: Activity, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.25.0", t: "Fix: Timer Delta Time - Precisao em Aba Inativa", d: "O setInterval nativo era throttlado pelo browser em abas inativas (1 tick/min). Refatorado para usar Date.now() como referencia de tempo real via lastTickRef. O timer agora mantem precisao mesmo com tela bloqueada ou app em segundo plano. (TimerContext.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.25.0", t: "Fix: Zombie Audio - Cleanup no Desmonte", d: "Sons de natureza (Howler.js) continuavam tocando indefinidamente ao navegar para outras abas. Adicionado useEffect de cleanup que chama soundInstance.stop() ao desmontar MentalPage. (MentalPage.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.25.0", t: "Hook useMediaQuery + Sidebar Sticky Fix", d: "SubstituÃƒÆ’Ã‚Â­do window.innerWidth estÃƒÆ’Ã‚Â¡tico pelo hook reativo useMediaQuery(window.matchMedia), garantindo re-render automÃƒÆ’Ã‚Â¡tico ao girar tablet ou redimensionar browser. Sidebar direita do Dashboard corrigida com max-h + overflow-y-auto para notebooks 13/'14'. (Dashboard.tsx, hooks/useMediaQuery.ts)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.24.0", t: "Ajuste de Fluxo no Onboarding Mobile", d: "Reposicionamento estratÃƒÆ’Ã‚Â©gico do conteÃƒÆ’Ã‚Âºdo de boas-vindas (tÃƒÆ’Ã‚Â­tulos, descriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes e botÃƒÆ’Ã‚Âµes) para a parte inferior da tela em dispositivos mÃƒÆ’Ã‚Â³veis, melhorando a ergonomia e o foco visual. (Onboarding.tsx)", type: "ui", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.23.0", t: "Arquitetura de Audio e Refino de UX", d: "Novo sistema de gerenciamento de audio com interrupcao de sobreposicao (anti-ghosting), modo silencioso ativado por padrao e novos seletores de SFX nas configuracoes. Ajuste de espacamento horizontal na Topbar mobile para melhor respiro visual. (useSound.ts, Config.tsx, AppContext.tsx, Topbar.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.22.0", t: "ExpansÃƒÆ’Ã‚Â£o de Temas Premium e Novos Badges", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de 7 novos temas imersivos (Dreamcore, GÃƒÆ’Ã‚Â³tico, Cartoon, Retro, Cyber-Samurai, Solarpunk, Deep-Sea) com engine visual customizada em propriedades nativas CSS. InclusÃƒÆ’Ã‚Â£o de 5 novos badges vetoriais (SVG) e correÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o definitiva da leitura de opacidade em HEX no Tailwind para garantir a visibilidade dos ÃƒÆ’Ã‚Â­cones da aba Badges. (constants.tsx, ThemeController.tsx, Customizacao.tsx, index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.21.0", t: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Layout e Gerenciamento de Temas", d: "InclusÃƒÆ’Ã‚Â£o do tema PadrÃƒÆ’Ã‚Â£o como primeira escolha na customizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o, ajuste de padding responsivo (p-6/sm:p-8) e padronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de largura total em todas as interfaces. ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de agrupamento por data no histÃƒÆ’Ã‚Â³rico de atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes para melhor navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. (Customizacao.tsx, Changelog.tsx, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.20.0", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Responsiva Universal", d: "Refinamento completo da interface: espaÃƒÆ’Ã‚Â§amento quase nulo no mobile com Topbar compacta, grid 3+2 simÃƒÆ’Ã‚Â©trico para tablets e layout vertical empilhado para iPad Pro para evitar cortes em botÃƒÆ’Ã‚Âµes. Layout desktop de duas colunas agora ativado apenas em 1280px+ (XL). (Dashboard.tsx, App.tsx, Topbar.tsx, HomeCarousel.tsx)", type: "ui", icon: Zap, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.19.0", t: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Inteligente e Refinamento de Acessibilidade", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de botÃƒÆ’Ã‚Â£o de voltar context-aware, expansÃƒÆ’Ã‚Â£o da Sidebar desktop com Ferramentas e proteÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da Barra de Pesquisa contra distorÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de temas. Refinamento visual dos backgrounds constantes em cards de customizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e correÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de contraste no carrossel. (App.tsx, Topbar.tsx, Sidebar.tsx, Customizacao.tsx, SearchBar.tsx, index.css)", type: "feat", icon: Zap, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.18.0", t: "Motor de Temas Imersivo e SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o EstÃƒÆ’Ã‚Â©tica", d: "IntroduÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de temas exclusivos (Zen, Aero, Y2K, Minimalista, Floresta) com backgrounds dinÃƒÆ’Ã‚Â¢micos, overlays de transiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o personalizados e botÃƒÆ’Ã‚Âµes que se adaptam ÃƒÆ’Ã‚Â  alma de cada tema. A funcionalidade de temas pode apresentar instabilidade, pois ainda nÃƒÆ’Ã‚Â£o foi concluÃƒÆ’Ã‚Â­da. (App.tsx, ThemeController.tsx, index.css, constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.17.5", t: "Refinamento de Perfil e Sistema de Badges", d: "IntegraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de badges fitness/mentais na Topbar e menu de perfil. CentralizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do nome de usuÃƒÆ’Ã‚Â¡rio na barra superior para desktop e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do widget duplicado na Sidebar. (Topbar.tsx, Sidebar.tsx, Customizacao.tsx, constants.tsx)", type: "ui", icon: Award, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.17.0", t: "Redesign do Onboarding e Otimizacao UX", d: "Novo layout responsivo para Onboarding com split-screen no desktop, formularios centralizados em todas as resolucoes e branding (Icone + BETA) realinhado. Unificacao do termo 'XP de Paz' e melhorias na navegacao de metricas da Dashboard. (Onboarding.tsx, Dashboard.tsx, Saude.tsx, XPPage.tsx, Sobre.tsx, NotificacoesAjuda.tsx)", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.16.0", t: "Redesign Completo da Interface Desktop", d: "Sidebar expandido para 260px com widget de perfil, layout da Dashboard dividido em dois painÃƒÆ’Ã‚Â©is (conteÃƒÆ’Ã‚Âºdo + widgets sticky), e grids desktop otimizados em todas as pÃƒÆ’Ã‚Â¡ginas da aplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. Mobile e tablet sem alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Sidebar.tsx, Topbar.tsx, App.tsx, Dashboard.tsx, Checklist.tsx, XPPage.tsx, Perfil.tsx, Config.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.15.0", t: "Identidade Visual Mobile e SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Total", d: "Novo ÃƒÆ’Ã‚Â­cone Android/iOS em gradiente azul-laranja e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o total do termo 'Deck de Sabedoria'.", type: "ui", icon: Layout, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.14.0", t: "RevoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o dos Pensamentos Positivos", d: "SubstituiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do Deck de Sabedoria por uma biblioteca de 200+ pensamentos positivos e dicas de bem-estar. (MentalPage.tsx, positiveThoughts.ts)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.13.5", t: "Notas de AtualizaÃƒÂ§ÃƒÂ£o na Dashboard", d: "InclusÃƒÆ’Ã‚Â£o do card de histÃƒÆ’Ã‚Â³rico de mudanÃƒÆ’Ã‚Â§as diretamente na tela inicial para melhor acompanhamento das evoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Dashboard.tsx)", type: "ui", icon: RefreshCw, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.13.0", t: "PadronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de DocumentaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o", d: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o completa do README.md para um formato profissional, detalhando stack, funcionalidades e fluxo de execuÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.12.0", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do Modo Mental e Contrastes", d: "Ajuste de padding p-5/sm:p-6 em todos os cards, melhoria de contraste em inputs e botÃƒÆ’Ã‚Âµes no modo escuro, e seletor de humor responsivo. (MentalPage.tsx)", type: "ui", icon: Brain, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.11.5", t: "Navbar Mobile: Visibilidade e Glassmorphism", d: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da barra de navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o inferior com ÃƒÆ’Ã‚Â­cones maiores, labels fixos e efeito de vidro aprimorado. (Sidebar.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.11.0", t: "Ecossistema Mobile e GamificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o ZenFit", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de lÃƒÆ’Ã‚Â³gica de instalaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no mobile, recompensa de 100 XP por instalaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e prioridade de cards no carrossel. (Checklist.tsx, HomeCarousel.tsx)", type: "feat", icon: Smartphone, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.10.9", t: "Checklist Inteligente e Modo Mente", d: "AdiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de suporte ao isEmbedded para o Checklist, permitindo integraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o limpa no DiÃƒÆ’Ã‚Â¡rio sem duplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de cabeÃƒÆ’Ã‚Â§alhos. (Checklist.tsx, MentalPage.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.10.8", t: "ExpansÃƒÆ’Ã‚Â£o do Carrossel e Home", d: "Carrossel expandido para 6 slides com conteÃƒÆ’Ã‚Âºdo dinÃƒÆ’Ã‚Â¢mico diÃƒÆ’Ã‚Â¡rio e card de troca de modo intuitivo na Dashboard. (HomeCarousel.tsx, Dashboard.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.10.7", t: "LanÃƒÆ’Ã‚Â§amento do Changelog", d: "Criada aba de histÃƒÆ’Ã‚Â³rico descrevendo evoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Changelog.tsx)", type: "feat", icon: RefreshCw, color: "text-purple-500", bg: "bg-purple-50" },
-  { v: "v0.10.6", t: "Controle Global de AnimaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o", d: "Adicionada centralizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da tela de carregamento e opÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de desligar animaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (App.tsx, Config.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.10.5", t: "RevisÃƒÆ’Ã‚Â£o Visual e Desempenho", d: "AceleraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o geral do app por hardware (Jank-Free) e remodelaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da pÃƒÆ’Ã‚Â¡gina Sobre. (Sobre.tsx, index.css)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.10.4", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual do Compartilhar", d: "Melhorias de renderizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nos grÃƒÆ’Ã‚Â¡ficos e visual de telas baseadas em cartÃƒÆ’Ã‚Â£o de vidro. (Compartilhar.tsx, GlassCard.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.10.3", t: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Interna", d: "SimplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em scripts, componentes e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de classes desnecessÃƒÆ’Ã‚Â¡rias na formataÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o principal CSS. (index.css)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.10.2", t: "Ajuste na Barra Superior de Treinos", d: "Alinhamento de elementos visuais no calendÃƒÆ’Ã‚Â¡rio e painÃƒÆ’Ã‚Â©is, garantindo consistÃƒÆ’Ã‚Âªncia no formato dos ÃƒÆ’Ã‚Â­cones. (Treinos.tsx, Topbar.tsx)", type: "fix", icon: Calendar, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.10.1", t: "Ajustes de RenderizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e Limpeza", d: "AtualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes estruturais, limpando blocos de cÃƒÆ’Ã‚Â³digos excedentes nas pÃƒÆ’Ã‚Â¡ginas administrativas. (AdminPage.tsx, Calendario.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.10.0", t: "EspaÃƒÆ’Ã‚Â§amentos e DiÃƒÆ’Ã‚Â¡rio Corrigidos", d: "Refinamento nas grades diÃƒÆ’Ã‚Â¡rias, melhorando as margens para visualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o mais limpa na rotina presencial do usuÃƒÆ’Ã‚Â¡rio. (Calendario.tsx)", type: "ref", icon: Calendar, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.9.9", t: "AtualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no Design do Pomodoro", d: "Interface das tarefas refatorada, trazendo mÃƒÆ’Ã‚Â©tricas imediatas e um medidor animado no tempo de foco. (Checklist.tsx, MentalPage.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.9.8", t: "Nova Barra Lateral Testada", d: "Teste estrutural de posicionamento na barra lateral, revisando larguras e margens automÃƒÆ’Ã‚Â¡ticas. (Sidebar.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.9.7", t: "Telas Premium e CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual", d: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de lentidÃƒÆ’Ã‚Âµes em dispositivos pequenos. GeraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o limpa do card de progresso. (Compartilhar.tsx, Onboarding.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.9.6", t: "Design com Pacote Lucide e SaÃƒÆ’Ã‚Âºde Mental", d: "Novas funcionalidades de acompanhamento mental trocando emojis bÃƒÆ’Ã‚Â¡sicos por ÃƒÆ’Ã‚Â­cones oficiais Lucide. (constants.ts)", type: "ui", icon: Brain, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.9.5", t: "Arquitetura Visual", d: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o entre as funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do App via Firebase baseando-se em eventos dos calendÃƒÆ’Ã‚Â¡rios e dietas. (Refeicoes.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.9.4", t: "Gerenciamento AvanÃƒÆ’Ã‚Â§ado de ExercÃƒÆ’Ã‚Â­cios", d: "AdiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o administrativa gerando treinos com acessos predefinidos para planos variados. (AdminPage.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.9.3", t: "Limpeza Visual", d: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de elementos acumulativos na tela de experiÃƒÆ’Ã‚Âªncia para um visual menos poluÃƒÆ’Ã‚Â­do. (XPPage.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.9.2", t: "Medalhas GrÃƒÆ’Ã‚Â¡ficas PrÃƒÆ’Ã‚Â³prias", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o direta de desenhos SVG como componentes grÃƒÆ’Ã‚Â¡ficos dedicados para os nÃƒÆ’Ã‚Â­veis do usuÃƒÆ’Ã‚Â¡rio. (Icons.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.9.1", t: "AnimaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes FluÃƒÆ’Ã‚Â­das", d: "Controle avanÃƒÆ’Ã‚Â§ado de transiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes, com tratamentos nativos para contornar telas sem suporte total de GPU. (App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.9.0", t: "LÃƒÆ’Ã‚Â³gica Eficiente do CalendÃƒÆ’Ã‚Â¡rio", d: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no mecanismo de datas que impedia conflito fuso horÃƒÆ’Ã‚Â¡rio. Tratamento preventivo de erros. (DatePicker.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.9", t: "Acesso Condicional de LocalizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o", d: "Pequeno teste de ativaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do recurso de GPS pelo navegador quando necessÃƒÆ’Ã‚Â¡rio. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.8", t: "Treinos Favoritos", d: "CriaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do pacote onde o usuÃƒÆ’Ã‚Â¡rio pode guardar ou marcar como destaque seus treinos. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.7", t: "Melhoria Textual das FunÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes Motoras", d: "DescriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes dos treinos traduzidas e detalhadas tecnicamente para orientar melhor movimentos corporais. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.6", t: "Textos de Treino Enriquecidos", d: "OrientaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o corporal extraÃƒÆ’Ã‚Â­da para fÃƒÆ’Ã‚Â¡cil compreensÃƒÆ’Ã‚Â£o. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.5", t: "Foco Explicativo de ExercÃƒÆ’Ã‚Â­cios", d: "Otimizado o entendimento final de cada etapa corporal recomendada na sÃƒÆ’Ã‚Â©rie do usuÃƒÆ’Ã‚Â¡rio. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.4", t: "Registro Otimizado de Coleta de Imagem", d: "Log interno para detectar se imagens ilustrativas do treino foram carregadas. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.3", t: "AtualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual dos Logotipos", d: "Ativos das marcas foram recriados vetorialmente, aplicando paleta sÃƒÆ’Ã‚Â³lida verde em formato svg. (constants.ts)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.2", t: "Icone Melhorado e Favicon Modernizado", d: "Adicao de logomarca gradiente em abas do navegador melhorando percepcao visual da marca. (favicon.svg)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.1", t: "TraduÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o AutomÃƒÆ’Ã‚Â¡tica Integrada", d: "CriaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de mapa relacionando definiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do banco inglÃƒÆ’Ã‚Âªs ÃƒÆ’Ã‚Â  palavra correta na interface local. (constants.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.8.0", t: "EvoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do Design System Integrado", d: "Nova paleta importada e descarte total de frameworks nÃƒÆ’Ã‚Â£o nativos para aplicativos pesados. (index.css, Treinos.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.9", t: "Introducao dos Icones Padrao Lucide", d: "O sistema agora unifica a experiencia web baseando todos os pequenos simbolos pela nova biblioteca React. (Treinos.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.8", t: "Desempenho Lazily-Loaded", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de carregamento adiado para aliviar estresse na RAM de dispositivos velhos. (App.tsx, AppContext.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.7", t: "Ferramenta de Acompanhamento Variado", d: "Hospedagem das funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de treinos abertos criados manualmente permitindo um alcance pessoal customizado. (Treinos.tsx)", type: "feat", icon: BicepsFlexed, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.6", t: "EdiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Responsiva de Tela de Perfil", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nativa garantindo que os usuÃƒÆ’Ã‚Â¡rios enquadrem suas prÃƒÆ’Ã‚Â³prias fotos usando corte direto em tela. (Perfil.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.5", t: "InserÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do TÃƒÆ’Ã‚Â­tulo BETA Global", d: "Reflete perfeitamente os estÃƒÆ’Ã‚Â¡gios finais do desenvolvimento contÃƒÆ’Ã‚Â­nuo (Onboarding, Menus).", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.7.4", t: "ImplantaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Sonora AvanÃƒÆ’Ã‚Â§ada", d: "Efeitos interativos nativos vinculados a cliques, progressos, medalhas e conclusÃƒÆ’Ã‚Â£o em componentes globais. (SoundContext.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.3", t: "Design AmigÃƒÆ’Ã‚Â¡vel de Acompanhamento Mobile", d: "Otimizou-se espaÃƒÆ’Ã‚Â§os da tela Dashboard, garantindo que usuÃƒÆ’Ã‚Â¡rios relatem como foi o cotidiano em uma pÃƒÆ’Ã‚Â¡gina livre de ruÃƒÆ’Ã‚Â­dos. (CheckinGrid.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.2", t: "InclusÃƒÆ’Ã‚Â£o DinÃƒÆ’Ã‚Â¢mica de Sentimentos no Registro", d: "ModificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o estrutural inserida no Banco de Dados prevendo que a agenda possua diÃƒÆ’Ã‚Â¡rio de campo detalhado completo. (Calendario.tsx)", type: "feat", icon: Calendar, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.1", t: "ModularizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Completa do RelÃƒÆ’Ã‚Â³gio", d: "Criou-se contexto autÃƒÆ’Ã‚Â´nomo e focado totalmente para o relÃƒÆ’Ã‚Â³gio focar o Pomodoro perfeitamente. (TimerContext.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.7.0", t: "Scroll Flutuante AutomÃƒÆ’Ã‚Â¡tico", d: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o aprimorada forÃƒÆ’Ã‚Â§ando as abas retornarem foculmente aos componentes de temporizador. (Topbar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.9", t: "Barra Lateral Adaptativa Modificada", d: "Largura dos blocos foram afinadas para melhor aproveitamento sem invadir o conteÃƒÆ’Ã‚Âºdo das mÃƒÆ’Ã‚Â©tricas em tablets ou menores. (Sidebar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.8", t: "RevisÃƒÆ’Ã‚Â£o e SolidaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual de Cores Escuras", d: "As propriedades do CSS ganharam readequaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes nas regras Root lidando naturalmente com Dark Mode unificado sem quebras. (index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.7", t: "Logotipo AtribuÃƒÆ’Ã‚Â­do com Rigidez nos Metadados", d: "TÃƒÆ’Ã‚Â­tulos de janelas atrelada diretamente as informaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes primÃƒÆ’Ã‚Â¡rias do sistema da aplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nos aparelhos. (index.html)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.6.6", t: "Visual Colorizado Refinado para Entradas", d: "Processo de Boas-Vindas atualizado, cores contrastantes unificadas. (Onboarding.tsx, DatePicker.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.5", t: "Design Novo e Animado do InÃƒÆ’Ã‚Â­cio RÃƒÆ’Ã‚Â¡pido", d: "AdiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o inteligente de mensagens de conforto para a janela de inserÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o visual rÃƒÆ’Ã‚Â¡pida do onboad. (Onboarding.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.4", t: "Gestores Modulares Inseridos Globalmente", d: "Inserida contagem na barra do Topo, oferecendo melhor rastreamento contÃƒÆ’Ã‚Â­nuo durante Pomodoro/Autocuidado. (Topbar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.3", t: "Centro de NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e Ajuda de Dados", d: "O app conta com uma sÃƒÆ’Ã‚Â©rie protetora e transparente no menu ConfiguraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o, detalhando suporte humano. (Ajuda.tsx, Sobre.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.6.2", t: "ExpansÃƒÆ’Ã‚Âµes EstÃƒÆ’Ã‚Â©ticas DinÃƒÆ’Ã‚Â¢micas Aplicadas", d: "Limpeza visual profunda, descartando blocos opacos longos, e centralizando visÃƒÆ’Ã‚Âµes dinÃƒÆ’Ã‚Â¢micas fluidas das ÃƒÆ’Ã‚Â¡reas de SaÃƒÆ’Ã‚Âºde FÃƒÆ’Ã‚Â­sica e Mental. (MentalPage.tsx, Calendario.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.6.1", t: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Transmissiva Adicionada em Metas", d: "MÃƒÆ’Ã‚Â³dulo principal mudou de SaÃƒÆ’Ã‚Âºde para Resumo RÃƒÆ’Ã‚Â¡pido focado estritamente em progresso de objetivos. (XPPage.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.6.0", t: "Polimentos e Detalhes Quase ConcluÃƒÆ’Ã‚Â­dos", d: "Caminho do usuÃƒÆ’Ã‚Â¡rio traÃƒÆ’Ã‚Â§ado sem solavancos. Telas do lado Mental e SaÃƒÆ’Ã‚Âºde totalmente entrelaÃƒÆ’Ã‚Â§adas fluidamente aos metadados de Treinos e Card. (Saude.tsx, Dashboard.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.5.9", t: "LÃƒÆ’Ã‚Â³gica FlexÃƒÆ’Ã‚Â­vel na Barra Inferior Mobile", d: "Adiciona peso principal nos botÃƒÆ’Ã‚Âµes para mobile, alterando ordem conforme utilizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o natural no smartphone. (Sidebar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.8", t: "TransiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Exclusiva dos Menus", d: "ExclusÃƒÆ’Ã‚Â£o massiva de rotas supÃƒÆ’Ã‚Â©rfluas visando o conceito Minimalista de 'Checklist' como fonte de aÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes vitais. (Saude.tsx, Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.7", t: "Modelagem das PermissÃƒÆ’Ã‚Âµes Ajustada", d: "Substituiu caixas de texto nativas por avisos polidos que avisam e indicam onde ativar notificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes. (Config.tsx, Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.6", t: "MecÃƒÆ’Ã‚Â¢nicas Reativas por NotificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes Negadas", d: "O app reage elegantemente em forma de blocos informativos amigÃƒÆ’Ã‚Â¡veis detalhando alertas de permissÃƒÆ’Ã‚Â£o. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.5", t: "Recurso de Alarme e SolicitaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o", d: "Ao ativar recordaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de hidrataÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes nas configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes o banco tenta comunicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o via notificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nativa. (Saude.tsx, Config.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.4", t: "Limpeza de ServiÃƒÆ’Ã‚Â§os Antigos", d: "Dados indesejados nas requisiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes, onde app pedia posiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes GPS agressivamente, extirpados perfeitamente. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.3", t: "MÃƒÆ’Ã‚Â³dulo Computador FlexÃƒÆ’Ã‚Â­vel", d: "GrÃƒÆ’Ã‚Â¡ficos trocam de sensor para modo de progresso interno adaptando melhor a telas onde nÃƒÆ’Ã‚Â£o existem pedÃƒÆ’Ã‚Â´metros de fÃƒÆ’Ã‚Â¡brica. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.2", t: "AplicaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Adaptada Progressivamente", d: "Reflete no app os primeiros ajustes de experiÃƒÆ’Ã‚Âªncia para navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em aparelhos mÃƒÆ’Ã‚Â³veis. (package.json)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.1", t: "PassÃƒÆ’Ã‚Â´metros Conectados Externos", d: "Traz suporte nativo Capacitor para capturar mÃƒÆ’Ã‚Â©tricas de movimento baseadas no celular do usuÃƒÆ’Ã‚Â¡rio. (StepCounter.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.5.0", t: "Ajuste na Tonalidade PadrÃƒÆ’Ã‚Â£o", d: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de temas redundantes de forma transparente definindo cores finais robustas. (index.css)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.4.9", t: "MÃƒÆ’Ã‚Â³dulo Unificado Flutuante de Busca", d: "Buscas e Filtros remodelados onde navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o desliza e centraliza as escolhas organicamente. (SearchBar.tsx, Topbar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.8", t: "IntervenÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Localizada do Firebase", d: "Prevenindo bugs persistentes revertendo a indexaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o local do Banco de Dados caso estivesse fora da internet de inÃƒÆ’Ã‚Â­cio. (firebase.ts)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.7", t: "Responsividade Fixada para Barra Superior", d: "Melhora o layout da camada interativa ajustando as distancias nas telas maiores. (Topbar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.6", t: "EstÃƒÆ’Ã‚Â©tica Vidro Para ConfiguraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes Ativas", d: "Tratamento estelar escurecendo e borrando telas de navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o quando um menu de busca sobrepÃƒÆ’Ã‚Âµe. (Topbar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.5", t: "ModificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Estrutural Das Interfaces", d: "Filtros e suportes incluÃƒÆ’Ã‚Â­dos nas sessÃƒÆ’Ã‚Âµes garantindo pesquisa facilitada na experiÃƒÆ’Ã‚Âªncia geral de ajustes. (App.tsx, Perfil.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.4", t: "Tratativa Dinamica contra Bloqueios", d: "Componentes focados exibem log de alertas para problemas no Firebase Auth preservando o fluxo sem travar visualmente. (firebase.ts, AppContext.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.3", t: "Retirada do Cache Obscuro Convidativo", d: "MÃƒÆ’Ã‚Â³dulo GuestView retirado curando falhas em que contas anÃƒÆ’Ã‚Â´nimas cruzavam com valores vazios do contexto na agenda. (Calendario.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.4.2", t: "ConclusÃƒÆ’Ã‚Â£o TemporÃƒÆ’Ã‚Â¡ria SistÃƒÆ’Ã‚Âªmica Base", d: "Rotas arranjadas mantendo o nÃƒÆ’Ã‚Âºcleo dos fluxos restrito a Contas Validadas e Perfis devidos criados completamente. (Onboarding.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.4.1", t: "DefiniÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Pontos MetabÃƒÆ’Ã‚Â³licos Salvos FÃƒÆ’Ã‚Â­sico", d: "InjeÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no Contexto que apaga TMB, IMC e Pesos do Firebase no instante da limpa total de rastros nas Contas (AppContext.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.4.0", t: "ApagÃƒÆ’Ã‚Âµes de Dados Isolados Resolvidos", d: "O app apresentava falta de deleÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o estruturada e nÃƒÆ’Ã‚Â£o excluÃƒÆ’Ã‚Â­a dados pesados em certas limpezas no Banco de Dados. (Config.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.3.9", t: "Ajuste na RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Conta Completa", d: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e tratamentos na Dashboard para limpar localmente dados armazenados e evitar o retorno visual residual apÃƒÆ’Ã‚Â³s exclusÃƒÆ’Ã‚Â£o. (Dashboard.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.3.8", t: "Acesso Interno Desdobrado a Aspectos Corporais", d: "SeparaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de blocos focando o acompanhamento nas abas de SaudÃƒÆ’Ã‚Â© e eliminando duplicatas do calendÃƒÆ’Ã‚Â¡rio principal de Metas Diretas. (Saude.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.7", t: "AvanÃƒÆ’Ã‚Â§o Direto dos Menus Simplificantes Diariamente", d: "Ocultamento dos painÃƒÆ’Ã‚Â©is de Guia liberando caminho central no topo e garantindo acesso mais focado ÃƒÆ’Ã‚Â s abas utilitÃƒÆ’Ã‚Â¡rias. (Saude.tsx)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.6", t: "PÃƒÆ’Ã‚Â¡gina Mental Simplificada", d: "PÃƒÆ’Ã‚Â¡gina pesada retirada em prol de uma aba interativa focada totalmente na serenidade e respiraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o diÃƒÆ’Ã‚Â¡ria do usuÃƒÆ’Ã‚Â¡rio. (MentalPage.tsx)", type: "ref", icon: Brain, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.5", t: "Envio Limpo do PDF Base Antigo", d: "EvoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do material original PDF e conserto de referÃƒÆ’Ã‚Âªncias estÃƒÆ’Ã‚Â¡ticas e direÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do documento. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.4", t: "Controle de NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Restrita DinÃƒÆ’Ã‚Â¢mica", d: "Consertos na tratativa ao tentar abrir pÃƒÆ’Ã‚Â¡ginas em um leitor de PDF vazio sem arquivo estÃƒÆ’Ã‚Â¡tico completo. (PdfReader.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.3.3", t: "Repasso Oficial Documento Nativo Ebook Base Completa Integrada", d: "ReorganizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o lÃƒÆ’Ã‚Â³gica permitindo upload interno fidedigno, consolidando acessos remotos a livros. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.2", t: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o dos Leitores Embutidos", d: "Traz melhorias na leitura no componente nativo PDF Viewer embutindo mais detalhes na rotina de PDF e Guia. (Saude.tsx, PdfReader.tsx)", type: "ui", icon: Layout, color: "text-pink-500", bg: "bg-pink-50" },
-  { v: "v0.3.1", t: "TransferÃƒÆ’Ã‚Âªncia Consolidada Integral", d: "DocumentaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o atrelada e anexada permitindo fluxo de leitura e acessibilidade ao Livro SaÃƒÆ’Ã‚Âºdavel. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.3.0", t: "RealocaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Global dos Eventos HistÃƒÆ’Ã‚Â³ricos", d: "A Agenda recebe a funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de guardar interaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes diÃƒÆ’Ã‚Â¡rias retiradas do mÃƒÆ’Ã‚Â³dulo 'SaÃƒÆ’Ã‚Âºde', simplificando a lÃƒÆ’Ã‚Â³gica. (Saude.tsx, Calendario.tsx)", type: "ref", icon: Calendar, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.2.9", t: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes Estruturais no Checklist", d: "DiminuiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o das renderizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes contÃƒÆ’Ã‚Â­nuas sobre as verificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes das tarefas, tornando a atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o visual de XP mais suave. (Checklist.tsx)", type: "perf", icon: Zap, color: "text-blue-500", bg: "bg-blue-50" },
-  { v: "v0.2.8", t: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Global de Eventos e Abas", d: "ExclusÃƒÆ’Ã‚Âµes nativas atreladas e organizadas focadas de modo exclusivo para novas pÃƒÆ’Ã‚Â¡ginas modulares. (Code)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.2.7", t: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Convidado FictÃƒÆ’Ã‚Â­cio", d: "DesativaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da lÃƒÆ’Ã‚Â³gica restrita de convidado fictÃƒÆ’Ã‚Â­cio fictÃƒÆ’Ã‚Â­cio, bloqueando passagens anÃƒÆ’Ã‚Â´nimas em benefÃƒÆ’Ã‚Â­cio de testes precisos em nuvem baseados em logins reais. (firebase.ts)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.2.6", t: "Sub DivisÃƒÆ’Ã‚Âµes Simplificadas no DiÃƒÆ’Ã‚Â¡rio", d: "InclusÃƒÆ’Ã‚Â£o ÃƒÆ’Ã‚Â¡gil no menu secundÃƒÆ’Ã‚Â¡rio permitindo pulo veloz atÃƒÆ’Ã‚Â© dicas de ebook e checklist diretamente no jornal pessoal diÃƒÆ’Ã‚Â¡rio. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.2.5", t: "RemoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de Caminhos Descontinuados", d: "ExclusÃƒÆ’Ã‚Â£o de roteamento e remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de cÃƒÆ’Ã‚Â³digo retrÃƒÆ’Ã‚Â´ indicativo aos sistemas antigos no painel de navegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de saÃƒÆ’Ã‚Âºde e atividades. (Treinos.tsx, Saude.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.2.4", t: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Modular com Dicas Ativas", d: "NavegaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o modular inserida garantindo redefiniÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em menus modais. Dicas ativas no lugar de abas brutas, oferecendo fluidez e facilidade visuais diretas. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.2.3", t: "Modal de Compartilhamento e ExclusÃƒÆ’Ã‚Â£o Segura", d: "CriaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do novo modal de compartilhamento base fotogrÃƒÆ’Ã‚Â¡fico (canvas). ExpansÃƒÆ’Ã‚Âµes estÃƒÆ’Ã‚Â©ticas nativamente suportadas, e desativaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o total via interface integrada no perfil e banco Firebase local. (ShareModal.tsx, Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.2.2", t: "Carregamento Otimizado com Redirecionamento", d: "Mecanismo autÃƒÆ’Ã‚Â´nomo e de carregamento leve no Onboarding. Entrada responsiva, redirecionada automaticamente por lÃƒÆ’Ã‚Â³gica exclusiva ÃƒÆ’Ã‚Â  tela home sem atrasos artificiais. (App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.2.1", t: "CorreÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o CrÃƒÆ’Ã‚Â­tica no Firebase", d: "ProteÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o contra bug invisÃƒÆ’Ã‚Â­vel limpando undefines nocivos em Nuvem oficial, prevendo conflito e destruiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de campos durante salvamento real no Firestore. (AppContext.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.2.0", t: "LÃƒÆ’Ã‚Â³gica TemporÃƒÆ’Ã‚Â¡ria Guest", d: "LiberaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do fluxo de onboarding para Visitantes/Guests (Componente Adotado). Salva internamente apenas o bÃƒÆ’Ã‚Â¡sico da lÃƒÆ’Ã‚Â³gica de nuvem sem cruzar acessos validados Auth oficial. (Onboarding.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.1.9", t: "PadrÃƒÆ’Ã‚Â£o Oficial de SeguranÃƒÂ§a Auth Cloud", d: "ImplementaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da camada real, oficial de integraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de seguranÃƒÆ’Ã‚Â§a mÃƒÆ’Ã‚Â¡xima no Google Cloud Auth, enraizada na arquitetura de Perfil interligada a Nuvem nativa do Firestore. (Perfil.tsx, Onboarding.tsx, firebase.ts)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.1.8", t: "Ajuste SÃƒÆ’Ã‚Â­ncrono no Ebook PDF", d: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o ajustada para a versÃƒÆ’Ã‚Â£o original referenciando o estÃƒÆ’Ã‚Â¡tico central do arquivo em formato do livro Ebook na raiz do projeto livre. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.1.7", t: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e ModernizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o TipogrÃƒÆ’Ã‚Â¡fica", d: "RefatoraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o global apagando fontes tradicionais, aplicando tipos naturais modernos puros (Inter Oficial do Projeto). Todas as atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes foram guiadas sobre as lÃƒÆ’Ã‚Â³gicas globais em CSS, promovendo renomeaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes otimizadas para todas as classes da interface. (index.css)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.1.6", t: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Direta da Base Adicional PDF", d: "ExtraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o sÃƒÆ’Ã‚Â­ncrona formal interligando base do documento adicional Ebook em arquivo final estÃƒÆ’Ã‚Â¡tico, melhorando referÃƒÆ’Ã‚Âªncias orgÃƒÆ’Ã‚Â¢nicas e baseada no local integrado ao visualizador nativo. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.1.5", t: "IntroduÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual do Item Guia Promocional", d: "VisualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o especÃƒÆ’Ã‚Â­fica gerada nativamente servindo de introduÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o visual e promoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o via Ebook na estrutura. InserÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o final da tela principal nos Menus do painel. (Dashboard.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.1.4", t: "Limpeza de Base Documental Ebook", d: "Documentos atualizados num layout livre de lixos. Redirecionamentos restritivos alocados para o mÃƒÆ’Ã‚Â³dulo de carregamento isolados para refletir a nova base de documentos sem rastros residuais soltos. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.1.3", t: "Ajuste e AdaptaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o do Ebook Viewer MÃƒÆ’Ã‚Â³vel", d: "Ajuste da visualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o adicionando funÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de promoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o visual modernizada em Menus. Tela responsiva ajustÃƒÆ’Ã‚Â¡vel nas leituras mobiles limpas interligadas aos suaves componentes de estÃƒÆ’Ã‚Â©tica pura original. (PdfReader.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.1.2", t: "Componente React VisualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Leitor PDF Nativizado", d: "AdaptaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes progressivas ricas para o Componente de Leitura React Pura (React-PDF) com rotina de scroll dinÃƒÆ’Ã‚Â¢mica, menus progressivos dinÃƒÆ’Ã‚Â¢micos flexÃƒÆ’Ã‚Â­veis e salvamentos modulares de progresso no histÃƒÆ’Ã‚Â³rico orgÃƒÆ’Ã‚Â¢nico. (PdfReader.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.1.1", t: "Volume Inserido MÃƒÆ’Ã‚Â³dulo Ebook Nativo Anexo", d: "Fechamento estÃƒÆ’Ã‚Â¡tico adicionando em arquitetura total volumes finais inseridos no leitor da estrutura nativa como referencial completo originÃƒÆ’Ã‚Â¡rio do conteÃƒÆ’Ã‚Âºdo estÃƒÆ’Ã‚Â¡tico do diretÃƒÆ’Ã‚Â³rio oficial do Guia de NutriÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.1.0", t: "IntegraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Organizada do DiretÃƒÆ’Ã‚Â³rio do Guia Nativo PrÃƒÆ’Ã‚Â³prio", d: "Motor de Leitor visual interno para os livros base focado em adaptaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de origem nas simplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes exclusivas de redirecionamentos. Refatoramento de roteamentos substitutivos unindo livros da origem a rotas adaptadas do menu livre nativo em aplicativo local interno nativo real original orgÃƒÆ’Ã‚Â¢nica rotas completas modificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes totais adaptÃƒÆ’Ã‚Â¡veis modernizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o funcional modular redirecionamentos dinÃƒÆ’Ã‚Â¢mico responsividade adaptÃƒÆ’Ã‚Â¡vel adaptada melhorados completas internas completas otimizadas exclusivas adaptadas. (ProjetoVidaSaudavel.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.9", t: "Ajuste na Origem e Estudos de Servidor das Bases Documentais Finais", d: "FinalizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o das integraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes referenciadas como guias atualizadas nos servidores locais e diretÃƒÆ’Ã‚Â³rios locais finais da ÃƒÆ’Ã‚Â¡rvore com ajustes precisos focando num remanejo oficial para garantir que nuvem referencie extensÃƒÆ’Ã‚Âµes completas dos estudos base sem intercorrÃƒÆ’Ã‚Âªncias em local de extensÃƒÆ’Ã‚Â£o e adicionais de estudo base das vias de pesquisa final em arquivos nativos completas bases estÃƒÆ’Ã‚Â¡tic as final documentais oficial base estÃƒÆ’Ã‚Â¡tic originais diretÃƒÆ’Ã‚Â³rio das extensÃƒÆ’Ã‚Âµes originada remotos oficial remotos completam inserÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes extensÃƒÆ’Ã‚Âµes atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes oficiais originais. (ebook.pdf)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.0.8", t: "LÃƒÆ’Ã‚Â³gicas DinÃƒÆ’Ã‚Â¢micas de Loading e Boas-Vindas Modulares Completas", d: "Telas de loading extremamente modernizadas por fluxos naturais nas dinÃƒÆ’Ã‚Â¢micas que filtram condiÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes simplificadas fluÃƒÆ’Ã‚Â­das com entradas orgÃƒÆ’Ã‚Â¢nicas do app. InteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em contextos suaves e animaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes lÃƒÆ’Ã‚Â³gicas, garantindo roteamento da estÃƒÆ’Ã‚Â©tica inicial puramente nativa desprovida de piscares visuais nÃƒÆ’Ã‚Â£o refinados sem atrasos artificiais em conexÃƒÆ’Ã‚Âµes estÃƒÆ’Ã‚Â©ticas ou roteadores lÃƒÆ’Ã‚Â³gicas modulares completas interativas otimizado limpo simplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes modificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. (Onboarding.tsx, App.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.7", t: "Nova Arquitetura Adicionando Reflexos do Organismo em Telas Guia de Rotinas", d: "As abas expandem interligando lÃƒÆ’Ã‚Â³gicas completas num formato fluÃƒÆ’Ã‚Â­do integrador das guias na aba saÃƒÆ’Ã‚Âºde visando otimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o flexÃƒÆ’Ã‚Â­vel. Fluxos nativos adicionados refletindo a alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o fÃƒÆ’Ã‚Â­sica direta com resumo estendido sobre progresso corporal nativo otimizadas das bases acompanhadas num resumo reflexo fÃƒÆ’Ã‚Â­sico progressivos funcionais dos adicionais interativos e do progresso limpo funcional estendido modulares dinÃƒÆ’Ã‚Â¢mica progressÃƒÆ’Ã‚Âµes acompanhamentos funcionada progressÃƒÆ’Ã‚Â£o completa nativa alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes melhoria integradas simplificada otimizado otimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes reflexa. (Saude.tsx, Rotinas.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.6", t: "Rebranding Geral Oficial TitulaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e AdaptaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Visual Otimizada Original Estilo", d: "ModificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes globais e totais modernizando todas as rotas e estÃƒÆ’Ã‚Â©ticas nativas com a reformulaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em layout para a configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o interna de Rebranding e refatoramento flexÃƒÆ’Ã‚Â­vel completo da base, alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o focada numa experiÃƒÆ’Ã‚Âªncia refinada visual na identidade limpa simplificadas direta em alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes e nomes limpo adaptaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o direta dinÃƒÆ’Ã‚Â¢mica natural alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes adaptÃƒÆ’Ã‚Â¡vel limpo modernizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes refinados oficial otimizadas simplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes limpo de visual completa em menu estÃƒÆ’Ã‚Â©ticas modificadas total natural nome base menu original dinamicamente simplificada. (index.html, Sidebar.tsx)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.5", t: "Consertos de Viewports em Telas Dispositivos Overflow Margins Globais", d: "Responsividade refatorada eliminando overflows ou falhas nas modificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes orgÃƒÆ’Ã‚Â¢nicas nas resoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes completas flexÃƒÆ’Ã‚Â­veis consertando margens fluidas ou quebramentos visuais das telas e melhorando limpo visual em adaptabilidade e alinhando painÃƒÆ’Ã‚Â©is centrais flexÃƒÆ’Ã‚Â­veis modificadas nativas simplificada em visualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes gerais de menus reflexos de rolagem limpa e adaptada limpo em fluxo responsividade com ajustes limpos fluxos visÃƒÆ’Ã‚Âµes dispositivos resoluÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes completas limpas otimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes simplificadas internas dinamicamente fluidas modulares modificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes estÃƒÆ’Ã‚Â©ticas modulares completam modulares fluidas adaptÃƒÆ’Ã‚Â¡vel atualizados nativos otimizado em configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes internas globais flexÃƒÆ’Ã‚Â­veis completos e fluidas diretas contÃƒÆ’Ã‚Â­nuo de telas adaptada fluidez dinÃƒÆ’Ã‚Â¢mica atualizado flexÃƒÆ’Ã‚Â­veis natural fluido globais estÃƒÆ’Ã‚Â©ticas. (Dashboard.tsx)", type: "fix", icon: Bug, color: "text-red-500", bg: "bg-red-50" },
-  { v: "v0.0.4", t: "SimplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Natural Estrutura Sombreamentos EstÃƒÆ’Ã‚Â©tica Internacional", d: "OtimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o extensa refatorando temas lÃƒÆ’Ã‚Â³gicos flexÃƒÆ’Ã‚Â­veis garantindo renovaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o internacionalizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes nativas fluidas diretÃƒÆ’Ã‚Â³rios renomeaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes limpas baseadas rotas atualizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes globais configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes diretas flexÃƒÆ’Ã‚Â­veis estÃƒÆ’Ã‚Â©tica simplificadas internas natural sombreamento bases divisÃƒÆ’Ã‚Âµes em modulares natural interfaces expansÃƒÆ’Ã‚Âµes limpo completa em modulares diretÃƒÆ’Ã‚Â³rios fluidas abas simplificaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes alteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes limpo modernizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes interfaces natural otimizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o em atualizadas limpezas internas de diretÃƒÆ’Ã‚Â³rios completas otimizadas adaptadas. (index.css)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.3", t: "Alteracao Interna HTML Indice Raiz", d: "Correcao tecnica na documentacao global HTML do sistema do vite apontando a tag de idioma com ajustes dinamicos adequados. (index.html)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
-  { v: "v0.0.2", t: "Projeto ConstruÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o Inicializado Em Vite + React + TS", d: "CriaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de inicializador com arquitetamento esqueleto geral pacotes JSON estÃƒÆ’Ã‚Â©ticos instaladores oficiais definidos nativa raiz da ÃƒÆ’Ã‚Â¡rvore. Funcionalidades do app foram integradas do vazio com o motor framework react base estritas TS estruturadas. (App.tsx, package.json)", type: "feat", icon: Sparkles, color: "text-gd", bg: "bg-gp" },
-  { v: "v0.0.1", t: "Registro RepositÃƒÆ’Ã‚Â³rio Nativo Base", d: "SincronizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o raiz principal contendo leitura descritiva inicial Readme original. (README.md)", type: "ref", icon: Code, color: "text-gray-500", bg: "bg-gray-50" },
+type ChangeType = 'feat' | 'fix' | 'ui' | 'perf' | 'sec' | 'ref';
+type FilterType = 'all' | ChangeType;
+
+type ChangeIcon = React.ComponentType<{ size?: number; className?: string }>;
+
+interface ChangeItem {
+  type: ChangeType;
+  title: string;
+  description: string;
+  scope?: string;
+}
+
+interface ReleaseNote {
+  version: string;
+  date: string;
+  summary: string;
+  force?: boolean;
+  changes: ChangeItem[];
+}
+
+const RELEASES: ReleaseNote[] = [
+  {
+    version: 'v0.46.2',
+    date: '12 Apr 2026',
+    summary: 'Notas de atualizacao refeitas e diagnostico web mais claro no login Google.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Pagina de notas de atualizacao refeita',
+        description: 'Nova estrutura por versao, com leitura mais limpa e foco em usabilidade no mobile.',
+        scope: 'src/pages/Changelog.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Login Google no web com fallback seguro',
+        description: 'Fluxo agora tenta popup e alterna para redirect quando necessario, evitando falhas comuns no navegador.',
+        scope: 'src/pages/Onboarding.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Erro real de autenticacao exibido no onboarding',
+        description: 'Durante validacao, o app mostra o codigo/mensagem bruta para acelerar o diagnostico.',
+        scope: 'src/pages/Onboarding.tsx',
+      },
+      {
+        type: 'sec',
+        title: 'Firebase Auth web inicializado com resolver de popup/redirect',
+        description: 'Ajuste no initializeAuth para impedir auth/argument-error no login Google do web.',
+        scope: 'src/firebase.ts',
+      },
+      {
+        type: 'ref',
+        title: 'Limpeza de textos com caracteres quebrados no modulo de notas',
+        description: 'Removido historico poluido por mojibake para manter o changelog legivel e consistente.',
+        scope: 'src/pages/Changelog.tsx',
+      },
+    ],
+  },
+  {
+    version: 'v0.46.2',
+    date: '11 Apr 2026',
+    summary: 'Release obrigatoria de estabilidade para notificacoes, sessao e mapa nativo.',
+    force: true,
+    changes: [
+      {
+        type: 'fix',
+        title: 'Ativacao de notificacoes abre direto o sistema',
+        description: 'Removida tela intermediaria: ao ativar, o app abre direto as permissoes do Android.',
+      },
+      {
+        type: 'fix',
+        title: 'Sessao mantida apos atualizar o app',
+        description: 'Persistencia de autenticacao reforcada para evitar novo login apos update.',
+      },
+      {
+        type: 'ui',
+        title: 'Ajustar foto de perfil mais intuitivo',
+        description: 'Fluxo de corte/zoom refinado para facilitar centralizacao do rosto.',
+      },
+      {
+        type: 'fix',
+        title: 'Mapa de passos com localizacao atual mais estavel',
+        description: 'Melhorias no fluxo de permissao e inicializacao da posicao no mapa nativo.',
+      },
+    ],
+  },
+  {
+    version: 'v0.46.1',
+    date: '10 Apr 2026',
+    summary: 'Rebrand visual e tecnico para FlexoraMind.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Rebrand ZenFit -> FlexoraMind na interface',
+        description: 'Nome, labels e elementos visuais atualizados para a nova marca.',
+      },
+      {
+        type: 'ref',
+        title: 'Pacote Android renomeado para novo namespace',
+        description: 'Atualizacao tecnica do app id e classes Android para refletir o rebrand.',
+      },
+      {
+        type: 'sec',
+        title: 'Integracao Firebase revisada para novo projeto',
+        description: 'Atualizacao de arquivos e chaves para manter autenticacao e servicos ativos.',
+      },
+    ],
+  },
+  {
+    version: 'v0.46.0',
+    date: '09 Apr 2026',
+    summary: 'Redesign do onboarding e melhoria da primeira experiencia.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Onboarding premium em card unico',
+        description: 'Novo layout com foco em clareza, ritmo visual e onboarding mais direto.',
+      },
+      {
+        type: 'ui',
+        title: 'Brand lockup refinado para mobile e tablet',
+        description: 'Logo + assinatura da marca ajustados para ficar consistentes em diferentes telas.',
+      },
+      {
+        type: 'fix',
+        title: 'Fluxos de autenticacao e cadastro mais robustos',
+        description: 'Ajustes de estados e mensagens para reduzir bloqueios no primeiro acesso.',
+      },
+    ],
+  },
+  {
+    version: 'v0.45.1',
+    date: '07 Apr 2026',
+    summary: 'Polimento de UX em rotina, progresso e perfil.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Rotina refeita com estrutura mais clara',
+        description: 'Tela reorganizada para facilitar acompanhamento diario e conclusao de tarefas.',
+      },
+      {
+        type: 'feat',
+        title: 'Pacote de badges exclusivos por missao',
+        description: 'Novas conquistas visuais vinculadas a metas reais de uso do app.',
+      },
+      {
+        type: 'ui',
+        title: 'Tela de progresso (XP) redesenhada',
+        description: 'Hierarquia visual mais forte, mantendo os dados e regras existentes.',
+      },
+    ],
+  },
+  {
+    version: 'v0.45.0',
+    date: '03 Apr 2026',
+    summary: 'Base tecnica fortalecida para mapa, seguranca e navegacao.',
+    changes: [
+      {
+        type: 'fix',
+        title: 'Mapa de passos corrigido com chave valida',
+        description: 'A API key passou para variavel de ambiente e eliminou erro de inicializacao.',
+      },
+      {
+        type: 'sec',
+        title: 'Config Firebase migrada para variaveis de ambiente',
+        description: 'Chaves removidas de arquivo commitado e fluxo de setup padronizado.',
+      },
+      {
+        type: 'ui',
+        title: 'Navegacao mobile e desktop refinada',
+        description: 'Aba ativa com maior destaque visual e leitura melhor da navegacao lateral.',
+      },
+    ],
+  },
 ];
 
-type CommitEntry = (typeof ALL_COMMITS)[number];
-type GroupedCommitEntry = CommitEntry & { originalIdx: number };
+const FILTERS: { key: FilterType; label: string }[] = [
+  { key: 'all', label: 'Tudo' },
+  { key: 'feat', label: 'Novos recursos' },
+  { key: 'fix', label: 'Correcoes' },
+  { key: 'ui', label: 'Visual' },
+  { key: 'perf', label: 'Performance' },
+  { key: 'sec', label: 'Seguranca' },
+  { key: 'ref', label: 'Tecnico' },
+];
 
-const GROUPED_COMMITS = Object.entries(
-  ALL_COMMITS.reduce((acc, curr, idx) => {
-    let date = '23 de MarÃƒÂ§o de 2026';
-    if (idx <= 14) date = '11 de Abril de 2026';
-    else if (idx <= 25) date = '07 de Abril de 2026';
-    else if (idx <= 28) date = '03 de Abril de 2026';
-    else if (idx <= 38) date = '02 de Abril de 2026';
-    else if (idx <= 44) date = '01 de Abril de 2026';
-    else if (idx <= 46) date = '30 de MarÃƒÂ§o de 2026';
-    else if (idx <= 49) date = '29 de MarÃƒÂ§o de 2026';
-    else if (idx <= 49) date = '28 de MarÃƒÂ§o de 2026';
-    else if (idx <= 51) date = '25 de MarÃƒÂ§o de 2026';
-    else if (idx === 52) date = '24 de MarÃƒÂ§o de 2026';
-
-    if (!acc[date]) acc[date] = [];
-    acc[date].push({ ...curr, originalIdx: idx });
-    return acc;
-  }, {} as Record<string, GroupedCommitEntry[]>),
-);
-
-const CHANGELOG_METRICS = {
-  totalCommits: ALL_COMMITS.length,
-  totalVersions: new Set(ALL_COMMITS.map((item) => item.v)).size,
-  totalDays: GROUPED_COMMITS.length,
-  latestVersion: ALL_COMMITS[0]?.v || 'v0.0.0',
+const TYPE_META: Record<ChangeType, { label: string; badgeClass: string; icon: ChangeIcon }> = {
+  feat: {
+    label: 'Novo',
+    badgeClass: 'bg-gp text-gd',
+    icon: Rocket,
+  },
+  fix: {
+    label: 'Fix',
+    badgeClass: 'bg-red-500/10 text-red-500',
+    icon: Wrench,
+  },
+  ui: {
+    label: 'Visual',
+    badgeClass: 'bg-[#3A86FF]/10 text-[#3A86FF]',
+    icon: Layout,
+  },
+  perf: {
+    label: 'Perf',
+    badgeClass: 'bg-amber-500/10 text-amber-500',
+    icon: Zap,
+  },
+  sec: {
+    label: 'Seguranca',
+    badgeClass: 'bg-emerald-500/10 text-emerald-500',
+    icon: ShieldCheck,
+  },
+  ref: {
+    label: 'Tecnico',
+    badgeClass: 'bg-white/10 text-gr dark:bg-white/10 dark:text-white/70',
+    icon: Info,
+  },
 };
 
 export function Changelog({ onBack }: ChangelogProps) {
-  const getTypeBadge = (type: string) => {
-    switch (type) {
-      case 'feat': return <span className="px-2 py-0.5 bg-gp text-gd rounded-md text-[8px] font-black uppercase">Novo</span>;
-      case 'perf': return <span className="px-2 py-0.5 bg-blue-50 text-blue-500 rounded-md text-[8px] font-black uppercase">Perf</span>;
-      case 'ui':   return <span className="px-2 py-0.5 bg-purple-50 text-purple-500 rounded-md text-[8px] font-black uppercase">Visual</span>;
-      case 'fix':  return <span className="px-2 py-0.5 bg-red-50 text-red-500 rounded-md text-[8px] font-black uppercase">Fix</span>;
-      case 'sec':  return <span className="px-2 py-0.5 bg-green-50 text-green-500 rounded-md text-[8px] font-black uppercase">SeguranÃƒÂ§a</span>;
-      default:     return <span className="px-2 py-0.5 bg-gray-50 text-gray-400 rounded-md text-[8px] font-black uppercase">Ref</span>;
-    }
-  };
+  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
+
+  const visibleReleases = useMemo(() => {
+    return RELEASES
+      .map((release) => ({
+        ...release,
+        changes:
+          activeFilter === 'all'
+            ? release.changes
+            : release.changes.filter((change) => change.type === activeFilter),
+      }))
+      .filter((release) => release.changes.length > 0);
+  }, [activeFilter]);
+
+  const totalVisibleChanges = useMemo(() => {
+    return visibleReleases.reduce((total, release) => total + release.changes.length, 0);
+  }, [visibleReleases]);
+
+  const latestVersion = RELEASES[0]?.version || 'v0.0.0';
+  const latestDate = RELEASES[0]?.date || '-';
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.15 }}
-      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 pb-28 lg:pb-10 px-4 lg:px-4 space-y-6"
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.18 }}
+      className="max-w-6xl mx-auto pb-28 lg:pb-10 px-4 lg:px-4 space-y-6"
     >
       <PageHero
         icon={RefreshCw}
-        eyebrow="Historico do Produto"
+        eyebrow="Notas de Atualizacao"
         actions={(
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-[20px] border border-black/8 bg-white/70 px-4 py-3 text-sm font-black text-dk transition hover:border-gd/18 hover:text-gd dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+            className="inline-flex items-center gap-2 rounded-[18px] border border-black/8 bg-white/70 px-4 py-2.5 text-sm font-black text-dk transition hover:border-gd/25 hover:text-gd dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
           >
             <ArrowLeft size={15} />
             Voltar
@@ -288,85 +282,118 @@ export function Changelog({ onBack }: ChangelogProps) {
         )}
         meta={(
           <>
-            <PageMetaPill tone="accent">{CHANGELOG_METRICS.latestVersion}</PageMetaPill>
-            <PageMetaPill>{CHANGELOG_METRICS.totalCommits} registros</PageMetaPill>
-            <PageMetaPill>{CHANGELOG_METRICS.totalVersions} versÃƒÂµes</PageMetaPill>
-            <PageMetaPill>{CHANGELOG_METRICS.totalDays} datas agrupadas</PageMetaPill>
+            <PageMetaPill tone="accent">{latestVersion}</PageMetaPill>
+            <PageMetaPill>{totalVisibleChanges} itens visiveis</PageMetaPill>
+            <PageMetaPill>{visibleReleases.length} releases</PageMetaPill>
             <PageMetaPill tone="success">
-              <RefreshCw size={11} />
-              Atualizado em 11 abr 2026
+              <Calendar size={11} />
+              Atualizado em {latestDate}
             </PageMetaPill>
           </>
         )}
       />
 
-      {/* Grid for Commits (Adaptive) */}
-      <div className="space-y-12">
-          {GROUPED_COMMITS.map(([date, items]) => (
-            <div key={date} className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="h-px flex-grow bg-gl/10" />
-                <div className="flex items-center gap-2 rounded-full border border-black/8 bg-white/70 px-5 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:border-white/10 dark:bg-white/[0.05] dark:text-white/80">
-                  <Calendar size={14} className="text-gd" />
-                  <span>{date}</span>
+      <PagePanel className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-white/80 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/75">
+            <Filter size={12} className="text-gd" />
+            Filtro rapido
+          </div>
+
+          {FILTERS.map((filter) => {
+            const selected = activeFilter === filter.key;
+            return (
+              <button
+                key={filter.key}
+                onClick={() => setActiveFilter(filter.key)}
+                className={cn(
+                  'rounded-full px-3 py-1.5 text-xs font-bold transition border',
+                  selected
+                    ? 'bg-gp text-gd border-gd/30'
+                    : 'bg-white/70 text-gr border-black/8 hover:border-gd/20 hover:text-dk dark:bg-white/[0.05] dark:text-white/75 dark:border-white/10',
+                )}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      </PagePanel>
+
+      <div className="space-y-4">
+        {visibleReleases.length === 0 ? (
+          <PagePanel className="p-6 text-center text-sm font-medium text-gr dark:text-white/70">
+            Nenhuma atualizacao encontrada para este filtro.
+          </PagePanel>
+        ) : (
+          visibleReleases.map((release) => (
+            <PagePanel
+              key={`${release.version}-${release.date}`}
+              className="p-5 sm:p-6 border border-black/8 dark:border-white/10"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="rounded-full bg-black/[0.06] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:bg-white/[0.08] dark:text-white/70">
+                      {release.version}
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-gr/75 dark:text-white/50">
+                      {release.date}
+                    </span>
+                    {release.force ? (
+                      <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-red-500">
+                        Atualizacao obrigatoria
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-sm sm:text-[15px] font-semibold text-dk dark:text-white">
+                    {release.summary}
+                  </p>
                 </div>
-                <div className="h-px flex-grow bg-gl/10" />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {items.map((item) => (
-                  <motion.div 
-                    key={`${item.v}-${item.originalIdx}`}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, margin: "-20px" }}
-                    transition={{ duration: 0.2 }}
-                    className="h-full"
-                  >
-                    <PagePanel className="group relative h-full p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-gd/20 hover:shadow-[0_20px_42px_rgba(37,99,235,0.08)]">
-                      <div className={cn('absolute -right-4 -top-4 flex h-16 w-16 items-center justify-center rounded-full opacity-[0.04] transition-transform group-hover:scale-125 group-hover:rotate-6', item.bg)}>
-                        <item.icon size={40} />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {release.changes.map((change, index) => {
+                  const meta = TYPE_META[change.type];
+                  const ChangeTypeIcon = meta.icon;
+                  return (
+                    <div
+                      key={`${release.version}-${index}-${change.title}`}
+                      className="rounded-2xl border border-black/8 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+                    >
+                      <div className="flex items-center justify-between gap-3 mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="h-7 w-7 rounded-xl bg-gd/10 text-gd flex items-center justify-center">
+                            <ChangeTypeIcon size={14} />
+                          </div>
+                          <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em]', meta.badgeClass)}>
+                            {meta.label}
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="relative z-10 flex h-full flex-col">
-                        <div className="mb-4 flex items-start justify-between gap-4">
-                          <div className="flex flex-col">
-                            <span className={cn(
-                              'mb-2 w-fit rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em]',
-                              item.v.includes('BETA')
-                                ? 'bg-gp text-gd'
-                                : 'bg-black/[0.04] text-gr dark:bg-white/[0.04] dark:text-white/45',
-                            )}>
-                              {item.v}
-                            </span>
-                            <h3 className="text-[15px] font-bold leading-tight text-dk transition-colors group-hover:text-gd dark:text-white">
-                              {fixMojibake(item.t)}
-                            </h3>
-                          </div>
-                          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-[18px] shadow-inner', item.bg, item.color)}>
-                            <item.icon size={20} />
-                          </div>
-                        </div>
-
-                        <p className="mb-4 flex-grow text-[12px] font-medium italic leading-relaxed text-gr/85 dark:text-white/58">
-                          "{fixMojibake(item.d)}"
+                      <h4 className="text-sm font-bold text-dk dark:text-white mb-1">{change.title}</h4>
+                      <p className="text-xs leading-relaxed text-gr/85 dark:text-white/72">{change.description}</p>
+                      {change.scope ? (
+                        <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-gr/55 dark:text-white/45">
+                          {change.scope}
                         </p>
-
-                        <div className="mt-auto flex items-center justify-between border-t border-black/5 pt-4 dark:border-white/8">
-                          <div className="flex gap-2">
-                            {getTypeBadge(item.type)}
-                          </div>
-                          <span className="text-[9px] font-bold uppercase text-gr/30 dark:text-white/20">ID #{ALL_COMMITS.length - item.originalIdx}</span>
-                        </div>
-                      </div>
-                    </PagePanel>
-                  </motion.div>
-                ))}
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          ))}
+            </PagePanel>
+          ))
+        )}
       </div>
+
+      <PagePanel className="p-4 sm:p-5">
+        <div className="text-xs text-gr/80 dark:text-white/70 leading-relaxed">
+          As notas acima mostram as mudancas mais relevantes das ultimas releases. Para suporte rapido,
+          use a aba Ajuda e anexe print/erro com horario.
+        </div>
+      </PagePanel>
     </motion.div>
   );
 }
-

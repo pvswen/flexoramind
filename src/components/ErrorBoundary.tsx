@@ -32,7 +32,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         const errorMsg = this.state.error.message;
         if (errorMsg.includes("Failed to fetch dynamically imported module")) {
           errorMessage = "Nova Versão Disponível";
-          errorDetails = "Uma nova versão do aplicativo foi lançada. Por favor, recarregue a página para continuar usando o ZenFit com todas as melhorias.";
+          errorDetails = "Uma nova versão do aplicativo foi lançada. Por favor, recarregue a página para continuar usando o FlexoraMind com todas as melhorias.";
         } else {
           try {
             const parsedError = JSON.parse(errorMsg);

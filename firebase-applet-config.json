@@ -1,10 +1,10 @@
 {
-  "apiKey": "AIzaSyBcg8jSedsuxfcmbJ1580Ihjhh8KK_WC1M",
-  "authDomain": "zenfit-app-2732f.firebaseapp.com",
-  "projectId": "zenfit-app-2732f",
-  "storageBucket": "zenfit-app-2732f.firebasestorage.app",
-  "messagingSenderId": "143237925145",
-  "appId": "1:143237925145:web:15731c3d2ff27f063d5d88",
-  "measurementId": "G-ZLEB34JJDS",
-  "firestoreDatabaseId": "(default)"
+    "apiKey":  "AIzaSyC03TIHLNu2Ybxc7ly5JEJz8dbEC28N7ZI",
+    "authDomain":  "flexoramind.firebaseapp.com",
+    "projectId":  "flexoramind",
+    "storageBucket":  "flexoramind.firebasestorage.app",
+    "messagingSenderId":  "947804725809",
+    "appId":  "1:947804725809:web:908f459c863968b807ab10",
+    "measurementId":  "G-RQKK6FZBJN",
+    "firestoreDatabaseId":  "(default)"
 }

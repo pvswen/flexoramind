@@ -30,12 +30,42 @@ type BetaUpdateContextValue = {
   dismissUpdate: () => void;
 };
 
-const DISMISSED_UPDATE_KEY = 'zenfit-beta-update-dismissed-version';
+const DISMISSED_UPDATE_KEY = 'flexoramind-beta-update-dismissed-version';
+const LEGACY_DISMISSED_UPDATE_KEY = 'zenfit-beta-update-dismissed-version';
 const MANIFEST_URL = (import.meta.env.VITE_MOBILE_UPDATE_MANIFEST_URL || '').trim();
 const CURRENT_VERSION = __APP_VERSION__;
 const CURRENT_CHANNEL = __APP_UPDATE_CHANNEL__;
 
 const BetaUpdateContext = createContext<BetaUpdateContextValue | null>(null);
+
+function readDismissedVersionFromStorage() {
+  if (typeof window === 'undefined') return null;
+  const currentValue = window.localStorage.getItem(DISMISSED_UPDATE_KEY);
+  if (currentValue !== null) return currentValue;
+  const legacyValue = window.localStorage.getItem(LEGACY_DISMISSED_UPDATE_KEY);
+  if (legacyValue !== null) {
+    try {
+      window.localStorage.setItem(DISMISSED_UPDATE_KEY, legacyValue);
+    } catch {}
+  }
+  return legacyValue;
+}
+
+function writeDismissedVersionToStorage(version: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DISMISSED_UPDATE_KEY, version);
+    window.localStorage.setItem(LEGACY_DISMISSED_UPDATE_KEY, version);
+  } catch {}
+}
+
+function clearDismissedVersionFromStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(DISMISSED_UPDATE_KEY);
+    window.localStorage.removeItem(LEGACY_DISMISSED_UPDATE_KEY);
+  } catch {}
+}
 
 function normalizeToken(token: string) {
   if (/^\d+$/.test(token)) return Number(token);
@@ -97,7 +127,7 @@ function isCompatibleChannel(manifestChannel?: string | null) {
 function buildVersionedUrl(url: string, options?: { version?: string; publishedAt?: string; bustCache?: boolean }) {
   if (!url) return '';
 
-  const safeBase = typeof window !== 'undefined' ? window.location.href : 'https://zenfit.app/';
+  const safeBase = typeof window !== 'undefined' ? window.location.href : 'https://flexoramind.app/';
   const parsedUrl = new URL(url, safeBase);
 
   if (options?.version) {
@@ -140,8 +170,7 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
   const [error, setError] = useState<string | null>(null);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return window.localStorage.getItem(DISMISSED_UPDATE_KEY);
+    return readDismissedVersionFromStorage();
   });
 
   const isUpdateAvailable = useMemo(() => {
@@ -204,11 +233,11 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
           setStatus('available');
           if (payload.version !== dismissedVersion) {
             setDismissedVersion((current) => (current === payload.version ? current : null));
-            window.localStorage.removeItem(DISMISSED_UPDATE_KEY);
+            clearDismissedVersionFromStorage();
           }
         } else {
           // User is on the current (or newer) version — clean up any stale dismiss record
-          window.localStorage.removeItem(DISMISSED_UPDATE_KEY);
+          clearDismissedVersionFromStorage();
           setStatus('current');
         }
       } catch (caughtError) {
@@ -221,7 +250,7 @@ export function BetaUpdateProvider({ children }: { children: React.ReactNode }) 
 
   const dismissUpdate = useCallback(() => {
     if (!manifest?.version || typeof window === 'undefined') return;
-    window.localStorage.setItem(DISMISSED_UPDATE_KEY, manifest.version);
+    writeDismissedVersionToStorage(manifest.version);
     setDismissedVersion(manifest.version);
   }, [manifest]);
 

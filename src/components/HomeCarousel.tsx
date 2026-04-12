@@ -46,7 +46,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
 
     const sobreCard: CarouselCard = {
       id: 'sobre',
-      title: 'O que é o ZenFit?',
+      title: 'O que é o FlexoraMind?',
       desc: 'Descubra como aproveitar ao máximo o seu novo companheiro diário de bem-estar.',
       icon: Sparkles,
       action: () => setActiveTab('sobre'),

@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">ZenFit</string>
-    <string name="title_activity_main">ZenFit</string>
-    <string name="package_name">com.zenfit.life</string>
-    <string name="custom_url_scheme">com.zenfit.life</string>
-    <string name="default_web_client_id">143237925145-rqd5kmuqs4d9d149s75ipcai3kmf6ssq.apps.googleusercontent.com</string>
+    <string name="app_name">FlexoraMind</string>
+    <string name="title_activity_main">FlexoraMind</string>
+    <string name="package_name">com.flexoramind.life</string>
+    <string name="custom_url_scheme">com.flexoramind.life</string>
+    <string name="default_web_client_id"></string>
 </resources>

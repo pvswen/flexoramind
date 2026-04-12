@@ -27,10 +27,10 @@ if (!mapsApiKey) {
 }
 
 android {
-    namespace = "com.zenfit.life"
+    namespace = "com.flexoramind.life"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.zenfit.life"
+        applicationId "com.flexoramind.life"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 54

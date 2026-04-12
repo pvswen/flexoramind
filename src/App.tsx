@@ -325,7 +325,7 @@ const PTITLES: Record<string, string> = {
   compartilhar: 'Compartilhar',
   config: 'Configurações',
   perfil: 'Meu Perfil',
-  sobre: 'O que é o ZenFit?',
+  sobre: 'O que é o FlexoraMind?',
   ajuda: 'Ajuda e Privacidade',
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
@@ -345,9 +345,28 @@ function AppContent() {
   
   const activeTabRef = useRef(activeTab);
   const deliveredNotificationKeysRef = useRef<Record<string, number>>({});
+  const reminderStateRef = useRef({
+    reminders: (state.reminders || []) as NonNullable<typeof state.reminders>,
+    supplementLogs: (state.supplementLogs || {}) as NonNullable<typeof state.supplementLogs>,
+    notificationsEnabled: !!state.settings?.notifications,
+    hydrationRemindersEnabled: !!state.settings?.hydrationReminders,
+  });
   useEffect(() => {
     activeTabRef.current = activeTab;
   }, [activeTab]);
+  useEffect(() => {
+    reminderStateRef.current = {
+      reminders: (state.reminders || []) as NonNullable<typeof state.reminders>,
+      supplementLogs: (state.supplementLogs || {}) as NonNullable<typeof state.supplementLogs>,
+      notificationsEnabled: !!state.settings?.notifications,
+      hydrationRemindersEnabled: !!state.settings?.hydrationReminders,
+    };
+  }, [
+    state.reminders,
+    state.settings?.hydrationReminders,
+    state.settings?.notifications,
+    state.supplementLogs,
+  ]);
 
 
 
@@ -538,14 +557,20 @@ function AppContent() {
     if (Notification.permission !== 'granted') return;
 
     const runReminderTick = () => {
+      const {
+        reminders,
+        supplementLogs,
+        notificationsEnabled,
+        hydrationRemindersEnabled,
+      } = reminderStateRef.current;
       const now = new Date();
       const todayKey = now.toISOString().split('T')[0];
       const dueNotifications = collectDueDailyReminderNotifications({
         now,
-        reminders: state.reminders || [],
-        supplementLogs: state.supplementLogs?.[todayKey] || [],
-        notificationsEnabled: !!state.settings?.notifications,
-        hydrationRemindersEnabled: !!state.settings?.hydrationReminders,
+        reminders,
+        supplementLogs: supplementLogs?.[todayKey] || [],
+        notificationsEnabled,
+        hydrationRemindersEnabled,
       });
 
       dueNotifications.forEach((notification) => {
@@ -557,19 +582,14 @@ function AppContent() {
     const intervalId = window.setInterval(runReminderTick, 30 * 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [
-    dispatchSystemNotification,
-    state.reminders,
-    state.settings?.hydrationReminders,
-    state.settings?.notifications,
-    state.supplementLogs,
-  ]);
+  }, [dispatchSystemNotification]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let inactivityTimer: number | null = null;
+    let lastResetAt = 0;
 
-    const resetInactivityTimer = () => {
+    const scheduleInactivityTimer = () => {
       if (inactivityTimer) clearTimeout(inactivityTimer);
       inactivityTimer = window.setTimeout(() => {
         if (!state.settings?.notifications) return;
@@ -577,22 +597,31 @@ function AppContent() {
         dispatchSystemNotification({
           key: `inactivity:${new Date().toISOString().slice(0, 10)}:${Math.floor(Date.now() / (15 * 60 * 1000))}`,
           title: 'Ei, nao desista!',
-          body: 'Voce esta inativo ha algum tempo. Volte para continuar sua jornada no ZenFit!',
+          body: 'Voce esta inativo ha algum tempo. Volte para continuar sua jornada no FlexoraMind!',
           icon: '/logo.svg',
         });
       }, 15 * 60 * 1000);
     };
 
+    const resetInactivityTimer = () => {
+      const now = Date.now();
+      if (now - lastResetAt < 10000) return;
+      lastResetAt = now;
+      scheduleInactivityTimer();
+    };
+
     window.addEventListener('mousemove', resetInactivityTimer, { passive: true });
     window.addEventListener('keypress', resetInactivityTimer, { passive: true });
     window.addEventListener('touchstart', resetInactivityTimer, { passive: true });
-    resetInactivityTimer();
+    window.addEventListener('scroll', resetInactivityTimer, { passive: true });
+    scheduleInactivityTimer();
     
     return () => {
       if (inactivityTimer) clearTimeout(inactivityTimer);
       window.removeEventListener('mousemove', resetInactivityTimer);
       window.removeEventListener('keypress', resetInactivityTimer);
       window.removeEventListener('touchstart', resetInactivityTimer);
+      window.removeEventListener('scroll', resetInactivityTimer);
     };
   }, [dispatchSystemNotification, state.settings?.notifications]);
 
@@ -606,8 +635,9 @@ function AppContent() {
     if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
 
     const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
-    const sessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
-    if (sessionStorage.getItem(sessionKey)) return;
+    const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+    const legacySessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+    if (sessionStorage.getItem(sessionKey) || sessionStorage.getItem(legacySessionKey)) return;
 
     const lastLogin = new Date(state.lastLoginDate);
     const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
@@ -618,6 +648,7 @@ function AppContent() {
       icon: '/logo.svg',
     });
     sessionStorage.setItem(sessionKey, '1');
+    sessionStorage.setItem(legacySessionKey, '1');
   }, [dispatchSystemNotification, state.lastLoginDate, state.settings?.notifications]);
 
 
@@ -714,7 +745,7 @@ function AppContent() {
                     <path d="M20 10V30" stroke="url(#logo-grad-mobile)" strokeWidth="2"/>
                   </svg>
                   <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px] flex items-center gap-2">
-                    <span>Zen<span className="text-routine-gradient">Fit</span></span>
+                    <span>Flexora<span className="text-routine-gradient">Mind</span></span>
                     <span className="text-[10px] px-2 py-0.5 rounded-md bg-gd/10 text-gd font-sans tracking-widest uppercase font-black border border-gd/20 mt-1">BETA</span>
                   </div>
                 </div>

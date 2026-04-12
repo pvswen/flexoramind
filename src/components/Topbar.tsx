@@ -21,7 +21,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   config: 'Configurações do app.',
   perfil: 'Seu perfil.',
   customizacao: 'Tema e aparência.',
-  sobre: 'Visão geral do ZenFit.',
+  sobre: 'Visão geral do FlexoraMind.',
   ajuda: 'Suporte e privacidade.',
   changelog: 'Últimas mudanças.',
   compartilhar: 'Compartilhar progresso.',
@@ -48,7 +48,7 @@ export function Topbar({
     () => BADGES.find((badge) => badge.id === state.customization?.activeBadge),
     [state.customization?.activeBadge],
   );
-  const mobileProfileTitle = activeBadge?.name || 'Membro ZenFit';
+  const mobileProfileTitle = activeBadge?.name || 'Membro FlexoraMind';
 
   const today = new Date();
   const formattedDate = today.toLocaleDateString('pt-BR', {

@@ -454,7 +454,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     () => badgeStates.find((badge) => badge.id === currentBadgeId && badge.unlocked),
     [badgeStates, currentBadgeId]
   );
-  const profileBadgeTitle = currentBadge?.name || 'Membro ZenFit';
+  const profileBadgeTitle = currentBadge?.name || 'Membro FlexoraMind';
   const unlockedBadgesCount = useMemo(
     () => badgeStates.filter((badge) => badge.unlocked).length,
     [badgeStates]

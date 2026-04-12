@@ -85,7 +85,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                         <Shield size={16} className="text-gd" /> Privacidade e Dados
                       </h3>
                       <p>
-                        O <strong>ZenFit</strong> valoriza sua privacidade. Seus dados de saúde, treinos e progresso são armazenados de forma segura utilizando o Firebase da Google.
+                        O <strong>FlexoraMind</strong> valoriza sua privacidade. Seus dados de saúde, treinos e progresso são armazenados de forma segura utilizando o Firebase da Google.
                       </p>
                       <ul className="list-disc pl-5 space-y-2">
                         <li><strong>Coleta de Dados:</strong> Coletamos apenas as informações necessárias para o funcionamento do app (peso, altura, idade, treinos).</li>

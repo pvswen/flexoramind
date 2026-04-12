@@ -1,4 +1,4 @@
-# Plano de Adicao de Novas Funcionalidades (ZenFit - 6 meses)
+# Plano de Adicao de Novas Funcionalidades (FlexoraMind - 6 meses)
 
 ## 1. Objetivo
 - Aumentar retencao, frequencia de uso e conversao para Premium sem perder valor da versao gratuita.

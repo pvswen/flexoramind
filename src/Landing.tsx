@@ -10,7 +10,7 @@ import {
 import logoSvg from './assets/logo.svg';
 
 const CURRENT_VERSION = '0.45.0-beta.7';
-const APK_URL = 'https://zenfit-app-2732f.web.app/downloads/zenfit-beta.apk';
+const APK_URL = (import.meta.env.VITE_PUBLIC_APK_URL || 'https://flexoramind.web.app/downloads/flexoramind-beta.apk').trim();
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -156,7 +156,7 @@ const MODULES = [
     title: 'Customização',
     headline: 'O app que parece seu.',
     description:
-      'Temas de cores exclusivos, badges desbloqueáveis, modo claro/escuro e perfil personalizado. O ZenFit se adapta à sua identidade.',
+      'Temas de cores exclusivos, badges desbloqueáveis, modo claro/escuro e perfil personalizado. O FlexoraMind se adapta à sua identidade.',
     pills: ['Temas exclusivos', 'Badges', 'Modo escuro', 'Perfil próprio'],
   },
 ];
@@ -314,28 +314,76 @@ export function Landing() {
     return () => obs.disconnect();
   }, []);
 
-  // Show navbar logo when hero logo scrolls out of view
+  // Scroll work is coalesced in a single rAF loop to reduce re-renders on mobile.
   useEffect(() => {
-    const check = () => {
+    let rafId: number | null = null;
+    let lastScrolled = false;
+    let lastNavLogoVisible = false;
+
+    const updateFromScroll = () => {
+      rafId = null;
+
+      const nextScrolled = window.scrollY > 20;
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
       if (!heroLogoRef.current) return;
       const rect = heroLogoRef.current.getBoundingClientRect();
-      setNavLogoVisible(rect.bottom <= 0);
+      const nextNavLogoVisible = rect.bottom <= 0;
+      if (nextNavLogoVisible !== lastNavLogoVisible) {
+        lastNavLogoVisible = nextNavLogoVisible;
+        setNavLogoVisible(nextNavLogoVisible);
+      }
     };
-    window.addEventListener('scroll', check, { passive: true });
-    check(); // run once on mount
-    return () => window.removeEventListener('scroll', check);
-  }, []);
 
-  // Auto-cycle modules every 5s
-  useEffect(() => {
-    const t = setInterval(() => setActiveModule((m) => (m + 1) % MODULES.length), 5000);
-    return () => clearInterval(t);
-  }, []);
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateFromScroll);
+    };
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll(); // initial sync on mount
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Auto-cycle modules every 5s (paused in background tabs)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    let intervalId: number | null = null;
+
+    const start = () => {
+      if (intervalId !== null) return;
+      intervalId = window.setInterval(() => {
+        setActiveModule((m) => (m + 1) % MODULES.length);
+      }, 5000);
+    };
+
+    const stop = () => {
+      if (intervalId === null) return;
+      window.clearInterval(intervalId);
+      intervalId = null;
+    };
+
+    const syncVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        start();
+      } else {
+        stop();
+      }
+    };
+
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      stop();
+    };
   }, []);
 
   const mod = MODULES[activeModule];
@@ -349,7 +397,7 @@ export function Landing() {
           <a href="#" className="flex items-center gap-2.5">
             <img
               src={logoSvg}
-              alt="ZenFit"
+              alt="FlexoraMind"
               className={`w-8 h-8 drop-shadow-lg transition-all duration-500 ease-out ${
                 navLogoVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-75 -translate-y-1 pointer-events-none'
               }`}
@@ -359,7 +407,7 @@ export function Landing() {
                 navLogoVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'
               }`}
             >
-              ZenFit
+              FlexoraMind
             </span>
           </a>
           <div className="hidden md:flex items-center gap-7">
@@ -396,8 +444,8 @@ export function Landing() {
           {/* Header row */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2.5">
-              <img src={logoSvg} alt="ZenFit" className="w-7 h-7" />
-              <span className="text-sm font-black text-white">ZenFit</span>
+              <img src={logoSvg} alt="FlexoraMind" className="w-7 h-7" />
+              <span className="text-sm font-black text-white">FlexoraMind</span>
             </div>
             <button
               onClick={() => setMenuOpen(false)}
@@ -425,7 +473,7 @@ export function Landing() {
             className="flex items-center justify-center gap-2 mt-4 px-4 py-3.5 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] text-white text-sm font-black rounded-xl w-full"
             onClick={() => setMenuOpen(false)}
           >
-            <Download size={15} /> Baixar ZenFit
+            <Download size={15} /> Baixar FlexoraMind
           </a>
         </div>
       </div>
@@ -461,10 +509,10 @@ export function Landing() {
           <div ref={heroLogoRef} className="animate-hero-entry flex items-center justify-center gap-3.5 mb-8" style={{ animationDelay: '0ms' }}>
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-[#2EC4B6]/40 blur-2xl animate-pulse" />
-              <img src={logoSvg} alt="ZenFit" className="relative w-16 h-16 drop-shadow-2xl" />
+              <img src={logoSvg} alt="FlexoraMind" className="relative w-16 h-16 drop-shadow-2xl" />
             </div>
             <span className="text-4xl font-black tracking-tight">
-              <span className="text-white">Zen</span><span className="bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent animate-shimmer-text">Fit</span>
+              <span className="text-white">Flexora</span><span className="bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent animate-shimmer-text">Mind</span>
             </span>
           </div>
 
@@ -513,7 +561,7 @@ export function Landing() {
               <div className="absolute inset-0 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] blur-md opacity-40" />
               <span className="relative z-10 flex items-center gap-2.5">
                 <Download size={20} />
-                Baixar ZenFit
+                Baixar FlexoraMind
                 <ArrowRight size={16} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
               </span>
             </a>
@@ -585,7 +633,7 @@ export function Landing() {
           </h2>
           <p className="text-base text-white/40 leading-relaxed max-w-2xl mx-auto mb-12">
             Um app de treino, outro de dieta, um de meditação, um de sono, outro de hidratação — nenhum conversa com o outro.
-            O ZenFit integra tudo isso em uma única jornada coerente que cresce com você.
+            O FlexoraMind integra tudo isso em uma única jornada coerente que cresce com você.
           </p>
           <div className="scroll-reveal grid grid-cols-2 sm:grid-cols-3 gap-4">
             {[
@@ -669,7 +717,7 @@ export function Landing() {
                   </div>
                 ))}
                 <div className={`mt-2 pt-3 border-t border-white/5 flex items-center justify-between`}>
-                  <span className="text-[11px] text-white/30 font-medium">{mod.title} · ZenFit</span>
+                  <span className="text-[11px] text-white/30 font-medium">{mod.title} · FlexoraMind</span>
                   <span className={`text-[11px] font-black ${mod.color}`}>+XP</span>
                 </div>
               </div>
@@ -708,7 +756,7 @@ export function Landing() {
               <span className="text-white/30">1 dia completo.</span>
             </h2>
             <p className="text-sm text-white/35 mt-3 max-w-lg mx-auto">
-              O checklist diário do ZenFit cobre cada dimensão do bem-estar humano. Não há como negligenciar uma área sem saber.
+              O checklist diário do FlexoraMind cobre cada dimensão do bem-estar humano. Não há como negligenciar uma área sem saber.
             </p>
           </div>
           <div className="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -791,7 +839,7 @@ export function Landing() {
                 <span className="text-yellow-400">vira conquista.</span>
               </h2>
               <p className="text-sm text-white/40 leading-relaxed mb-7">
-                O ZenFit transforma consistência em progresso tangível. Ganhe XP a cada check-in, treino concluído, entrada no diário e passos batidos. Evolua de nível e desbloqueie missões exclusivas.
+                O FlexoraMind transforma consistência em progresso tangível. Ganhe XP a cada check-in, treino concluído, entrada no diário e passos batidos. Evolua de nível e desbloqueie missões exclusivas.
               </p>
               <div ref={levelsRef} className="space-y-3">
                 {LEVELS.map((level, i) => (
@@ -907,16 +955,16 @@ export function Landing() {
               style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)', backgroundSize: '28px 28px' }}
             />
             <div className="relative">
-              <img src={logoSvg} alt="ZenFit" className="w-12 h-12 mx-auto mb-5 drop-shadow-2xl" />
+              <img src={logoSvg} alt="FlexoraMind" className="w-12 h-12 mx-auto mb-5 drop-shadow-2xl" />
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-white/70 mb-5">
                 <Star size={10} className="fill-white/50 text-white/50" />
                 Acesso Beta Gratuito · {CURRENT_VERSION}
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-white mb-4 leading-tight">
-                Faça parte do ZenFit.
+                Faça parte do FlexoraMind.
               </h2>
               <p className="text-sm text-white/50 leading-relaxed mb-8 max-w-md mx-auto">
-                O ZenFit está em desenvolvimento ativo e é completamente gratuito para beta-testers.
+                O FlexoraMind está em desenvolvimento ativo e é completamente gratuito para beta-testers.
                 Baixe agora e tenha acesso a todos os 12 módulos sem custo nenhum.
               </p>
               <a
@@ -944,8 +992,8 @@ export function Landing() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
             <div className="flex items-center gap-2.5">
-              <img src={logoSvg} alt="ZenFit" className="w-7 h-7" />
-              <span className="text-sm font-black text-white/60">ZenFit</span>
+              <img src={logoSvg} alt="FlexoraMind" className="w-7 h-7" />
+              <span className="text-sm font-black text-white/60">FlexoraMind</span>
             </div>
             <div className="flex flex-wrap justify-center gap-6">
               {[['#recursos', 'Recursos'], ['#rotina', 'Rotina Diária'], ['#gamificacao', 'Gamificação'], ['#como-funciona', 'Como Funciona'], ['#beta', 'Beta']].map(([href, label]) => (
@@ -955,7 +1003,7 @@ export function Landing() {
           </div>
           <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs text-white/20 font-medium">
-              © 2026 ZenFit · Ecossistema de performance humana · v{CURRENT_VERSION}
+              © 2026 FlexoraMind · Ecossistema de performance humana · v{CURRENT_VERSION}
             </p>
             <p className="text-xs text-white/15 font-medium">Disponível para Android</p>
           </div>
@@ -964,4 +1012,5 @@ export function Landing() {
     </div>
   );
 }
+
 
