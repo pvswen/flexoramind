@@ -10,15 +10,15 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
   const { state } = useAppContext();
 
   
-  const [data, setData] = useState(initialData || { 
-    mood: 3, 
-    energy: 3, 
-    sleepHours: 7, 
-    trainingIntensity: 3, 
-    muscleSoreness: 2, 
-    motivation: 3, 
-    stressLevel: 3,
-    anxietyLevel: 3
+  const [data, setData] = useState({
+    mood: initialData?.mood ?? 3,
+    energy: initialData?.energy ?? 3,
+    sleepHours: initialData?.sleepHours ?? 7,
+    trainingIntensity: initialData?.trainingIntensity ?? 3,
+    muscleSoreness: initialData?.muscleSoreness ?? 2,
+    motivation: initialData?.motivation ?? 3,
+    stressLevel: initialData?.stressLevel ?? 3,
+    anxietyLevel: initialData?.anxietyLevel ?? 3,
   });
   const [step, setStep] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);

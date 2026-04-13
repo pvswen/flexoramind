@@ -13,9 +13,9 @@ import { triggerHaptic } from '../utils/haptic';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.43.0', t: 'Config mobile redesenhada do zero', d: 'Novo card de perfil, seções reorganizadas e área exclusiva de Beta Tester para Android.', type: 'ui' },
-  { v: 'v0.43.0', t: 'Fix: banner de atualização beta', d: 'O banner não aparece mais para quem já está na versão atual — status "current" agora descarta dismisses obsoletos.', type: 'feat' },
-  { v: 'v0.43.0', t: 'APK disponível via Firebase Storage', d: 'Download direto do APK via Storage (sem limite de tamanho) substituiu o Hosting.', type: 'ref' },
+  { v: 'v0.47.0', t: 'Agenda Geral completamente refinada', d: 'Header com data, tab bar temático, calendário com cores CSS vars, painel de dia com sub-tabs ricos.', type: 'ui' },
+  { v: 'v0.47.0', t: 'Lembretes do sistema sempre visíveis', d: 'Diário e Hidratação agora aparecem como itens com toggle individual, independente de estarem ativos.', type: 'feat' },
+  { v: 'v0.47.0', t: 'Dashboard: Quick Log, Missões e Revisão Semanal', d: 'Registro rápido refinado sem emojis, missões com ícones SVG e modal de revisão com navegação por seção.', type: 'feat' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {

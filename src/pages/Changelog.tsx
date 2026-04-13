@@ -41,6 +41,73 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.47.0',
+    date: '12 Apr 2026',
+    summary: 'Refactor completo da Dashboard e Agenda Geral com novos recursos e UX refinado.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Agenda Geral completamente refinada',
+        description: 'Novo header com data e badge de dias concluidos, tab bar com active state do tema, celulas do calendario com cores CSS vars, hint de toque quando nenhum dia esta selecionado.',
+        scope: 'src/pages/Calendario/index.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Painel de dia com sub-tabs enriquecidos',
+        description: 'Header com badge de status, inner tabs com active state solido. Diario mostra mood icon SVG e word count. Saude exibe grid peso/hidracao + card de sono. Treino lista exercicios com bullets tematicos.',
+        scope: 'src/pages/Calendario/index.tsx',
+      },
+      {
+        type: 'feat',
+        title: 'Lembretes do sistema sempre visiveis',
+        description: 'Diario e Hidracao agora aparecem como itens com toggle independente de estarem ativos. Suplementos de hoje listados com icone Pill e status Tomado/Pendente. Personalizados com empty state e link inline para adicionar.',
+        scope: 'src/pages/Calendario/index.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Aba Resumo com stats em grid 2x2 e historico refinado',
+        description: 'Cards de estatisticas em grade glassmorphism com accent stripe. Historico do diario com mood icon SVG, word count e botao de exclusao visivel no hover. Progresso semanal com header TrendingUp e barras tematicas.',
+        scope: 'src/pages/Calendario/index.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Dashboard: Registro Rapido refinado',
+        description: 'Layout clean em duas linhas: hidratacao + humor (ícones SVG sem label) na primeira, peso na segunda. Header sem redirecionamento. Sem emojis.',
+        scope: 'src/pages/Dashboard.tsx',
+      },
+      {
+        type: 'feat',
+        title: 'Dashboard: Revisao Semanal com navegacao',
+        description: 'Modal de revisao semanal com cards clicaveis que redirecionam a cada secao (calendario, treinos, saude, xp). Dados reais de sequencia, treinos, check-ins e XP da semana.',
+        scope: 'src/pages/Dashboard.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Dashboard: Missoes Diarias sem emojis',
+        description: 'Todos os emojis substituidos por icones Lucide SVG para maior consistencia visual e acessibilidade em todas as missoes.',
+        scope: 'src/components/DailyMissions.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Dashboard: Timeline de Habitos refinada',
+        description: 'Badge circular de progresso que fica solido ao 100%, barras de modulo animadas via motion, footer adaptativo com CTA contextual. Cards Inspiracao Diaria, Sua Rotina e Tendencia de Humor removidos.',
+        scope: 'src/pages/Dashboard.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'HomeCarousel: inline style substituido por Tailwind',
+        description: 'Removido style={{ minHeight: 200 }} e substituido por classe min-h-52 do Tailwind para manter consistencia de estilo.',
+        scope: 'src/components/HomeCarousel.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Comentarios JSX nao fechados corrigidos',
+        description: 'Erros de sintaxe causados por comentarios JSX sem chave de fechamento corrigidos em Dashboard e Calendario.',
+        scope: 'src/pages/Dashboard.tsx, src/pages/Calendario/index.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.46.2',
     date: '12 Apr 2026',
     summary: 'Notas de atualizacao refeitas e diagnostico web mais claro no login Google.',
