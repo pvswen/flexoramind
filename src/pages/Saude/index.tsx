@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAppContext, HealthMetrics, SupplementLog } from '../../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
@@ -6,6 +6,7 @@ import { useSoundContext } from '../../context/SoundContext';
 import { cn } from '../../lib/utils';
 import { Activity, Scale, Pill, Sparkles, X } from 'lucide-react';
 import { openSystemNotificationSettings } from '../../utils/notificationSettings';
+import { useSwipe } from '../../hooks/useSwipe';
 
 import { SaudeDicas } from './SaudeDicas';
 import { SaudeCheckin } from './SaudeCheckin';
@@ -51,6 +52,7 @@ export const Saude = React.memo(({
     }
   }, [activeSubTab]);
 
+  const TAB_IDS = ['overview', 'metrics', 'supplements', 'tips'] as const;
   const handleSetActiveTab = React.useCallback(
     (tab: any) => {
       playSound('UI');
@@ -282,12 +284,24 @@ export const Saude = React.memo(({
     { id: 'tips', label: 'Dicas', icon: Sparkles },
   ] as const;
 
+  const swipeHandlers = useSwipe(
+    useCallback(() => {
+      const cur = TAB_IDS.indexOf(activeTab as any);
+      if (cur < TAB_IDS.length - 1) handleSetActiveTab(TAB_IDS[cur + 1]);
+    }, [activeTab, handleSetActiveTab]),
+    useCallback(() => {
+      const cur = TAB_IDS.indexOf(activeTab as any);
+      if (cur > 0) handleSetActiveTab(TAB_IDS[cur - 1]);
+    }, [activeTab, handleSetActiveTab]),
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
       className="phys-page space-y-6 h-full overflow-hidden"
+      {...swipeHandlers}
     >
       {/* Tab Header */}
       <div className="grid grid-cols-4 bg-cd/50 p-1 rounded-2xl border border-gl/10">

@@ -71,7 +71,7 @@ const BTN_GRADIENTS = [
   'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
 ];
 
-const GRADIENT_COLOR = 'bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500';
+const GRADIENT_COLOR = 'bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500';
 const INPUT_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-blue-400/60 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20';
 const SECONDARY_BTN_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 hover:scale-[1.02] hover:bg-white/10 hover:border-white/30 shadow-md';
 const PRIVATE_FIELDS = ['weight', 'height', 'weightGoal', 'hydrationGoal', 'weightHistory', 'healthHistory', 'supplementLogs', 'diary'];
@@ -191,7 +191,7 @@ const getRawAuthErrorMessage = (err: unknown, fallback: string) => {
 function BrandLockup() {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative size-14 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-400/20 to-blue-500/20 p-1.5 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
+      <div className="relative size-14 overflow-hidden rounded-2xl border border-white/15 bg-linear-to-br from-cyan-400/20 to-blue-500/20 p-1.5 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
         <img src={Logo} alt="FlexoraMind" className="size-full object-contain" />
         <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-blue-400/40 bg-black/60 px-1 py-0.5 text-[6px] font-black uppercase tracking-wider text-blue-300">
           BETA
@@ -827,7 +827,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
                 >
                   <div className="mb-3 flex items-center gap-3">
-                    <div className={cn('flex size-11 items-center justify-center rounded-xl bg-gradient-to-br shadow-md shadow-black/40', WELCOME_SLIDES[currentSlide].color)}>
+                    <div className={cn('flex size-11 items-center justify-center rounded-xl bg-linear-to-br shadow-md shadow-black/40', WELCOME_SLIDES[currentSlide].color)}>
                       {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 21, className: 'text-white' })}
                     </div>
                     <div>
@@ -1059,7 +1059,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   <span>{signupProgress}%</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500 transition-all duration-500" style={{ width: `${signupProgress}%` }} />
+                  <div className="h-full rounded-full bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500 transition-all duration-500" style={{ width: `${signupProgress}%` }} />
                 </div>
               </div>
 

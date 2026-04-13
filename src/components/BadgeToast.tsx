@@ -48,15 +48,15 @@ export function BadgeToast() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -24, scale: 0.94 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-4 px-5 py-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-lg max-w-[340px] w-full"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-9999 flex items-center gap-4 px-5 py-4 rounded-2xl shadow-2xl border border-white/10 backdrop-blur-lg max-w-[340px] w-full"
           style={{ background: 'rgba(10,10,20,0.92)' }}
         >
           {/* Glow */}
-          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#2EC4B6]/10 via-transparent to-[#3A86FF]/10 pointer-events-none" />
+          <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-[#2EC4B6]/10 via-transparent to-[#3A86FF]/10 pointer-events-none" />
 
           {/* Badge SVG */}
           <div className="relative shrink-0 w-14 h-14 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#2EC4B6]/20 to-[#3A86FF]/20 blur-md" />
+            <div className="absolute inset-0 rounded-full bg-linear-to-br from-[#2EC4B6]/20 to-[#3A86FF]/20 blur-md" />
             <div className="relative w-10 h-10 text-[#2EC4B6]">
               {badge.icon('#2EC4B6')}
             </div>
@@ -74,6 +74,7 @@ export function BadgeToast() {
           {/* Dismiss */}
           <button
             onClick={dismiss}
+            aria-label="Dispensar notificação"
             className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-white transition-colors relative"
           >
             <X size={13} />
@@ -81,7 +82,7 @@ export function BadgeToast() {
 
           {/* Progress bar — CSS animation, immune a MotionConfig reducedMotion */}
           <div
-            className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] rounded-full badge-toast-progress"
+            className="absolute bottom-0 left-0 h-0.5 bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] rounded-full badge-toast-progress"
           />
         </motion.div>
       )}

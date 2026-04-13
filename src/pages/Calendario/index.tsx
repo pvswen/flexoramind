@@ -7,7 +7,7 @@ import { cn, glassCardClass } from '../../lib/utils';
 import { openSystemNotificationSettings } from '../../utils/notificationSettings';
 import { CardGlow } from '../../components/CardGlow';
 import React, { useState, useEffect } from 'react';
-import { Book, Dumbbell, CheckCircle2, Circle, Search, Calendar as CalendarIcon, CheckSquare, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Book, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 
@@ -195,14 +195,38 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const allTasks = MODULES.flatMap(m => m.tasks);
     const allExercises = Object.values(WORKOUTS).flatMap(w => w.exercises);
 
+    const moodIcon = (m: number) => {
+        if (m <= 1) return <Frown size={16} className="text-red-400" />;
+        if (m === 2) return <Meh size={16} className="text-orange-400" />;
+        if (m === 3) return <Smile size={16} className="text-yellow-400" />;
+        if (m === 4) return <Smile size={16} className="text-green-400" />;
+        return <SmilePlus size={16} className="text-gd" />;
+    };
+
     return (
-        <div className="pb-24 space-y-4">
+        <div className="pb-24 space-y-5">
+            {/* Page header */}
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda Geral</h1>
+                    <p className="text-[11px] text-gr mt-0.5">
+                        {today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
+                    </p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-center justify-center w-12 h-12 rounded-2xl bg-gd/10 border border-gd/20 text-gd">
+                        <span className="text-base font-black leading-none">{completedDays}</span>
+                        <span className="text-[8px] font-bold uppercase">dias ✓</span>
+                    </div>
+                </div>
+            </div>
+
             {/* Tab bar */}
-            <div className="flex gap-1 p-1 bg-cr dark:bg-white/5 rounded-2xl">
+            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-2xl border border-black/5 dark:border-white/5">
                 {([
                     { id: 'calendario' as const, label: 'Calendário', icon: CalendarIcon },
                     { id: 'lembretes' as const, label: 'Lembretes', icon: Clock },
-                    { id: 'resumo' as const, label: 'Resumo', icon: Activity },
+                    { id: 'resumo' as const, label: 'Resumo', icon: BarChart2 },
                 ]).map(({ id, label, icon: Icon }) => (
                     <button
                         key={id}
@@ -210,11 +234,11 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         className={cn(
                             'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all',
                             calTab === id
-                                ? 'bg-sb dark:bg-white/10 text-gd shadow-sh'
-                                : 'text-gr dark:text-white/40'
+                                ? 'bg-gd text-white shadow-lg shadow-gd/20'
+                                : 'text-gr dark:text-white/40 hover:text-dk dark:hover:text-white'
                         )}
                     >
-                        <Icon size={12} />
+                        <Icon size={13} />
                         {label}
                     </button>
                 ))}
@@ -233,18 +257,20 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                     >
                         {/* Calendar card */}
                         <div id="calendario-grid" className={cn(glassCardClass, "p-5")}>
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 {/* Month/Year Navigation */}
                                 <div className="flex items-center justify-between mb-5 relative">
                                     <button
                                         onClick={prevMonth}
-                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 hover:bg-gd/10 hover:text-gd text-gr dark:text-white/60 transition-all"
+                                        aria-label="Mês anterior"
+                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/8 hover:bg-gd/10 hover:text-gd text-gr dark:text-white/60 transition-all"
                                     >
                                         <ChevronLeft size={18} />
                                     </button>
                                     <div className="text-center relative">
-                                        <div className="text-base font-serif font-bold text-dk dark:text-white capitalize">
+                                        <div className="text-base font-serif font-black text-dk dark:text-white capitalize">
                                             {new Date(viewYear, viewMonth).toLocaleDateString('pt-BR', { month: 'long' })}
                                         </div>
                                         <button
@@ -264,11 +290,11 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-30 bg-sb border border-black/10 dark:border-white/10 rounded-2xl shadow-xl p-3 w-56"
                                                 >
                                                     <div className="flex items-center justify-between mb-2 px-1">
-                                                        <button onClick={prevYear} className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
+                                                        <button onClick={prevYear} aria-label="Ano anterior" className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
                                                             <ChevronLeft size={14} />
                                                         </button>
                                                         <span className="text-[10px] font-bold text-gr uppercase tracking-wider">Selecionar Ano</span>
-                                                        <button onClick={nextYear} className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
+                                                        <button onClick={nextYear} aria-label="Próximo ano" className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
                                                             <ChevronRight size={14} />
                                                         </button>
                                                     </div>
@@ -294,16 +320,17 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     </div>
                                     <button
                                         onClick={nextMonth}
+                                        aria-label="Próximo mês"
                                         className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 hover:bg-gd/10 hover:text-gd text-gr dark:text-white/60 transition-all"
                                     >
                                         <ChevronRight size={18} />
                                     </button>
                                 </div>
 
-                                {/* Day grid - larger touch targets */}
-                                <div className="grid grid-cols-7 gap-1.5">
-                                    {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => (
-                                        <div key={i} className="text-center text-[10px] font-bold text-gr uppercase mb-1">{d}</div>
+                                {/* Day grid */}
+                                <div className="grid grid-cols-7 gap-1">
+                                    {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d, i) => (
+                                        <div key={i} className="text-center text-[9px] font-black text-gr/60 uppercase tracking-wider mb-2 py-1">{d.slice(0,1)}</div>
                                     ))}
                                     {Array.from({ length: firstDayOfMonth }).map((_, i) => <div key={`o-${i}`} />)}
                                     {Array.from({ length: daysInMonth }, (_, i) => {
@@ -316,25 +343,32 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         const hasWorkout = (state.workouts[relKey] || []).length > 0;
                                         const dateStr = new Date(viewYear, viewMonth, d).toISOString().split('T')[0];
                                         const hasSleep = !!state.dailyCheckins?.[dateStr]?.sleepHours;
+                                        const isSelected = selectedDay === d;
                                         return (
                                             <button
                                                 key={d}
                                                 onClick={() => { playSound('UI'); setSelectedDay(d); setDayCardTab('diario'); }}
                                                 className={cn(
-                                                    "aspect-square rounded-xl flex flex-col items-center justify-center text-[13px] font-bold transition-all border-2 relative",
-                                                    status === 'completed' ? "bg-gp border-gl text-gd" :
-                                                    status === 'partial' ? "bg-[#3A86FF]/10 border-[#3A86FF] text-[#3A86FF]" :
-                                                    isToday ? "bg-gd border-gl text-white shadow-md" :
-                                                    status === 'future' ? "bg-cd border-transparent text-gr opacity-40" :
-                                                    "bg-cd border-transparent text-gr",
-                                                    selectedDay === d && "ring-2 ring-gl ring-offset-2 dark:ring-offset-dk2"
+                                                    "aspect-square rounded-xl flex flex-col items-center justify-center text-[13px] font-bold transition-all relative",
+                                                    status === 'completed'
+                                                        ? "bg-gd/15 border border-gd/50 text-gd"
+                                                        : status === 'partial'
+                                                        ? "bg-yellow-400/10 border border-yellow-400/40 text-yellow-500 dark:text-yellow-400"
+                                                        : isToday
+                                                        ? "bg-gd border-gd text-white shadow-md shadow-gd/30"
+                                                        : status === 'future'
+                                                        ? "opacity-30 text-gr"
+                                                        : "text-gr dark:text-white/50",
+                                                    isSelected && !isToday && "ring-2 ring-gd ring-offset-1 dark:ring-offset-[#0d1117]"
                                                 )}
                                             >
                                                 <span className="leading-none">{d}</span>
-                                                {status === 'completed' && <span className="text-[7px] absolute top-0.5 right-1">✓</span>}
-                                                <div className="absolute bottom-1 flex gap-0.5">
+                                                {status === 'completed' && (
+                                                    <CheckCircle2 size={8} className="absolute top-0.5 right-0.5 text-gd" />
+                                                )}
+                                                <div className="absolute bottom-0.5 flex gap-0.5">
                                                     {hasDiary && <div className="w-1 h-1 rounded-full bg-blue-400" />}
-                                                    {hasWorkout && <div className="w-1 h-1 rounded-full bg-cyan-400" />}
+                                                    {hasWorkout && <div className="w-1 h-1 rounded-full bg-gm" />}
                                                     {hasSleep && <div className="w-1 h-1 rounded-full bg-indigo-400" />}
                                                 </div>
                                             </button>
@@ -343,12 +377,18 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                 </div>
 
                                 {/* Legend */}
-                                <div className="flex flex-wrap gap-3 mt-4">
-                                    <div className="flex items-center gap-1 text-[10px] text-gr"><div className="w-2.5 h-2.5 bg-gp border border-gl rounded-[3px]" /> Concluído</div>
-                                    <div className="flex items-center gap-1 text-[10px] text-gr"><div className="w-2.5 h-2.5 bg-[#3A86FF]/10 border border-[#3A86FF] rounded-[3px]" /> Parcial</div>
-                                    <div className="flex items-center gap-1 text-[10px] text-gr"><div className="w-2.5 h-2.5 bg-gd rounded-[3px]" /> Hoje</div>
-                                    <div className="flex items-center gap-1 text-[10px] text-gr"><div className="w-1 h-1 bg-blue-400 rounded-full" /> Diário</div>
-                                    <div className="flex items-center gap-1 text-[10px] text-gr"><div className="w-1 h-1 bg-cyan-400 rounded-full" /> Treino</div>
+                                <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-4 pt-3 border-t border-black/5 dark:border-white/5">
+                                    {[
+                                        { bg: 'bg-gd/20 border border-gd/50', label: 'Concluído' },
+                                        { bg: 'bg-yellow-400/15 border border-yellow-400/40', label: 'Parcial' },
+                                        { bg: 'bg-gd', label: 'Hoje' },
+                                    ].map((l, i) => (
+                                        <div key={i} className="flex items-center gap-1.5">
+                                            <div className={cn('w-3 h-3 rounded-md', l.bg)} />
+                                            <span className="text-[10px] text-gr font-medium">{l.label}</span>
+                                        </div>
+                                    ))}
+                                    <div className="flex items-center gap-1.5"><div className="flex gap-0.5"><div className="w-1.5 h-1.5 rounded-full bg-blue-400" /><div className="w-1.5 h-1.5 rounded-full bg-gm" /></div><span className="text-[10px] text-gr font-medium">Diário · Treino</span></div>
                                 </div>
                             </div>
                         </div>
@@ -365,27 +405,42 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                             </div>
                         </div>
 
-                        {/* Selected day panel - swipeable inner tabs */}
+                        {/* Selected day panel */}
                         <AnimatePresence>
                             {selectedDay && (
                                 <motion.div
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: 10 }}
-                                    transition={{ duration: 0.15 }}
-                                    className={cn(glassCardClass, "p-5 space-y-4")}
+                                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                    className={cn(glassCardClass, "overflow-hidden")}
                                 >
+                                    <div className="h-0.5 bg-linear-to-r from-gd to-gm" />
                                     <CardGlow />
-                                    <div className="relative z-10">
-                                        <h3 className="font-serif text-lg font-bold text-dk dark:text-white mb-4">
-                                            {viewYear === today.getFullYear() && viewMonth === today.getMonth() && selectedDay === currentDay
-                                                ? 'Hoje'
-                                                : new Date(viewYear, viewMonth, selectedDay!).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: viewYear !== today.getFullYear() ? 'numeric' : undefined })
-                                            }
-                                        </h3>
+                                    <div className="relative z-10 p-5">
+                                        {/* Day header */}
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
+                                                <div className="text-[10px] font-black uppercase tracking-[2px] text-gd mb-0.5">Dia Selecionado</div>
+                                                <h3 className="font-serif text-lg font-black text-dk dark:text-white">
+                                                    {viewYear === today.getFullYear() && viewMonth === today.getMonth() && selectedDay === currentDay
+                                                        ? 'Hoje'
+                                                        : new Date(viewYear, viewMonth, selectedDay!).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: viewYear !== today.getFullYear() ? 'numeric' : undefined })
+                                                    }
+                                                </h3>
+                                            </div>
+                                            <div className={cn(
+                                                'w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black',
+                                                getDayStatus(selectedDay) === 'completed' ? 'bg-gd/15 text-gd border border-gd/30'
+                                                : getDayStatus(selectedDay) === 'partial' ? 'bg-yellow-400/15 text-yellow-500 border border-yellow-400/30'
+                                                : 'bg-black/5 dark:bg-white/8 text-gr border border-black/5 dark:border-white/8'
+                                            )}>
+                                                {selectedDay}
+                                            </div>
+                                        </div>
 
                                         {/* Inner tab bar */}
-                                        <div className="flex gap-1 p-1 bg-cr dark:bg-white/5 rounded-xl mb-4">
+                                        <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl mb-4">
                                             {([
                                                 { id: 'diario' as const, label: 'Diário', icon: Book },
                                                 { id: 'saude' as const, label: 'Saúde', icon: Heart },
@@ -397,8 +452,8 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     className={cn(
                                                         'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold transition-all',
                                                         dayCardTab === id
-                                                            ? 'bg-sb dark:bg-white/10 text-gd shadow-sh'
-                                                            : 'text-gr dark:text-white/40'
+                                                            ? 'bg-gd text-white shadow-md shadow-gd/20'
+                                                            : 'text-gr dark:text-white/40 hover:text-dk dark:hover:text-white'
                                                     )}
                                                 >
                                                     <Icon size={11} />
@@ -410,28 +465,30 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         <AnimatePresence mode="wait">
                                             {dayCardTab === 'diario' && (
                                                 <motion.div key="dc-diario" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
-                                                    {state.diary[selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : ''] ? (
-                                                        <div className="bg-gradient-to-br from-white to-cr dark:from-cd dark:to-black/20 p-4 rounded-2xl border border-gl/20">
-                                                            <div className="flex items-center gap-2 mb-2">
-                                                                <span className="text-xl">{MOOD_EMOJIS[state.diary[selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : ''].mood]}</span>
-                                                                {state.diary[selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : ''].tags?.length > 0 && (
-                                                                    <span className="text-[10px] text-gr font-bold px-2 py-0.5 bg-cd/50 dark:bg-white/10 rounded-full">
-                                                                        {state.diary[selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : ''].tags.length} gratidões
-                                                                    </span>
-                                                                )}
+                                                    {(() => {
+                                                        const dk2 = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
+                                                        const de = state.diary[dk2];
+                                                        if (de) return (
+                                                            <div className="space-y-3">
+                                                                <div className="flex items-center gap-2">
+                                                                    {de.mood > 0 && <div className="flex items-center gap-1.5 px-2.5 py-1 bg-black/5 dark:bg-white/5 rounded-full">{moodIcon(de.mood)}<span className="text-[10px] font-bold text-gr">{['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}</span></div>}
+                                                                    {de.tags?.length > 0 && <span className="text-[10px] text-gr font-bold px-2 py-1 bg-black/5 dark:bg-white/5 rounded-full">{de.tags.length} gratidões</span>}
+                                                                    {de.wc > 0 && <span className="text-[10px] text-gd font-black ml-auto">{de.wc} palavras</span>}
+                                                                </div>
+                                                                <p className="text-sm text-dk dark:text-white/90 leading-relaxed whitespace-pre-wrap bg-black/3 dark:bg-white/3 rounded-2xl p-3 border border-black/5 dark:border-white/5">{de.text}</p>
                                                             </div>
-                                                            <p className="text-sm text-dk dark:text-white/90 italic leading-relaxed whitespace-pre-wrap">{state.diary[selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : ''].text}</p>
-                                                        </div>
-                                                    ) : selectedDay === currentDay ? (
-                                                        <div className="flex flex-col items-center gap-3 py-6 bg-white/40 dark:bg-white/5 rounded-2xl border border-dashed border-gd/20">
-                                                            <p className="text-xs text-grl italic">Nenhum registro hoje.</p>
-                                                            <button onClick={() => { playSound('UI'); setActiveTab('diario'); }} className="px-5 py-2.5 bg-gd text-white rounded-xl text-xs font-bold shadow-md hover:bg-gm flex items-center gap-2">
-                                                                <Book size={14} /> Ir para o Diário
-                                                            </button>
-                                                        </div>
-                                                    ) : (
-                                                        <p className="text-xs text-grl italic py-4 text-center">Nenhuma entrada para este dia.</p>
-                                                    )}
+                                                        );
+                                                        if (selectedDay === currentDay) return (
+                                                            <div className="flex flex-col items-center gap-3 py-6 rounded-2xl border border-dashed border-gd/20 bg-gd/3">
+                                                                <Book size={20} className="text-gd/50" />
+                                                                <p className="text-xs text-gr">Nenhum registro hoje.</p>
+                                                                <button onClick={() => { playSound('UI'); setActiveTab('diario'); }} className="px-5 py-2 bg-gd text-white rounded-xl text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-2">
+                                                                    <Book size={13} /> Ir para o Diário
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                        return <p className="text-xs text-gr italic py-6 text-center">Nenhuma entrada para este dia.</p>;
+                                                    })()}
                                                 </motion.div>
                                             )}
                                             {dayCardTab === 'saude' && (
@@ -441,36 +498,42 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                         const selCheckin = state.dailyCheckins?.[selDateStr];
                                                         const selRelKey = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const selDiary = state.diary[selRelKey];
-                                                        return selCheckin ? (
-                                                            <div className="bg-gradient-to-br from-white to-cr dark:from-cd dark:to-black/20 p-4 rounded-2xl border border-gl/20 space-y-2">
-                                                                <p className="text-sm text-dk dark:text-white">Peso: {selCheckin.weight || '--'}kg</p>
-                                                                <p className="text-sm text-dk dark:text-white">Hidratação: {selCheckin.hydration || '--'}ml</p>
-                                                                {selCheckin.sleepHours ? (
-                                                                    <div className="pt-2 border-t border-gl/10">
-                                                                        <p className="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Moon size={12} /> Sono</p>
-                                                                        <p className="text-sm text-dk dark:text-white">{selCheckin.sleepHours}h ({selCheckin.sleepQuality}/5)</p>
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="pt-2 border-t border-gl/10 flex justify-between items-center">
-                                                                        <p className="text-xs font-bold text-gray-400 flex items-center gap-1.5"><Moon size={12} /> Sono pendente</p>
-                                                                        <button onClick={() => { playSound('UI'); setActiveTab('sono'); }} className="px-3 py-1 bg-indigo-500/10 text-indigo-600 rounded-lg text-[10px] font-bold">Registrar</button>
-                                                                    </div>
-                                                                )}
-                                                                <div className="pt-2 border-t border-gl/10 space-y-1.5">
+                                                        if (!selCheckin) return <p className="text-xs text-gr italic py-6 text-center">Nenhum check-in de saúde.</p>;
+                                                        return (
+                                                            <div className="space-y-3">
+                                                                <div className="grid grid-cols-2 gap-2">
                                                                     {[
-                                                                        { label: 'Reflexão de humor', done: !!selDiary?.text },
-                                                                        { label: 'Registro de gratidão', done: !!selDiary?.tags?.length },
-                                                                        { label: 'Rotina de bem-estar', done: !!selCheckin },
+                                                                        { icon: <Scale size={14} />, label: 'Peso', value: selCheckin.weight ? `${selCheckin.weight} kg` : '—', color: 'text-gd' },
+                                                                        { icon: <Droplets size={14} />, label: 'Hidratação', value: selCheckin.hydration ? `${selCheckin.hydration} ml` : '—', color: 'text-blue-400' },
+                                                                    ].map((m, i) => (
+                                                                        <div key={i} className="p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5">
+                                                                            <div className={cn('flex items-center gap-1.5 mb-1', m.color)}>{m.icon}<span className="text-[9px] font-black uppercase tracking-wider">{m.label}</span></div>
+                                                                            <p className="text-base font-black text-dk dark:text-white">{m.value}</p>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                                <div className="p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5 flex items-center justify-between">
+                                                                    <div className="flex items-center gap-2 text-indigo-400"><Moon size={14} /><span className="text-[9px] font-black uppercase tracking-wider">Sono</span></div>
+                                                                    {selCheckin.sleepHours
+                                                                        ? <span className="text-base font-black text-dk dark:text-white">{selCheckin.sleepHours}h <span className="text-sm text-gr font-bold">({selCheckin.sleepQuality}/5)</span></span>
+                                                                        : <button onClick={() => { playSound('UI'); setActiveTab('sono'); }} className="px-3 py-1 bg-indigo-400/10 text-indigo-500 rounded-lg text-[10px] font-bold">Registrar</button>
+                                                                    }
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    {[
+                                                                        { label: 'Diário preenchido', done: !!selDiary?.text },
+                                                                        { label: 'Gratidões registradas', done: !!selDiary?.tags?.length },
+                                                                        { label: 'Check-in realizado', done: true },
                                                                     ].map((item, idx) => (
-                                                                        <div key={idx} className="flex items-center justify-between">
-                                                                            <span className="text-[11px] text-gr">{item.label}</span>
-                                                                            <span className={cn("text-[10px] font-black", item.done ? "text-gd" : "text-gr/40")}>{item.done ? '✓' : '—'}</span>
+                                                                        <div key={idx} className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
+                                                                            <span className="text-xs text-gr">{item.label}</span>
+                                                                            <div className={cn('w-5 h-5 rounded-full flex items-center justify-center', item.done ? 'bg-gd/15 text-gd' : 'bg-black/5 dark:bg-white/5 text-gr/30')}>
+                                                                                <CheckCircle2 size={12} />
+                                                                            </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                             </div>
-                                                        ) : (
-                                                            <p className="text-xs text-grl italic py-4 text-center">Nenhum check-in de saúde.</p>
                                                         );
                                                     })()}
                                                 </motion.div>
@@ -480,12 +543,29 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     {(() => {
                                                         const selRelKey = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const wk = (state.workouts[selRelKey] || []);
-                                                        return wk.length > 0 ? (
-                                                            <div className="bg-gradient-to-br from-white to-cr dark:from-cd dark:to-black/20 p-4 rounded-2xl border border-gl/20">
-                                                                <p className="text-sm text-dk dark:text-white">{wk.length} exercícios realizados</p>
+                                                        if (wk.length === 0) return (
+                                                            <div className="flex flex-col items-center gap-2 py-6 rounded-2xl border border-dashed border-gd/20 bg-gd/3">
+                                                                <Dumbbell size={20} className="text-gd/40" />
+                                                                <p className="text-xs text-gr">Nenhum treino registrado.</p>
                                                             </div>
-                                                        ) : (
-                                                            <p className="text-xs text-grl italic py-4 text-center">Nenhum treino registrado.</p>
+                                                        );
+                                                        return (
+                                                            <div className="space-y-2">
+                                                                <div className="flex items-center justify-between p-3 rounded-2xl bg-gd/8 border border-gd/20">
+                                                                    <div className="flex items-center gap-2 text-gd">
+                                                                        <Dumbbell size={14} />
+                                                                        <span className="text-xs font-black">Sessão de treino</span>
+                                                                    </div>
+                                                                    <span className="text-xs font-black text-gd">{wk.length} ex.</span>
+                                                                </div>
+                                                                {wk.slice(0, 4).map((ex: any, idx: number) => (
+                                                                    <div key={idx} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5">
+                                                                        <div className="w-1.5 h-1.5 rounded-full bg-gd shrink-0" />
+                                                                        <span className="text-xs text-dk dark:text-white font-medium truncate">{ex.name || ex}</span>
+                                                                    </div>
+                                                                ))}
+                                                                {wk.length > 4 && <p className="text-[10px] text-gr text-center">+{wk.length - 4} mais</p>}
+                                                            </div>
                                                         );
                                                     })()}
                                                 </motion.div>
@@ -495,6 +575,12 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                 </motion.div>
                             )}
                         </AnimatePresence>
+                        {!selectedDay && (
+                            <div className="flex items-center gap-2 py-3 px-4 rounded-2xl bg-black/3 dark:bg-white/3 border border-dashed border-black/8 dark:border-white/8">
+                                <CalendarIcon size={14} className="text-gr/50" />
+                                <p className="text-xs text-gr">Toque em um dia para ver os detalhes</p>
+                            </div>
+                        )}
                     </motion.div>
                 )}
                 {/* Tab: Lembretes */}
@@ -508,95 +594,161 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         className="space-y-4"
                     >
                         <div id="treinos-personalizados-card" className={cn(glassCardClass, "p-5")}>
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 <div className="flex justify-between items-center mb-5">
-                                    <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd flex items-center gap-2">
-                                        <Clock size={14} /> ✦ Lembretes
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-xl bg-gd/10 text-gd flex items-center justify-center">
+                                            <Clock size={15} />
+                                        </div>
+                                        <div>
+                                            <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Agenda</div>
+                                            <h3 className="text-sm font-black text-dk dark:text-white">Meus Lembretes</h3>
+                                        </div>
                                     </div>
                                     <button
                                         onClick={() => { playSound('UI'); setShowAddReminder(true); }}
+                                        aria-label="Adicionar lembrete"
                                         className="w-9 h-9 bg-gd text-white rounded-xl hover:bg-gm transition-all flex items-center justify-center shadow-md shadow-gd/20"
                                     >
                                         <Plus size={18} />
                                     </button>
                                 </div>
 
-                                {/* Lembretes Diários toggle */}
-                                <div className="flex items-center justify-between p-4 bg-cr dark:bg-white/5 rounded-xl mb-4">
-                                    <div>
-                                        <p className="font-bold text-dk dark:text-white text-sm">Lembretes Diários</p>
-                                        <p className="text-xs text-gr">Avisos para preencher o diário</p>
+                                {/* ── Sistema ─────────────────────────────── */}
+                                <div className="mb-5">
+                                    <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Sistema</p>
+                                    <div className="space-y-2">
+                                        {([
+                                            {
+                                                id: 'diary',
+                                                Icon: Book,
+                                                color: 'text-gd',
+                                                bg: 'bg-gd/10',
+                                                label: 'Diário',
+                                                sub: 'Lembrete diário para registro',
+                                                active: state.settings.notifications,
+                                                onToggle: () => updateSettings({ notifications: !state.settings.notifications }),
+                                                ariaLabel: 'Lembrete do diário',
+                                            },
+                                            {
+                                                id: 'hydration',
+                                                Icon: Droplets,
+                                                color: 'text-sky-500',
+                                                bg: 'bg-sky-500/10',
+                                                label: 'Hidratação',
+                                                sub: 'Beba água a cada 2 horas',
+                                                active: !!state.settings.hydrationReminders,
+                                                onToggle: () => updateSettings({ hydrationReminders: !state.settings.hydrationReminders }),
+                                                ariaLabel: 'Lembrete de hidratação',
+                                            },
+                                        ]).map((item) => (
+                                            <div key={item.id} className="flex items-center justify-between p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shrink-0', item.bg)}>
+                                                        <item.Icon size={18} className={item.color} />
+                                                    </div>
+                                                    <div>
+                                                        <p className={cn('text-sm font-bold', item.active ? 'text-dk dark:text-white' : 'text-gr')}>{item.label}</p>
+                                                        <p className="text-[10px] text-gr font-medium">{item.sub}</p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => { playSound('UI'); item.onToggle(); }}
+                                                    role="switch"
+                                                    aria-label={item.ariaLabel}
+                                                    aria-checked={item.active}
+                                                    className={cn('w-11 h-6 rounded-full transition-colors relative shrink-0', item.active ? 'bg-gd' : 'bg-black/10 dark:bg-white/10')}
+                                                >
+                                                    <div className={cn('w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm', item.active ? 'translate-x-6' : 'translate-x-1')} />
+                                                </button>
+                                            </div>
+                                        ))}
                                     </div>
-                                    <button
-                                        onClick={() => { playSound('UI'); updateSettings({ notifications: !state.settings.notifications }); }}
-                                        className={cn("w-12 h-6 rounded-full transition-colors relative flex-shrink-0", state.settings.notifications ? "bg-gd" : "bg-gray-300 dark:bg-gray-600")}
-                                    >
-                                        <div className={cn("w-4 h-4 bg-white rounded-full absolute top-1 transition-transform", state.settings.notifications ? "translate-x-7" : "translate-x-1")} />
-                                    </button>
                                 </div>
 
-                                <div className="space-y-3">
-                                    {/* Hydration reminder */}
-                                    {state.settings.hydrationReminders && (
-                                        <div onClick={() => { playSound('UI'); setActiveTab('saude'); }} className="cursor-pointer flex items-center justify-between p-4 bg-sky-500/5 rounded-2xl border border-sky-500/10 hover:border-sky-500/30 transition-all">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-600 font-black text-sm">2h</div>
-                                                <div>
-                                                    <p className="text-sm font-bold text-dk">Hidratação</p>
-                                                    <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Intervalo Recorrente</p>
-                                                </div>
+                                {/* ── Suplementos ──────────────────────────── */}
+                                {(() => {
+                                    const todayStr = new Date().toISOString().split('T')[0];
+                                    const logs = state.supplementLogs?.[todayStr] || [];
+                                    if (logs.length === 0) return null;
+                                    return (
+                                        <div className="mb-5">
+                                            <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Suplementos de Hoje</p>
+                                            <div className="space-y-2">
+                                                {logs.map((s: any) => (
+                                                    <div key={`supp-${s.id}`}
+                                                        onClick={() => { playSound('UI'); setActiveTab('saude'); setActiveSubTab('supplements'); }}
+                                                        className="cursor-pointer flex items-center justify-between p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/5 hover:border-gd/20 transition-all"
+                                                    >
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-10 h-10 bg-gm/10 rounded-xl flex items-center justify-center text-gm">
+                                                                <Pill size={16} />
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-sm font-bold text-dk dark:text-white">{s.name}</p>
+                                                                <p className="text-[10px] text-gr font-medium">{s.time} · {s.dosage}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className={cn('flex items-center gap-1.5 text-[10px] font-black', s.taken ? 'text-gd' : 'text-gr/50')}>
+                                                            <div className={cn('w-2 h-2 rounded-full', s.taken ? 'bg-gd' : 'bg-gr/30')} />
+                                                            {s.taken ? 'Tomado' : 'Pendente'}
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                            <div className="px-2 py-1 bg-sky-500/10 text-sky-600 text-[8px] font-bold rounded uppercase">Sistema</div>
                                         </div>
-                                    )}
+                                    );
+                                })()}
 
-                                    {/* Supplement reminders */}
-                                    {(() => {
-                                        const todayStr = new Date().toISOString().split('T')[0];
-                                        const logs = state.supplementLogs?.[todayStr] || [];
-                                        return logs.map((s: any) => (
-                                            <div key={`supp-${s.id}`} onClick={() => { playSound('UI'); setActiveTab('saude'); setActiveSubTab('supplements'); }}
-                                                className="cursor-pointer flex items-center justify-between p-4 bg-gm/5 rounded-2xl border border-gm/10 hover:border-gm/30 transition-all">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 bg-gm/10 rounded-xl flex items-center justify-center text-gm font-black text-sm">{s.time}</div>
-                                                    <div>
-                                                        <p className="text-sm font-bold text-dk">{s.name}</p>
-                                                        <p className="text-[10px] text-gr uppercase font-bold tracking-wider">Suplemento · {s.dosage}</p>
+                                {/* ── Personalizados ───────────────────────── */}
+                                <div>
+                                    <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Personalizados</p>
+                                    <div className="space-y-2">
+                                        {state.reminders && state.reminders.length > 0 ? (
+                                            state.reminders.map((r) => (
+                                                <div key={r.id} className="flex items-center justify-between p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black text-sm', r.active ? 'bg-gd/10 text-gd' : 'bg-black/5 dark:bg-white/8 text-gr')}>
+                                                            {r.time}
+                                                        </div>
+                                                        <div>
+                                                            <p className={cn('text-sm font-bold', r.active ? 'text-dk dark:text-white' : 'text-gr')}>{r.type}</p>
+                                                            <p className="text-[10px] text-gr font-medium">{r.frequency.join(' · ')}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <button onClick={() => { playSound('UI'); handleToggleReminder(r.id, r.active); }}
+                                                            aria-label={`${r.active ? 'Desativar' : 'Ativar'} lembrete`}
+                                                            aria-checked={r.active}
+                                                            role="switch"
+                                                            className={cn('w-11 h-6 rounded-full transition-colors relative shrink-0', r.active ? 'bg-gd' : 'bg-black/10 dark:bg-white/10')}
+                                                        >
+                                                            <div className={cn('w-4 h-4 bg-white rounded-full absolute top-1 transition-transform shadow-sm', r.active ? 'translate-x-6' : 'translate-x-1')} />
+                                                        </button>
+                                                        <button onClick={() => { playSound('UI'); deleteReminder(r.id); }}
+                                                            aria-label="Remover lembrete"
+                                                            className="p-2 text-red-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                        </button>
                                                     </div>
                                                 </div>
-                                                <div className={cn("w-2 h-2 rounded-full", s.taken ? "bg-gd" : "bg-gr/30")} />
+                                            ))
+                                        ) : (
+                                            <div className="flex flex-col items-center gap-2 py-6 rounded-2xl border border-dashed border-black/8 dark:border-white/8">
+                                                <Bell size={18} className="text-gr/30" />
+                                                <p className="text-xs text-gr">Nenhum lembrete personalizado.</p>
+                                                <button
+                                                    onClick={() => { playSound('UI'); setShowAddReminder(true); }}
+                                                    className="text-[11px] font-black text-gd hover:opacity-70 transition-opacity"
+                                                >
+                                                    + Adicionar
+                                                </button>
                                             </div>
-                                        ));
-                                    })()}
-
-                                    {/* Custom reminders */}
-                                    {state.reminders && state.reminders.length > 0 ? (
-                                        state.reminders.map((r) => (
-                                            <div key={r.id} className="flex items-center justify-between p-4 bg-cr rounded-2xl border border-gl/5">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 bg-gp rounded-xl flex items-center justify-center text-gd font-black text-sm">{r.time}</div>
-                                                    <div>
-                                                        <p className="text-sm font-bold text-dk">{r.type}</p>
-                                                        <p className="text-[10px] text-gr uppercase font-bold tracking-wider">{r.frequency.join(', ')}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <button onClick={() => { playSound('UI'); handleToggleReminder(r.id, r.active); }}
-                                                        className={cn("w-10 h-5 rounded-full transition-colors relative", r.active ? "bg-gd" : "bg-cd")}>
-                                                        <div className={cn("w-3 h-3 bg-white rounded-full absolute top-1 transition-transform shadow-sm", r.active ? "translate-x-6" : "translate-x-1")} />
-                                                    </button>
-                                                    <button onClick={() => { playSound('UI'); deleteReminder(r.id); }} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
-                                                        <Trash2 size={15} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div className="text-center py-8 bg-cr rounded-2xl border border-dashed border-gl/20">
-                                            <p className="text-xs text-gr italic">Nenhum lembrete definido.</p>
-                                        </div>
-                                    )}
+                                        )}
+                                    </div>
                                 </div>
 
                                 {/* Add reminder form */}
@@ -619,12 +771,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Horário</label>
                                                     <input type="time" value={newReminder.time}
+                                                        aria-label="Horário do lembrete"
                                                         onChange={e => setNewReminder(prev => ({ ...prev, time: e.target.value }))}
                                                         className="w-full p-3 bg-white dark:bg-sb border border-gl/10 rounded-xl outline-none text-sm font-bold focus:border-gd transition-all" />
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Atividade</label>
                                                     <select value={newReminder.type}
+                                                        aria-label="Tipo de atividade"
                                                         onChange={e => setNewReminder(prev => ({ ...prev, type: e.target.value }))}
                                                         className="w-full p-3 bg-white dark:bg-sb border border-gl/10 rounded-xl outline-none text-sm font-bold focus:border-gd transition-all">
                                                         <option>Treino Geral</option>
@@ -699,77 +853,87 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         transition={{ duration: 0.15 }}
                         className="space-y-4"
                     >
+                        {/* Stats grid */}
+                        <div className="grid grid-cols-2 gap-3">
+                            {stats.map((s, i) => (
+                                <div key={i} className={cn(glassCardClass, 'relative overflow-hidden p-4')}>
+                                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-50 rounded-t-3xl" />
+                                    <CardGlow />
+                                    <div className="relative z-10">
+                                        <p className="text-[10px] font-bold text-gr uppercase tracking-wider mb-1">{s.label}</p>
+                                        <p className="text-2xl font-serif font-black text-gd">{s.value}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
                         {/* Diary history */}
                         <div className={cn(glassCardClass, "p-5")}>
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Histórico de Diário</div>
-                                <div className="relative mb-4">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gr" size={14} />
+                                <div className="flex items-center gap-2 mb-4">
+                                    <Book size={14} className="text-gd" />
+                                    <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico de Diário</span>
+                                </div>
+                                <div className="relative mb-3">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gr/60" size={13} />
                                     <input
-                                        className="w-full pl-9 pr-4 py-2 border-2 border-white/20 rounded-xl font-sans text-[12px] text-dk dark:text-white bg-white/40 dark:bg-white/5 focus:border-gd focus:bg-white dark:focus:bg-white/10 outline-none transition-all"
+                                        className="w-full pl-8 pr-4 py-2.5 rounded-xl text-xs text-dk dark:text-white bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/8 focus:border-gd outline-none transition-all"
                                         placeholder="Buscar no diário..."
+                                        aria-label="Buscar no diário"
                                         value={search}
                                         onChange={e => setSearch(e.target.value)}
                                     />
                                 </div>
-                                <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                                    {filteredEntries.length > 0 ? filteredEntries.map(([day, entry]) => (
-                                        <div
-                                            key={day}
-                                            onClick={() => {
-                                                playSound('UI');
-                                                const entryDate = new Date(startDate.getTime() + (Number(day) - 1) * 24 * 60 * 60 * 1000);
-                                                setViewYear(entryDate.getFullYear());
-                                                setViewMonth(entryDate.getMonth());
-                                                setSelectedDay(entryDate.getDate());
-                                                setCalTab('calendario');
-                                                setDayCardTab('diario');
-                                            }}
-                                            className="bg-cd rounded-xl p-3 border border-gl/10 shadow-sh hover:border-gl hover:translate-x-1 transition-all cursor-pointer"
-                                        >
-                                            <div className="flex justify-between items-center mb-1">
-                                                <span className="text-[9px] font-bold text-gm tracking-wider uppercase">
-                                                    {Number(day) === currentDay ? 'Hoje' : new Date(startDate.getTime() + (Number(day) - 1) * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
-                                                </span>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[10px]">{MOOD_EMOJIS[(entry as DiaryEntry).mood]}</span>
-                                                    <button onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
-                                                        className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all">
-                                                        <Trash2 size={12} />
-                                                    </button>
+                                <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar">
+                                    {filteredEntries.length > 0 ? filteredEntries.map(([day, entry]) => {
+                                        const de = entry as DiaryEntry;
+                                        const entryDate = new Date(startDate.getTime() + (Number(day) - 1) * 24 * 60 * 60 * 1000);
+                                        return (
+                                            <div
+                                                key={day}
+                                                onClick={() => { playSound('UI'); setViewYear(entryDate.getFullYear()); setViewMonth(entryDate.getMonth()); setSelectedDay(entryDate.getDate()); setCalTab('calendario'); setDayCardTab('diario'); }}
+                                                className="p-3.5 rounded-2xl border border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2 hover:border-gd/20 hover:bg-black/4 dark:hover:bg-white/4 transition-all cursor-pointer group"
+                                            >
+                                                <div className="flex justify-between items-center mb-1.5">
+                                                    <div className="flex items-center gap-2">
+                                                        {de.mood > 0 && <span className="shrink-0">{moodIcon(de.mood)}</span>}
+                                                        <span className="text-[10px] font-black text-gd uppercase tracking-wider">
+                                                            {Number(day) === currentDay ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1">
+                                                        {de.wc > 0 && <span className="text-[9px] text-gr">{de.wc}p</span>}
+                                                        <button onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
+                                                            aria-label="Excluir entrada do diário"
+                                                            className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-all opacity-0 group-hover:opacity-100">
+                                                            <Trash2 size={12} />
+                                                        </button>
+                                                    </div>
                                                 </div>
+                                                <p className="text-xs text-gr leading-relaxed line-clamp-2">{de.text}</p>
                                             </div>
-                                            <p className="text-[11px] text-gr leading-relaxed line-clamp-1">{(entry as DiaryEntry).text}</p>
+                                        );
+                                    }) : (
+                                        <div className="flex flex-col items-center gap-2 py-8">
+                                            <Book size={24} className="text-gr/30" />
+                                            <p className="text-xs text-gr italic">Nenhuma entrada encontrada.</p>
                                         </div>
-                                    )) : (
-                                        <p className="text-center py-4 text-[11px] text-grl italic">Nenhuma entrada encontrada.</p>
                                     )}
                                 </div>
                             </div>
                         </div>
 
-                        {/* Stats */}
-                        <div className={cn(glassCardClass, "p-5")}>
-                            <CardGlow />
-                            <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Estatísticas</div>
-                                <div className="space-y-2">
-                                    {stats.map((s, i) => (
-                                        <div key={i} className="flex justify-between items-center py-2.5 border-b border-white/10 last:border-0">
-                                            <span className="text-[13px] text-gr dark:text-gray-400">{s.label}</span>
-                                            <span className="text-lg font-serif font-black text-gd">{s.value}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
                         {/* Weekly progress */}
-                        <div className={cn(glassCardClass, "p-5")}>
+                        <div className={cn(glassCardClass, "p-5 relative overflow-hidden")}>
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="text-[10px] font-bold tracking-[2.5px] uppercase text-gd mb-3.5">✦ Por Semana</div>
+                                <div className="flex items-center gap-2 mb-4">
+                                    <TrendingUp size={14} className="text-gd" />
+                                    <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Progressão Semanal</span>
+                                </div>
                                 <div className="space-y-3">
                                     {Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, w) => {
                                         let dn = 0, tot = 0;
@@ -779,12 +943,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         }
                                         const pct = tot ? Math.round((dn / tot) * 100) : 0;
                                         return (
-                                            <div key={w} className="flex items-center gap-3">
-                                                <span className="text-[11px] font-bold text-gr dark:text-gray-400 min-w-[60px]">Semana {w + 1}</span>
-                                                <div className="flex-1 h-[7px] bg-white/40 dark:bg-white/5 rounded-full overflow-hidden">
-                                                    <div className="h-full bg-gradient-to-r from-gd to-gl rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+                                            <div key={w}>
+                                                <div className="flex items-center justify-between mb-1.5">
+                                                    <span className="text-[11px] font-bold text-gr">Semana {w + 1}</span>
+                                                    <span className={cn('text-[11px] font-black', pct === 100 ? 'text-gd' : 'text-gr/70')}>{tot > 0 ? `${pct}%` : '—'}</span>
                                                 </div>
-                                                <span className="text-[11px] font-black text-gd min-w-[30px] text-right">{pct}%</span>
+                                                <div className="h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                                                    <div className="h-full bg-linear-to-r from-gd to-gm rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+                                                </div>
                                             </div>
                                         );
                                     })}

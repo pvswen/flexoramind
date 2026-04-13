@@ -273,7 +273,7 @@ function ImageCropper({ src, onConfirm, onCancel }: {
           </div>
         </div>
 
-        <div className="sticky bottom-0 mt-4 -mx-1 bg-gradient-to-t from-[#0a1021]/95 via-[#0a1021]/85 to-transparent px-1 pt-4 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+        <div className="sticky bottom-0 mt-4 -mx-1 bg-linear-to-t from-[#0a1021]/95 via-[#0a1021]/85 to-transparent px-1 pt-4 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -661,7 +661,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                       {photoBase64 ? (
                         <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-[1.55rem] font-black">
+                        <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-[1.55rem] font-black">
                           {name?.charAt(0)?.toUpperCase() || '?'}
                         </div>
                       )}

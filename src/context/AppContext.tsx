@@ -157,6 +157,9 @@ export interface AppState {
   customization?: CustomizationState;
   isDeveloper?: boolean;
   favoriteExercises?: string[];
+  streakShields?: number;
+  dailyMissions?: { date: string; completedIds: string[] };
+  lastWeeklyReviewDate?: string;
 }
 
 export interface HealthMetrics {
@@ -283,6 +286,9 @@ const defaultState: AppState = {
   customWorkouts: { casa: [], academia: [] },
   workoutHistory: [],
   dailyCheckins: {},
+  streakShields: 0,
+  dailyMissions: { date: '', completedIds: [] },
+  lastWeeklyReviewDate: '',
   healthHistory: [],
   supplementLogs: {},
   customization: {
@@ -339,6 +345,9 @@ function buildHydratedState(data: Partial<AppState>): AppState {
     weightHistory: data.weightHistory || [],
     healthHistory: data.healthHistory || [],
     workoutHistory: data.workoutHistory || [],
+    streakShields: data.streakShields ?? 0,
+    dailyMissions: data.dailyMissions ?? { date: '', completedIds: [] },
+    lastWeeklyReviewDate: data.lastWeeklyReviewDate ?? '',
   };
 }
 
@@ -680,6 +689,9 @@ interface AppContextType {
   deleteAccount: () => Promise<void>;
   deactivateAccount: (days: number) => Promise<void>;
   completeTutorial: () => void;
+  completeDailyMission: (missionId: string) => void;
+  awardStreakShield: () => void;
+  dismissWeeklyReview: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -1681,6 +1693,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, tutorialCompleted: true }));
   }, []);
 
+  const completeDailyMission = React.useCallback((missionId: string) => {
+    const todayDate = new Date().toISOString().split('T')[0];
+    setState((prev) => {
+      const dm = prev.dailyMissions || { date: '', completedIds: [] };
+      const isToday = dm.date === todayDate;
+      const currentIds = isToday ? dm.completedIds : [];
+      if (currentIds.includes(missionId)) return prev;
+      return { ...prev, dailyMissions: { date: todayDate, completedIds: [...currentIds, missionId] } };
+    });
+  }, []);
+
+  const awardStreakShield = React.useCallback(() => {
+    setState((prev) => ({ ...prev, streakShields: Math.min(3, (prev.streakShields ?? 0) + 1) }));
+  }, []);
+
+  const dismissWeeklyReview = React.useCallback(() => {
+    const today = new Date().toISOString().split('T')[0];
+    setState((prev) => ({ ...prev, lastWeeklyReviewDate: today }));
+  }, []);
+
   const logout = React.useCallback(() => {
     signOut(auth);
     // We don't call setState(defaultState) here to avoid race conditions with Firestore save.
@@ -1742,14 +1774,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
-    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial 
+    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
+    completeDailyMission, awardStreakShield, dismissWeeklyReview
   }), [
     state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
-    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial
+    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
+    completeDailyMission, awardStreakShield, dismissWeeklyReview
   ]);
 
   return (

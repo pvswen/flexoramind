@@ -299,7 +299,7 @@ export const Passos = React.memo(() => {
               </div>
             )}
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-black/50 via-black/10 to-transparent" />
           </div>
         ) : (
           <div className="passos-theme-bg-clone relative w-full border-b border-black/10 dark:border-white/10">
@@ -375,8 +375,8 @@ export const Passos = React.memo(() => {
                     className={cn(
                       'flex shrink-0 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-black text-white shadow-lg transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60',
                       isTracking
-                        ? 'bg-gradient-to-br from-rose-500 to-rose-600 shadow-rose-500/25'
-                        : 'bg-gradient-to-br from-blue-500 to-blue-600 shadow-blue-500/25',
+                        ? 'bg-linear-to-br from-rose-500 to-rose-600 shadow-rose-500/25'
+                        : 'bg-linear-to-br from-blue-500 to-blue-600 shadow-blue-500/25',
                     )}
                   >
                     {isTracking ? <Square size={18} /> : <Play size={18} fill="currentColor" />}
@@ -426,7 +426,7 @@ export const Passos = React.memo(() => {
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-black/6 dark:bg-white/6">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-500 via-blue-400 to-cyan-400 transition-all duration-500"
+                      className="h-full rounded-full bg-linear-to-r from-blue-500 via-blue-400 to-cyan-400 transition-all duration-500"
                       style={{ width: `${goalProgress}%` }}
                     />
                   </div>
@@ -529,7 +529,7 @@ export const Passos = React.memo(() => {
                     </div>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/8 dark:bg-white/8">
                       <div
-                        className={cn('h-full rounded-full transition-all duration-500', challenge.completed ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' : 'bg-gradient-to-r from-blue-500 to-cyan-400')}
+                        className={cn('h-full rounded-full transition-all duration-500', challenge.completed ? 'bg-linear-to-r from-emerald-400 to-emerald-500' : 'bg-linear-to-r from-blue-500 to-cyan-400')}
                         style={{ width: `${challenge.progress}%` }}
                       />
                     </div>

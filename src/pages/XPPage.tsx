@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Target,
   Footprints,
+  Shield,
 } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -41,7 +42,8 @@ const itemVariants = {
 };
 
 export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string) => void }) => {
-  const { state } = useAppContext();
+  const { state, awardStreakShield } = useAppContext();
+  const shields = Math.min(3, state.streakShields ?? 0);
 
   const totalXP = state.xp || 0;
   const xpPhysical = state.xpPhysical || 0;
@@ -199,7 +201,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
     >
       <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-7')}>
         <CardGlow />
-        <div className="absolute inset-0 bg-gradient-to-br from-gd/10 via-transparent to-gm/8 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-gd/10 via-transparent to-gm/8 pointer-events-none" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-gd/30 bg-gd/12 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
@@ -258,7 +260,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
                     initial={{ width: 0 }}
                     animate={{ width: `${xpPct}%` }}
                     transition={{ duration: 1, ease: 'easeOut' }}
-                    className="h-full rounded-full bg-gradient-to-r from-gd via-gm to-gl"
+                    className="h-full rounded-full bg-linear-to-r from-gd via-gm to-gl"
                   />
                 </div>
                 <p className="text-[10px] text-gr dark:text-white/60 text-right">
@@ -300,6 +302,60 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
         </div>
       </motion.section>
 
+      {/* Streak Shields */}
+      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <CardGlow />
+        <div className="relative z-10">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl border border-gd/35 bg-gd/12 p-2 text-gd">
+                <Shield size={16} />
+              </div>
+              <div>
+                <h3 className="font-serif text-base font-black text-dk dark:text-white">Escudos de Sequência</h3>
+                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                  Protege contra dias perdidos
+                </p>
+              </div>
+            </div>
+            <span className="text-[10px] font-black text-gd bg-gd/10 px-2 py-1 rounded-full">{shields}/3</span>
+          </div>
+
+          <div className="flex items-center gap-3 mb-4">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: i * 0.1 }}
+                className={cn(
+                  'flex-1 flex flex-col items-center gap-1 p-3 rounded-2xl border transition-all',
+                  i < shields
+                    ? 'bg-gd/10 border-gd/30 text-gd'
+                    : 'bg-black/3 dark:bg-white/3 border-black/5 dark:border-white/8 text-gr/30'
+                )}
+              >
+                <Shield size={24} strokeWidth={i < shields ? 2 : 1} />
+                <span className="text-[9px] font-black uppercase">{i < shields ? 'Ativo' : 'Vazio'}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          <p className="text-[11px] text-gr dark:text-white/55 leading-relaxed">
+            Ganhe escudos completando <span className="font-black text-gd">7 dias seguidos</span>. Cada escudo protege sua sequência por um dia perdido — sem zerar do zero.
+          </p>
+
+          {streak >= 7 && shields < 3 && (
+            <button
+              onClick={awardStreakShield}
+              className="mt-3 w-full py-2.5 rounded-xl bg-linear-to-r from-gd to-gm text-white text-xs font-black"
+            >
+              ✨ Resgatar escudo de sequência ({streak} dias)
+            </button>
+          )}
+        </div>
+      </motion.section>
+
       <motion.section variants={itemVariants} className="grid grid-cols-1 xl:grid-cols-[1.35fr_1fr] gap-5">
         <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
           <CardGlow />
@@ -316,7 +372,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
               </div>
             </div>
 
-            <div className="relative space-y-3 before:absolute before:left-[17px] before:top-4 before:h-[calc(100%-34px)] before:w-0.5 before:bg-gradient-to-b before:from-gd/55 before:to-transparent">
+            <div className="relative space-y-3 before:absolute before:left-[17px] before:top-4 before:h-[calc(100%-34px)] before:w-0.5 before:bg-linear-to-b before:from-gd/55 before:to-transparent">
               {LEVELS.map((level, index) => {
                 const isCurrent = index === lIdx;
                 const isPast = index < lIdx;
@@ -423,7 +479,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
                               initial={{ width: 0 }}
                               animate={{ width: `${percentage}%` }}
                               transition={{ duration: 0.8, ease: 'easeOut' }}
-                              className={cn('h-full rounded-full', done ? 'bg-gd' : 'bg-gradient-to-r from-gd to-gm')}
+                              className={cn('h-full rounded-full', done ? 'bg-gd' : 'bg-linear-to-r from-gd to-gm')}
                             />
                           </div>
                           <span className="text-[10px] font-black text-gd min-w-[34px] text-right">

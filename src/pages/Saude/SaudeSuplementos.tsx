@@ -200,7 +200,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
               initial={{ width: 0 }}
               animate={{ width: `${dailyCompletion}%` }}
               transition={{ duration: 0.35 }}
-              className="h-full rounded-full bg-gradient-to-r from-gd to-gm"
+              className="h-full rounded-full bg-linear-to-r from-gd to-gm"
             />
           </div>
 
@@ -402,7 +402,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
               </div>
               <div className="mt-2 h-2 rounded-full bg-black/8 dark:bg-white/8 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-gd to-gm"
+                  className="h-full rounded-full bg-linear-to-r from-gd to-gm"
                   style={{ width: `${weekProgress}%` }}
                 />
               </div>

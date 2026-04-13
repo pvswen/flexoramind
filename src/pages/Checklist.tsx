@@ -190,7 +190,7 @@ export const Checklist = React.memo(function Checklist({
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-6')}>
         <CardGlow />
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-gd/10 via-transparent to-gl/10" />
+        <div className="absolute inset-0 pointer-events-none bg-linear-to-br from-gd/10 via-transparent to-gl/10" />
 
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -206,7 +206,7 @@ export const Checklist = React.memo(function Checklist({
 
           <div className="h-3 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-gd via-gl to-gm transition-all duration-700"
+              className="h-full rounded-full bg-linear-to-r from-gd via-gl to-gm transition-all duration-700"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -275,7 +275,7 @@ export const Checklist = React.memo(function Checklist({
 
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_330px]">
         <div className={cn(glassCardClass, 'relative overflow-hidden')}>
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
           <CardGlow />
 
           <div className="relative z-10 p-4 sm:p-5">
@@ -300,7 +300,7 @@ export const Checklist = React.memo(function Checklist({
 
             <div className="mb-4 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-gd to-gl transition-all duration-700"
+                className="h-full rounded-full bg-linear-to-r from-gd to-gl transition-all duration-700"
                 style={{ width: `${activeModulePct}%` }}
               />
             </div>
@@ -389,7 +389,7 @@ export const Checklist = React.memo(function Checklist({
         <div className="space-y-5">
           <div ref={focusCardRef} className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
             <CardGlow />
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
 
             <div className="relative z-10">
               <div className="flex items-center justify-between">
@@ -467,7 +467,7 @@ export const Checklist = React.memo(function Checklist({
 
           <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
             <CardGlow />
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gd to-gl" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] font-black text-gd">
@@ -483,7 +483,7 @@ export const Checklist = React.memo(function Checklist({
                       <span className="text-[10px] font-black text-gd">{item.done}/{item.total}</span>
                     </div>
                     <div className="mt-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-gd to-gl" style={{ width: `${item.pct}%` }} />
+                      <div className="h-full rounded-full bg-linear-to-r from-gd to-gl" style={{ width: `${item.pct}%` }} />
                     </div>
                   </div>
                 ))}
@@ -517,7 +517,7 @@ export const Checklist = React.memo(function Checklist({
               exit={{ opacity: 0, y: 14, scale: 0.96 }}
               className="w-full max-w-md rounded-3xl border border-white/10 bg-sb shadow-2xl overflow-hidden"
             >
-              <div className="h-1 bg-gradient-to-r from-gd to-gl" />
+              <div className="h-1 bg-linear-to-r from-gd to-gl" />
               <div className="p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>

@@ -1185,6 +1185,18 @@
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
+.theme-chrome-surface {
+  background: #FFFFFF;
+  border-color: rgba(15,23,42,0.08);
+  box-shadow: 0 12px 32px rgba(15,23,42,0.10);
+}
+
+.dark .theme-chrome-surface {
+  background: #161B25;
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.38);
+}
+
 [data-theme-id="default"] .theme-chrome-surface {
   background: #FFFFFF !important;
   border-color: rgba(15,23,42,0.08) !important;
@@ -2395,5 +2407,44 @@
 
 .bar-fill-anim {
   animation: barFillAnim 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Safe area bottom padding (notch/home-indicator aware) */
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Landing mobile CTA spacer — prevents content from hiding behind sticky bar */
+.landing-mobile-spacer {
+  height: 72px;
+}
+
+/* ── Skeleton Loader ──────────────────────────────────────── */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, currentColor 6%, transparent) 25%,
+    color-mix(in srgb, currentColor 12%, transparent) 50%,
+    color-mix(in srgb, currentColor 6%, transparent) 75%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 

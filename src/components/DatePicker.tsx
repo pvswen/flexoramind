@@ -4,8 +4,6 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
-import { useAppContext } from '../context/AppContext';
-
 interface DatePickerProps {
   value: string;
   onChange: (date: string) => void;
@@ -181,7 +179,6 @@ function DrumColumn({ items, selectedIndex, onSelect, itemHeight = 56 }: DrumCol
 
 // ── Main DatePicker ────────────────────────────────────────────────────────────
 export function DatePicker({ value, onChange, className, placeholder = 'Selecionar data' }: DatePickerProps) {
-  const { state } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -199,8 +196,6 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
   const [yearIdx,  setYearIdx]  = useState(initYear);
 
   const years = getYearsArray();
-  const currentThemeId = state.customization?.themeId || 'default';
-  const isSolidDefaultTheme = currentThemeId === 'default';
 
   // Recompute days when month/year changes
   const selectedYear  = years[yearIdx]  ?? today.getFullYear();
@@ -273,13 +268,13 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 40 }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="relative w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden theme-frosted-surface"
+              className="relative w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden"
               style={{
-                background: isSolidDefaultTheme ? undefined : 'rgba(0,0,0,0.30)',
-                backdropFilter: isSolidDefaultTheme ? 'none' : 'blur(40px)',
-                WebkitBackdropFilter: isSolidDefaultTheme ? 'none' : 'blur(40px)',
-                border: isSolidDefaultTheme ? undefined : '1px solid rgba(255,255,255,0.10)',
-                boxShadow: isSolidDefaultTheme ? undefined : '0 32px 80px rgba(0,0,0,0.5)',
+                background: 'rgba(10,12,20,0.88)',
+                backdropFilter: 'blur(40px)',
+                WebkitBackdropFilter: 'blur(40px)',
+                border: '1px solid rgba(255,255,255,0.10)',
+                boxShadow: '0 32px 80px rgba(0,0,0,0.6)',
               }}
             >
               {/* Handle */}
@@ -358,11 +353,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="flex-[2] py-3.5 rounded-full text-sm font-black text-dk transition-all"
-                  style={{
-                    background: 'linear-gradient(to bottom, #2EC4B6, #3A86FF)',
-                    boxShadow: '0 4px 20px rgba(58,134,255,0.35)',
-                  }}
+                  className="flex-[2] py-3.5 rounded-full text-sm font-black text-white transition-all hover:opacity-90 bg-linear-to-b from-gd to-gm shadow-lg shadow-gd/30"
                 >
                   Confirmar
                 </button>

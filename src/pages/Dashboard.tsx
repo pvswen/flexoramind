@@ -1,13 +1,15 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, QUOTES, TOTAL_TASKS, AFFIRMATIONS, MOOD_EMOJIS, MODULES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { motion, AnimatePresence } from 'motion/react';
-import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity, Bell } from 'lucide-react';
+import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity, Bell, X, TrendingUp, Calendar, Frown, Meh, SmilePlus, ArrowRight } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
+import { DailyMissions } from '../components/DailyMissions';
+import { triggerHaptic } from '../utils/haptic';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
@@ -17,10 +19,12 @@ const RECENT_UPDATES = [
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
-  const { state } = useAppContext();
+  const { state, saveCheckin, updateHydration, dismissWeeklyReview } = useAppContext();
   const { playSound } = useSoundContext();
   const [notificationPermission, setNotificationPermission] = React.useState<string>('granted');
   const [showNotificationBanner, setShowNotificationBanner] = React.useState<boolean>(false);
+  const [quickLogWeight, setQuickLogWeight] = useState('');
+  const [quickLogWeightFocus, setQuickLogWeightFocus] = useState(false);
 
   React.useEffect(() => {
     if ('Notification' in window) {
@@ -39,7 +43,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
     }
   };
 
-  const todayDate = new Date().toISOString().split('T')[0];
+  const todayDate = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todayCheckin = state.dailyCheckins?.[todayDate];
   
   const today = useMemo(() => new Date(), []);
@@ -99,6 +103,26 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   }, [state.dailyCheckins]);
 
   const randomAffirmation = useMemo(() => AFFIRMATIONS[currentDay % AFFIRMATIONS.length], [currentDay]);
+
+  const showWeeklyReview = useMemo(() => {
+    const day = new Date().getDay();
+    const isReviewDay = day === 1 || day === 0;
+    const dismissed = state.lastWeeklyReviewDate === todayDate;
+    return isReviewDay && !dismissed;
+  }, [state.lastWeeklyReviewDate, todayDate]);
+
+  const weeklyStats = useMemo(() => {
+    const now = new Date();
+    let workouts = 0, checkins = 0;
+    for (let i = 1; i <= 7; i++) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      const dk = d.toISOString().split('T')[0];
+      if (state.dailyCheckins?.[dk]) checkins++;
+      if ((state.workoutHistory || []).some((s: any) => s.date?.startsWith(dk))) workouts++;
+    }
+    return { workouts, checkins, streak, xp: state.xp };
+  }, [state.dailyCheckins, state.workoutHistory, streak, state.xp]);
   const timelineModuleProgress = useMemo(() => {
     const visibleModules = MODULES.slice(0, 4);
     let offset = 0;
@@ -115,9 +139,9 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   // Premium Accent tokens — use theme CSS vars so they adapt to chosen palette
   const accent = {
     text: 'text-gd',
-    textGrad: 'text-transparent bg-clip-text bg-gradient-to-b from-gd to-gm',
-    bgGrad: 'bg-gradient-to-b from-gd to-gm',
-    gradH: 'bg-gradient-to-r from-gd to-gm',
+    textGrad: 'text-transparent bg-clip-text bg-linear-to-b from-gd to-gm',
+    bgGrad: 'bg-linear-to-b from-gd to-gm',
+    gradH: 'bg-linear-to-r from-gd to-gm',
     border: 'border-gd/30',
     borderLight: 'border-gd/10',
     glow: 'shadow-lg shadow-gd/25',
@@ -130,8 +154,102 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
     </div>
   );
 
+  const handleQuickMood = (mood: number) => {
+    playSound('UI');
+    triggerHaptic('light');
+    saveCheckin({ date: todayDate, mood });
+  };
+
+  const handleQuickHydration = () => {
+    playSound('UI');
+    triggerHaptic('light');
+    updateHydration(todayDate, 250);
+  };
+
+  const handleQuickWeight = () => {
+    const val = parseFloat(quickLogWeight);
+    if (!val || val < 20 || val > 300) return;
+    playSound('SUCCESS');
+    triggerHaptic('success');
+    saveCheckin({ date: todayDate, weight: val });
+    setQuickLogWeight('');
+    setQuickLogWeightFocus(false);
+  };
+
   return (
     <div className="animate-fade-up w-full max-w-7xl mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
+
+      {/* Weekly Review Modal */}
+      <AnimatePresence>
+        {showWeeklyReview && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            onClick={dismissWeeklyReview}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 60 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(glassCardClass, 'w-full max-w-sm p-6 relative overflow-hidden')}
+            >
+              <div className={`absolute top-0 left-0 right-0 h-1 ${accent.gradH}`} />
+              <CardGlow />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-8 h-8 rounded-xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
+                      <Calendar size={16} />
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-gr">Revisão Semanal</div>
+                      <div className="text-sm font-bold text-dk dark:text-white">Sua semana em números</div>
+                    </div>
+                  </div>
+                  <button onClick={dismissWeeklyReview} className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/8 flex items-center justify-center" aria-label="Fechar revisão">
+                    <X size={14} className="text-gr" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-5">
+                  {([
+                    { Icon: Flame,        label: 'Sequência',  value: `${weeklyStats.streak} dias`,    colorTxt: 'text-orange-400', colorBg: 'bg-orange-400/10', nav: 'calendario' },
+                    { Icon: Dumbbell,     label: 'Treinos',    value: `${weeklyStats.workouts}x`,       colorTxt: accent.text,       colorBg: accent.iconBg,      nav: 'treinos' },
+                    { Icon: CheckCircle2, label: 'Check-ins',  value: `${weeklyStats.checkins}/7`,      colorTxt: 'text-emerald-400',colorBg: 'bg-emerald-400/10',nav: 'saude' },
+                    { Icon: Zap,          label: 'XP Total',   value: `${weeklyStats.xp} XP`,          colorTxt: 'text-yellow-400', colorBg: 'bg-yellow-400/10', nav: 'xp' },
+                  ] as const).map((s, i) => (
+                    <button
+                      key={i}
+                      onClick={() => { dismissWeeklyReview(); playSound('UI'); setActiveTab(s.nav); }}
+                      className="flex items-center gap-3 p-3 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-2xl hover:border-gd/20 hover:bg-black/5 dark:hover:bg-white/5 transition-all active:scale-[0.97] text-left"
+                    >
+                      <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', s.colorBg)}>
+                        <s.Icon size={18} className={s.colorTxt} />
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-gr font-bold">{s.label}</div>
+                        <div className="text-base font-black text-dk dark:text-white">{s.value}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={dismissWeeklyReview}
+                  className={`w-full py-3 rounded-2xl ${accent.bgGrad} text-white font-bold text-sm flex items-center justify-center gap-2`}
+                >
+                  Continuar essa semana <ArrowRight size={16} />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
               {/* Notification Banner */}
         <AnimatePresence>
           {showNotificationBanner && (
@@ -157,6 +275,98 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             </motion.div>
           )}
         </AnimatePresence>
+      {/* Quick Log */}
+      <section>
+        <div className={cn(glassCardClass, 'relative overflow-hidden px-4 py-3.5')}>
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
+
+          {/* Header — estático, sem redirecionamento */}
+          <div className="flex items-center gap-2 mb-3">
+            <Zap size={12} className={accent.text} />
+            <span className="text-[10px] font-black uppercase tracking-[2px] text-gr">Registro Rápido</span>
+          </div>
+
+          {/* Linha 1: Hidratação + Humor */}
+          <div className="flex items-center gap-2 mb-2">
+            {/* Água */}
+            <button
+              onClick={handleQuickHydration}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold hover:bg-blue-500/20 active:scale-95 transition-all shrink-0"
+              aria-label="Adicionar 250ml de água"
+            >
+              <Droplets size={13} />
+              <span>+250ml</span>
+              {todayHydration > 0 && (
+                <span className="text-[9px] text-blue-300/60 font-medium">{todayHydration}ml</span>
+              )}
+            </button>
+
+            {/* Separador */}
+            <div className="w-px h-5 bg-black/8 dark:bg-white/8 shrink-0" />
+
+            {/* Humor — ícones compactos sem label */}
+            <div className="flex items-center gap-1.5 flex-1 justify-between">
+              {([
+                { mood: 1, Icon: Frown,     label: 'Muito mal', color: 'text-red-400',    activeCls: 'bg-red-400/15 border-red-400/30' },
+                { mood: 2, Icon: Meh,       label: 'Mal',       color: 'text-orange-400', activeCls: 'bg-orange-400/15 border-orange-400/30' },
+                { mood: 3, Icon: Smile,     label: 'Ok',        color: 'text-yellow-400', activeCls: 'bg-yellow-400/15 border-yellow-400/30' },
+                { mood: 4, Icon: Smile,     label: 'Bem',       color: 'text-green-400',  activeCls: 'bg-green-400/15 border-green-400/30' },
+                { mood: 5, Icon: SmilePlus, label: 'Ótimo',     color: accent.text,       activeCls: `${accent.iconBg} ${accent.border}` },
+              ] as const).map(({ mood, Icon, label, color, activeCls }) => {
+                const active = todayCheckin?.mood === mood;
+                return (
+                  <button
+                    key={mood}
+                    onClick={() => handleQuickMood(mood)}
+                    className={cn(
+                      'flex-1 flex items-center justify-center py-2 rounded-xl border transition-all active:scale-95',
+                      active ? cn(activeCls, 'scale-105') : 'bg-black/3 dark:bg-white/3 border-black/5 dark:border-white/8 hover:bg-black/6'
+                    )}
+                    aria-label={label}
+                    title={label}
+                  >
+                    <Icon size={16} className={active ? color : 'text-gr/60'} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Linha 2: Peso */}
+          {quickLogWeightFocus ? (
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                value={quickLogWeight}
+                onChange={(e) => setQuickLogWeight(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleQuickWeight()}
+                placeholder="Ex: 75.5"
+                autoFocus
+                className="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-bold text-dk dark:text-white outline-none"
+                aria-label="Peso em kg"
+              />
+              <button onClick={handleQuickWeight} className={`px-4 py-2 rounded-xl ${accent.bgGrad} text-white text-xs font-black shrink-0`}>Salvar</button>
+              <button onClick={() => { setQuickLogWeightFocus(false); setQuickLogWeight(''); }} className="p-2 rounded-xl bg-black/5 dark:bg-white/8 text-gr shrink-0" aria-label="Cancelar"><X size={14} /></button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setQuickLogWeightFocus(true)}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 text-xs font-bold text-gr hover:bg-black/6 active:scale-[0.99] transition-all group"
+              aria-label="Registrar peso"
+            >
+              <div className="flex items-center gap-2">
+                <Scale size={13} className="text-gr/60" />
+                <span>Registrar peso</span>
+              </div>
+              {todayCheckin?.weight
+                ? <span className={`text-xs font-black ${accent.text}`}>{todayCheckin.weight} kg</span>
+                : <span className="text-[10px] text-gr/40 font-medium">Toque para adicionar</span>
+              }
+            </button>
+          )}
+        </div>
+      </section>
+
       {/* 1. Hero / Foco do Dia */}
       <section className="flex flex-col gap-4">
         <HomeCarousel setActiveTab={setActiveTab} />
@@ -165,55 +375,26 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       {/* 2. Próximas Ações de Contexto */}
       <section>
         <SectionHeader icon={Target} label="O Que Fazer Agora" />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
-            className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
-          >
-            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${accent.bgGrad}`} />
-            <CardGlow />
-            <div className="relative z-10 flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
-                <CheckCircle2 size={24} />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Sua Rotina</h3>
-                <p className="text-sm text-gr dark:text-white/60">Você completou {todayPct}% da rotina.</p>
-              </div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          onClick={() => { playSound('UI'); setActiveTab('diario'); }}
+          className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 overflow-hidden")}
+        >
+          <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${accent.bgGrad} opacity-70`} />
+          <CardGlow />
+          <div className="relative z-10 flex items-center gap-4">
+            <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
+              <BookOpen size={24} />
             </div>
-            <div className="relative z-10 w-full md:w-40 xl:w-48 align-self-end mt-2 md:mt-0">
-              <div className={`flex justify-between text-[10px] font-bold mb-1.5 ${accent.text}`}>
-                <span>Progresso</span>
-                <span>{todayPct}%</span>
-              </div>
-              <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
-                <div className={`h-full ${accent.gradH} transition-all duration-1000`} style={{ width: `${todayPct}%` }} />
-              </div>
+            <div>
+              <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Momento de Descompressão</h3>
+              <p className="text-sm text-gr dark:text-white/60">Como você está se sentindo hoje?</p>
             </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            onClick={() => { playSound('UI'); setActiveTab('diario'); }}
-            className={cn(glassCardClass, "relative p-5 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col md:flex-row items-start md:items-center justify-between gap-4 overflow-hidden")}
-          >
-            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${accent.bgGrad} opacity-70`} />
-            <CardGlow />
-            <div className="relative z-10 flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
-                <BookOpen size={24} />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Momento de Descompressão</h3>
-                <p className="text-sm text-gr dark:text-white/60">Como você está se sentindo hoje?</p>
-              </div>
-            </div>
-            <button className={`relative z-10 w-full md:w-auto px-5 py-2.5 ${accent.bgGrad} text-white rounded-xl text-sm font-bold shadow-md hover:opacity-90 hover:scale-[1.02] transition-all flex justify-center items-center gap-2 mt-2 md:mt-0`}>
-              <Edit3 size={16} /> Registrar
-            </button>
-          </motion.div>
-        </div>
+          </div>
+          <button className={`relative z-10 w-full sm:w-auto px-5 py-2.5 ${accent.bgGrad} text-white rounded-xl text-sm font-bold shadow-md hover:opacity-90 hover:scale-[1.02] transition-all flex justify-center items-center gap-2`}>
+            <Edit3 size={16} /> Registrar
+          </button>
+        </motion.div>
       </section>
 
       {/* 3. Meus Números */}
@@ -281,6 +462,11 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
       </section>
 
+      {/* Daily Missions */}
+      <section>
+        <DailyMissions currentDay={currentDay} />
+      </section>
+
       {/* 4. Métricas Adicionais */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
@@ -344,46 +530,6 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             {card.content}
           </motion.div>
         ))}
-
-        <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.12, duration: 0.16, ease: [0.22, 1, 0.36, 1] }} className={cn(glassCardClass, "relative overflow-hidden p-5 flex flex-col justify-between group md:col-span-2 lg:col-span-1")}>
-          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
-          <CardGlow />
-          <div className="flex items-center gap-3 mb-3 relative z-10">
-            <div className={`w-8 h-8 rounded-full ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
-              <Quote size={14} />
-            </div>
-            <h3 className={`text-[10px] font-bold tracking-widest uppercase ${accent.text}`}>Inspiração Diária</h3>
-          </div>
-          <p className="font-serif italic text-dk dark:text-white leading-relaxed text-sm relative z-10">"{randomAffirmation}"</p>
-        </motion.div>
-
-        {/* Gráfico de Humor */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0.14, duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          onClick={() => { playSound('UI'); setActiveTab('mental'); }}
-          className={cn(glassCardClass, "relative overflow-hidden p-5 cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col justify-between group")}
-        >
-          <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
-          <CardGlow />
-          <div className="flex items-start justify-between mb-4 relative z-10">
-            <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center`}>
-                <Smile size={24} />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-dk dark:text-white">Tendência de Humor</h3>
-                <p className="text-xs text-gr dark:text-white/60">Ultimos {recentMoods.length > 0 ? recentMoods.length : 7} dias</p>
-              </div>
-            </div>
-          </div>
-          <div className="flex justify-between items-end h-8 relative z-10">
-            {recentMoods.length > 0 ? recentMoods.map((m, i) => (
-              <div key={i} className="flex flex-col items-center gap-1">
-                <span className="text-lg opacity-80 hover:scale-125 transition-transform cursor-default">{MOOD_EMOJIS[m.mood] || ':)'}</span>
-              </div>
-            )) : <div className="text-[10px] text-gr/70 font-medium w-full text-center">Nenhum registro recente</div>}
-          </div>
-        </motion.div>
 
         {/* Rastreador de Sono */}
         <motion.div 
@@ -449,48 +595,81 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
         ))}
       </section>
 
-      {/* 8. Timeline do Dia + Dicas */}
+      {/* 8. Timeline de Hábitos */}
       <section>
-        <SectionHeader icon={Star} label="Timeline do Dia e Dicas" />
+        <SectionHeader icon={Star} label="Hábitos de Hoje" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: 0, duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => { playSound('UI'); setActiveTab('checklist'); }}
             className={cn(glassCardClass, 'relative overflow-hidden p-5 cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all group')}
           >
-            <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-60`} />
+            <div className={`absolute top-0 left-0 right-0 h-1 ${accent.gradH} opacity-80`} />
+            <div className={`absolute left-0 top-0 bottom-0 w-1 ${accent.bgGrad}`} />
             <CardGlow />
-            <div className="flex items-center justify-between mb-4 relative z-10">
-              <h3 className="text-sm font-bold text-dk dark:text-white flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-gd" /> Timeline de Hábitos
-              </h3>
-              <span className={`text-[10px] font-black ${accent.text}`}>{todayPct}% feito</span>
-            </div>
-            <div className="space-y-2 relative z-10">
-              {timelineModuleProgress.map((mod) => {
-                const modTasksDone = mod.done;
-                const modPct = mod.pct;
-                return (
-                  <div key={mod.id} className="flex items-center gap-3">
-                    <div className={cn('w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px]', modPct === 100 ? `${accent.bgGrad} text-white` : 'bg-black/5 dark:bg-white/8 text-gr')}>
-                      {modPct === 100 ? '✓' : mod.icon}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex justify-between mb-0.5">
-                        <span className="text-[11px] font-bold text-dk dark:text-white">{mod.title}</span>
-                        <span className={`text-[9px] font-bold ${accent.text}`}>{modTasksDone}/{mod.tasks.length}</span>
-                      </div>
-                      <div className="h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                        <div className={`h-full ${accent.gradH} rounded-full transition-all duration-700`} style={{ width: `${modPct}%` }} />
-                      </div>
-                    </div>
+            <div className="relative z-10">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0`}>
+                    <CheckCircle2 size={18} />
                   </div>
-                );
-              })}
-            </div>
-            <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between relative z-10">
-              <span className="text-[10px] text-gr font-medium">Ver rotina completa</span>
-              <ChevronRight size={14} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
+                  <div>
+                    <div className={`text-[10px] font-black uppercase tracking-[2px] ${accent.text}`}>Rotina Diária</div>
+                    <h3 className="text-base font-black text-dk dark:text-white">Timeline de Hábitos</h3>
+                  </div>
+                </div>
+                <div className={cn(
+                  'flex flex-col items-center justify-center w-14 h-14 rounded-2xl border transition-all',
+                  todayPct === 100 ? `${accent.bgGrad} border-transparent shadow-lg shadow-gd/20` : `${accent.iconBg} ${accent.border}`
+                )}>
+                  <span className={cn('text-lg font-black leading-none', todayPct === 100 ? 'text-white' : accent.text)}>{todayPct}%</span>
+                  <span className={cn('text-[8px] font-bold uppercase', todayPct === 100 ? 'text-white/70' : 'text-gr')}>feito</span>
+                </div>
+              </div>
+
+              {/* Module rows */}
+              <div className="space-y-3">
+                {timelineModuleProgress.map((mod) => {
+                  const done = mod.pct === 100;
+                  return (
+                    <div key={mod.id}>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className={cn(
+                            'w-5 h-5 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-black transition-all',
+                            done ? `${accent.bgGrad} text-white` : 'bg-black/5 dark:bg-white/8 text-gr'
+                          )}>
+                            {done ? '✓' : mod.icon}
+                          </div>
+                          <span className={cn('text-xs font-bold transition-colors', done ? accent.text : 'text-dk dark:text-white')}>
+                            {mod.title}
+                          </span>
+                        </div>
+                        <span className={cn('text-[10px] font-black tabular-nums', done ? accent.text : 'text-gr/70')}>
+                          {mod.done}/{mod.tasks.length}
+                        </span>
+                      </div>
+                      <div className="h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                        <motion.div
+                          className={`h-full ${accent.gradH} rounded-full`}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${mod.pct}%` }}
+                          transition={{ duration: 0.9, ease: 'easeOut', delay: 0.1 }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Footer CTA */}
+              <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
+                <span className={cn('text-xs font-bold', todayPct === 100 ? accent.text : 'text-gr')}>
+                  {todayPct === 100 ? '🎯 Rotina concluída!' : 'Ver rotina completa'}
+                </span>
+                <ChevronRight size={15} className="text-gr group-hover:text-gd group-hover:translate-x-1 transition-all" />
+              </div>
             </div>
           </motion.div>
 

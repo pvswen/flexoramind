@@ -103,7 +103,7 @@ export function Desafios() {
             )}
           >
             {!isLocked && !isDone && (
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gd to-gm" />
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm" />
             )}
             {isDone && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd/60" />

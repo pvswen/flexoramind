@@ -46,7 +46,7 @@ export function BetaUpdateBanner({ onOpenConfig }: { onOpenConfig: () => void })
           <button
             type="button"
             onClick={() => void openUpdate()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(58,134,255,0.24)] transition hover:opacity-95"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(58,134,255,0.24)] transition hover:opacity-95"
           >
             Atualizar
             <Download size={15} />

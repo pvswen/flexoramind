@@ -57,11 +57,32 @@ const FASTING_PROTOCOLS: FastingProtocol[] = [
   { id: 'osc',   name: 'Oscilante', fastHours: 14, eatHours: 10, desc: 'Jejum suave e adaptativo — ideal para quem está começando e quer criar o hábito.' },
 ];
 
-function FastingTracker() {
+const FastingTracker = React.memo(function FastingTracker() {
   const { playSound } = useSoundContext();
-  const [protocol, setProtocol] = useState<FastingProtocol>(FASTING_PROTOCOLS[0]);
-  const [fastingStart, setFastingStart] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState(0);
+  const [protocol, setProtocol] = useState<FastingProtocol>(() => {
+    try {
+      const saved = sessionStorage.getItem('fasting_protocol');
+      return saved ? JSON.parse(saved) : FASTING_PROTOCOLS[0];
+    } catch { return FASTING_PROTOCOLS[0]; }
+  });
+  const [fastingStart, setFastingStart] = useState<number | null>(() => {
+    try {
+      const saved = sessionStorage.getItem('fasting_start');
+      return saved ? Number(saved) : null;
+    } catch { return null; }
+  });
+  const [elapsed, setElapsed] = useState(() =>
+    fastingStart ? Math.floor((Date.now() - fastingStart) / 1000) : 0
+  );
+
+  useEffect(() => {
+    if (fastingStart) sessionStorage.setItem('fasting_start', String(fastingStart));
+    else sessionStorage.removeItem('fasting_start');
+  }, [fastingStart]);
+
+  useEffect(() => {
+    try { sessionStorage.setItem('fasting_protocol', JSON.stringify(protocol)); } catch {}
+  }, [protocol]);
 
   useEffect(() => {
     if (!fastingStart) return;
@@ -81,7 +102,7 @@ function FastingTracker() {
 
   return (
     <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+      <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
       <CardGlow />
       <div className="relative z-10">
         <SectionHeader icon={Timer} label="Rastreador de Jejum Intermitente" />
@@ -99,7 +120,7 @@ function FastingTracker() {
               className={cn(
                 'py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all text-center',
                 protocol.id === p.id
-                  ? 'bg-gradient-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25'
+                  ? 'bg-linear-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25'
                   : 'bg-black/3 dark:bg-white/3 text-gr dark:text-white/60 border-white/10 hover:border-gd/30',
                 fastingStart && protocol.id !== p.id && 'opacity-30 cursor-not-allowed pointer-events-none'
               )}
@@ -173,13 +194,13 @@ function FastingTracker() {
             {!fastingStart ? (
               <button
                 onClick={() => { playSound('SUCCESS'); setFastingStart(Date.now()); setElapsed(0); }}
-                className="flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-lg shadow-gd/30 hover:shadow-gd/50 transition-all hover:-translate-y-0.5"
+                className="flex items-center justify-center gap-2 py-3.5 bg-linear-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-lg shadow-gd/30 hover:shadow-gd/50 transition-all hover:-translate-y-0.5"
               >
                 <Play size={18} /> Iniciar Jejum
               </button>
             ) : (
               <button
-                onClick={() => { playSound('UI'); setFastingStart(null); setElapsed(0); }}
+                onClick={() => { playSound('UI'); setFastingStart(null); setElapsed(0); sessionStorage.removeItem('fasting_start'); }}
                 className="flex items-center justify-center gap-2 py-3.5 bg-red-500/90 text-white rounded-2xl font-black text-sm shadow-lg hover:opacity-90 transition-all"
               >
                 <Square size={18} /> Encerrar Jejum
@@ -190,12 +211,12 @@ function FastingTracker() {
       </div>
     </div>
   );
-}
+});
 
 // ══════════════════════════════════════════════════════════════
 // Meal Card
 // ══════════════════════════════════════════════════════════════
-function MealCard({ meal, isSuggestion, onDelete, onEdit }: { meal: any; isSuggestion?: boolean; onDelete?: () => void; onEdit?: () => void; key?: any }) {
+const MealCard = React.memo(function MealCard({ meal, isSuggestion, onDelete, onEdit }: { meal: any; isSuggestion?: boolean; onDelete?: () => void; onEdit?: () => void; key?: any }) {
   const { playSound } = useSoundContext();
   const [expanded, setExpanded] = useState(false);
   const meta = getMealMeta(meal.type);
@@ -240,12 +261,14 @@ function MealCard({ meal, isSuggestion, onDelete, onEdit }: { meal: any; isSugge
                 <>
                   <button 
                     onClick={(e) => { e.stopPropagation(); playSound('UI'); onEdit?.(); }}
+                    aria-label="Editar refeição"
                     className="p-1.5 rounded-lg hover:bg-gd/10 text-gd transition-colors"
                   >
                     <Edit3 size={13} />
                   </button>
                   <button 
                     onClick={(e) => { e.stopPropagation(); playSound('UI'); onDelete?.(); }}
+                    aria-label="Remover refeição"
                     className="p-1.5 rounded-lg hover:bg-red-500/10 text-red-500 transition-colors"
                   >
                     <Trash2 size={13} />
@@ -305,12 +328,12 @@ function MealCard({ meal, isSuggestion, onDelete, onEdit }: { meal: any; isSugge
       </div>
     </motion.div>
   );
-}
+});
 
 // ══════════════════════════════════════════════════════════════
 // Shopping List
 // ══════════════════════════════════════════════════════════════
-function ShoppingList() {
+const ShoppingList = React.memo(function ShoppingList() {
   const { state, toggleShopping, addShoppingItem, clearShopping } = useAppContext();
   const { playSound } = useSoundContext();
   const [newItem, setNewItem] = useState('');
@@ -331,7 +354,7 @@ function ShoppingList() {
 
   return (
     <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6 flex flex-col h-full')}>
-      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad} opacity-70`} />
+      <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad} opacity-70`} />
       <CardGlow />
       <div className="relative z-10 flex flex-col flex-1">
         <SectionHeader icon={ShoppingCart} label="Lista de Compras" />
@@ -344,7 +367,7 @@ function ShoppingList() {
           </div>
           <div className="h-1.5 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-gd to-gm rounded-full"
+              className="h-full bg-linear-to-r from-gd to-gm rounded-full"
               animate={{ width: `${(checkedCount / Math.max(allIngredients.length, 1)) * 100}%` }}
               transition={{ duration: 0.4 }}
             />
@@ -360,7 +383,7 @@ function ShoppingList() {
             placeholder="Adicionar item à lista..."
             className="flex-1 bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8 rounded-xl px-3.5 py-2.5 text-xs text-dk dark:text-white focus:outline-none focus:border-gd/50 transition-all"
           />
-          <button type="submit" className="w-10 h-10 bg-gradient-to-br from-gd to-gm text-white rounded-xl font-black flex items-center justify-center shadow-md hover:opacity-90 transition-all shrink-0">
+          <button type="submit" aria-label="Adicionar à lista" className="w-10 h-10 bg-linear-to-br from-gd to-gm text-white rounded-xl font-black flex items-center justify-center shadow-md hover:opacity-90 transition-all shrink-0">
             <Plus size={18} />
           </button>
         </form>
@@ -419,12 +442,12 @@ function ShoppingList() {
       </div>
     </div>
   );
-}
+});
 
 // ══════════════════════════════════════════════════════════════
 // Nutritional Goal Banner
 // ══════════════════════════════════════════════════════════════
-function NutritionalGoal() {
+const NutritionalGoal = React.memo(function NutritionalGoal() {
   const { state } = useAppContext();
 
   const age = useMemo(() => {
@@ -459,7 +482,7 @@ function NutritionalGoal() {
 
   return (
     <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accent.grad}`} />
+      <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
       <CardGlow />
       <div className="relative z-10">
         <SectionHeader icon={Target} label="Direcionamento Nutricional" />
@@ -497,7 +520,7 @@ function NutritionalGoal() {
       </div>
     </div>
   );
-}
+});
 
 // ══════════════════════════════════════════════════════════════
 // Add Meal Modal/Form
@@ -671,7 +694,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
         <button
           type="submit"
           disabled={!name.trim() || !kcal}
-          className="w-full py-4 bg-gradient-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-xl shadow-gd/30 hover:opacity-90 transition-all disabled:opacity-50 disabled:grayscale"
+          className="w-full py-4 bg-linear-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-xl shadow-gd/30 hover:opacity-90 transition-all disabled:opacity-50 disabled:grayscale"
         >
           {editMeal ? 'Salvar Alterações' : 'Adicionar Refeição'}
         </button>
@@ -684,7 +707,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
 // ══════════════════════════════════════════════════════════════
 // Day Totals overview bar
 // ══════════════════════════════════════════════════════════════
-function DayTotalsBar({ dayIndex }: { dayIndex: number }) {
+const DayTotalsBar = React.memo(function DayTotalsBar({ dayIndex }: { dayIndex: number }) {
   const { state } = useAppContext();
   const dayName = MEAL_PLAN[dayIndex].day;
   const staticMeals = MEAL_PLAN[dayIndex].meals;
@@ -710,7 +733,7 @@ function DayTotalsBar({ dayIndex }: { dayIndex: number }) {
       </div>
     </div>
   );
-}
+});
 
 // ══════════════════════════════════════════════════════════════
 // Main Page
@@ -758,7 +781,7 @@ export const Refeicoes = React.memo(() => {
 
       {/* Suggestion Disclaimer */}
       <div className="relative overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/5 backdrop-blur-md rounded-2xl border border-amber-500/20 shadow-lg shadow-amber-500/5" />
+        <div className="absolute inset-0 bg-linear-to-r from-amber-500/10 to-orange-500/5 backdrop-blur-md rounded-2xl border border-amber-500/20 shadow-lg shadow-amber-500/5" />
         <div className="relative z-10 p-5 flex items-center gap-4">
           <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 border border-amber-500/30 group-hover:scale-110 transition-transform">
             <Info size={20} className="text-amber-500" />
@@ -792,7 +815,7 @@ export const Refeicoes = React.memo(() => {
                     className={cn(
                       'px-3.5 py-2 rounded-xl text-[11px] font-bold border transition-all duration-200',
                       selectedDay === i
-                        ? 'bg-gradient-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25 scale-105'
+                        ? 'bg-linear-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25 scale-105'
                         : 'bg-black/3 dark:bg-white/3 text-gr dark:text-white/60 border-white/10 hover:border-gd/40'
                     )}
                   >

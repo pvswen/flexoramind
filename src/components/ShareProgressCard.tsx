@@ -11,7 +11,7 @@ export function ShareProgressCard({ onShareClick }: ShareProgressCardProps) {
 
   return (
     <>
-      <div className="bg-gradient-to-br from-[#1a2010] via-[#253515] to-[#1e3a0e] dark:from-sb dark:via-cd dark:to-gd rounded-[32px] p-6 text-white relative overflow-hidden shadow-shl group">
+      <div className="bg-linear-to-br from-[#1a2010] via-[#253515] to-[#1e3a0e] dark:from-sb dark:via-cd dark:to-gd rounded-[32px] p-6 text-white relative overflow-hidden shadow-shl group">
         {/* Decorative Background */}
         <div className="absolute w-[260px] h-[260px] bg-[radial-gradient(circle,rgba(168,213,90,0.13),transparent_70%)] -top-[65px] -right-[45px] rounded-full transition-transform duration-700 group-hover:scale-110" />
         

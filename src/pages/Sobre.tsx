@@ -423,7 +423,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-[32px]">
         {/* Gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0d1b3e] via-[#0d2a3a] to-[#081a1a]" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] via-[#0d2a3a] to-[#081a1a]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(58,134,255,0.30),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(46,196,182,0.25),transparent_55%)]" />
         {/* Grid overlay */}
         <div className="absolute inset-0 opacity-[0.04]"
@@ -435,7 +435,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           <div className="max-w-2xl">
             <h1 className="font-serif text-[2.1rem] sm:text-[2.6rem] font-black leading-[0.93] tracking-[-0.03em] text-white">
               Um app para{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF]">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-[#2EC4B6] to-[#3A86FF]">
                 corpo e mente
               </span>
               {' '}em sincronia.
@@ -460,7 +460,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="inline-flex items-center gap-2 rounded-[18px] bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(58,134,255,0.25)] hover:opacity-95 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[18px] bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(58,134,255,0.25)] hover:opacity-95 transition-all active:scale-95"
             >
               Abrir início <IcoArrow className="w-3.5 h-3.5" />
             </button>
@@ -497,7 +497,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
 
         <div className="relative">
           {/* Connector line */}
-          <div className="absolute left-5 top-5 bottom-5 w-[2px] bg-gradient-to-b from-[#3A86FF] via-[#2EC4B6] to-[#ec4899] opacity-20 hidden sm:block" />
+          <div className="absolute left-5 top-5 bottom-5 w-[2px] bg-linear-to-b from-[#3A86FF] via-[#2EC4B6] to-[#ec4899] opacity-20 hidden sm:block" />
 
           <div className="flex flex-col gap-3">
             {FLOW.map((step, i) => (
@@ -599,7 +599,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               whileInView={{ width: `${(unlockedBadges / BADGES.length) * 100}%` }}
               viewport={{ once: true }}
               transition={{ duration: 1.2, ease: 'easeOut', delay: 0.2 }}
-              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
+              className="h-full rounded-full bg-linear-to-r from-amber-400 to-amber-500"
             />
           </div>
         </div>
@@ -677,10 +677,10 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
 
       {/* ── FOOTER CTA ───────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-[28px]">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0d1b3e] to-[#0d2a3a]" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] to-[#0d2a3a]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(46,196,182,0.14),transparent_65%)]" />
         <div className="relative z-10 px-6 py-7 sm:px-8 text-center flex flex-col items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-gradient-to-br from-[#2EC4B6] to-[#3A86FF]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-linear-to-br from-[#2EC4B6] to-[#3A86FF]">
             <IcoZap className="w-6 h-6 text-white" />
           </div>
           <h2 className="font-serif text-xl sm:text-2xl font-black text-white tracking-tight">
@@ -693,7 +693,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="inline-flex items-center gap-2 rounded-[16px] bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] px-6 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(46,196,182,0.2)] hover:opacity-95 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[16px] bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-6 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(46,196,182,0.2)] hover:opacity-95 transition-all active:scale-95"
             >
               Ir para início <IcoArrow className="w-3.5 h-3.5" />
             </button>

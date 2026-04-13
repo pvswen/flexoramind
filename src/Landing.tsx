@@ -419,13 +419,15 @@ export function Landing() {
             <a
               href={APK_URL}
               download
-              className="hidden md:flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-600/25 hover:-translate-y-0.5"
+              className="hidden md:flex items-center gap-2 px-4 py-2 bg-linear-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-600/25 hover:-translate-y-0.5"
             >
               <Download size={14} />
               Baixar
             </a>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Abrir menu"
+              aria-expanded={menuOpen}
               className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 text-white/60"
             >
               <Menu size={18} />
@@ -436,7 +438,7 @@ export function Landing() {
 
       {/* Mobile menu — full overlay fixed to top */}
       <div
-        className={`md:hidden fixed inset-x-0 top-0 z-[60] transition-all duration-300 ease-out ${
+        className={`md:hidden fixed inset-x-0 top-0 z-60 transition-all duration-300 ease-out ${
           menuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'
         }`}
       >
@@ -449,6 +451,7 @@ export function Landing() {
             </div>
             <button
               onClick={() => setMenuOpen(false)}
+              aria-label="Fechar menu"
               className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/8 text-white/60 hover:text-white hover:bg-white/12 transition-all"
             >
               <X size={18} />
@@ -470,7 +473,7 @@ export function Landing() {
           <a
             href={APK_URL}
             download
-            className="flex items-center justify-center gap-2 mt-4 px-4 py-3.5 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] text-white text-sm font-black rounded-xl w-full"
+            className="flex items-center justify-center gap-2 mt-4 px-4 py-3.5 bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] text-white text-sm font-black rounded-xl w-full"
             onClick={() => setMenuOpen(false)}
           >
             <Download size={15} /> Baixar FlexoraMind
@@ -481,7 +484,7 @@ export function Landing() {
       {/* Overlay backdrop */}
       {menuOpen && (
         <div
-          className="md:hidden fixed inset-0 z-[55] bg-black/40 backdrop-blur-sm"
+          className="md:hidden fixed inset-0 z-55 bg-black/40 backdrop-blur-sm"
           onClick={() => setMenuOpen(false)}
         />
       )}
@@ -512,7 +515,7 @@ export function Landing() {
               <img src={logoSvg} alt="FlexoraMind" className="relative w-16 h-16 drop-shadow-2xl" />
             </div>
             <span className="text-4xl font-black tracking-tight">
-              <span className="text-white">Flexora</span><span className="bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent animate-shimmer-text">Mind</span>
+              <span className="text-white">Flexora</span><span className="bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent animate-shimmer-text">Mind</span>
             </span>
           </div>
 
@@ -531,7 +534,7 @@ export function Landing() {
             style={{ animationDelay: '180ms' }}
           >
             O app que une{' '}
-            <span className="bg-gradient-to-r from-[#2EC4B6] via-[#3A86FF] to-[#2EC4B6] bg-clip-text text-transparent animate-shimmer-text">
+            <span className="bg-linear-to-r from-[#2EC4B6] via-[#3A86FF] to-[#2EC4B6] bg-clip-text text-transparent animate-shimmer-text">
               corpo, mente
             </span>
             <br />
@@ -557,8 +560,8 @@ export function Landing() {
               download
               className="group relative flex items-center gap-3 px-10 py-4 rounded-2xl text-white font-black text-base overflow-hidden animate-pulse-glow"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] transition-opacity group-hover:opacity-85" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] blur-md opacity-40" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] transition-opacity group-hover:opacity-85" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] blur-md opacity-40" />
               <span className="relative z-10 flex items-center gap-2.5">
                 <Download size={20} />
                 Baixar FlexoraMind
@@ -591,7 +594,7 @@ export function Landing() {
               { value: '6',  label: 'Níveis de evolução' },
             ].map((s) => (
               <div key={s.label} className="text-center">
-                <div className="text-3xl font-black bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">{s.value}</div>
+                <div className="text-3xl font-black bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">{s.value}</div>
                 <div className="text-[11px] text-white/30 font-medium mt-1 uppercase tracking-wider">{s.label}</div>
               </div>
             ))}
@@ -607,13 +610,13 @@ export function Landing() {
 
       {/* ── Marquee ticker ────────────────────────────────────────────────────── */}
       <div className="py-5 border-y border-white/5 overflow-hidden relative">
-        <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 left-0 w-20 bg-linear-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-20 bg-linear-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
         <div className="flex animate-ticker">
           {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => {
             const Icon = item.icon;
             return (
-              <span key={i} className="flex-shrink-0 flex items-center gap-2 px-5 text-sm font-bold text-white/40 whitespace-nowrap">
+              <span key={i} className="shrink-0 flex items-center gap-2 px-5 text-sm font-bold text-white/40 whitespace-nowrap">
                 <Icon size={14} className="shrink-0 text-white/30" />
                 {item.label}
                 <span className="ml-8 text-white/10">·</span>
@@ -689,7 +692,7 @@ export function Landing() {
           </div>
 
           {/* Feature panel */}
-          <div className={`relative overflow-hidden rounded-3xl border ${mod.border} bg-gradient-to-br from-white/[0.03] to-transparent p-8 sm:p-10`}>
+          <div className={`relative overflow-hidden rounded-3xl border ${mod.border} bg-linear-to-br from-white/3 to-transparent p-8 sm:p-10`}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
               <div>
                 <div className={`inline-flex items-center gap-2 px-3 py-1.5 ${mod.bg} border ${mod.border} rounded-full text-[10px] font-black uppercase tracking-widest ${mod.color} mb-5`}>
@@ -747,7 +750,7 @@ export function Landing() {
       </section>
 
       {/* Checklist pillars */}
-      <section id="rotina" className="py-20 px-5 bg-gradient-to-b from-transparent via-white/[0.018] to-transparent">
+      <section id="rotina" className="py-20 px-5 bg-linear-to-b from-transparent via-white/[0.018] to-transparent">
         <div className="max-w-5xl mx-auto">
           <div className="scroll-reveal text-center mb-12">
             <p className="text-xs font-black uppercase tracking-[0.25em] text-teal-400 mb-3">Rotina Diária</p>
@@ -795,8 +798,8 @@ export function Landing() {
           </p>
         </div>
         <div className="relative space-y-5">
-          <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-24 bg-linear-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
           {/* Row 1 — scrolls left */}
           <div className="flex animate-ticker" style={{ animationDuration: '48s' }}>
             {[...THEMES.slice(0, 14), ...THEMES.slice(0, 14)].map((theme, i) => (
@@ -856,7 +859,7 @@ export function Landing() {
                     </div>
                     <div className="ml-10 h-1.5 bg-white/6 rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all duration-[1200ms] ease-out"
+                        className="h-full rounded-full transition-all duration-1200 ease-out"
                         style={{
                           width: levelsVisible ? `${level.pct}%` : '0%',
                           background: `linear-gradient(90deg, ${level.color}88, ${level.color})`,
@@ -908,7 +911,7 @@ export function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="como-funciona" className="py-16 px-5 bg-gradient-to-b from-transparent via-white/[0.018] to-transparent">
+      <section id="como-funciona" className="py-16 px-5 bg-linear-to-b from-transparent via-white/[0.018] to-transparent">
         <div className="max-w-3xl mx-auto">
           <p className="scroll-reveal text-xs font-black uppercase tracking-[0.25em] text-blue-400 mb-8 text-center">Como Funciona</p>
           <div className="scroll-reveal flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -948,7 +951,7 @@ export function Landing() {
       <section id="beta" className="py-24 px-5">
         <div className="max-w-2xl mx-auto text-center">
           <div className="relative overflow-hidden rounded-[2.5rem] p-10 sm:p-14">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-700 via-blue-800 to-[#0a1628]" />
+            <div className="absolute inset-0 bg-linear-to-br from-blue-700 via-blue-800 to-[#0a1628]" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(100,200,255,0.12),transparent_60%)]" />
             <div
               className="absolute inset-0 opacity-[0.04]"
@@ -1009,6 +1012,28 @@ export function Landing() {
           </div>
         </div>
       </footer>
+
+      {/* Spacer so footer content isn't hidden behind sticky bar on mobile */}
+      <div className="landing-mobile-spacer md:hidden" />
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#07101e]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3 flex items-center gap-3 safe-bottom">
+        <a
+          href={APK_URL}
+          download
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-linear-to-r from-blue-600 to-blue-500 text-white text-sm font-black shadow-lg shadow-blue-600/30 active:scale-[0.97] transition-all"
+        >
+          <Download size={16} />
+          Baixar APK Grátis
+        </a>
+        <a
+          href="#modules"
+          className="flex items-center justify-center w-12 h-12 rounded-2xl bg-white/8 border border-white/10 text-white/70 shrink-0 active:scale-[0.97] transition-all"
+          aria-label="Ver módulos"
+        >
+          <ChevronDown size={18} />
+        </a>
+      </div>
     </div>
   );
 }

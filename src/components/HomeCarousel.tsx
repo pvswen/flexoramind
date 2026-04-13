@@ -172,7 +172,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Card */}
-      <div className="relative overflow-hidden rounded-3xl shadow-xl" style={{ minHeight: 200 }}>
+      <div className="relative overflow-hidden rounded-3xl shadow-xl min-h-52">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={slide.id}
@@ -186,8 +186,8 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             dragElastic={0.12}
             onDragEnd={handleDragEnd}
             className={cn(
-              'relative w-full h-full min-h-[200px] flex flex-col justify-between p-5 sm:p-6',
-              'bg-gradient-to-br cursor-grab active:cursor-grabbing overflow-hidden',
+              'relative w-full h-full min-h-52 flex flex-col justify-between p-5 sm:p-6',
+              'bg-linear-to-br cursor-grab active:cursor-grabbing overflow-hidden',
               slide.gradient,
             )}
           >

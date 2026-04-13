@@ -1,5 +1,6 @@
 import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
@@ -27,7 +28,7 @@ import {
 } from '../../services/exerciseDb';
 import { translatePortugueseQueryToEnglish } from '../../services/googleTranslate';
 import { Desafios } from '../Desafios';
-
+import { WorkoutTimeline } from '../../components/WorkoutTimeline';
 import { triggerHaptic } from '../../utils/haptic';
 
 
@@ -444,6 +445,18 @@ applyExerciseRecommendationOverrides([
   ...Object.values(GYM_WORKOUTS),
 ]);
 
+const STATIC_EXERCISE_MAP = new Map<string, any>();
+for (const key in WORKOUTS) {
+  for (const exercise of WORKOUTS[key as keyof typeof WORKOUTS].exercises) {
+    STATIC_EXERCISE_MAP.set(exercise.id, exercise);
+  }
+}
+for (const key in GYM_WORKOUTS) {
+  for (const exercise of GYM_WORKOUTS[key as keyof typeof GYM_WORKOUTS].exercises) {
+    STATIC_EXERCISE_MAP.set(exercise.id, exercise);
+  }
+}
+
 const PHASES_INFO: Record<number, { name: string; focus: string; tip: string; color: string }> = {
   1: { name: 'Despertar', focus: 'Conexão Corpo & Mente', tip: 'Comece devagar. O objetivo hoje é apenas sentir o seu corpo se movimentando.', color: 'from-gd to-gm' },
   2: { name: 'Hábito Doce', focus: 'Consistência Gentil', tip: 'Não se cobre perfeição. O importante é aparecer para você mesmo todos os dias.', color: 'from-gm to-gd' },
@@ -615,7 +628,7 @@ const ExerciseCatalogLoadingState = React.memo(({
 }) => (
   <div className={compact ? '' : 'space-y-3'}>
     <div className={cn(
-      'rounded-[22px] border border-gd/20 bg-gradient-to-r from-gd/[0.08] via-gd/[0.04] to-transparent px-4 py-4',
+      'rounded-[22px] border border-gd/20 bg-linear-to-r from-gd/[0.08] via-gd/[0.04] to-transparent px-4 py-4',
       compact ? 'mt-4' : '',
     )}>
       <div className="flex items-center gap-3">
@@ -637,7 +650,7 @@ const ExerciseCatalogLoadingState = React.memo(({
 
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-gd/10">
         <motion.div
-          className="h-full w-24 rounded-full bg-gradient-to-r from-gd via-gm to-gd"
+          className="h-full w-24 rounded-full bg-linear-to-r from-gd via-gm to-gd"
           animate={{ x: ['-120%', '360%'] }}
           transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
         />
@@ -690,6 +703,8 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
     <button
       ref={rowRef}
       onClick={onSelect}
+      aria-label={presentation.displayName}
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 72px' }}
       className={cn(
         'flex w-full items-center gap-3 rounded-[20px] border px-3 py-3 text-left transition-all',
         isSelected
@@ -786,22 +801,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [restTimer, setRestTimer] = useState<number>(0);
   const [isResting, setIsResting] = useState(false);
   const restIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const catalogListRef = useRef<HTMLDivElement>(null);
 
   const initialLevel = (state.experienceLevel as keyof typeof WORKOUTS) || 'intermediate';
   const [activeWorkout, setActiveWorkout] = useState<string>(initialLevel);
 
   const originalExerciseById = useMemo(() => {
-    const map = new Map<string, any>();
-    for (const key in WORKOUTS) {
-      for (const exercise of WORKOUTS[key as keyof typeof WORKOUTS].exercises) {
-        map.set(exercise.id, exercise);
-      }
-    }
-    for (const key in GYM_WORKOUTS) {
-      for (const exercise of GYM_WORKOUTS[key as keyof typeof GYM_WORKOUTS].exercises) {
-        map.set(exercise.id, exercise);
-      }
-    }
+    const map = new Map<string, any>(STATIC_EXERCISE_MAP);
     for (const type in state.customWorkouts) {
       for (const workout of state.customWorkouts[type as 'casa' | 'academia']) {
         for (const exercise of workout.exercises) {
@@ -1046,8 +1052,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const lastPerformanceByExercise = useMemo(() => {
     const map = new Map<string, WorkoutSet[]>();
-    for (let i = state.workoutHistory.length - 1; i >= 0; i--) {
-      const session = state.workoutHistory[i];
+    const history = state.workoutHistory ?? [];
+    for (let i = history.length - 1; i >= 0; i--) {
+      const session = history[i];
       for (const exercise of session.exercises) {
         if (!map.has(exercise.name) && exercise.sets.length > 0) {
           map.set(exercise.name, exercise.sets);
@@ -1280,6 +1287,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return [...apiEntries, ...localResults];
   }, [deferredExerciseCatalogSearch, exerciseCatalogApiResults, exerciseCatalogEntries, translatedExerciseCatalogSearch]);
 
+  const catalogVirtualizer = useVirtualizer({
+    count: filteredExerciseCatalog.length,
+    getScrollElement: () => catalogListRef.current,
+    estimateSize: () => 80,
+    overscan: 4,
+  });
+
   const handleSelectExerciseFromCatalog = React.useCallback((idx: number, catalogEntry: ExerciseCatalogEntry) => {
     const { exercise, presentation } = catalogEntry;
 
@@ -1350,7 +1364,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           transition={{ duration: 0.15 }}
-          className="bg-gradient-to-r from-gd to-gm rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
+          className="bg-linear-to-r from-gd to-gm rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -1479,7 +1493,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <a href="#desafios-section" className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border border-gm/30 flex items-center justify-between overflow-hidden hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 bg-dk dark:bg-white/5">
               {/* Glows */}
-              <div className="absolute inset-0 bg-gradient-to-br from-gm/20 via-transparent to-gd/10 pointer-events-none" />
+              <div className="absolute inset-0 bg-linear-to-br from-gm/20 via-transparent to-gd/10 pointer-events-none" />
               <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-gm/10 blur-2xl pointer-events-none" />
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-2">
@@ -1506,7 +1520,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border flex items-center justify-between overflow-hidden hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 text-left bg-dk dark:bg-white/5 border-white/10 dark:border-white/10"
             >
               {/* Subtle radial glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-gd/20 via-transparent to-gm/10 pointer-events-none" />
+              <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/10 pointer-events-none" />
               <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-gd/10 blur-2xl pointer-events-none" />
               <div className="absolute -left-4 -top-4 w-20 h-20 rounded-full bg-gm/10 blur-xl pointer-events-none" />
               <div className="relative z-10">
@@ -1533,7 +1547,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           {/* ── Jornada Card ──────────────────────────────────────────────── */}
           <div className={cn(glassCardClass, "relative overflow-hidden")}>
             {/* Accent stripe */}
-            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${currentPhaseInfo.color}`} />
+            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${currentPhaseInfo.color}`} />
 
             <div className="p-5 sm:p-6 space-y-5">
               {/* Header */}
@@ -1550,6 +1564,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => { playSound('UI'); setEvolutionPhase(Math.max(1, phase - 1)); }}
+                    aria-label="Fase anterior"
                     disabled={phase <= 1}
                     className="w-8 h-8 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 text-gr hover:text-dk dark:hover:text-white hover:bg-black/10 dark:hover:bg-white/10 transition-all disabled:opacity-30"
                   >
@@ -1557,6 +1572,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </button>
                   <button
                     onClick={() => { playSound('UI'); setEvolutionPhase(Math.min(12, phase + 1)); }}
+                    aria-label="Próxima fase"
                     disabled={phase >= 12}
                     className="w-8 h-8 flex items-center justify-center rounded-xl bg-gd/20 border border-gd/30 text-gd hover:bg-gd/30 transition-all disabled:opacity-30"
                   >
@@ -1618,11 +1634,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 {Array.from({ length: 12 }, (_, i) => i + 1).map(n => (
                   <button
                     key={n}
+                    aria-label={`Fase ${n}`}
                     onClick={() => { playSound('UI'); setEvolutionPhase(n); }}
                     className={cn(
                       'h-1.5 flex-1 rounded-full transition-all duration-300',
                       n === phase
-                        ? 'bg-gradient-to-r from-[#2EC4B6] to-[#3A86FF] scale-y-[1.5]'
+                        ? 'bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] scale-y-[1.5]'
                         : n < phase
                           ? 'bg-gd/40'
                           : 'bg-black/8 dark:bg-white/8'
@@ -1731,7 +1748,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       >
                         {/* Active shimmer overlay */}
                         {isActive && (
-                          <div className="absolute inset-0 bg-gradient-to-r from-white/15 via-white/5 to-transparent pointer-events-none" />
+                          <div className="absolute inset-0 bg-linear-to-r from-white/15 via-white/5 to-transparent pointer-events-none" />
                         )}
                         {/* Left: Numbered badge */}
                         <div className={cn(
@@ -1790,7 +1807,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               : "bg-black/3 dark:bg-white/3 border-white/10 hover:border-white/20"
                           )}
                         >
-                          {isActive && <div className="absolute inset-0 bg-gradient-to-r from-gd/10 to-transparent pointer-events-none" />}
+                          {isActive && <div className="absolute inset-0 bg-linear-to-r from-gd/10 to-transparent pointer-events-none" />}
                           <div className={cn(
                             "flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 transition-all duration-300 shadow-sm",
                             isActive ? "bg-gd/20 shadow-md" : "bg-black/5 dark:bg-white/5"
@@ -1812,6 +1829,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             deleteCustomWorkout(workoutType, w.id);
                             if (activeWorkout === w.id) setActiveWorkout('intermediate');
                           }}
+                          aria-label={`Remover série ${w.title}`}
                           className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-red-500 opacity-0 group-hover/custom:opacity-100 transition-opacity z-20"
                         >
                           <Trash2 size={16} />
@@ -1848,7 +1866,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           {/* ── Sticky Status Bar ─────────────────────────────────────────── */}
           <div className="sticky top-[76px] md:top-[100px] z-40">
             <div className={cn(glassCardClass, 'workout-tracker-status theme-chrome-surface relative overflow-hidden p-0')}>
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gd/65 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/65 to-transparent" />
               <div className="pointer-events-none absolute -right-8 top-0 h-28 w-28 rounded-full bg-gd/10 blur-3xl" />
               <div className="relative p-4 lg:p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -1923,6 +1941,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <div className="ml-auto flex items-center gap-1.5 rounded-[18px] border border-black/6 bg-black/[0.03] px-2 py-2 dark:border-white/8 dark:bg-white/[0.04] lg:ml-0">
                         <button
                           onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
+                          aria-label="-15 segundos"
                           className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
                         >
                           <Minus size={13} />
@@ -1930,6 +1949,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         <span className="w-[66px] text-center font-mono text-xl font-black tabular-nums text-gd">{formatTime(restTimer)}</span>
                         <button
                           onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
+                          aria-label="+15 segundos"
                           className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
                         >
                           <Plus size={13} />
@@ -1995,7 +2015,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     )}
                   >
                     <div className={cn(
-                      'absolute inset-x-4 top-0 h-[2px] rounded-full bg-gradient-to-r',
+                      'absolute inset-x-4 top-0 h-[2px] rounded-full bg-linear-to-r',
                       allDone ? 'from-gm via-gd to-transparent' : 'from-gd/80 via-gm/60 to-transparent'
                     )} />
                     <div className="pointer-events-none absolute -right-8 top-8 h-24 w-24 rounded-full bg-gd/10 blur-3xl" />
@@ -2040,10 +2060,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(ex.exerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
+                          <button onClick={() => toggleFavorite(ex.exerciseId)} aria-label={favoriteExerciseIds.has(ex.exerciseId) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(ex.exerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
                             <Heart size={16} className={favoriteExerciseIds.has(ex.exerciseId) ? "fill-current" : ""} />
                           </button>
-                          <button onClick={() => shareExercise(ex)} className="flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 text-gr transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:text-sky-500 dark:border-white/8 dark:bg-white/[0.04]">
+                          <button onClick={() => shareExercise(ex)} aria-label="Compartilhar exercício" className="flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 text-gr transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:text-sky-500 dark:border-white/8 dark:bg-white/[0.04]">
                             <Share2 size={16} />
                           </button>
                         </div>
@@ -2099,7 +2119,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             className={cn(
                               'grid grid-cols-[26px_1fr_1fr_1.5fr_38px] items-center gap-1.5 rounded-[22px] border px-2 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-300 lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] lg:px-2.5',
                               set.completed
-                                ? 'border-gd/18 bg-gradient-to-r from-gd/[0.14] to-gm/[0.05] dark:border-gd/20 dark:from-gd/[0.16] dark:to-gm/[0.06]'
+                                ? 'border-gd/18 bg-linear-to-r from-gd/[0.14] to-gm/[0.05] dark:border-gd/20 dark:from-gd/[0.16] dark:to-gm/[0.06]'
                                 : 'border-black/6 bg-white/65 dark:border-white/8 dark:bg-white/[0.04]'
                             )}
                           >
@@ -2141,6 +2161,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             {/* Check */}
                             <button
                               onClick={() => toggleSetCompletion(ex.exerciseId, set.id)}
+                              aria-label={set.completed ? 'Desmarcar série' : 'Marcar série como concluída'}
+                              aria-pressed={set.completed}
                               className={cn(
                                 'mx-auto flex h-9 w-9 items-center justify-center rounded-[16px] border transition-all lg:h-10 lg:w-10',
                                 set.completed
@@ -2236,7 +2258,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 animate={{ opacity: 1, scale: 1 }}
                 className={cn(glassCardClass, "p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden")}
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-gd/5 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-linear-to-r from-gd/5 to-transparent pointer-events-none" />
                 <div className="relative z-10 text-center sm:text-left">
                   <h4 className="text-sm sm:text-base font-black text-gd flex items-center justify-center sm:justify-start gap-2">
                     <Timer size={16} />
@@ -2274,6 +2296,16 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         </div>
       )}
 
+      {/* Workout History Timeline */}
+      {!activeSession && (state.workoutHistory?.length ?? 0) > 0 && (
+        <div>
+          <div className="text-[10px] font-black uppercase tracking-[2.5px] text-gd flex items-center gap-2 mb-4">
+            <Clock size={13} /> ✦ Histórico de Treinos
+          </div>
+          <WorkoutTimeline limit={8} />
+        </div>
+      )}
+
       <Desafios />
 
       {/* Exercise Detail Modal */}
@@ -2306,9 +2338,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   emptyLabel="Sem imagem"
                   loadingLabel="Carregando imagem"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                 <button
                   onClick={() => { playSound('UI'); setSelectedExercise(null); }}
+                  aria-label="Fechar detalhe do exercício"
                   className="absolute top-4 right-4 p-2 bg-black/30 backdrop-blur-md text-white rounded-full border border-white/20 hover:bg-black/50 transition-all"
                 >
                   <X size={20} />
@@ -2409,6 +2442,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </h3>
                   <button
                     onClick={() => { playSound('UI'); setShowCustomModal(false); }}
+                    aria-label="Fechar"
                     className="p-2 text-gr hover:bg-cr dark:hover:bg-white/10 rounded-full transition-colors"
                   >
                     <X size={20} />
@@ -2458,20 +2492,41 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         )}
                       </div>
 
-                      <div className="mt-4 max-h-[56vh] space-y-2 overflow-y-auto pr-1">
+                      <div
+                        ref={catalogListRef}
+                        className="mt-4 max-h-[56vh] overflow-y-auto pr-1"
+                      >
                         {hasExerciseCatalogSearch && isExerciseCatalogLoading && !filteredExerciseCatalog.length && !isExerciseCatalogApiSearching && (
                           <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
                         )}
 
-                        {filteredExerciseCatalog.slice(0, 50).map(({ exercise, presentation }) => (
-                          <ExerciseCatalogItem
-                            key={exercise.id}
-                            exercise={exercise}
-                            presentation={presentation}
-                            isSelected={customExercises[activeCustomExerciseIndex]?.exerciseDbId === exercise.id}
-                            onSelect={() => handleSelectExerciseFromCatalog(activeCustomExerciseIndex, { exercise, presentation })}
-                          />
-                        ))}
+                        {filteredExerciseCatalog.length > 0 && (
+                          <div style={{ height: `${catalogVirtualizer.getTotalSize()}px`, position: 'relative' }}>
+                            {catalogVirtualizer.getVirtualItems().map((virtualItem) => {
+                              const { exercise, presentation } = filteredExerciseCatalog[virtualItem.index];
+                              return (
+                                <div
+                                  key={virtualItem.key}
+                                  style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    transform: `translateY(${virtualItem.start}px)`,
+                                    paddingBottom: '8px',
+                                  }}
+                                >
+                                  <ExerciseCatalogItem
+                                    exercise={exercise}
+                                    presentation={presentation}
+                                    isSelected={customExercises[activeCustomExerciseIndex]?.exerciseDbId === exercise.id}
+                                    onSelect={() => handleSelectExerciseFromCatalog(activeCustomExerciseIndex, { exercise, presentation })}
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
 
                         {!isExerciseCatalogLoading && !isExerciseCatalogApiSearching && !exerciseCatalogError && !filteredExerciseCatalog.length && (
                           <div className="rounded-[20px] border border-dashed border-black/10 px-4 py-8 text-center text-sm font-semibold text-gr dark:border-white/10 dark:text-white/55">
@@ -2534,6 +2589,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                   {customExercises.length > 1 && (
                                     <button
                                       type="button"
+                                      aria-label={`Remover exercício ${idx + 1}`}
                                       onClick={(event) => {
                                         event.stopPropagation();
                                         playSound('UI');

@@ -476,7 +476,7 @@ export function Compartilhar() {
             </button>
             <button
               onClick={() => { playSound('UI'); share(); }}
-              className="flex-[1.6] bg-gradient-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5"
+              className="flex-[1.6] bg-linear-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5"
             >
               <Share2 size={18} /> Compartilhar
             </button>
@@ -572,7 +572,7 @@ export function Compartilhar() {
           </div>
 
           {/* Stats preview */}
-          <div className={cn(glassCardClass, "p-5 md:p-7 bg-gradient-to-r from-gd/6 to-transparent")}>
+          <div className={cn(glassCardClass, "p-5 md:p-7 bg-linear-to-r from-gd/6 to-transparent")}>
             <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2 mb-4">
               <Flame size={13} className="text-gd" /> Stats no Card
             </label>

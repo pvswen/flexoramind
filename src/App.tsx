@@ -14,6 +14,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { glassCardClass } from './lib/utils';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
 import { BetaUpdateBanner } from './components/BetaUpdateBanner';
@@ -189,6 +190,7 @@ function LevelUpModal() {
 
     if (newIdx > prevLevelIdx.current) {
       // Level up!
+      triggerHaptic('success');
       const fromLevel = LEVELS[prevLevelIdx.current];
       const toLevel = LEVELS[newIdx];
       setLevelUpData({
@@ -217,7 +219,7 @@ function LevelUpModal() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[500] flex items-center justify-center p-4 theme-overlay-backdrop"
+        className="fixed inset-0 z-500 flex items-center justify-center p-4 theme-overlay-backdrop"
         style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)' }}
         onClick={() => setLevelUpData(null)}
       >
@@ -234,7 +236,7 @@ function LevelUpModal() {
           )}
         >
           {/* Animated shimmer background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
           <motion.div
             animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
             transition={{ duration: 0.8, delay: 0.3 }}
@@ -254,17 +256,18 @@ function LevelUpModal() {
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
-            className="h-1.5 bg-gradient-to-r from-gd to-gm rounded-full"
+            className="h-1.5 bg-linear-to-r from-gd to-gm rounded-full"
           />
           <button
             onClick={() => setLevelUpData(null)}
-            className="mt-2 px-8 py-3 bg-gradient-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
+            className="mt-2 px-8 py-3 bg-linear-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
           >
             <Sparkles size={16} className="inline mr-2" />
             Incrivel!
           </button>
           <button
             onClick={() => setLevelUpData(null)}
+            aria-label="Fechar"
             className="absolute top-4 right-4 text-gr hover:text-dk transition-colors"
           >
             <X size={18} />
@@ -319,6 +322,18 @@ function AppContent() {
   useEffect(() => {
     activeTabRef.current = activeTab;
   }, [activeTab]);
+
+  useEffect(() => {
+    const vv = (window as Window & { visualViewport?: VisualViewport }).visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const kbh = Math.max(0, window.innerHeight - vv.offsetTop - vv.height);
+      document.documentElement.style.setProperty('--vkb-h', `${kbh}px`);
+    };
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); };
+  }, []);
   useEffect(() => {
     reminderStateRef.current = {
       reminders: (state.reminders || []) as NonNullable<typeof state.reminders>,
@@ -354,6 +369,7 @@ function AppContent() {
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     playSound('UI');
     setPreviousTab(activeTabRef.current);
+    try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
     startTransition(() => {
       setActiveTab(tab);
     });
@@ -621,6 +637,7 @@ function AppContent() {
 
         const now = new Date();
         if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
+        if (!state.lastLoginDate) return;
 
         const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
         const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
@@ -799,6 +816,7 @@ function AppContent() {
                     activeTab === 'passos' && "passos-tab-active"
                   )}
                 >
+                  <PageErrorBoundary pageName={activeTab}>
                   <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
@@ -820,6 +838,7 @@ function AppContent() {
                     {activeTab === 'changelog' && <Changelog onBack={() => handleSetActiveTab('ajuda')} />}
                     {activeTab === 'customizacao' && <Customizacao />}
                   </Suspense>
+                  </PageErrorBoundary>
                 </motion.div>
               </AnimatePresence>
             </div>

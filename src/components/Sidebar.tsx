@@ -221,7 +221,7 @@ export const Sidebar = React.memo(({
                 {state.photoURL ? (
                   <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
+                  <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
                     {state.name?.charAt(0)?.toUpperCase() || '?'}
                   </div>
                 )}
@@ -321,7 +321,7 @@ export const Sidebar = React.memo(({
                     {state.photoURL ? (
                       <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-gd to-gm flex items-center justify-center text-white text-sm font-black">
+                      <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-sm font-black">
                         {state.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                     )}
@@ -346,6 +346,7 @@ export const Sidebar = React.memo(({
 
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Fechar menu"
                   className="flex h-12 w-12 items-center justify-center rounded-full bg-black/6 text-dk transition-colors active:bg-black/10 dark:bg-white/10 dark:text-white dark:active:bg-white/15"
                 >
                   <X size={20} />
