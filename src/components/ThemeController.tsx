@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
-import { THEMES } from '../constants';
+import { THEMES } from '../data/themes';
 
 // Shared <style> element injected into <head> for batch CSS variable updates.
 // Using a single stylesheet write causes one style recalculation instead of

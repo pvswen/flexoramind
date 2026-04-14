@@ -160,6 +160,7 @@ export interface AppState {
   streakShields?: number;
   dailyMissions?: { date: string; completedIds: string[] };
   lastWeeklyReviewDate?: string;
+  trainingDays?: number[];
 }
 
 export interface HealthMetrics {
@@ -198,7 +199,8 @@ export interface AppReminder {
 export interface CustomWorkout {
   id: string;
   title: string;
-  exercises: { id: string; name: string; reps: string; desc: string; icon: React.ReactNode; image?: string }[];
+  days?: number[];
+  exercises: { id: string; name: string; reps: string; desc: string; icon: React.ReactNode; image?: string; restTime?: number }[];
 }
 
 export interface WorkoutSet {
@@ -289,6 +291,7 @@ const defaultState: AppState = {
   streakShields: 0,
   dailyMissions: { date: '', completedIds: [] },
   lastWeeklyReviewDate: '',
+  trainingDays: [1, 3, 5],
   healthHistory: [],
   supplementLogs: {},
   customization: {
@@ -679,7 +682,7 @@ interface AppContextType {
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
   unlockBadge: (badgeId: string) => void;
   toggleFavoriteExercise: (exerciseId: string) => void;
-  user: any;
+  user: User | null;
   isAuthReady: boolean;
   isDataLoaded: boolean;
   isDeveloper: boolean;
@@ -697,7 +700,9 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType, deleteField } from '../firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+
+const _pendingBadgeDispatch = new Set<string>();
 
 const LAST_AUTH_PROVIDER_KEY = 'flexoramind:last_auth_provider';
 const LAST_AUTH_PROVIDER_KEY_LEGACY = 'zenfit:last_auth_provider';
@@ -705,7 +710,7 @@ const LAST_AUTH_EMAIL_KEY = 'flexoramind:last_auth_email';
 const LAST_AUTH_EMAIL_KEY_LEGACY = 'zenfit:last_auth_email';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1592,7 +1597,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addCustomMeal = React.useCallback((day: string, meal: Omit<CustomMeal, 'id'>) => {
     setState((prev) => {
-      const newMeal = { ...meal, id: Math.random().toString(36).substring(2, 9) };
+      const newMeal = { ...meal, id: `meal_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}` };
       const currentDayMeals = prev.customMeals?.[day] || [];
       return {
         ...prev,
@@ -1666,9 +1671,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => {
       const current = prev.customization?.unlockedBadges || [];
       if (current.includes(badgeId)) return prev;
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('badge-unlocked', { detail: { badgeId } }));
-      }, 100);
+      if (!_pendingBadgeDispatch.has(badgeId)) {
+        _pendingBadgeDispatch.add(badgeId);
+        queueMicrotask(() => {
+          _pendingBadgeDispatch.delete(badgeId);
+          window.dispatchEvent(new CustomEvent('badge-unlocked', { detail: { badgeId } }));
+        });
+      }
       return {
         ...prev,
         customization: {

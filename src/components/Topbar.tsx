@@ -33,14 +33,14 @@ export const Topbar = memo(function Topbar({
   isSidebarCollapsed,
   setActiveTab,
   activeTab,
-  previousTab,
+  onGoBack,
 }: {
   title: string;
   toggleSidebar: () => void;
   isSidebarCollapsed: boolean;
   setActiveTab: (tab: string) => void;
   activeTab: string;
-  previousTab: string;
+  onGoBack: () => void;
 }) {
   const { state } = useAppContext();
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -101,7 +101,7 @@ export const Topbar = memo(function Topbar({
                       const event = new CustomEvent('app-back-request', { cancelable: true });
                       window.dispatchEvent(event);
                       if (!event.defaultPrevented) {
-                        setActiveTab(previousTab !== activeTab ? previousTab : 'dashboard');
+                        onGoBack();
                       }
                     }}
                     className="min-[1180px]:hidden p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-all active:scale-95"

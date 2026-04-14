@@ -1,16 +1,22 @@
 ﻿{
-  "version": "0.46.3",
+  "version": "0.48.0",
   "channel": "beta",
-  "title": "FlexoraMind 0.46.3",
-  "summary": "Atualizacao obrigatoria com melhorias de estabilidade, login web e notas de atualizacao refeitas",
+  "title": "FlexoraMind 0.48.0",
+  "summary": "Performance: fontes nao-bloqueantes, FOUC eliminado, bundle menor e correcoes de codigo.",
   "notes": [
-    "Pagina de Notas de Atualizacao refeita com leitura mais clara e filtros por tipo",
-    "Login com Google no web mais estavel com fallback de popup para redirect",
-    "Erros de autenticacao no onboarding exibem causa real para diagnostico rapido",
-    "Limpeza de caracteres quebrados nas telas de texto da aplicacao"
+    "Fontes Google carregadas de forma nao-bloqueante — FCP reduzido",
+    "FOUC de tema eliminado: CSS vars criticas injetadas antes do React montar",
+    "THEMES movido para modulo dedicado, reduzindo bundle sincrono inicial",
+    "Chunks separados para @tanstack/react-virtual e html-to-image",
+    "Prefetch idle habilitado no mobile (ate 2 rotas)",
+    "Fix: setTimeout dentro de setState substituido por queueMicrotask",
+    "Fix: ID de refeicao agora combina timestamp + random (sem colisoes)",
+    "Fix: user tipado como Firebase User | null no AppContext",
+    "Fix: overrides de exercicio aplicados sem mutar objeto importado",
+    "Ref: objetos de treino depreciados removidos do bundle"
   ],
-  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-0.46.3.apk",
-  "force": true,
-  "publishedAt": "2026-04-12T16:40:00.000Z"
+  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-0.48.0.apk",
+  "force": false,
+  "publishedAt": "2026-04-13T21:20:00.000Z"
 }
 

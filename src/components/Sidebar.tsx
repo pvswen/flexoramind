@@ -38,10 +38,8 @@ export const DESKTOP_GROUPS = [
     title: 'Mente',
     color: 'gd',
     items: [
-      { id: 'diario', icon: Book, label: 'Diário' },
-      { id: 'meditacao', icon: Wind, label: 'Meditação' },
-      { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
       { id: 'mental', icon: Brain, label: 'Mente' },
+      { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
     ],
   },
   {

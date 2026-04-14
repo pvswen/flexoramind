@@ -10,6 +10,13 @@ coverage/
 firebase-applet-config.json
 public/downloads/*.apk
 
+# Android signing secrets
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.jks
+*.keystore
+
 # Temporary diagnostics and local debug artifacts
 /logo.svg
 /diff_treinos.diff

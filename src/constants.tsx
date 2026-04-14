@@ -354,21 +354,9 @@ export const EXERCISE_MAPPING: Record<string, string> = {
   "Flexão diamante": "diamond push"
 };
 
-export const THEMES = {
-  default: {
-    id: 'default',
-    name: 'Padrão',
-    light: { primary: '#2563EB', secondary: '#0F766E', accent: '#F59E0B', bg: '#F5F7FB', card: 'rgba(255,255,255,0.92)', text: '#142033' },
-    dark: { primary: '#7DB3FF', secondary: '#57C7BC', accent: '#F4C56E', bg: '#0E1522', card: 'rgba(19,28,43,0.88)', text: '#EDF4FF' },
-    bgImage: ''
-  },
-  zen: {
-    id: 'zen',
-    name: 'Sereno',
-    light: { primary: '#3A6B5F', secondary: '#7EA391', accent: '#C59A62', bg: '#F4F1EA', card: 'rgba(255,255,255,0.90)', text: '#1B2724' },
-    dark: { primary: '#9BCABD', secondary: '#5D887C', accent: '#D5AE79', bg: '#101815', card: 'rgba(22,33,29,0.88)', text: '#ECF5F1' },
-    bgImage: ''
-  },
+export { THEMES } from './data/themes';
+
+const _THEMES_STUB_PLACEHOLDER = {
   vidro: {
     id: 'vidro',
     name: 'Brisa de Vidro',
@@ -545,6 +533,7 @@ export const THEMES = {
     bgImage: ''
   }
 };
+void _THEMES_STUB_PLACEHOLDER;
 
 export const BADGES = [
   { id: 'early_bird', name: 'Atleta do Amanhecer', desc: 'Sua marca de quem acorda antes do sol para treinar. (Antes das 7h)', icon: (color: string) => (

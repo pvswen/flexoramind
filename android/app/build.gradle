@@ -12,6 +12,12 @@ if (rootEnvFile.exists()) {
     rootEnvFile.withInputStream { stream -> rootEnv.load(stream) }
 }
 
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
+}
+
 def mapsApiKey = (project.findProperty("GOOGLE_MAPS_API_KEY")
         ?: project.findProperty("VITE_GOOGLE_MAPS_API_KEY")
         ?: System.getenv("GOOGLE_MAPS_API_KEY")
@@ -33,8 +39,8 @@ android {
         applicationId "com.flexoramind.life"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 55
-        versionName "0.46.3"
+        versionCode 57
+        versionName "0.48.0"
         manifestPlaceholders = [
             GOOGLE_MAPS_API_KEY: mapsApiKey
         ]
@@ -45,8 +51,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def storeFilePath = keystoreProps['storeFile'] ?: System.getenv('KEYSTORE_FILE') ?: ''
+            def storePass    = keystoreProps['storePassword'] ?: System.getenv('STORE_PASSWORD') ?: ''
+            def keyAl        = keystoreProps['keyAlias'] ?: System.getenv('KEY_ALIAS') ?: ''
+            def keyPass      = keystoreProps['keyPassword'] ?: System.getenv('KEY_PASSWORD') ?: ''
+            if (storeFilePath) {
+                storeFile     file(storeFilePath)
+                storePassword storePass
+                keyAlias      keyAl
+                keyPassword   keyPass
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

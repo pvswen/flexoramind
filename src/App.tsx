@@ -17,8 +17,6 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
-import { BetaUpdateBanner } from './components/BetaUpdateBanner';
-import { BetaUpdateProvider } from './context/BetaUpdateContext';
 
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
@@ -65,8 +63,6 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   xp: loadXPPage,
   saude: loadSaude,
   mental: loadMentalPage,
-  diario: loadMentalPage,
-  meditacao: loadMentalPage,
   sono: loadSleepTrackerPage,
   treinos: loadTreinos,
   refeicoes: loadRefeicoes,
@@ -307,7 +303,7 @@ function AppContent() {
   const { state, isDataLoaded, isAuthReady, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [previousTab, setPreviousTab] = useState('dashboard');
+  const tabHistoryRef = useRef<string[]>([]);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
   
@@ -368,12 +364,20 @@ function AppContent() {
   const handleSetActiveTab = useCallback((tab: string) => {
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     playSound('UI');
-    setPreviousTab(activeTabRef.current);
+    tabHistoryRef.current.push(activeTabRef.current);
     try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
     startTransition(() => {
       setActiveTab(tab);
     });
   }, [playSound]);
+
+  const handleGoBack = useCallback(() => {
+    const prev = tabHistoryRef.current.pop();
+    const target = (prev && prev !== activeTabRef.current) ? prev : 'dashboard';
+    TAB_PREFETCHERS[target]?.().catch(() => undefined);
+    try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
+    startTransition(() => setActiveTab(target));
+  }, []);
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const resolvedAnimationMode = useMemo(
@@ -437,10 +441,13 @@ function AppContent() {
       .then(({ App: CapApp }) => {
         if (disposed) return;
         void CapApp.addListener('backButton', () => {
-          if (activeTabRef.current === 'dashboard') {
-            CapApp.exitApp();
+          const prev = tabHistoryRef.current.pop();
+          if (prev && prev !== activeTabRef.current) {
+            TAB_PREFETCHERS[prev]?.().catch(() => undefined);
+            try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
+            startTransition(() => setActiveTab(prev));
           } else {
-            handleSetActiveTab('dashboard');
+            CapApp.exitApp();
           }
         }).then((subscription) => {
           if (disposed) {
@@ -487,10 +494,10 @@ function AppContent() {
 
   useEffect(() => {
     if (!user || showLoading) return;
-    if (!shouldPrefetchRoutes() || isLiteAnimations || isMobileViewport) return;
+    if (!shouldPrefetchRoutes() || isLiteAnimations) return;
 
     let cancelled = false;
-    const prefetchers = IDLE_PREFETCHERS.slice(0, 4);
+    const prefetchers = IDLE_PREFETCHERS.slice(0, isMobileViewport ? 2 : 4);
     const cancelers: Array<() => void> = [];
 
     prefetchers.forEach((prefetch, index) => {
@@ -731,7 +738,7 @@ function AppContent() {
               isSidebarCollapsed={isSidebarCollapsed}
               setActiveTab={handleSetActiveTab}
               activeTab={activeTab}
-              previousTab={previousTab}
+              onGoBack={handleGoBack}
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
@@ -783,7 +790,6 @@ function AppContent() {
               )}
 
               <ThemeController />
-              <BetaUpdateBanner onOpenConfig={() => handleSetActiveTab('config')} />
               <AnimatePresence mode="wait">
                 {/*
                   Native map screens are sensitive to parent translate animations while bounds are calculated.
@@ -823,9 +829,7 @@ function AppContent() {
                     {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'passos' && <Passos />}
-                    {activeTab === 'mental' && <MentalPage activeTab="mental" />}
-                    {activeTab === 'diario' && <MentalPage activeTab="diario" />}
-                    {activeTab === 'meditacao' && <MentalPage activeTab="meditacao" />}
+                    {activeTab === 'mental' && <MentalPage />}
                     {activeTab === 'sono' && <SleepTrackerPage />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}
@@ -855,13 +859,11 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppProvider>
-        <BetaUpdateProvider>
-          <SoundProvider>
-            <TimerProvider>
-              <AppContent />
-            </TimerProvider>
-          </SoundProvider>
-        </BetaUpdateProvider>
+        <SoundProvider>
+          <TimerProvider>
+            <AppContent />
+          </TimerProvider>
+        </SoundProvider>
       </AppProvider>
     </ErrorBoundary>
   );

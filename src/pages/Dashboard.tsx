@@ -13,9 +13,9 @@ import { triggerHaptic } from '../utils/haptic';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.47.0', t: 'Agenda Geral completamente refinada', d: 'Header com data, tab bar temático, calendário com cores CSS vars, painel de dia com sub-tabs ricos.', type: 'ui' },
-  { v: 'v0.47.0', t: 'Lembretes do sistema sempre visíveis', d: 'Diário e Hidratação agora aparecem como itens com toggle individual, independente de estarem ativos.', type: 'feat' },
-  { v: 'v0.47.0', t: 'Dashboard: Quick Log, Missões e Revisão Semanal', d: 'Registro rápido refinado sem emojis, missões com ícones SVG e modal de revisão com navegação por seção.', type: 'feat' },
+  { v: 'v0.48.0', t: 'Carregamento mais rápido — fontes e temas', d: 'Fontes Google agora não-bloqueantes e tema carrega sem flash de conteúdo (FOUC eliminado).', type: 'perf' },
+  { v: 'v0.48.0', t: 'Bundle reduzido e navegação mais fluida', d: 'THEMES em módulo dedicado, chunks separados para bibliotecas grandes e prefetch idle no mobile.', type: 'perf' },
+  { v: 'v0.48.0', t: 'Correções de código e estabilidade', d: 'setTimeout em setState corrigido, ID de refeição mais robusto, tipagem Firebase User | null.', type: 'fix' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {

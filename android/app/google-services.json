@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "947804725809-po6vot89bgtu5r1jn5f73bo5u1nr9446.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.flexoramind.life",
+            "certificate_hash": "ec4aa1dfa36d5d2aeb7451ac9b4282c6092d8e2b"
+          }
+        },
+        {
           "client_id": "947804725809-71oi9hgk5vf7ta0vdncil2kfptribibq.apps.googleusercontent.com",
           "client_type": 3
         }

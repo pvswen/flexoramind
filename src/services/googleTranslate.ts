@@ -33,6 +33,50 @@ const decodeHtmlEntities = (value: string): string => {
   return textarea.value;
 };
 
+const ptTranslationCache = new Map<string, string>();
+const ptPendingTranslations = new Map<string, Promise<string>>();
+
+export const translateToPortuguese = async (text: string): Promise<string> => {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  if (!GOOGLE_TRANSLATE_API_KEY || !GOOGLE_TRANSLATE_ANDROID_PACKAGE || !GOOGLE_TRANSLATE_ANDROID_SHA1) {
+    return trimmed;
+  }
+
+  const cacheKey = trimmed.slice(0, 120);
+  if (ptTranslationCache.has(cacheKey)) return ptTranslationCache.get(cacheKey)!;
+  if (ptPendingTranslations.has(cacheKey)) return ptPendingTranslations.get(cacheKey)!;
+
+  const req = (async () => {
+    try {
+      const response = await fetch(GOOGLE_TRANSLATE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': GOOGLE_TRANSLATE_API_KEY,
+          'X-Android-Package': GOOGLE_TRANSLATE_ANDROID_PACKAGE,
+          'X-Android-Cert': GOOGLE_TRANSLATE_ANDROID_SHA1,
+        },
+        body: JSON.stringify({ q: trimmed, source: 'en', target: 'pt', format: 'text' }),
+      });
+      if (!response.ok) return trimmed;
+      const payload = await response.json();
+      const translated = payload?.data?.translations?.[0]?.translatedText;
+      if (typeof translated !== 'string' || !translated.trim()) return trimmed;
+      const sanitized = decodeHtmlEntities(translated).trim();
+      ptTranslationCache.set(cacheKey, sanitized);
+      return sanitized;
+    } catch {
+      return trimmed;
+    } finally {
+      ptPendingTranslations.delete(cacheKey);
+    }
+  })();
+
+  ptPendingTranslations.set(cacheKey, req);
+  return req;
+};
+
 export const translatePortugueseQueryToEnglish = async (query: string): Promise<string> => {
   const trimmedQuery = query.trim();
   if (!trimmedQuery) {

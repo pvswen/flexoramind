@@ -773,13 +773,13 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#02030a]">
+
+      {/* ── ANIMATED BACKGROUND ─────────────────────────────────────────────── */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
           key="background-gradient"
           className="absolute inset-0 h-full w-full opacity-60"
-          animate={{
-            background: BG_GRADIENTS[currentSlide],
-          }}
+          animate={{ background: BG_GRADIENTS[currentSlide] }}
           transition={{ duration: 1.5, ease: 'easeInOut' }}
         />
         <div className="absolute inset-0 bg-[#02030a]/40" />
@@ -796,462 +796,455 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         />
       </div>
 
-      <div className="relative z-10 flex min-h-[100dvh] items-center px-4 py-6 md:px-8 lg:px-10 lg:py-8">
-        <div className="mx-auto w-full max-w-[480px]">
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-8 rounded-[32px] border border-white/10 bg-[#050a1a]/75 p-6 shadow-2xl shadow-black/55 backdrop-blur-2xl sm:p-9"
-          >
-            <div className="flex flex-col items-center justify-center space-y-4">
-              <div className="flex flex-col items-center gap-4">
-                <BrandLockup />
-                <div className="rounded-full border border-cyan-300/35 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200">
-                  Saúde Física e Mental juntas
+      {/* ── WELCOME MODE — full-screen imersivo ─────────────────────────────── */}
+      {mode === 'welcome' && (
+        <div className="relative z-10 flex min-h-[100dvh] flex-col">
+          {/* Brand */}
+          <div className="px-7 pt-14 pb-2">
+            <BrandLockup />
+          </div>
+
+          {/* Slide central */}
+          <div className="flex flex-1 flex-col items-center justify-center px-8 pb-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlide}
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.4 }}
+                className="flex flex-col items-center gap-7 text-center"
+              >
+                <div className={cn('flex size-24 items-center justify-center rounded-3xl bg-linear-to-br shadow-2xl shadow-black/50', WELCOME_SLIDES[currentSlide].color)}>
+                  {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 40, className: 'text-white' })}
                 </div>
+                <div className="space-y-3">
+                  <h1 className="text-[28px] font-black leading-tight tracking-tight text-white sm:text-4xl">
+                    {WELCOME_SLIDES[currentSlide].title}
+                  </h1>
+                  <p className="max-w-xs text-base leading-relaxed text-blue-100/65">
+                    {WELCOME_SLIDES[currentSlide].subtitle}
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Dots */}
+            <div className="mt-10 flex justify-center gap-2">
+              {WELCOME_SLIDES.map((slide, index) => (
+                <button
+                  key={slide.title}
+                  onClick={() => { setCurrentSlide(index); setIsPaused(true); }}
+                  className={cn(
+                    'h-2 rounded-full transition-all duration-300',
+                    currentSlide === index
+                      ? 'w-7 bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.55)]'
+                      : 'w-2 bg-white/25 hover:bg-white/50'
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* CTAs ancorados no rodapé */}
+          <div className="px-6 pb-12 pt-2">
+            <div className="space-y-3 rounded-3xl border border-white/10 bg-black/35 p-5 backdrop-blur-xl">
+              <motion.button
+                onClick={() => { clearMessages(); setMode('choice'); }}
+                animate={{ background: BTN_GRADIENTS[currentSlide] }}
+                transition={{ duration: 1.2, ease: 'easeInOut' }}
+                className="w-full rounded-2xl px-4 py-4 text-[15px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.01] hover:opacity-90 active:scale-[0.98]"
+              >
+                Começar agora
+              </motion.button>
+              <button
+                onClick={() => { clearMessages(); setMode('login'); }}
+                className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-4 text-[15px] font-bold backdrop-blur-sm')}
+              >
+                Já tenho uma conta
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── AUTH / SIGNUP MODES — bottom sheet ──────────────────────────────── */}
+      {mode !== 'welcome' && (
+        <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-end">
+          <motion.div
+            key={mode}
+            initial={{ y: 56, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[480px] max-h-[93dvh] overflow-y-auto rounded-t-[32px] border border-white/10 bg-[#050a1a]/90 px-6 pb-12 pt-7 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:px-9"
+          >
+            {/* Handle visual */}
+            <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
+
+            {/* Brand compacta */}
+            <div className="mb-6 flex items-center gap-2.5">
+              <div className="relative size-9 overflow-hidden rounded-xl border border-white/15 bg-linear-to-br from-cyan-400/20 to-blue-500/20 p-1 shadow-[0_0_16px_rgba(34,211,238,0.2)]">
+                <img src={Logo} alt="FlexoraMind" className="size-full object-contain" />
               </div>
-
-              <div className="space-y-2 text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-cyan-300/90">
-                  Feito para você
-                </p>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSlide}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.35 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
-                >
-                  <div className="mb-3 flex items-center gap-3">
-                    <div className={cn('flex size-11 items-center justify-center rounded-xl bg-linear-to-br shadow-md shadow-black/40', WELCOME_SLIDES[currentSlide].color)}>
-                      {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 21, className: 'text-white' })}
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-black text-white sm:text-xl">{WELCOME_SLIDES[currentSlide].title}</h2>
-                    </div>
-                  </div>
-                  <p className="text-sm leading-relaxed text-blue-50/80">{WELCOME_SLIDES[currentSlide].subtitle}</p>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="mt-4 flex justify-center gap-1.5">
-                {WELCOME_SLIDES.map((slide, index) => (
-                  <button
-                    key={slide.title}
-                    onClick={() => { setCurrentSlide(index); setIsPaused(true); }}
-                    className={cn(
-                      'h-1.5 rounded-full transition-all duration-300',
-                      currentSlide === index
-                        ? 'w-6 bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.5)]'
-                        : 'w-1.5 bg-white/20 hover:bg-white/40'
-                    )}
-                  />
-                ))}
+              <div className="font-serif text-xl font-black leading-none tracking-tighter text-white">
+                Flexora<span className="text-routine-gradient">Mind</span>
               </div>
             </div>
 
-            <div className="h-px w-full bg-white/10" />
+            {/* ── Choice ── */}
+            {mode === 'choice' && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-black text-white">Como prefere entrar?</h2>
+                  <p className="text-sm text-blue-100/60">Escolha a forma mais rápida para você.</p>
+                </div>
 
-            <div className="space-y-6">
-          {/* Welcome mode */}
-          {mode === 'welcome' && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-6"
-            >
-              <div className="space-y-2">
-                <h2 className="text-3xl font-black leading-tight text-white">Sua jornada começa agora.</h2>
-                <p className="text-[15px] leading-relaxed text-blue-100/75">
-                  Em poucos passos você cria seu perfil e tem tudo pronto para treinar.
-                </p>
-              </div>
+                {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><p>{errorMsg}</p></div>}
+                {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><p>{infoMsg}</p></div>}
 
-              <div className="space-y-4">
-                <motion.button
-                  onClick={() => { clearMessages(); setMode('choice'); }}
-                  animate={{ background: BTN_GRADIENTS[currentSlide] }}
-                  transition={{ duration: 1.2, ease: "easeInOut" }}
-                  className={cn(
-                    'w-full rounded-2xl px-4 py-4 text-[15px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.01] hover:opacity-90 active:scale-[0.98]'
-                  )}
+                <button
+                  onClick={handleGoogleLogin}
+                  disabled={isLoading}
+                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white px-4 py-4 text-[15px] font-bold text-black shadow-lg transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
                 >
-                  Começar agora
-                </motion.button>
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
+                  Continuar com Google
+                </button>
+
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/12" />
+                  <span className="text-xs text-white/40">ou</span>
+                  <div className="h-px flex-1 bg-white/12" />
+                </div>
+
+                <button
+                  onClick={() => { clearMessages(); setMode('signup'); setStep(1); setSIgnupStartedAt(Date.now()); }}
+                  className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}
+                >
+                  Criar conta com email
+                </button>
+
                 <button
                   onClick={() => { clearMessages(); setMode('login'); }}
-                  className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-4 text-[15px] font-bold text-white/90 backdrop-blur-sm')}
+                  className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-3.5')}
                 >
-                  Já tenho uma conta
+                  Fazer login
                 </button>
-              </div>
 
+                <button
+                  onClick={() => { clearMessages(); setMode('welcome'); }}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/45 transition hover:text-white"
+                >
+                  <ArrowLeft size={14} /> Voltar
+                </button>
+              </motion.div>
+            )}
 
-            </motion.div>
-          )}
-
-          {/* Choice mode */}
-          {mode === 'choice' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              <div className="space-y-2">
-
-                <h2 className="text-2xl font-black text-white">Como prefere entrar?</h2>
-                <p className="text-sm text-blue-100/75">Escolha a forma mais rápida para você.</p>
-              </div>
-
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><p>{errorMsg}</p></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><p>{infoMsg}</p></div>}
-
-              <button
-                onClick={handleGoogleLogin}
-                disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white px-4 py-3.5 text-sm font-bold text-black shadow-md transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
-              >
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
-                Continuar com Google
-              </button>
-
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/15" />
-                <span className="text-xs text-white/45">ou</span>
-                <div className="h-px flex-1 bg-white/15" />
-              </div>
-
-              <button
-                onClick={() => { clearMessages(); setMode('signup'); setStep(1); setSIgnupStartedAt(Date.now()); }}
-                className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}
-              >
-                Criar conta com email
-              </button>
-
-              <button
-                onClick={() => { clearMessages(); setMode('login'); }}
-                className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-3.5')}
-              >
-                Fazer login
-              </button>
-
-              <button
-                onClick={() => { clearMessages(); setMode('welcome'); }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-white/55 transition hover:text-white"
-              >
-                <ArrowLeft size={14} />
-                Voltar
-              </button>
-            </motion.div>
-          )}
-
-          {/* Login mode */}
-          {mode === 'login' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-              <div className="space-y-2">
-
-                <h2 className="text-2xl font-black text-white">Bom ver você de novo!</h2>
-                <p className="text-sm text-blue-100/75">Entre com seu e-mail ou conta Google.</p>
-              </div>
-
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
-
-              <button
-                onClick={handleGoogleLogin}
-                disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white px-4 py-3.5 text-sm font-bold text-black shadow-md transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
-              >
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
-                Entrar com Google
-              </button>
-
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/15" />
-                <span className="text-xs text-white/45">ou</span>
-                <div className="h-px flex-1 bg-white/15" />
-              </div>
-
-              <form onSubmit={handleEmailLogin} className="space-y-4">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-white/60">Email</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="email" className={INPUT_CLASS} />
+            {/* ── Login ── */}
+            {mode === 'login' && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-black text-white">Bom ver você de novo!</h2>
+                  <p className="text-sm text-blue-100/60">Entre com sua conta Google ou email.</p>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-white/60">Senha</label>
-                  <div className="relative">
-                    <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" autoComplete="current-password" className={cn(INPUT_CLASS, 'pr-10')} />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
+
+                {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+                {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
+
+                <button
+                  onClick={handleGoogleLogin}
+                  disabled={isLoading}
+                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white px-4 py-4 text-[15px] font-bold text-black shadow-lg transition hover:opacity-90 hover:scale-[1.01] disabled:opacity-60"
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
+                  Entrar com Google
+                </button>
+
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/12" />
+                  <span className="text-xs text-white/40">ou</span>
+                  <div className="h-px flex-1 bg-white/12" />
                 </div>
-                <button type="submit" disabled={isLoading} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
-                  {isLoading ? 'Entrando...' : 'Entrar'}
-                </button>
-              </form>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button onClick={() => { clearMessages(); setResetSent(false); setMode('forgot'); }} className="text-xs font-semibold text-cyan-300 transition hover:text-cyan-200">
-                  Esqueceu a senha?
-                </button>
-                <button onClick={() => { clearMessages(); setMode('choice'); }} className="inline-flex items-center gap-1 text-xs text-white/55 transition hover:text-white">
-                  <ArrowLeft size={14} />
-                  Voltar
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Forgot mode */}
-          {mode === 'forgot' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-              <div className="space-y-2">
-
-                <h2 className="text-2xl font-black text-white">Recuperar acesso</h2>
-                <p className="text-sm text-blue-100/75">Vamos enviar um e-mail para você criar uma nova senha.</p>
-              </div>
-
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
-
-              {!resetSent ? (
-                <form onSubmit={handleForgotPassword} className="space-y-4">
+                <form onSubmit={handleEmailLogin} className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-white/60">Seu email cadastrado</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-white/60">Email</label>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="email" className={INPUT_CLASS} />
                   </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-white/60">Senha</label>
+                    <div className="relative">
+                      <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" autoComplete="current-password" className={cn(INPUT_CLASS, 'pr-10')} />
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
                   <button type="submit" disabled={isLoading} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
-                    {isLoading ? 'Enviando...' : 'Enviar link'}
+                    {isLoading ? 'Entrando...' : 'Entrar'}
                   </button>
                 </form>
-              ) : (
-                <div className="space-y-3">
-                  <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-                    <CheckCircle2 size={18} className="mb-2 text-emerald-300" />
-                    Se o email existir, você receberá as instruções em instantes.
-                  </div>
-                  <button onClick={() => { clearMessages(); setResetSent(false); setMode('login'); }} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>
-                    Voltar ao login
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button onClick={() => { clearMessages(); setResetSent(false); setMode('forgot'); }} className="text-xs font-semibold text-cyan-300 transition hover:text-cyan-200">
+                    Esqueceu a senha?
+                  </button>
+                  <button onClick={() => { clearMessages(); setMode('choice'); }} className="inline-flex items-center gap-1.5 text-xs text-white/45 transition hover:text-white">
+                    <ArrowLeft size={14} /> Voltar
                   </button>
                 </div>
-              )}
+              </motion.div>
+            )}
 
-              <button onClick={() => { clearMessages(); setMode('login'); }} className="inline-flex items-center gap-1 text-xs text-white/55 transition hover:text-white">
-                <ArrowLeft size={14} />
-                Voltar ao login
-              </button>
-            </motion.div>
-          )}
-
-          {/* Signup mode */}
-          {mode === 'signup' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">Criar conta</p>
-                <h2 className="text-2xl font-black text-white">{stepTitleByNumber[step]}</h2>
-                <p className="text-sm text-blue-100/75">{stepDescriptionByNumber[step]}</p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
-                  <span>Etapa {step} de 5</span>
-                  <span>{signupProgress}%</span>
+            {/* ── Forgot ── */}
+            {mode === 'forgot' && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-black text-white">Recuperar acesso</h2>
+                  <p className="text-sm text-blue-100/60">Enviaremos um link para criar nova senha.</p>
                 </div>
-                <div className="h-1.5 rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500 transition-all duration-500" style={{ width: `${signupProgress}%` }} />
-                </div>
-              </div>
 
-              {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
-              {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
+                {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+                {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
 
-              <form onSubmit={handleSignupSubmit} className="space-y-4">
-                <input type="text" value={securityTrap} onChange={(e) => setSecurityTrap(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-
-                {step === 1 && (
-                  <div className="space-y-4">
+                {!resetSent ? (
+                  <form onSubmit={handleForgotPassword} className="space-y-4">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/65">Email</label>
-                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isGoogleUser} placeholder="seu@email.com" autoComplete="email" className={cn(INPUT_CLASS, fieldErrors.email && 'border-red-500/60 focus:border-red-400/60 focus:ring-red-400/20')} />
-                      {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
+                      <label className="mb-1.5 block text-xs font-semibold text-white/60">Seu email cadastrado</label>
+                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="email" className={INPUT_CLASS} />
                     </div>
-                    {needPassword && (
-                      <>
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold text-white/65">Senha</label>
-                          <div className="relative">
-                            <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mín. 8 caracteres" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.password && 'border-red-500/60')} />
-                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
-                              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                            </button>
+                    <button type="submit" disabled={isLoading} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
+                      {isLoading ? 'Enviando...' : 'Enviar link'}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+                      <CheckCircle2 size={18} className="mb-2 text-emerald-300" />
+                      Se o email existir, você receberá as instruções em instantes.
+                    </div>
+                    <button onClick={() => { clearMessages(); setResetSent(false); setMode('login'); }} className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>
+                      Voltar ao login
+                    </button>
+                  </div>
+                )}
+
+                <button onClick={() => { clearMessages(); setMode('login'); }} className="inline-flex items-center gap-1.5 text-xs text-white/45 transition hover:text-white">
+                  <ArrowLeft size={14} /> Voltar ao login
+                </button>
+              </motion.div>
+            )}
+
+            {/* ── Signup ── */}
+            {mode === 'signup' && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+                {/* Progress */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">Criar conta</p>
+                    <span className="text-[11px] font-semibold text-white/40">Passo {step} de 5</span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500 transition-all duration-500"
+                      style={{ width: `${signupProgress}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-black text-white">{stepTitleByNumber[step]}</h2>
+                  <p className="text-sm text-blue-100/60">{stepDescriptionByNumber[step]}</p>
+                </div>
+
+                {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><span>{errorMsg}</span></div>}
+                {infoMsg && <div className="flex items-start gap-2 rounded-xl border border-blue-400/35 bg-blue-500/10 p-3 text-sm text-blue-100"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-blue-300" /><span>{infoMsg}</span></div>}
+
+                <form onSubmit={handleSignupSubmit} className="space-y-4">
+                  <input type="text" value={securityTrap} onChange={(e) => setSecurityTrap(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+
+                  {step === 1 && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/65">Email</label>
+                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isGoogleUser} placeholder="seu@email.com" autoComplete="email" className={cn(INPUT_CLASS, fieldErrors.email && 'border-red-500/60 focus:border-red-400/60 focus:ring-red-400/20')} />
+                        {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
+                      </div>
+                      {needPassword && (
+                        <>
+                          <div>
+                            <label className="mb-1.5 block text-xs font-semibold text-white/65">Senha</label>
+                            <div className="relative">
+                              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mín. 8 caracteres" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.password && 'border-red-500/60')} />
+                              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                            {fieldErrors.password && <p className="mt-1 text-xs text-red-400">{fieldErrors.password}</p>}
+                            {password && !fieldErrors.password && (
+                              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                                {[
+                                  { test: password.length >= 8, label: '8+ chars' },
+                                  { test: /[A-Z]/.test(password), label: 'Maiúscula' },
+                                  { test: /[a-z]/.test(password), label: 'Minúscula' },
+                                  { test: /\d/.test(password), label: 'Número' },
+                                  { test: /[^A-Za-z\d\s]/.test(password), label: 'Símbolo' },
+                                ].map(({ test, label }) => (
+                                  <div key={label} className="flex items-center gap-1">
+                                    <div className={cn('size-1.5 rounded-full', test ? 'bg-emerald-400' : 'bg-white/20')} />
+                                    <span className={cn('text-[10px]', test ? 'text-emerald-300' : 'text-white/40')}>{label}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          {fieldErrors.password && <p className="mt-1 text-xs text-red-400">{fieldErrors.password}</p>}
-                          {password && !fieldErrors.password && (
-                            <div className="mt-2 space-y-1">
-                              {[
-                                { test: password.length >= 8, label: '8 ou mais caracteres' },
-                                { test: /[A-Z]/.test(password), label: 'Uma letra maiúscula' },
-                                { test: /[a-z]/.test(password), label: 'Uma letra minúscula' },
-                                { test: /\d/.test(password), label: 'Um número' },
-                                { test: /[^A-Za-z\d\s]/.test(password), label: 'Um símbolo' },
-                              ].map(({ test, label }) => (
-                                <div key={label} className="flex items-center gap-1.5">
-                                  <div className={cn('size-1.5 rounded-full', test ? 'bg-emerald-400' : 'bg-white/20')} />
-                                  <span className={cn('text-[10px]', test ? 'text-emerald-300' : 'text-white/45')}>{label}</span>
-                                </div>
-                              ))}
+                          <div>
+                            <label className="mb-1.5 block text-xs font-semibold text-white/65">Confirmar senha</label>
+                            <div className="relative">
+                              <input type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.confirmPassword && 'border-red-500/60')} />
+                              <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}>
+                                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                            {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-red-400">{fieldErrors.confirmPassword}</p>}
+                          </div>
+                        </>
+                      )}
+                      <label className={cn('flex items-start gap-2 rounded-xl border p-3 text-xs cursor-pointer transition', acceptedTerms ? 'border-cyan-300/55 bg-cyan-300/10 text-white/90' : 'border-white/20 bg-white/[0.03] text-white/65', fieldErrors.terms && 'border-red-500/60')}>
+                        <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-cyan-400" />
+                        Li e aceito os termos de uso e a política de privacidade.
+                      </label>
+                      {fieldErrors.terms && <p className="text-xs text-red-400">{fieldErrors.terms}</p>}
+                      <div className="flex gap-2">
+                        <button type="button" onClick={async () => { if (user) await signOut(auth); clearMessages(); setMode('choice'); }} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                        <button type="button" onClick={() => advanceStep(1, 2)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 2 && (
+                    <div className="space-y-4">
+                      <div className="flex flex-col items-center gap-2">
+                        <button type="button" onClick={() => fileRef.current?.click()} className="group relative flex size-20 items-center justify-center rounded-full border-2 border-dashed border-white/20 bg-white/5 transition hover:border-blue-400/40 hover:bg-white/10">
+                          {photoBase64 ? (
+                            <>
+                              <img src={photoBase64} alt="Foto de perfil" className="size-full rounded-full object-cover" referrerPolicy="no-referrer" />
+                              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition group-hover:opacity-100">
+                                <Camera size={20} className="text-white" />
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex flex-col items-center gap-1">
+                              <Camera size={20} className="text-white/40" />
+                              <span className="text-[9px] text-white/30">Adicionar</span>
                             </div>
                           )}
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-semibold text-white/65">Confirmar senha</label>
-                          <div className="relative">
-                            <input type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" className={cn(INPUT_CLASS, 'pr-10', fieldErrors.confirmPassword && 'border-red-500/60')} />
-                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition" aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}>
-                              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                            </button>
-                          </div>
-                          {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-red-400">{fieldErrors.confirmPassword}</p>}
-                        </div>
-                      </>
-                    )}
-                    <label className={cn('flex items-start gap-2 rounded-xl border p-3 text-xs cursor-pointer transition', acceptedTerms ? 'border-cyan-300/55 bg-cyan-300/10 text-white/90' : 'border-white/20 bg-white/[0.03] text-white/65', fieldErrors.terms && 'border-red-500/60')}>
-                      <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-cyan-400" />
-                      Li e aceito os termos de uso e a política de privacidade.
-                    </label>
-                    {fieldErrors.terms && <p className="text-xs text-red-400">{fieldErrors.terms}</p>}
-                    <div className="flex gap-2">
-                      <button type="button" onClick={async () => { if (user) await signOut(auth); clearMessages(); setMode('choice'); }} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                      <button type="button" onClick={() => advanceStep(1, 2)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                    </div>
-                  </div>
-                )}
-
-                {step === 2 && (
-                  <div className="space-y-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <button type="button" onClick={() => fileRef.current?.click()} className="group relative flex size-20 items-center justify-center rounded-full border-2 border-dashed border-white/20 bg-white/5 transition hover:border-blue-400/40 hover:bg-white/10">
-                        {photoBase64 ? (
-                          <>
-                            <img src={photoBase64} alt="Foto de perfil" className="size-full rounded-full object-cover" referrerPolicy="no-referrer" />
-                            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition group-hover:opacity-100">
-                              <Camera size={20} className="text-white" />
-                            </div>
-                          </>
-                        ) : (
-                          <div className="flex flex-col items-center gap-1">
-                            <Camera size={20} className="text-white/40" />
-                            <span className="text-[9px] text-white/30">Adicionar</span>
-                          </div>
-                        )}
-                      </button>
-                      {photoBase64 && (
-                        <button type="button" onClick={() => setPhotoBase64('')} className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition">
-                          <Trash2 size={12} /> Remover foto
                         </button>
-                      )}
-                      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} className="hidden" />
+                        {photoBase64 && (
+                          <button type="button" onClick={() => setPhotoBase64('')} className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition">
+                            <Trash2 size={12} /> Remover foto
+                          </button>
+                        )}
+                        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} className="hidden" />
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Como quer ser chamado?</label>
+                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" autoComplete="name" className={cn(INPUT_CLASS, fieldErrors.name && 'border-red-500/60')} />
+                        {fieldErrors.name && <p className="mt-1 text-xs text-red-400">{fieldErrors.name}</p>}
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setStep(1)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                        <button type="button" onClick={() => advanceStep(2, 3)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
+                      </div>
                     </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Como quer ser chamado?</label>
-                      <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" autoComplete="name" className={cn(INPUT_CLASS, fieldErrors.name && 'border-red-500/60')} />
-                      {fieldErrors.name && <p className="mt-1 text-xs text-red-400">{fieldErrors.name}</p>}
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(1)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                      <button type="button" onClick={() => advanceStep(2, 3)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                    </div>
-                  </div>
-                )}
+                  )}
 
-                {step === 3 && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Data de nascimento</label>
-                      <DatePicker value={dob} onChange={setDob} />
-                      {fieldErrors.dob && <p className="mt-1 text-xs text-red-400">{fieldErrors.dob}</p>}
+                  {step === 3 && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Data de nascimento</label>
+                        <DatePicker value={dob} onChange={setDob} />
+                        {fieldErrors.dob && <p className="mt-1 text-xs text-red-400">{fieldErrors.dob}</p>}
+                      </div>
+                      <div>
+                        <label className="mb-2 block text-xs font-semibold text-white/60">Sexo</label>
+                        <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
+                          {([
+                            { value: 'male' as const, label: 'Masculino', emoji: '♂' },
+                            { value: 'female' as const, label: 'Feminino', emoji: '♀' },
+                            { value: 'other' as const, label: 'Outro', emoji: '⚧' },
+                          ]).map((g) => (
+                            <button key={g.value} type="button" onClick={() => setGender(g.value)} className={cn('flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-center text-[11px] font-bold transition', gender === g.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}>
+                              <span className="text-lg">{g.emoji}</span>
+                              {g.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setStep(2)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                        <button type="button" onClick={() => advanceStep(3, 4)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
+                      </div>
                     </div>
-                    <div>
-                      <label className="mb-2 block text-xs font-semibold text-white/60">Sexo</label>
-                      <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
+                  )}
+
+                  {step === 4 && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Altura (cm)</label>
+                        <input type="text" inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="Ex: 175" className={cn(INPUT_CLASS, fieldErrors.height && 'border-red-500/60')} />
+                        {fieldErrors.height && <p className="mt-1 text-xs text-red-400">{fieldErrors.height}</p>}
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Peso atual (kg)</label>
+                        <input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="Ex: 70" className={cn(INPUT_CLASS, fieldErrors.weight && 'border-red-500/60')} />
+                        {fieldErrors.weight && <p className="mt-1 text-xs text-red-400">{fieldErrors.weight}</p>}
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Seu objetivo (kg)</label>
+                        <input type="text" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="Ex: 65" className={cn(INPUT_CLASS, fieldErrors.targetWeight && 'border-red-500/60')} />
+                        {fieldErrors.targetWeight && <p className="mt-1 text-xs text-red-400">{fieldErrors.targetWeight}</p>}
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setStep(3)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                        <button type="button" onClick={() => advanceStep(4, 5)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 5 && (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
                         {([
-                          { value: 'male' as const, label: 'Masculino', emoji: '♂' },
-                          { value: 'female' as const, label: 'Feminino', emoji: '♀' },
-                          { value: 'other' as const, label: 'Outro', emoji: '⚧' },
-                        ]).map((g) => (
-                          <button key={g.value} type="button" onClick={() => setGender(g.value)} className={cn('min-w-0 flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-center text-[11px] font-bold leading-tight whitespace-normal break-words transition sm:px-3 sm:text-xs', gender === g.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}>
-                            <span className="text-lg">{g.emoji}</span>
-                            {g.label}
+                          { value: 'beginner' as const, label: 'Iniciante', desc: 'Estou começando ou voltando a treinar' },
+                          { value: 'intermediate' as const, label: 'Intermediário', desc: 'Treino regularmente há alguns meses' },
+                          { value: 'advanced' as const, label: 'Avançado', desc: 'Treino consistentemente há mais de 1 ano' },
+                        ]).map((lv) => (
+                          <button
+                            key={lv.value}
+                            type="button"
+                            onClick={() => setLevel(lv.value)}
+                            className={cn('w-full rounded-2xl border p-4 text-left transition', level === lv.value ? 'border-blue-400/70 bg-blue-400/15 text-white' : 'border-white/15 bg-white/[0.03] text-white/60 hover:bg-white/[0.06] hover:border-white/25')}
+                          >
+                            <span className="block text-sm font-bold">{lv.label}</span>
+                            <span className="block text-xs text-white/50 mt-0.5">{lv.desc}</span>
                           </button>
                         ))}
                       </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(2)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                      <button type="button" onClick={() => advanceStep(3, 4)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                    </div>
-                  </div>
-                )}
-
-                {step === 4 && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Altura (cm)</label>
-                      <input type="text" inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="Ex: 175" className={cn(INPUT_CLASS, fieldErrors.height && 'border-red-500/60')} />
-                      {fieldErrors.height && <p className="mt-1 text-xs text-red-400">{fieldErrors.height}</p>}
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Peso atual (kg)</label>
-                      <input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="Ex: 70" className={cn(INPUT_CLASS, fieldErrors.weight && 'border-red-500/60')} />
-                      {fieldErrors.weight && <p className="mt-1 text-xs text-red-400">{fieldErrors.weight}</p>}
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-white/60">Seu objetivo (kg)</label>
-                      <input type="text" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="Ex: 65" className={cn(INPUT_CLASS, fieldErrors.targetWeight && 'border-red-500/60')} />
-                      {fieldErrors.targetWeight && <p className="mt-1 text-xs text-red-400">{fieldErrors.targetWeight}</p>}
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(3)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                      <button type="button" onClick={() => advanceStep(4, 5)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                    </div>
-                  </div>
-                )}
-
-                {step === 5 && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      {([
-                        { value: 'beginner' as const, label: 'Iniciante', desc: 'Estou começando ou voltando a treinar' },
-                        { value: 'intermediate' as const, label: 'Intermediário', desc: 'Treino regularmente há alguns meses' },
-                        { value: 'advanced' as const, label: 'Avançado', desc: 'Treino consistentemente há mais de 1 ano' },
-                      ]).map((lv) => (
-                        <button
-                          key={lv.value}
-                          type="button"
-                          onClick={() => setLevel(lv.value)}
-                          className={cn('w-full rounded-xl border p-3 text-left transition', level === lv.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}
-                        >
-                          <span className="block text-sm font-bold">{lv.label}</span>
-                          <span className="block text-xs text-white/50 mt-0.5">{lv.desc}</span>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setStep(4)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
+                        <button type="submit" disabled={isLoading} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
+                          {isLoading ? 'Finalizando...' : 'Finalizar'}
                         </button>
-                      ))}
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setStep(4)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                      <button type="submit" disabled={isLoading} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
-                        {isLoading ? 'Finalizando...' : 'Finalizar cadastro'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </form>
-            </motion.div>
-          )}
-            </div>
-          </motion.section>
+                  )}
+                </form>
+              </motion.div>
+            )}
+          </motion.div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

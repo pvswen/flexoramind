@@ -5,12 +5,13 @@ import {
   HeartPulse, Bell, ArrowRight, Menu, X, Utensils,
   Trophy, Target, TrendingUp, Calendar, Heart, BarChart3,
   Footprints, Palette, Clock, ChevronRight, Flame, Award,
-  Edit3, Coffee, Wind, Apple, Anchor
+  Edit3, Coffee, Wind, Apple, Anchor,
+  Home, Scale, Frown, Meh, Smile, SmilePlus
 } from 'lucide-react';
 import logoSvg from './assets/logo.svg';
 
-const CURRENT_VERSION = '0.45.0-beta.7';
-const APK_URL = (import.meta.env.VITE_PUBLIC_APK_URL || 'https://flexoramind.web.app/downloads/flexoramind-beta.apk').trim();
+const CURRENT_VERSION = '0.47.0';
+const APK_URL = (import.meta.env.VITE_PUBLIC_APK_URL || 'https://flexoramind.web.app/downloads/flexoramind-0.47.0.apk').trim();
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -191,37 +192,37 @@ const LEVELS = [
   { name: 'Lendário',     xp: '5001 XP', pct: 100, color: '#fb923c', num: 6 },
 ];
 
-const THEMES = [
+const THEMES: { name: string; from: string; to: string; tag?: string | null }[] = [
   // ─── Padrão do app (originais da landing) ─────────────────────────────────
-  { name: 'Padrão',          from: '#2563EB', to: '#0F766E' },
-  { name: 'Ocean',           from: '#0ea5e9', to: '#06b6d4' },
-  { name: 'Forest',          from: '#22c55e', to: '#16a34a' },
-  { name: 'Sunset',          from: '#f97316', to: '#ef4444' },
-  { name: 'Berry',           from: '#a855f7', to: '#ec4899' },
-  { name: 'Gold',            from: '#f59e0b', to: '#ea580c' },
-  { name: 'Ice',             from: '#38bdf8', to: '#818cf8' },
-  { name: 'Neon',            from: '#4ade80', to: '#22d3ee' },
-  { name: 'Cyber',           from: '#f0abfc', to: '#818cf8' },
-  { name: 'Sakura',          from: '#f472b6', to: '#fb7185' },
-  { name: 'Lava',            from: '#ef4444', to: '#7c3aed' },
-  { name: 'Matrix',          from: '#4ade80', to: '#166534' },
-  { name: 'Void',            from: '#818cf8', to: '#4f46e5' },
-  { name: 'Carbon',          from: '#6b7280', to: '#374151' },
+  { name: 'Padrão',          from: '#2563EB', to: '#0F766E',   tag: null },
+  { name: 'Ocean',           from: '#0ea5e9', to: '#06b6d4',   tag: 'Popular' },
+  { name: 'Forest',          from: '#22c55e', to: '#16a34a',   tag: null },
+  { name: 'Sunset',          from: '#f97316', to: '#ef4444',   tag: 'Quente' },
+  { name: 'Berry',           from: '#a855f7', to: '#ec4899',   tag: null },
+  { name: 'Gold',            from: '#f59e0b', to: '#ea580c',   tag: null },
+  { name: 'Ice',             from: '#38bdf8', to: '#818cf8',   tag: null },
+  { name: 'Neon',            from: '#4ade80', to: '#22d3ee',   tag: null },
+  { name: 'Cyber',           from: '#f0abfc', to: '#818cf8',   tag: null },
+  { name: 'Sakura',          from: '#f472b6', to: '#fb7185',   tag: null },
+  { name: 'Lava',            from: '#ef4444', to: '#7c3aed',   tag: null },
+  { name: 'Matrix',          from: '#4ade80', to: '#166534',   tag: null },
+  { name: 'Void',            from: '#818cf8', to: '#4f46e5',   tag: null },
+  { name: 'Carbon',          from: '#6b7280', to: '#374151',   tag: null },
   // ─── Temas exclusivos do app ──────────────────────────────────────────────
-  { name: 'Sereno',          from: '#3A6B5F', to: '#C59A62' },
-  { name: 'Brisa de Vidro',  from: '#2E6BDF', to: '#76B9E8' },
-  { name: 'Aero Suave',      from: '#1974C8', to: '#41B7D7' },
-  { name: 'Orbit',           from: '#6657F5', to: '#E35FA4' },
-  { name: 'Editorial',       from: '#556B3F', to: '#B07A3F' },
-  { name: 'Monolito',        from: '#18181B', to: '#6B7280' },
-  { name: 'Bosque',          from: '#2F6B3B', to: '#7DA55B' },
-  { name: 'Neblina',         from: '#7C63E8', to: '#D572B4' },
-  { name: 'Noir',            from: '#4E3A5C', to: '#8C5A6A' },
-  { name: 'Studio Pop',      from: '#FF6B6B', to: '#4DA7FF' },
-  { name: 'Cassete',         from: '#9D4EDD', to: '#F76E6E' },
-  { name: 'Katana',          from: '#B64040', to: '#456F9E' },
-  { name: 'Horizonte Solar', from: '#2F7A4D', to: '#E29E44' },
-  { name: 'Mar Profundo',    from: '#156C80', to: '#4EA2B8' },
+  { name: 'Sereno',          from: '#3A6B5F', to: '#C59A62',   tag: null },
+  { name: 'Brisa de Vidro',  from: '#2E6BDF', to: '#76B9E8',   tag: null },
+  { name: 'Aero Suave',      from: '#1974C8', to: '#41B7D7',   tag: null },
+  { name: 'Orbit',           from: '#6657F5', to: '#E35FA4',   tag: 'Exclusivo' },
+  { name: 'Editorial',       from: '#556B3F', to: '#B07A3F',   tag: null },
+  { name: 'Monolito',        from: '#18181B', to: '#6B7280',   tag: 'Dark' },
+  { name: 'Bosque',          from: '#2F6B3B', to: '#7DA55B',   tag: null },
+  { name: 'Neblina',         from: '#7C63E8', to: '#D572B4',   tag: null },
+  { name: 'Noir',            from: '#4E3A5C', to: '#8C5A6A',   tag: null },
+  { name: 'Studio Pop',      from: '#FF6B6B', to: '#4DA7FF',   tag: null },
+  { name: 'Cassete',         from: '#9D4EDD', to: '#F76E6E',   tag: null },
+  { name: 'Katana',          from: '#B64040', to: '#456F9E',   tag: null },
+  { name: 'Horizonte Solar', from: '#2F7A4D', to: '#E29E44',   tag: null },
+  { name: 'Mar Profundo',    from: '#156C80', to: '#4EA2B8',   tag: null },
 ];
 
 const TICKER_ITEMS: { icon: React.ElementType; label: string }[] = [
@@ -289,6 +290,7 @@ export function Landing() {
   const [activeModule, setActiveModule] = useState(0);
   const [levelsVisible, setLevelsVisible] = useState(false);
   const [navLogoVisible, setNavLogoVisible] = useState(false);
+  const [activeTheme, setActiveTheme] = useState(0);
   const levelsRef = useRef<HTMLDivElement>(null);
   const heroLogoRef = useRef<HTMLDivElement>(null);
 
@@ -407,7 +409,7 @@ export function Landing() {
                 navLogoVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'
               }`}
             >
-              FlexoraMind
+              <span className="text-white">Flexora</span><span className="bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">Mind</span>
             </span>
           </a>
           <div className="hidden md:flex items-center gap-7">
@@ -447,7 +449,7 @@ export function Landing() {
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2.5">
               <img src={logoSvg} alt="FlexoraMind" className="w-7 h-7" />
-              <span className="text-sm font-black text-white">FlexoraMind</span>
+              <span className="text-sm font-black text-white"><span className="text-white">Flexora</span><span className="bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">Mind</span></span>
             </div>
             <button
               onClick={() => setMenuOpen(false)}
@@ -720,7 +722,7 @@ export function Landing() {
                   </div>
                 ))}
                 <div className={`mt-2 pt-3 border-t border-white/5 flex items-center justify-between`}>
-                  <span className="text-[11px] text-white/30 font-medium">{mod.title} · FlexoraMind</span>
+                  <span className="text-[11px] text-white/30 font-medium">{mod.title} · <span className="text-white/50">Flexora</span><span className="bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">Mind</span></span>
                   <span className={`text-[11px] font-black ${mod.color}`}>+XP</span>
                 </div>
               </div>
@@ -787,48 +789,295 @@ export function Landing() {
       </section>
 
       {/* ── Themes showcase ───────────────────────────────────────────────────── */}
-      <section className="py-20 overflow-hidden">
-        <div className="text-center mb-12 px-5 scroll-reveal">
+      <section className="py-24 overflow-hidden">
+
+        {/* Header */}
+        <div className="text-center mb-14 px-5 scroll-reveal">
           <p className="text-xs font-black uppercase tracking-[0.25em] text-pink-400 mb-3">Customização</p>
           <h2 className="text-3xl sm:text-4xl font-black text-white">
-            28 temas. <span className="text-white/30">Seu estilo.</span>
+            28 temas. <span className="bg-linear-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent">Seu estilo.</span>
           </h2>
-          <p className="text-sm text-white/35 mt-3 max-w-md mx-auto">
-            Do vibrante ao minimalista, do claro ao escuro. Escolha o visual que combina com você.
+          <p className="text-sm text-white/35 mt-3 max-w-lg mx-auto leading-relaxed">
+            Do vibrante ao minimalista, do claro ao escuro. Cada tema transforma completamente
+            a aparência do app — cores, cards, ícones e fundo.
           </p>
         </div>
-        <div className="relative space-y-5">
-          <div className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-24 bg-linear-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
-          {/* Row 1 — scrolls left */}
-          <div className="flex animate-ticker" style={{ animationDuration: '48s' }}>
-            {[...THEMES.slice(0, 14), ...THEMES.slice(0, 14)].map((theme, i) => (
-              <div key={i} className="flex flex-col items-center gap-2.5 shrink-0 px-4">
-                <div
-                  className="w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-transform duration-200"
-                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
-                >
-                  <div className="w-6 h-6 rounded-xl bg-white/25 backdrop-blur" />
+
+        {/* Live preview + feature pills */}
+        <div className="scroll-reveal max-w-5xl mx-auto px-5 mb-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+            {/* Left - feature pills */}
+            <div className="space-y-3">
+              {[
+                { icon: Palette,  title: '28 temas únicos', desc: 'Curadoria de paletas que se aplicam a toda a interface do app.' },
+                { icon: Moon,     title: 'Modo claro e escuro', desc: 'Alterne entre light e dark com um único toque.' },
+                { icon: Edit3,    title: 'Perfil personalizado', desc: 'Foto, nome e metas configuradas para a sua jornada.' },
+                { icon: Award,    title: 'Badges desbloqueáveis', desc: 'Troféus exclusivos que aparecem no seu perfil conforme você evolui.' },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-4 p-4 rounded-2xl bg-white/3 border border-white/7 hover:border-white/12 hover:bg-white/5 transition-all">
+                    <div className="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/15 flex items-center justify-center text-pink-400 shrink-0">
+                      <Icon size={16} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-white mb-0.5">{item.title}</p>
+                      <p className="text-[11px] text-white/40 leading-snug">{item.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right - mock phone preview with live theme */}
+            <div className="flex justify-center md:justify-end">
+              <div className="relative w-[210px]">
+                {/* Ambient glow */}
+                <div className="absolute inset-0 blur-[64px] opacity-20 rounded-full transition-all duration-700"
+                  style={{ background: `linear-gradient(135deg, ${THEMES[activeTheme].from}, ${THEMES[activeTheme].to})` }}
+                />
+                {/* Phone shell */}
+                <div className="relative bg-[#090e1a] border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+
+                  {/* Status bar */}
+                  <div className="flex items-center justify-between px-4 pt-3 pb-1">
+                    <span className="text-[7px] text-white/35 font-bold">9:41</span>
+                    <div className="flex gap-1 items-center">
+                      <div className="flex gap-[2px]">
+                        {[3,4,5].map(h => <div key={h} className="w-[2px] rounded-[1px] bg-white/30" style={{ height: `${h}px` }} />)}
+                      </div>
+                      <div className="w-4 h-1.5 rounded-full bg-white/15 overflow-hidden border border-white/20">
+                        <div className="h-full w-3/4 rounded-full bg-white/50" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Topbar */}
+                  <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/[0.06]">
+                    <div className="flex items-center gap-1.5">
+                      <div className="relative w-[26px] h-[26px] rounded-[8px] flex items-center justify-center overflow-hidden transition-all duration-700"
+                        style={{ background: `linear-gradient(135deg, ${THEMES[activeTheme].from}28, ${THEMES[activeTheme].to}22)` }}
+                      >
+                        <img src={logoSvg} alt="" className="w-[18px] h-[18px] object-contain" />
+                        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[3.5px] font-black uppercase tracking-widest px-0.5 rounded-t-[2px] transition-all duration-700" style={{ color: THEMES[activeTheme].from, background: 'rgba(0,0,0,0.65)' }}>BETA</span>
+                      </div>
+                      <span className="text-[9px] font-black tracking-tighter">
+                        <span className="text-white/70">Flexora</span><span className="transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>Mind</span>
+                      </span>
+                    </div>
+                    <div className="w-[22px] h-[22px] rounded-full bg-white/8 border border-white/12 flex items-center justify-center">
+                      <span className="text-[8px] font-black text-white/50">P</span>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="px-2.5 pt-2 pb-2 space-y-1.5">
+
+                    {/* Greeting + XP bar */}
+                    <div className="rounded-2xl p-2.5 transition-all duration-700" style={{ background: `linear-gradient(135deg, ${THEMES[activeTheme].from}1a, ${THEMES[activeTheme].to}14)`, border: `1px solid ${THEMES[activeTheme].from}28` }}>
+                      <div className="text-[7.5px] text-white/45 font-medium">Bom dia, Pedro 👋</div>
+                      <div className="text-[11px] font-black text-white mt-0.5 leading-tight">
+                        Dia 21 · <span className="transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>Dedicado</span>
+                      </div>
+                      <div className="mt-1.5 space-y-0.5">
+                        <div className="flex justify-between text-[6.5px] font-bold text-white/35">
+                          <span>840 XP</span>
+                          <span className="transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>Próx: Mestre</span>
+                        </div>
+                        <div className="h-[5px] bg-white/8 rounded-full overflow-hidden p-[1px]">
+                          <div className="h-full rounded-full transition-all duration-700" style={{ width: '62%', background: `linear-gradient(90deg, ${THEMES[activeTheme].from}, ${THEMES[activeTheme].to})` }} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quick Log */}
+                    <div className="rounded-xl p-2 bg-white/[0.04] border border-white/[0.07]">
+                      <div className="text-[5.5px] font-black uppercase tracking-[2px] mb-1.5 flex items-center gap-1 transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>
+                        <Zap size={5} /> Registro Rápido
+                      </div>
+                      <div className="flex gap-1 mb-1">
+                        <div className="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-blue-500/12 border border-blue-500/20 text-[6.5px] font-bold text-blue-300 shrink-0">
+                          <Droplets size={7} /><span>+250ml</span>
+                        </div>
+                        <div className="flex gap-0.5 flex-1">
+                          {[Frown, Meh, Smile, SmilePlus].map((Icon, idx) => (
+                            <div key={idx} className={`flex-1 flex items-center justify-center py-1 rounded-lg border transition-all duration-700 ${idx === 2 ? 'border-white/20' : 'border-white/[0.06] bg-white/[0.03]'}`}
+                              style={idx === 2 ? { background: `${THEMES[activeTheme].from}18`, borderColor: `${THEMES[activeTheme].from}40` } : {}}
+                            >
+                              <Icon size={7} style={{ color: idx === 2 ? THEMES[activeTheme].from : 'rgba(255,255,255,0.2)' }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between px-1.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                        <div className="flex items-center gap-1 text-[6.5px] text-white/35 font-bold">
+                          <Scale size={6} /><span>Registrar peso</span>
+                        </div>
+                        <span className="text-[5.5px] text-white/20">Toque aqui</span>
+                      </div>
+                    </div>
+
+                    {/* Seus Números */}
+                    <div>
+                      <div className="text-[5.5px] font-black uppercase tracking-[2px] mb-1 flex items-center gap-1 transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>
+                        <Trophy size={5} /> ✦ Seus Números
+                      </div>
+                      <div className="grid grid-cols-3 gap-1">
+                        {/* XP Level card */}
+                        <div className="col-span-2 rounded-xl p-2 bg-white/[0.04] border border-white/[0.07] relative overflow-hidden">
+                          <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-xl transition-all duration-700" style={{ background: `linear-gradient(90deg, ${THEMES[activeTheme].from}, ${THEMES[activeTheme].to})` }} />
+                          <div className="text-[5.5px] font-black uppercase tracking-[1.5px] mb-0.5 transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>Nível Atual</div>
+                          <div className="text-[8.5px] font-black text-white uppercase tracking-tight">Dedicado</div>
+                          <div className="text-[10px] font-black text-white leading-none mt-0.5">840 <span className="text-[6.5px] text-white/35">XP</span></div>
+                          <div className="mt-1 h-[4px] bg-white/8 rounded-full overflow-hidden">
+                            <div className="h-full rounded-full transition-all duration-700" style={{ width: '62%', background: `linear-gradient(90deg, ${THEMES[activeTheme].from}88, ${THEMES[activeTheme].to})` }} />
+                          </div>
+                        </div>
+                        {/* Streak */}
+                        <div className="rounded-xl p-1.5 bg-white/[0.04] border border-white/[0.07] flex flex-col items-center justify-center relative overflow-hidden">
+                          <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-xl transition-all duration-700" style={{ background: `linear-gradient(90deg, ${THEMES[activeTheme].from}, ${THEMES[activeTheme].to})` }} />
+                          <div className="text-[5px] font-black uppercase tracking-[1px] transition-all duration-700" style={{ color: THEMES[activeTheme].from }}>Streak</div>
+                          <Flame size={10} className="text-orange-400 mt-0.5" />
+                          <div className="text-[9px] font-black text-white">7</div>
+                          <div className="text-[5px] text-white/25 font-bold uppercase">dias</div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* Bottom Nav dock */}
+                  <div className="mx-2 mb-2 rounded-[18px] px-1 py-1.5 border border-white/8" style={{ background: 'rgba(9,14,26,0.95)' }}>
+                    <div className="flex items-center justify-around">
+                      {([
+                        { icon: Home,      label: 'Início',  active: true },
+                        { icon: HeartPulse,label: 'Saúde',   active: false },
+                        { icon: Dumbbell,  label: 'Treinos', active: false },
+                        { icon: Menu,      label: 'Mais',    active: false },
+                      ] as const).map(({ icon: Icon, label, active }) => (
+                        <div key={label} className="flex flex-col items-center gap-[2px] relative px-1 py-0.5">
+                          {active && (
+                            <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 h-[3px] w-4 rounded-full transition-all duration-700" style={{ background: THEMES[activeTheme].from }} />
+                          )}
+                          <div className="flex items-center justify-center w-[26px] h-[26px] rounded-[10px] transition-all duration-700"
+                            style={active ? { background: `${THEMES[activeTheme].from}18` } : {}}
+                          >
+                            <Icon size={12} style={{ color: active ? THEMES[activeTheme].from : 'rgba(255,255,255,0.3)' }} />
+                          </div>
+                          <span className="text-[6px] font-bold transition-all duration-700" style={{ color: active ? THEMES[activeTheme].from : 'rgba(255,255,255,0.3)' }}>{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                 </div>
-                <span className="text-[10px] text-white/45 font-semibold tracking-wide">{theme.name}</span>
+                {/* Theme name badge */}
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-black text-white whitespace-nowrap shadow-lg transition-all duration-700"
+                  style={{ background: `linear-gradient(135deg, ${THEMES[activeTheme].from}, ${THEMES[activeTheme].to})` }}
+                >
+                  {THEMES[activeTheme].name}
+                </div>
               </div>
-            ))}
+            </div>
           </div>
-          {/* Row 2 — scrolls right (reverse) */}
-          <div className="flex animate-ticker-reverse" style={{ animationDuration: '48s' }}>
-            {[...THEMES.slice(14), ...THEMES.slice(14)].map((theme, i) => (
-              <div key={i} className="flex flex-col items-center gap-2.5 shrink-0 px-4">
-                <div
-                  className="w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-transform duration-200"
-                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
-                >
-                  <div className="w-6 h-6 rounded-xl bg-white/25 backdrop-blur" />
-                </div>
-                <span className="text-[10px] text-white/45 font-semibold tracking-wide">{theme.name}</span>
+        </div>
+
+        {/* Stats row */}
+        <div className="scroll-reveal max-w-3xl mx-auto px-5 mb-14">
+          <div className="grid grid-cols-3 gap-4">
+            {[
+              { value: '28', label: 'Temas disponíveis' },
+              { value: '2',  label: 'Modos (claro/escuro)' },
+              { value: '∞',  label: 'Combinações visuais' },
+            ].map((s) => (
+              <div key={s.label} className="text-center p-4 rounded-2xl bg-white/3 border border-white/7">
+                <div className="text-2xl font-black bg-linear-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent">{s.value}</div>
+                <div className="text-[10px] text-white/35 font-medium mt-1 uppercase tracking-wider">{s.label}</div>
               </div>
             ))}
           </div>
         </div>
+
+        {/* Scrolling rows */}
+        <div className="relative space-y-4">
+          <div className="absolute inset-y-0 left-0 w-28 bg-linear-to-r from-[#060a10] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-28 bg-linear-to-l from-[#060a10] to-transparent z-10 pointer-events-none" />
+
+          {/* Row 1 - left */}
+          <div className="flex animate-ticker" style={{ animationDuration: '52s' }}>
+            {[...THEMES.slice(0, 14), ...THEMES.slice(0, 14)].map((theme, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveTheme(THEMES.findIndex((t) => t.name === theme.name))}
+                className="flex flex-col items-center gap-2 shrink-0 px-3 group"
+              >
+                <div
+                  className="relative w-20 h-20 rounded-2xl shadow-xl transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl"
+                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                >
+                  <div className="absolute inset-2 rounded-xl bg-black/20 flex flex-col gap-1 p-1.5 overflow-hidden">
+                    <div className="flex gap-1">
+                      <div className="flex-1 h-1.5 rounded-full bg-white/40" />
+                      <div className="w-3 h-1.5 rounded-full bg-white/20" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-0.5 flex-1">
+                      <div className="rounded bg-white/20" />
+                      <div className="rounded bg-white/20" />
+                      <div className="rounded bg-white/15" />
+                      <div className="rounded bg-white/15" />
+                    </div>
+                  </div>
+                  {theme.tag && (
+                    <div className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 bg-white text-[7px] font-black text-black rounded-full shadow">
+                      {theme.tag}
+                    </div>
+                  )}
+                </div>
+                <span className="text-[10px] text-white/40 font-semibold tracking-wide group-hover:text-white/70 transition-colors">{theme.name}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Row 2 - right */}
+          <div className="flex animate-ticker-reverse" style={{ animationDuration: '52s' }}>
+            {[...THEMES.slice(14), ...THEMES.slice(14)].map((theme, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveTheme(THEMES.findIndex((t) => t.name === theme.name))}
+                className="flex flex-col items-center gap-2 shrink-0 px-3 group"
+              >
+                <div
+                  className="relative w-20 h-20 rounded-2xl shadow-xl transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl"
+                  style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+                >
+                  <div className="absolute inset-2 rounded-xl bg-black/20 flex flex-col gap-1 p-1.5 overflow-hidden">
+                    <div className="flex gap-1">
+                      <div className="flex-1 h-1.5 rounded-full bg-white/40" />
+                      <div className="w-3 h-1.5 rounded-full bg-white/20" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-0.5 flex-1">
+                      <div className="rounded bg-white/20" />
+                      <div className="rounded bg-white/20" />
+                      <div className="rounded bg-white/15" />
+                      <div className="rounded bg-white/15" />
+                    </div>
+                  </div>
+                  {theme.tag && (
+                    <div className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 bg-white text-[7px] font-black text-black rounded-full shadow">
+                      {theme.tag}
+                    </div>
+                  )}
+                </div>
+                <span className="text-[10px] text-white/40 font-semibold tracking-wide group-hover:text-white/70 transition-colors">{theme.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-[11px] text-white/25 mt-8 px-5">
+          Toque em qualquer tema para visualizar no preview acima
+        </p>
       </section>
 
       {/* XP / Gamification */}
@@ -996,7 +1245,7 @@ export function Landing() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
             <div className="flex items-center gap-2.5">
               <img src={logoSvg} alt="FlexoraMind" className="w-7 h-7" />
-              <span className="text-sm font-black text-white/60">FlexoraMind</span>
+              <span className="text-sm font-black"><span className="text-white/60">Flexora</span><span className="bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] bg-clip-text text-transparent">Mind</span></span>
             </div>
             <div className="flex flex-wrap justify-center gap-6">
               {[['#recursos', 'Recursos'], ['#rotina', 'Rotina Diária'], ['#gamificacao', 'Gamificação'], ['#como-funciona', 'Como Funciona'], ['#beta', 'Beta']].map(([href, label]) => (

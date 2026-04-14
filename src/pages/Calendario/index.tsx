@@ -1,4 +1,5 @@
 import { useAppContext, DayData, DiaryEntry } from '../../context/AppContext';
+import { WorkoutTimeline } from '../../components/WorkoutTimeline';
 import { MOOD_DATA, MOOD_EMOJIS, MODULES, TOTAL_TASKS } from '../../constants';
 import { WORKOUTS } from '../Treinos';
 import { CheckinGrid } from '../../components/CheckinGrid';
@@ -70,7 +71,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const [newReminder, setNewReminder] = useState({ time: '08:00', frequency: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'], type: 'Treino Geral' });
     const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
     const [saveMessage, setSaveMessage] = useState<string | null>(null);
-    const [calTab, setCalTab] = useState<'calendario' | 'lembretes' | 'resumo'>('calendario');
+    const [calTab, setCalTab] = useState<'calendario' | 'treinos' | 'lembretes' | 'resumo'>('calendario');
     const [dayCardTab, setDayCardTab] = useState<'diario' | 'saude' | 'treino'>('diario');
 
     useEffect(() => {
@@ -193,7 +194,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     ], [completedDays, todayDaysInMonth, currentDay, state.days]);
 
     const allTasks = MODULES.flatMap(m => m.tasks);
-    const allExercises = Object.values(WORKOUTS).flatMap(w => w.exercises);
+    const allExercises = Object.values(WORKOUTS).flatMap(w => Object.values(w.schedule).flatMap(d => d?.exercises ?? []));
 
     const moodIcon = (m: number) => {
         if (m <= 1) return <Frown size={16} className="text-red-400" />;
@@ -224,8 +225,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             {/* Tab bar */}
             <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-2xl border border-black/5 dark:border-white/5">
                 {([
-                    { id: 'calendario' as const, label: 'Calendário', icon: CalendarIcon },
-                    { id: 'lembretes' as const, label: 'Lembretes', icon: Clock },
+                    { id: 'calendario' as const, label: 'Agenda', icon: CalendarIcon },
+                    { id: 'treinos' as const, label: 'Treinos', icon: Dumbbell },
+                    { id: 'lembretes' as const, label: 'Avisos', icon: Clock },
                     { id: 'resumo' as const, label: 'Resumo', icon: BarChart2 },
                 ]).map(({ id, label, icon: Icon }) => (
                     <button
@@ -843,6 +845,71 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         </div>
                     </motion.div>
                 )}
+                {/* Tab: Treinos */}
+                {calTab === 'treinos' && (
+                    <motion.div
+                        key="treinos"
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 8 }}
+                        transition={{ duration: 0.15 }}
+                        className="space-y-5"
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-xl bg-gd/10 text-gd flex items-center justify-center">
+                                    <Dumbbell size={15} />
+                                </div>
+                                <div>
+                                    <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico</div>
+                                    <h3 className="text-sm font-black text-dk dark:text-white">Treinos Registrados</h3>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[10px] font-black text-gr">
+                                <Activity size={12} className="text-gd" />
+                                {(state.workoutHistory?.length ?? 0)} sessões
+                            </div>
+                        </div>
+
+                        {/* Weekly summary chips */}
+                        {(state.workoutHistory?.length ?? 0) > 0 && (() => {
+                            const lastWeek = state.workoutHistory?.filter(s => {
+                                const d = new Date(s.date);
+                                const now = new Date();
+                                return (now.getTime() - d.getTime()) < 7 * 24 * 60 * 60 * 1000;
+                            }) ?? [];
+                            const weekVolume = lastWeek.reduce((acc, s) => acc + s.totalVolume, 0);
+                            const weekSets = lastWeek.reduce((acc, s) => acc + s.totalSets, 0);
+                            return (
+                                <div className={cn(glassCardClass, 'relative overflow-hidden p-4')}>
+                                    <CardGlow />
+                                    <div className="relative z-10">
+                                        <p className="text-[10px] font-black uppercase tracking-[2px] text-gd mb-3 flex items-center gap-1.5">
+                                            <Activity size={11} /> Últimos 7 dias
+                                        </p>
+                                        <div className="grid grid-cols-3 gap-3">
+                                            {[
+                                                { label: 'Sessões', value: lastWeek.length },
+                                                { label: 'Volume', value: weekVolume >= 1000 ? `${(weekVolume/1000).toFixed(1)}t` : `${weekVolume}kg` },
+                                                { label: 'Séries', value: weekSets },
+                                            ].map((s, i) => (
+                                                <div key={i} className="text-center">
+                                                    <p className="text-xl font-black text-gd leading-none">{s.value}</p>
+                                                    <p className="text-[10px] text-gr mt-1 font-medium">{s.label}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })()}
+
+                        {/* Full timeline */}
+                        <WorkoutTimeline limit={50} />
+                    </motion.div>
+                )}
+
                 {/* Tab: Resumo */}
                 {calTab === 'resumo' && (
                     <motion.div

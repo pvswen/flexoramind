@@ -3,13 +3,13 @@ import ReactDOM from 'react-dom';
 import { useAppContext, type AppSettings, type CustomizationState } from '../context/AppContext';
 import { DESKTOP_GROUPS } from '../components/Sidebar';
 import { THEMES } from '../constants';
-import { useBetaUpdate } from '../context/BetaUpdateContext';
+import { Capacitor } from '@capacitor/core';
 import { cn, glassCardClass } from '../lib/utils';
 import {
   Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
-  ChevronRight, Palette, BellOff, Download, RefreshCw, Smartphone, Bell,
-  Lock, Shield, Zap, HelpCircle, Eye, EyeOff, User, Rocket, CheckCircle2,
-  XCircle, Vibrate, Activity, WifiOff, Package,
+  ChevronRight, Palette, BellOff, Smartphone, Bell,
+  Lock, Shield, Zap, HelpCircle, Eye, EyeOff, User, Rocket,
+  Vibrate, Activity,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
@@ -25,10 +25,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     state, updateSettings, updateCustomization, persistPublicState, logout,
     clearHistory, setError, deleteAccount, deactivateAccount,
   } = useAppContext();
-  const {
-    status, manifest, currentVersion, channel, error: updateError,
-    checkedAt, isNativeAndroid, isUpdateAvailable, checkForUpdates, openUpdate, dismissUpdate,
-  } = useBetaUpdate();
+  const isNativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
   // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
@@ -171,14 +168,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     } finally {
       setIsDeactivating(false);
     }
-  };
-
-  // ── Utility ────────────────────────────────────────────────────────────────
-  const formatCheckedAt = (value: number | null) => {
-    if (!value) return 'Ainda não verificado';
-    return new Date(value).toLocaleString('pt-BR', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    });
   };
 
   const userInitials = (() => {
@@ -507,21 +496,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       )}
     </AnimatePresence>
   );
-
-  // ── Beta status helpers ────────────────────────────────────────────────────
-  const betaStatusDot =
-    status === 'available' ? 'bg-emerald-400 animate-pulse' :
-    status === 'checking'  ? 'bg-amber-400 animate-pulse' :
-    status === 'error'     ? 'bg-rose-400' :
-    status === 'current'   ? 'bg-emerald-400' :
-    'bg-white/25';
-
-  const betaStatusLabel =
-    status === 'available' ? 'Nova versão' :
-    status === 'checking'  ? 'Verificando...' :
-    status === 'current'   ? 'Atualizado' :
-    status === 'error'     ? 'Falha' :
-    'Canal beta';
 
   // ── Quick-nav helper ───────────────────────────────────────────────────────
   const QuickLink = ({ icon: Icon, label, tab }: { icon: React.ElementType; label: string; tab: string }) => (
@@ -986,147 +960,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </Card>
         </div>
 
-        {/* ── 5. Beta Tester — mobile exclusive ───────────────────────────── */}
-        {isNativeAndroid && (
-          <div>
-            <SectionLabel label="Beta Tester" color="text-[#3A86FF]/70" />
-            <Card className="overflow-hidden">
-              {/* Gradient header — uses theme colors */}
-              <div className="relative overflow-hidden rounded-t-[inherit] px-5 pt-5 pb-4">
-                <div className="absolute inset-0 bg-linear-to-br from-gd via-gm/70 to-gd/60" />
-                <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10 blur-3xl" />
-                <div className="pointer-events-none absolute -left-4 bottom-0 h-24 w-24 rounded-full bg-white/8 blur-2xl" />
-
-                {/* Header row */}
-                <div className="relative flex items-start justify-between gap-3 mb-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white ring-1 ring-white/25">
-                        <Smartphone size={10} />
-                        Canal {channel}
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
-                        <span className={cn('size-1.5 rounded-full', betaStatusDot)} />
-                        <span className="text-[10px] font-semibold text-white/60">{betaStatusLabel}</span>
-                      </div>
-                    </div>
-                    <h3 className="text-[15px] font-black text-white">Atualizações Beta</h3>
-                    <p className="text-[11px] leading-relaxed text-white/45">
-                      Receba atualizações diretamente no seu dispositivo Android.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => { triggerHaptic('light'); void checkForUpdates(); }}
-                    disabled={status === 'checking'}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white/8 px-3 py-2 text-[11px] font-bold text-white/70 ring-1 ring-white/10 transition hover:bg-white/12 disabled:opacity-50 active:scale-95"
-                  >
-                    <RefreshCw size={12} className={status === 'checking' ? 'animate-spin' : ''} />
-                    Verificar
-                  </button>
-                </div>
-
-                {/* Version row */}
-                <div className="relative grid grid-cols-2 gap-2">
-                  <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
-                    <div className="text-[9px] font-black uppercase tracking-widest text-white/35 mb-0.5">
-                      Versão instalada
-                    </div>
-                    <div className="text-sm font-black text-white">{currentVersion}</div>
-                  </div>
-                  <div className="rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/8">
-                    <div className="text-[9px] font-black uppercase tracking-widest text-white/35 mb-0.5">
-                      Última verificação
-                    </div>
-                    <div className="text-sm font-black text-white">{formatCheckedAt(checkedAt)}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Body */}
-              <div className="p-4 space-y-3">
-                {/* Error */}
-                {updateError && (
-                  <div className="flex items-start gap-3 rounded-2xl bg-rose-500/8 p-3.5 ring-1 ring-rose-500/15">
-                    <XCircle size={15} className="mt-0.5 shrink-0 text-rose-400" />
-                    <p className="text-xs leading-relaxed text-rose-400">{updateError}</p>
-                  </div>
-                )}
-
-                {/* Current / available manifest card */}
-                {manifest ? (
-                  <div className="rounded-2xl bg-black/5 dark:bg-white/4 p-4 ring-1 ring-black/5 dark:ring-white/8">
-                    <div className={cn(
-                      'mb-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest',
-                      isUpdateAvailable
-                        ? 'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20'
-                        : 'bg-white/6 text-white/40 ring-1 ring-white/10',
-                    )}>
-                      {isUpdateAvailable ? (
-                        <><Download size={9} /> Nova build disponível</>
-                      ) : (
-                        <><CheckCircle2 size={9} /> App em dia</>
-                      )}
-                    </div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-black text-dk dark:text-white leading-tight">
-                          {manifest.title || `Build ${manifest.version}`}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">
-                          {manifest.summary || manifest.notes?.[0] || 'Sem observações nesta build.'}
-                        </p>
-                      </div>
-                      <div className="shrink-0 bg-white/5 rounded-xl px-2.5 py-1.5 ring-1 ring-white/10">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-white/35">Build</p>
-                        <p className="text-[11px] font-black text-white/70">{manifest.version}</p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-2xl bg-gd/5 p-4 ring-1 ring-gd/12">
-                    <div className="flex items-center gap-2.5">
-                      <WifiOff size={14} className="text-gd/60 shrink-0" />
-                      <p className="text-xs leading-relaxed text-gr dark:text-white/55">
-                        Nenhuma atualização encontrada. Verifique sua conexão e tente novamente.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* CTA: download */}
-                {(isUpdateAvailable || (manifest && !isUpdateAvailable)) && (
-                  <button
-                    type="button"
-                    onClick={() => { triggerHaptic('medium'); void openUpdate(); }}
-                    className={cn(
-                      'flex w-full items-center justify-center gap-2.5 rounded-[18px] py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_10px_28px_rgba(58,134,255,0.20)] transition active:scale-[0.97]',
-                      isUpdateAvailable
-                        ? 'bg-linear-to-r from-gm to-gd'
-                        : 'bg-gd',
-                    )}
-                  >
-                    <Package size={16} />
-                    {isUpdateAvailable ? 'Baixar atualização' : 'Baixar APK atual'}
-                  </button>
-                )}
-
-                {/* Dismiss button — only when update is available and not forced */}
-                {isUpdateAvailable && manifest && !manifest.force && (
-                  <button
-                    type="button"
-                    onClick={() => { triggerHaptic('light'); dismissUpdate(); }}
-                    className="w-full text-center text-[11px] font-bold text-gr dark:text-white/35 py-2 hover:text-dk dark:hover:text-white transition-colors"
-                  >
-                    Lembrar mais tarde
-                  </button>
-                )}
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* ── 6. Suporte ──────────────────────────────────────────────────── */}
+        {/* ── 5. Suporte ──────────────────────────────────────────────────── */}
         <div>
           <SectionLabel label="Suporte" />
           <Card>
@@ -1146,7 +980,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </Card>
         </div>
 
-        {/* ── 7. Conta ────────────────────────────────────────────────────── */}
+        {/* ── 6. Conta ────────────────────────────────────────────────────── */}
         <div>
           <SectionLabel label="Conta" />
           <Card>
@@ -1226,7 +1060,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
         {/* App version footnote */}
         <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
-          FlexoraMind {currentVersion} · canal {channel}
+          FlexoraMind {__APP_VERSION__ as string}
         </p>
 
       </motion.div>

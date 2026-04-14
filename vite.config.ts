@@ -31,6 +31,8 @@ export default defineConfig({
             if (id.includes('recharts')) return 'vendor-charts';
             if (id.includes('motion')) return 'vendor-motion';
             if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('@tanstack/react-virtual')) return 'vendor-virtual';
+            if (id.includes('html-to-image')) return 'vendor-html-to-image';
           }
         },
       },

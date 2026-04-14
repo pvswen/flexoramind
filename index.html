@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-br" data-theme-id="default">
+<html lang="pt-br" data-theme-id="default" class="light">
 
 <head>
   <meta charset="UTF-8" />
@@ -9,8 +9,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.pixabay.com" crossorigin>
   <link rel="preconnect" href="https://freesound.org" crossorigin>
-  <meta name="theme-color" content="#d97706" />
+  <!-- Non-blocking font loading: avoids render-blocking @import in CSS -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap"></noscript>
+  <meta name="theme-color" content="#2563eb" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <!-- Critical CSS vars: prevents FOUC before ThemeController mounts -->
+  <style>
+    :root {
+      --glass-blur: 0px;
+      --glass-opacity: 1;
+      --card-radius: 24px;
+      --bg-opacity: 0.18;
+      --theme-glass-bg: rgba(255,255,255,0.82);
+      --theme-glass-border: rgba(15,23,42,0.08);
+      --theme-bg-image: none;
+    }
+  </style>
 </head>
 
 <body>

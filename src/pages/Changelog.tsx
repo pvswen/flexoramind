@@ -41,6 +41,73 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.48.0',
+    date: '13 Apr 2026',
+    summary: 'Otimizacao de performance: carregamento de fontes, temas sem FOUC, bundle menor e correcoes de codigo.',
+    changes: [
+      {
+        type: 'perf',
+        title: 'Fontes Google carregadas de forma nao-bloqueante',
+        description: 'Substituido @import CSS por <link rel="preload"> + <link media="print" onload> no HTML. Elimina request render-blocking e reduz FCP.',
+        scope: 'index.html, src/index.css',
+      },
+      {
+        type: 'perf',
+        title: 'FOUC de tema eliminado',
+        description: 'Variaveis CSS criticas injetadas inline no <head> antes do React montar. Tag <html> ja nasce com class="light" para evitar flash de conteudo sem estilo.',
+        scope: 'index.html',
+      },
+      {
+        type: 'ref',
+        title: 'THEMES movido para modulo dedicado',
+        description: 'Objeto THEMES separado de constants.tsx para src/data/themes.ts. Reduz o bundle sincrono inicial e permite que o controlador de temas seja importado isoladamente.',
+        scope: 'src/data/themes.ts, src/constants.tsx, src/components/ThemeController.tsx',
+      },
+      {
+        type: 'perf',
+        title: 'Chunks manuais para bibliotecas grandes',
+        description: '@tanstack/react-virtual e html-to-image agora em chunks separados (vendor-virtual, vendor-html-to-image) melhorando cache e paralelismo de download.',
+        scope: 'vite.config.ts',
+      },
+      {
+        type: 'perf',
+        title: 'Prefetch idle no mobile habilitado',
+        description: 'Mobile agora faz prefetch de ate 2 rotas em requestIdleCallback, melhorando a performance percebida na navegacao subsequente.',
+        scope: 'src/App.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'setTimeout dentro de setState corrigido',
+        description: 'unlockBadge usava setTimeout dentro do updater de setState para disparar evento — substituido por Set de deduplicacao + queueMicrotask, evitando disparos duplos.',
+        scope: 'src/context/AppContext.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Geracao de ID mais robusta em addCustomMeal',
+        description: 'ID agora combina timestamp base-36 + random string, eliminando colisoes causadas por Math.random() puro.',
+        scope: 'src/context/AppContext.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Tipo user corrigido para Firebase User | null',
+        description: 'Estado user tipado como any substituido por User | null, eliminando lacunas de tipo no AppContext.',
+        scope: 'src/context/AppContext.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Mutacao de dados de treino corrigida',
+        description: 'EXERCISE_RECOMMENDATION_OVERRIDES agora aplicado via spread ao construir STATIC_EXERCISE_MAP, sem mutar o objeto importado.',
+        scope: 'src/pages/Treinos/index.tsx',
+      },
+      {
+        type: 'ref',
+        title: 'Objetos de treino depreciados removidos',
+        description: '_DEPRECATED_HOME_WORKOUTS e _DEPRECATED_GYM_WORKOUTS deletados junto com JSX associado, eliminando criacao de elementos React em nivel de modulo.',
+        scope: 'src/pages/Treinos/index.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.47.0',
     date: '12 Apr 2026',
     summary: 'Refactor completo da Dashboard e Agenda Geral com novos recursos e UX refinado.',

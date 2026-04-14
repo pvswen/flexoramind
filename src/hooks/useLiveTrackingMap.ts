@@ -199,8 +199,11 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
 
     let center = defaultCenter;
     try {
-      const pos = await locationServiceRef.current?.getCurrentLocation({ timeoutMs: 5000 });
-      if (pos) center = { lat: pos.latitude, lng: pos.longitude };
+      const perm = await locationServiceRef.current?.requestPermissions({ prompt: true, backgroundMode: 'pause' });
+      if (perm?.granted) {
+        const pos = await locationServiceRef.current?.getCurrentLocation({ timeoutMs: 5000 });
+        if (pos) center = { lat: pos.latitude, lng: pos.longitude };
+      }
     } catch { /* keep default */ }
 
     const result = await mapService.initializeMap({ nativeContainer: container }, center);
@@ -216,7 +219,7 @@ export function useLiveTrackingMap(): UseLiveTrackingMapApi {
       setMapLifecycle('ready');
       setMapErrorCode(null);
       refreshMapLayoutBurst();
-      await syncCurrentLocationLayer({ promptPermission: false });
+      await syncCurrentLocationLayer({ promptPermission: true });
     } else {
       // Restore backgrounds if map failed — no point keeping them transparent
       restoreAncestors(savedStylesRef.current);
