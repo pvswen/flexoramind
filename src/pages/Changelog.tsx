@@ -41,6 +41,61 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.49.0',
+    date: '15 Apr 2026',
+    summary: 'Melhorias no Modo Crise, otimizacoes de performance, correcoes de tema e acessibilidade.',
+    changes: [
+      {
+        type: 'feat',
+        title: 'CrisisModePage renovado com novas funcionalidades',
+        description: 'Titulos simplificados, botao CVV destacado, Safety Plan checklist, multiplas tecnicas de aterramento (5-4-3-2-1, gelo, relaxamento), seletor de tecnicas de respiracao, sistema de favoritos e afirmacoes personalizadas.',
+        scope: 'src/pages/CrisisModePage/index.tsx',
+      },
+      {
+        type: 'feat',
+        title: 'SleepTracker com seletor customizado de hora',
+        description: 'Novo input manual de hora de dormir com auto-formatacao e ajuste por passos. Renomeado para "Pontuacao Atual".',
+        scope: 'src/components/SleepTracker.tsx',
+      },
+      {
+        type: 'feat',
+        title: 'Hook useReducedMotion para acessibilidade',
+        description: 'Novo hook que detecta prefers-reduced-motion e dispositivos de baixa performance, permitindo adaptar animacoes.',
+        scope: 'src/hooks/useReducedMotion.ts',
+      },
+      {
+        type: 'perf',
+        title: 'Otimizacoes de animacao em todos os componentes',
+        description: 'will-change-transform adicionado, duracoes reduzidas (0.2s → 0.12s), AnimatePresence com mode="wait" e initial={false}, inline styles removidos de Config.tsx.',
+        scope: 'Config.tsx, CrisisModePage.tsx, SleepTracker.tsx, Customizacao.tsx, Sidebar.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Tema Sistema agora aplica modo escuro/claro corretamente',
+        description: 'Corrigido flash de cores na inicializacao. Tema padrao e tema aplicado respeitam imediatamente a preferencia do sistema.',
+        scope: 'src/components/ThemeController.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'ReferenceError no breathing animation corrigido',
+        description: 'Variavel currentBreathingTech inicializada corretamente antes do useEffect.',
+        scope: 'src/pages/CrisisModePage/index.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Scroll desabilitado quando menu mobile aberto',
+        description: 'Body overflow hidden quando drawer menu esta aberto, impedindo scroll acidental na pagina de tras.',
+        scope: 'src/components/Sidebar.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Interface mobile-first refinada',
+        description: 'Touch targets melhorados, tamanhos de fonte otimizados, espacamentos ajustados para mobile.',
+        scope: 'src/pages/CrisisModePage/index.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.48.0',
     date: '13 Apr 2026',
     summary: 'Otimizacao de performance: carregamento de fontes, temas sem FOUC, bundle menor e correcoes de codigo.',
