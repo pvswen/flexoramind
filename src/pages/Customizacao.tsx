@@ -458,17 +458,17 @@ export default function Customizacao() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-6 pb-24"
+      transition={{ duration: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
+      className="space-y-6 pb-24 will-change-transform"
     >
       {/* ── Active Theme Hero Card ─────────────────────────────────────────── */}
       <motion.section
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, delay: 0.03 }}
-        className="overflow-hidden rounded-[28px] border border-black/6 bg-white/80 shadow-[0_18px_44px_rgba(15,23,42,0.09)] dark:border-white/8 dark:bg-white/4"
+        transition={{ duration: 0.12, delay: 0.10, ease: [0.25, 0.1, 0.25, 1] }}
+        className="rounded-[28px] border border-black/6 bg-white/80 p-5 sm:p-6 shadow-[0_18px_44px_rgba(15,23,42,0.09)] dark:border-white/8 dark:bg-white/4 will-change-transform"
       >
         {/* Gradient accent stripe */}
         <div
@@ -573,11 +573,12 @@ export default function Customizacao() {
       </div>
 
       <motion.section
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, delay: 0.08 }}
-        className="space-y-4"
+        transition={{ duration: 0.12, delay: 0.06, ease: [0.25, 0.1, 0.25, 1] }}
+        className="space-y-4 will-change-transform"
       >
+        {/* Grid de temas */}
         <div className="flex flex-wrap justify-center items-start gap-x-4 gap-y-6">
           {renderedThemeIcons}
         </div>

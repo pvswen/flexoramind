@@ -24,6 +24,9 @@ const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage
 const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
 const loadPassos = () => import('./pages/Passos').then(m => ({ default: m.Passos }));
 const loadMentalPage = () => import('./pages/MentalPage').then(m => ({ default: m.MentalPage }));
+const loadDiarioPage = () => import('./pages/DiarioPage').then(m => ({ default: m.DiarioPage }));
+const loadMeditacaoPage = () => import('./pages/MeditacaoPage').then(m => ({ default: m.MeditacaoPage }));
+const loadCrisisModePage = () => import('./pages/CrisisModePage').then(m => ({ default: m.CrisisModePage }));
 const loadTreinos = () => import('./pages/Treinos').then(m => ({ default: m.Treinos }));
 const loadRefeicoes = () => import('./pages/Refeicoes').then(m => ({ default: m.Refeicoes }));
 const loadCalendario = () => import('./pages/Calendario').then(m => ({ default: m.Calendario }));
@@ -44,6 +47,9 @@ const XPPage = lazy(loadXPPage);
 const Saude = lazy(loadSaude);
 const Passos = lazy(loadPassos);
 const MentalPage = lazy(loadMentalPage);
+const DiarioPage = lazy(loadDiarioPage);
+const MeditacaoPage = lazy(loadMeditacaoPage);
+const CrisisModePage = lazy(loadCrisisModePage);
 const Treinos = lazy(loadTreinos);
 const Refeicoes = lazy(loadRefeicoes);
 const Calendario = lazy(loadCalendario);
@@ -63,6 +69,9 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   xp: loadXPPage,
   saude: loadSaude,
   mental: loadMentalPage,
+  diario: loadDiarioPage,
+  meditacao: loadMeditacaoPage,
+  crise: loadCrisisModePage,
   sono: loadSleepTrackerPage,
   treinos: loadTreinos,
   refeicoes: loadRefeicoes,
@@ -294,6 +303,7 @@ const PTITLES: Record<string, string> = {
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
   sono: 'Balanço de Sono',
+  crise: 'Modo Crise',
 };
 
 
@@ -830,6 +840,9 @@ function AppContent() {
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'passos' && <Passos />}
                     {activeTab === 'mental' && <MentalPage />}
+                    {activeTab === 'diario' && <DiarioPage />}
+                    {activeTab === 'meditacao' && <MeditacaoPage />}
+                    {activeTab === 'crise' && <CrisisModePage />}
                     {activeTab === 'sono' && <SleepTrackerPage />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}

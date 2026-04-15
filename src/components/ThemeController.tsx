@@ -49,15 +49,36 @@ export const ThemeController = () => {
   const { state } = useAppContext();
   const prevPropsRef = useRef<string>('');
 
-  const [systemIsDark, setSystemIsDark] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-  );
+  // Detectar preferência do sistema imediatamente
+  const getSystemPreference = () => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+
+  const [systemIsDark, setSystemIsDark] = useState(() => getSystemPreference());
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // Forçar aplicação imediata do tema na inicialização
+  useEffect(() => {
+    const root = document.documentElement;
+    const systemAppearance = getSystemPreference() ? 'dark' : 'light';
+    
+    if (state.settings?.theme === 'system') {
+      // Aplicar classe imediatamente para evitar flash
+      if (systemAppearance === 'dark') {
+        root.classList.add('dark');
+        root.classList.remove('light');
+      } else {
+        root.classList.remove('dark');
+        root.classList.add('light');
+      }
+    }
   }, []);
   const prevBgRef = useRef<string>('none');
   const prevVisualKeyRef = useRef<string>('');

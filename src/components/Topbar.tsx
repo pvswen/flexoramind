@@ -14,6 +14,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   mental: 'Bem-estar mental.',
   diario: 'Seus registros.',
   meditacao: 'Pausa guiada.',
+  crise: 'Apoio emocional de emergência.',
   sono: 'Qualidade do sono.',
   treinos: 'Sessões de treino.',
   refeicoes: 'Alimentação.',

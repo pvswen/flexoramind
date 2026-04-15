@@ -1,12 +1,11 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Smile, Heart, Wind, Play, Pause, Book, CheckCircle2, Square, Phone, Eye, Ear, Hand, Flower2, Coffee, Quote, Sparkles, ChevronRight, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets, Brain, BarChart3, Pen, Clock, X, ArrowRight } from 'lucide-react';
+import { Smile, Heart, Wind, CheckCircle2, Phone, Eye, Ear, Hand, Flower2, Coffee, Sparkles, ChevronRight, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets, Brain, ArrowRight } from 'lucide-react';
 import { cn, glassCardClass } from '../../lib/utils';
 import { CardGlow } from '../../components/CardGlow';
 import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
-import { DIARY_TAGS, MOOD_DATA, AFFIRMATIONS, JOURNALING_PROMPTS } from '../../constants';
-import { calculateWeeklySummary } from '../../utils/summary';
+import { MOOD_DATA, AFFIRMATIONS } from '../../constants';
 import { POSITIVE_THOUGHTS } from '../../data/positiveThoughts';
 
 // ── Accent tokens ────────────────────────────────────────────────────────────
@@ -19,40 +18,6 @@ const A = {
   grad:   'from-gd to-gm',
   gradOv: 'from-gd/20 via-transparent to-gm/10',
 };
-
-// ── Breathing techniques ─────────────────────────────────────────────────────
-const BREATH_TECHS = [
-  {
-    id: 'coherencia',
-    label: 'Coerência',
-    sub: '5s inspire / 5s expire',
-    phases: [
-      { name: 'Inspire', dur: 5, scale: 1 },
-      { name: 'Expire',  dur: 5, scale: 0 },
-    ],
-  },
-  {
-    id: 'box',
-    label: 'Box 4-4-4-4',
-    sub: '4s cada fase',
-    phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure',  dur: 4, scale: 1 },
-      { name: 'Expire',  dur: 4, scale: 0 },
-      { name: 'Segure',  dur: 4, scale: 0 },
-    ],
-  },
-  {
-    id: '478',
-    label: '4-7-8',
-    sub: 'Relaxamento profundo',
-    phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure',  dur: 7, scale: 1 },
-      { name: 'Expire',  dur: 8, scale: 0 },
-    ],
-  },
-];
 
 // ── Guided session steps ──────────────────────────────────────────────────────
 const SESSION_STEPS = [
@@ -126,55 +91,10 @@ export const MentalPage = React.memo(() => {
     const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     return Math.floor((t.getTime() - s.getTime()) / 86400000) + 1;
   }, [today, startDate]);
-  const weeklySummary = useMemo(() => calculateWeeklySummary(state, currentDay), [state, currentDay]);
-
-  // ── Tabs ──────────────────────────────────────────────────────────────────
-  const [tab, setTab] = useState<'hoje' | 'diario'>('hoje');
-
   // ── Check-in ──────────────────────────────────────────────────────────────
   const [mood, setMood]         = useState(0);
   const [energy, setEnergy]     = useState(0);
   const [moodSaved, setMoodSaved] = useState(false);
-
-  // ── Breathing ─────────────────────────────────────────────────────────────
-  const [breathTechIdx, setBreathTechIdx] = useState(0);
-  const breathRef = useRef({ phaseIdx: 0, elapsed: 0 });
-  const [breathDisplay, setBreathDisplay] = useState({ phaseIdx: 0, elapsed: 0 });
-
-  useEffect(() => {
-    if (!selfCareTimer.running) {
-      breathRef.current = { phaseIdx: 0, elapsed: 0 };
-      setBreathDisplay({ phaseIdx: 0, elapsed: 0 });
-      return;
-    }
-    const iv = setInterval(() => {
-      const tech = BREATH_TECHS[breathTechIdx];
-      const { phaseIdx, elapsed } = breathRef.current;
-      const phase = tech.phases[phaseIdx];
-      const next = elapsed + 1;
-      if (next >= phase.dur) {
-        breathRef.current = { phaseIdx: (phaseIdx + 1) % tech.phases.length, elapsed: 0 };
-      } else {
-        breathRef.current = { phaseIdx, elapsed: next };
-      }
-      setBreathDisplay({ ...breathRef.current });
-    }, 1000);
-    return () => clearInterval(iv);
-  }, [selfCareTimer.running, breathTechIdx]);
-
-  const currentTech  = BREATH_TECHS[breathTechIdx];
-  const currentPhase = currentTech.phases[breathDisplay.phaseIdx];
-  const breathScale  = currentPhase?.scale ?? 0;
-
-  const handleStopBreathing = () => {
-    const time = selfCareTimer.time;
-    updateSelfCareTimer({ running: false, time: 0 });
-    if (time > 0) {
-      const ex = state.diary[String(currentDay)] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
-      saveDiary(currentDay, { ...ex, text: ex.text ? `${ex.text}\n\n[Respiração: ${time}s]` : `[Respiração: ${time}s]`, ts: Date.now() });
-      awardXP(15, 'Técnica de respiração', 'mental');
-    }
-  };
 
   // ── Guided session ────────────────────────────────────────────────────────
   const [sessionStep, setSessionStep] = useState(0);
@@ -200,72 +120,12 @@ export const MentalPage = React.memo(() => {
     setTimeout(() => { setReleaseText(''); setIsReleasing(false); awardXP(5, 'Prática de desapego', 'mental'); }, 2000);
   };
 
-  // ── Diary ─────────────────────────────────────────────────────────────────
-  const [text, setText]               = useState('');
-  const [textError, setTextError]     = useState('');
-  const [tags, setTags]               = useState<string[]>([]);
-  const [gratitude, setGratitude]     = useState(['', '', '']);
-  const [gratitudeError, setGratitudeError] = useState('');
-  const [currentPrompt, setCurrentPrompt]   = useState('');
-  const [showHistory, setShowHistory]       = useState(false);
-
-  const handleSaveDiary = () => {
-    if (!text.trim()) { setTextError('Por favor, escreva algo no diário.'); return; }
-    setTextError('');
-    const wc = text.trim().split(/\s+/).length;
-    const dayKey = String(currentDay);
-    const isNew = !state.diary[dayKey];
-    saveDiary(dayKey, { text, mood, energy, tags, wc, ts: Date.now() });
-    if (isNew) awardXP(20, 'Entrada no diário', 'mental');
-    setText(''); setMood(0); setEnergy(0); setTags([]);
-  };
-
-  const handleSaveGratitude = () => {
-    if (gratitude.some(g => !g.trim())) { setGratitudeError('Preencha todos os campos.'); return; }
-    setGratitudeError('');
-    const ex = state.diary[String(currentDay)] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
-    const gt = gratitude.map(g => `[Gratidão: ${g.trim()}]`).join('\n');
-    saveDiary(currentDay, { ...ex, text: ex.text ? `${ex.text}\n\n${gt}` : gt, ts: Date.now() });
-    awardXP(15, 'Registro de gratidão', 'mental');
-    setGratitude(['', '', '']);
-  };
-
   const handleSaveMood = () => {
     if (mood === 0) return;
-    const ex = state.diary[String(currentDay)] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
-    saveDiary(currentDay, { ...ex, mood, energy, ts: Date.now() });
     awardXP(10, 'Registro de humor', 'mental');
     setMoodSaved(true);
     setTimeout(() => setMoodSaved(false), 3000);
   };
-
-  // ── Mood history chart (last 7 days) ──────────────────────────────────────
-  const moodHistory = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = currentDay - 6 + i;
-      const entry = d > 0 ? state.diary[String(d)] : null;
-      const dayDate = new Date(startDate);
-      dayDate.setDate(dayDate.getDate() + (d - 1));
-      return {
-        label: ['D','S','T','Q','Q','S','S'][dayDate.getDay()],
-        mood: (entry as any)?.mood ?? 0,
-      };
-    });
-  }, [state.diary, currentDay, startDate]);
-
-  // ── Diary history (last 5 entries) ────────────────────────────────────────
-  const diaryHistory = useMemo(() => {
-    return Object.entries(state.diary)
-      .filter(([, e]: any) => e?.text)
-      .sort(([a], [b]) => Number(b) - Number(a))
-      .slice(0, 5)
-      .map(([day, e]: any) => ({
-        day: Number(day),
-        text: e.text as string,
-        mood: e.mood as number,
-        tags: (e.tags || []) as string[],
-      }));
-  }, [state.diary]);
 
   // ── Affirmation ───────────────────────────────────────────────────────────
   const [currentAffirmation] = useState(() => AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)]);
@@ -279,34 +139,14 @@ export const MentalPage = React.memo(() => {
       transition={{ duration: 0.15 }}
       className="space-y-5 pb-28 pt-4 md:pt-6 overflow-x-hidden"
     >
-      {/* ── Tab Navigation ────────────────────────────────────────────────── */}
-      <div className="relative flex items-center gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-2xl border border-black/5 dark:border-white/5">
-        {(['hoje', 'diario'] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={cn(
-              'relative flex flex-1 items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all',
-              tab === t ? 'bg-gd text-white shadow-lg shadow-gd/20' : 'text-gr dark:text-white/40 hover:text-dk dark:hover:text-white'
-            )}
-          >
-            {t === 'hoje' ? <><Brain size={13} /> Hoje</> : <><Book size={13} /> Diário</>}
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence mode="wait">
-
-      {/* ══════════════════════ TAB: HOJE ═══════════════════════════════════ */}
-      {tab === 'hoje' && (
-        <motion.div key="hoje" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.18 }} className="space-y-4">
+      <div className="space-y-4">
 
           {/* Afirmação do Dia */}
           <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
             <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${A.grad}`} />
             <CardGlow />
             <div className="relative z-10 flex items-start gap-3">
-              <Quote size={18} className={`${A.text} shrink-0 mt-0.5`} />
+              <Sparkles size={18} className={`${A.text} shrink-0 mt-0.5`} />
               <p className="font-serif text-sm italic text-dk dark:text-white/90 leading-relaxed">"{currentAffirmation}"</p>
             </div>
           </div>
@@ -362,103 +202,6 @@ export const MentalPage = React.memo(() => {
                   ? <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="flex items-center gap-2"><CheckCircle2 size={16} /> Check-in Salvo!</motion.span>
                   : <><CheckCircle2 size={16} /> Salvar Check-in</>}
               </button>
-            </div>
-          </div>
-
-          {/* ── Breathing Ritual ──────────────────────────────────────────── */}
-          <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-            <CardGlow />
-            <div className="relative z-10">
-              <SL icon={Wind} label="Ritual de Respiração" />
-
-              {/* Technique selector */}
-              <div className="flex flex-wrap gap-2 mb-5">
-                {BREATH_TECHS.map((tech, i) => (
-                  <button
-                    key={tech.id}
-                    onClick={() => { setBreathTechIdx(i); updateSelfCareTimer({ running: false, time: 0 }); }}
-                    className={cn(
-                      'flex-1 min-w-[80px] px-3 py-2 rounded-xl text-[11px] font-black border transition-all',
-                      breathTechIdx === i ? 'bg-gd text-white border-gd shadow-md shadow-gd/20' : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60 hover:border-gd/30'
-                    )}
-                  >
-                    <div>{tech.label}</div>
-                    <div className="text-[9px] font-medium opacity-70">{tech.sub}</div>
-                  </button>
-                ))}
-              </div>
-
-              {/* Animated circle */}
-              <div className="flex flex-col items-center gap-5 py-2">
-                <div className="relative w-44 h-44 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border-4 border-gd/10" />
-                  <motion.div
-                    animate={{ scale: selfCareTimer.running ? (breathScale ? 1.6 : 1.0) : 1.0 }}
-                    transition={{ duration: currentPhase?.dur ?? 5, ease: 'easeInOut' }}
-                    className="w-24 h-24 rounded-full bg-linear-to-br from-gd to-gm opacity-70 blur-sm"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                    <span className="text-2xl font-black tabular-nums text-dk dark:text-white">
-                      {Math.floor(selfCareTimer.time / 60)}:{String(selfCareTimer.time % 60).padStart(2, '0')}
-                    </span>
-                    {selfCareTimer.running && (
-                      <motion.span
-                        key={`${breathDisplay.phaseIdx}-${breathTechIdx}`}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={`text-[11px] font-black ${A.text}`}
-                      >
-                        {currentPhase?.name}
-                      </motion.span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Duration selector */}
-                <div className="flex gap-2">
-                  {[60, 180, 300].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => updateSelfCareTimer({ running: false, time: s })}
-                      className={cn(
-                        'px-4 py-2 rounded-xl text-[11px] font-black border transition-all',
-                        selfCareTimer.time === s && !selfCareTimer.running
-                          ? 'bg-gd text-white border-gd shadow-sm'
-                          : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60'
-                      )}
-                    >
-                      {s / 60} min
-                    </button>
-                  ))}
-                </div>
-
-                {/* Controls */}
-                <div className="flex gap-3 w-full">
-                  <button
-                    onClick={() => {
-                      if (!selfCareTimer.running && selfCareTimer.time === 0) updateSelfCareTimer({ running: true, time: 60 });
-                      else updateSelfCareTimer({ running: !selfCareTimer.running });
-                    }}
-                    className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 transition-all active:scale-[0.98]"
-                  >
-                    {selfCareTimer.running ? <Pause size={18} /> : <Play size={18} />}
-                    {selfCareTimer.running ? 'Pausar' : selfCareTimer.time === 0 ? 'Iniciar' : 'Retomar'}
-                  </button>
-                  {(selfCareTimer.time > 0 || selfCareTimer.running) && (
-                    <button
-                      onClick={handleStopBreathing}
-                      aria-label="Parar"
-                      className="px-5 py-3.5 bg-red-500/90 text-white rounded-2xl font-black shadow-sm hover:opacity-90 transition-all"
-                    >
-                      <Square size={18} />
-                    </button>
-                  )}
-                </div>
-                <p className="text-[10px] text-gr dark:text-white/40 text-center">
-                  {selfCareTimer.running ? `${currentPhase?.name} — ciclo ${breathDisplay.phaseIdx + 1} de ${currentTech.phases.length}` : 'Inspire quando o círculo expandir, expire quando contrair.'}
-                </p>
-              </div>
             </div>
           </div>
 
@@ -736,176 +479,7 @@ export const MentalPage = React.memo(() => {
             </div>
           </div>
 
-        </motion.div>
-      )}
-
-      {/* ══════════════════════ TAB: DIÁRIO ═════════════════════════════════ */}
-      {tab === 'diario' && (
-        <motion.div key="diario" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.18 }} className="space-y-4">
-
-          {/* ── Mood chart ────────────────────────────────────────────────── */}
-          <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-            <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${A.grad}`} />
-            <CardGlow />
-            <div className="relative z-10">
-              <SL icon={BarChart3} label="Humor da Semana" />
-              <div className="flex items-end justify-between gap-1.5 h-24 mb-2">
-                {moodHistory.map((d, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                    <div className="flex-1 w-full flex items-end">
-                      <motion.div
-                        initial={{ height: 0 }}
-                        animate={{ height: d.mood > 0 ? `${(d.mood / 5) * 100}%` : '4px' }}
-                        transition={{ delay: i * 0.04, duration: 0.4 }}
-                        className={cn('w-full rounded-t-lg', d.mood > 0 ? 'bg-linear-to-t from-gd to-gm' : 'bg-black/8 dark:bg-white/8 rounded-lg')}
-                      />
-                    </div>
-                    <span className="text-[9px] font-black text-gr dark:text-white/40">{d.label}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between text-[10px] text-gr dark:text-white/40">
-                <span>Sem registro</span>
-                <span>Máx: Incrível</span>
-              </div>
-              <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/8 grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <div className={`text-lg font-black ${A.text}`}>{weeklySummary.workoutsDone}</div>
-                  <div className="text-[9px] text-gr dark:text-white/40 uppercase tracking-wider">Treinos</div>
-                </div>
-                <div>
-                  <div className={`text-lg font-black ${A.text}`}>{weeklySummary.completedTasks}</div>
-                  <div className="text-[9px] text-gr dark:text-white/40 uppercase tracking-wider">Tarefas</div>
-                </div>
-                <div>
-                  <div className={`text-lg font-black ${A.text}`}>{weeklySummary.avgHydration > 0 ? `${weeklySummary.avgHydration}ml` : '—'}</div>
-                  <div className="text-[9px] text-gr dark:text-white/40 uppercase tracking-wider">Hidrat. média</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Diário + Gratidão ─────────────────────────────────────────── */}
-          <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4">
-
-            {/* Diário */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col flex-1">
-                <SL icon={Pen} label="Diário de Reflexão" />
-                <button
-                  onClick={() => setCurrentPrompt(JOURNALING_PROMPTS[Math.floor(Math.random() * JOURNALING_PROMPTS.length)])}
-                  className={`text-[10px] font-black ${A.text} hover:opacity-70 mb-3 uppercase tracking-wider text-left transition-opacity`}
-                >
-                  ✦ Gerar sugestão
-                </button>
-                {currentPrompt && (
-                  <div className={`text-xs italic text-gr dark:text-white/60 mb-3 ${A.bgLt} p-3 rounded-xl border ${A.border} flex gap-2`}>
-                    <Quote size={12} className={`${A.text} shrink-0 mt-0.5`} />
-                    <span>{currentPrompt}</span>
-                  </div>
-                )}
-                <textarea
-                  className={cn('w-full min-h-[160px] flex-1 p-4 border-2 rounded-2xl font-sans text-sm text-dk dark:text-white bg-black/3 dark:bg-white/3 focus:border-gd outline-none transition-all resize-none', textError ? 'border-red-500' : 'border-black/5 dark:border-white/8')}
-                  placeholder="Como foi seu dia? O que está em sua mente?"
-                  value={text}
-                  onChange={e => { setText(e.target.value); if (textError) setTextError(''); }}
-                />
-                {textError && <p className="text-red-500 text-[10px] mt-1 font-bold">{textError}</p>}
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {DIARY_TAGS.map(tag => (
-                    <button
-                      key={tag.label}
-                      onClick={() => setTags(p => p.includes(tag.label) ? p.filter(t => t !== tag.label) : [...p, tag.label])}
-                      className={cn('px-2.5 py-1 rounded-full text-[9px] font-black border flex items-center gap-1 transition-all', tags.includes(tag.label) ? 'bg-gd border-gd text-white' : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60')}
-                    >
-                      {tag.icon} {tag.label}
-                    </button>
-                  ))}
-                </div>
-                <button onClick={handleSaveDiary} className="w-full mt-4 py-3.5 bg-gd text-white rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg shadow-gd/25 hover:opacity-90 active:scale-[0.98] transition-all">
-                  <CheckCircle2 size={16} /> Salvar Diário
-                </button>
-              </div>
-            </div>
-
-            {/* Gratidão */}
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-5 flex flex-col')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10 flex flex-col flex-1">
-                <SL icon={Heart} label="Gratidão" />
-                <div className="space-y-2.5 flex-1">
-                  {gratitude.map((g, i) => (
-                    <input
-                      key={i}
-                      value={g}
-                      onChange={(e) => { const ng = [...gratitude]; ng[i] = e.target.value; setGratitude(ng); if (gratitudeError) setGratitudeError(''); }}
-                      placeholder={`Gratidão ${i + 1}...`}
-                      className={cn('w-full p-3.5 rounded-xl bg-black/3 dark:bg-white/3 border text-xs dark:text-white outline-none focus:border-gd transition-all', gratitudeError && !g.trim() ? 'border-red-500' : 'border-black/5 dark:border-white/8')}
-                    />
-                  ))}
-                  {gratitudeError && <p className="text-red-500 text-[10px] font-bold">{gratitudeError}</p>}
-                  <button onClick={() => setGratitude([...gratitude, ''])} className={`text-[10px] font-black ${A.text} hover:opacity-70 transition-opacity`}>
-                    + Adicionar mais
-                  </button>
-                </div>
-                <button onClick={handleSaveGratitude} className="w-full mt-4 py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 active:scale-[0.98] transition-all text-sm">
-                  Salvar Gratidões
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Histórico ─────────────────────────────────────────────────── */}
-          <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-            <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-40`} />
-            <CardGlow />
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-4">
-                <SL icon={Clock} label="Entradas Recentes" />
-                {diaryHistory.length > 0 && (
-                  <button onClick={() => setShowHistory(p => !p)} className={`text-[10px] font-black ${A.text} hover:opacity-70 transition-opacity`}>
-                    {showHistory ? 'Ocultar' : 'Ver tudo'}
-                  </button>
-                )}
-              </div>
-              {diaryHistory.length === 0 ? (
-                <div className="flex flex-col items-center py-8 gap-3 text-center">
-                  <Pen size={28} className="text-gr/30" />
-                  <p className="text-sm text-gr dark:text-white/40">Nenhuma entrada ainda.</p>
-                  <p className="text-xs text-gr/60 dark:text-white/25">Escreva sua primeira reflexão acima.</p>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {(showHistory ? diaryHistory : diaryHistory.slice(0, 3)).map((entry) => (
-                    <div key={entry.day} className="flex gap-3 p-3.5 rounded-2xl border border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2">
-                      <div className={`shrink-0 w-9 h-9 rounded-xl ${A.bgLt} ${A.text} flex items-center justify-center font-black text-sm`}>
-                        {entry.mood > 0 ? ['','😞','😐','🙂','😄','🤩'][entry.mood] : <Pen size={14} />}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className="text-[10px] font-black text-gr dark:text-white/40">Dia {entry.day}</span>
-                          {entry.tags.slice(0,2).map(tag => (
-                            <span key={tag} className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${A.bgLt} ${A.text}`}>{tag}</span>
-                          ))}
-                        </div>
-                        <p className="text-xs text-dk dark:text-white/80 leading-relaxed line-clamp-2">
-                          {entry.text.replace(/\[.*?\]/g, '').trim().slice(0, 120)}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-        </motion.div>
-      )}
-
-      </AnimatePresence>
+      </div>
     </motion.div>
   );
 });

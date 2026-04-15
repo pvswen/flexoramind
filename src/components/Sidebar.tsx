@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut, ChevronRight, AlertCircle } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
@@ -24,7 +24,7 @@ export const DESKTOP_GROUPS = [
     ],
   },
   {
-    title: 'Saúde',
+    title: 'Físico',
     color: 'phys',
     items: [
       { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
@@ -35,11 +35,14 @@ export const DESKTOP_GROUPS = [
     ],
   },
   {
-    title: 'Mente',
+    title: 'Mental',
     color: 'gd',
     items: [
       { id: 'mental', icon: Brain, label: 'Mente' },
+      { id: 'diario', icon: Book, label: 'Diário' },
+      { id: 'meditacao', icon: Wind, label: 'Meditação' },
       { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
+      { id: 'crise', icon: AlertCircle, label: 'Modo Crise' },
     ],
   },
   {
@@ -79,6 +82,18 @@ export const Sidebar = React.memo(({
     [state.customization?.activeBadge],
   );
   const mobileProfileTitle = activeBadge?.name || 'Membro FlexoraMind';
+
+  // Desabilitar scroll do body quando menu mobile está aberto
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
 
   const renderNavItem = React.useCallback((item: any, groupColor: string = 'gd') => {
     const isActive = activeTab === item.id;
@@ -289,22 +304,22 @@ export const Sidebar = React.memo(({
       </nav>
 
       {/* Mobile Drawer Menu — UNCHANGED */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isMobileMenuOpen && (
           <>
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.14 }}
-              className="fixed inset-0 bg-black/40 z-[115] min-[1180px]:hidden menu-overlay-surface"
+              transition={{ duration: 0.12 }}
+              className="fixed inset-0 bg-black/40 z-[115] min-[1180px]:hidden menu-overlay-surface will-change-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 transform-gpu will-change-transform"
             >
               {/* Drag handle */}

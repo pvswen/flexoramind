@@ -333,22 +333,14 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      style={{
-        position: 'fixed', inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.65)',
-        backdropFilter: 'blur(14px)',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-      }}
+      className="fixed inset-0 bg-black/65 backdrop-blur-[14px] z-[9999] flex items-center justify-center p-6 will-change-transform"
     >
       <motion.div
         initial={{ scale: 0.92, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.92, opacity: 0, y: 12 }}
-        className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/8 dark:border-white/8"
+        transition={{ duration: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+        className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/8 dark:border-white/8 will-change-transform"
       >
         <div className={cn('w-16 h-16 rounded-2xl flex items-center justify-center mb-6 mx-auto', iconBg)}>
           <Icon size={28} className={iconColor} />
@@ -419,14 +411,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          style={{
-            position: 'fixed', inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.62)',
-            backdropFilter: 'blur(14px)',
-            zIndex: 9998,
-            display: 'flex',
-            alignItems: 'flex-end',
-          }}
+          className="fixed inset-0 bg-black/62 backdrop-blur-[14px] z-[9998] flex items-end will-change-transform"
           onClick={() => setShowPasswordSheet(false)}
         >
           <motion.div
@@ -435,8 +420,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '480px', margin: '0 auto' }}
-            className="bg-white dark:bg-zinc-900 rounded-t-[2.5rem] p-6 pb-10 border-t border-black/8 dark:border-white/8"
+            className="bg-white dark:bg-zinc-900 rounded-t-[2.5rem] p-6 pb-10 border-t border-black/8 dark:border-white/8 w-full max-w-[480px] mx-auto will-change-transform"
           >
             <div className="w-10 h-1 bg-black/15 dark:bg-white/15 rounded-full mx-auto mb-6" />
             <div className="flex items-center gap-2.5 mb-5">
