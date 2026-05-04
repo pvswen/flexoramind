@@ -1,4 +1,5 @@
 import { WORKOUTS, GYM_WORKOUTS } from './workoutData';
+import { EXERCISES } from '../../data/exercises';
 export { WORKOUTS, GYM_WORKOUTS };
 import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,15 +20,16 @@ import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../../
 import { useTimerContext } from '../../context/TimerContext';
 import { useSoundContext } from '../../context/SoundContext';
 import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseImage';
+import { useExerciseTranslation } from '../../hooks/useExerciseTranslation';
 import {
   type ExerciseCatalogPresentation,
-  type ExerciseDbCatalogExercise,
-  fetchExerciseCatalogPage,
+  type CatalogExercise as ExerciseDbCatalogExercise,
+  getExercisePage,
   getExerciseCatalogPresentation,
   localTranslatePtQueryToEn,
   matchesExerciseCatalogSearch,
-  searchExerciseCatalogByName,
-} from '../../services/exerciseDb';
+  searchExercisesByName,
+} from '../../services/exerciseCatalog';
 import { translatePortugueseQueryToEnglish, translateToPortuguese } from '../../services/googleTranslate';
 import { triggerHaptic } from '../../utils/haptic';
 
@@ -40,259 +42,65 @@ type ExerciseRecommendationOverride = {
   desc: string;
 };
 
+// ── TRANSLATION COMPONENTS ──────────────────────────────────────────────────
+const TranslatedName = ({ id, originalName }: { id: string, originalName: string }) => {
+  const exercise = EXERCISES.find((e: any) => e.id === id);
+  const translated = useExerciseTranslation(id, originalName, exercise?.instructions || []);
+  return <>{translated.name}</>;
+};
+
+const TranslatedInstructions = ({ id, fallback }: { id: string, fallback: string }) => {
+  const exercise = EXERCISES.find((e: any) => e.id === id);
+  const translated = useExerciseTranslation(id, exercise?.name || '', exercise?.instructions || []);
+  return <>{translated.instructions || fallback}</>;
+};
+
 const EXERCISE_RECOMMENDATION_OVERRIDES: Record<string, ExerciseRecommendationOverride> = {
-  b1: {
-    name: 'Agachamento livre',
-    desc: 'Afaste os pés na largura dos ombros, sente o quadril para trás e suba empurrando o chão com os calcanhares.',
-  },
-  b2: {
-    name: 'Flexão de braço (joelho)',
-    desc: 'Apoie joelhos e mãos no chão, mantenha o corpo alinhado e desça o peito com controle antes de empurrar de volta.',
-  },
-  b3: {
-    name: 'Ponte Relaxante',
-    desc: 'Deite de barriga para cima, apoie os pés no solo e eleve o quadril apertando glúteos e abdômen no topo do movimento.',
-  },
-  b4: {
-    name: 'Remada com mochila',
-    desc: 'Incline levemente o tronco, segure a mochila junto ao corpo e puxe em direção ao abdômen sem arredondar as costas.',
-  },
-  b5: {
-    name: 'Prancha',
-    desc: 'Apoie os antebraços no solo, alinhe ombros, quadril e tornozelos e segure o tronco firme sem deixar a lombar cair.',
-  },
-  i1: {
-    name: 'Flexão de braço',
-    desc: 'Mantenha o corpo em linha reta, desça o peito entre as mãos e empurre o solo com controle em cada repetição.',
-  },
-  i2: {
-    name: 'Remada com mochila',
-    desc: 'Incline o tronco com costas neutras e puxe a mochila na direção da cintura, apertando as escápulas no final.',
-  },
-  i3: {
-    name: 'Flexão inclinada (pé elevado)',
-    desc: 'Apoie os pés em uma superfície mais alta e execute a flexão controlando a descida para aumentar a exigência no peito e ombros.',
-  },
-  i4: {
-    name: 'Prancha com Toque',
-    desc: 'Em posição de prancha alta, toque um ombro por vez sem balançar demais o quadril e mantendo o abdômen firme.',
-  },
-  i5: {
-    name: 'Agachamento Consciente',
-    desc: 'Desça com controle, mantenha o peito aberto e suba de forma contínua, sentindo quadríceps e glúteos trabalharem juntos.',
-  },
-  i6: {
-    name: 'Passada Alternada',
-    desc: 'Dê um passo à frente, flexione os dois joelhos até perto de 90 graus e retorne alternando as pernas a cada repetição.',
-  },
-  i7: {
-    name: 'Escalador Calmo',
-    desc: 'Na prancha alta, traga um joelho de cada vez em direção ao peito mantendo ritmo constante e tronco estável.',
-  },
-  i8: {
-    name: 'Bicicleta Abdominal',
-    desc: 'Alterne cotovelo e joelho opostos enquanto estende a outra perna, mantendo a lombar próxima do solo.',
-  },
-  a1: {
-    name: 'Flexão declinada',
-    desc: 'Apoie os pés em uma base mais alta e execute a flexão com amplitude completa para exigir mais do peito superior e dos ombros.',
-  },
-  a2: {
-    name: 'Flexão explosiva',
-    desc: 'Desça com controle e suba de forma explosiva, gerando velocidade suficiente para tirar as mãos do apoio sem perder a postura.',
-  },
-  a3: {
-    name: 'Flexão Diamante',
-    desc: 'Una as mãos em formato de diamante abaixo do peito e mantenha os cotovelos próximos ao corpo para enfatizar tríceps e peitoral.',
-  },
-  a4: {
-    name: 'Remada com mochila pesada',
-    desc: 'Use uma carga maior, incline o tronco com firmeza e puxe a mochila em direção à cintura sem perder a estabilidade lombar.',
-  },
-  a5: {
-    name: 'Remada unilateral',
-    desc: 'Apoie uma das mãos, deixe o tronco firme e puxe a carga com o outro braço até a linha do quadril.',
-  },
-  a6: {
-    name: 'Prancha com Toque',
-    desc: 'Toque um ombro por vez em prancha alta sem rodar o quadril, sustentando o core sob tensão contínua.',
-  },
-  a7: {
-    name: 'Agachamento com Salto',
-    desc: 'Agache com boa amplitude e salte de forma explosiva, amortecendo a aterrissagem para iniciar a próxima repetição com controle.',
-  },
-  a8: {
-    name: 'Pistol squat',
-    desc: 'Desça em uma perna só com a outra estendida à frente, mantendo equilíbrio, controle e força para voltar sem impulso.',
-  },
-  a9: {
-    name: 'Burpees de Energia',
-    desc: 'Combine agachamento, apoio no solo, extensão das pernas e retorno rápido em um movimento contínuo e intenso.',
-  },
-  a10: {
-    name: 'Elevação de Pernas',
-    desc: 'Deite no solo, mantenha a lombar firme e eleve as pernas com controle, evitando usar embalo para subir.',
-  },
-  gb1: {
-    name: 'Leg Press',
-    desc: 'Apoie os pés na plataforma, desça com controle até um ângulo confortável e empurre sem tirar o quadril do banco.',
-  },
-  gb2: {
-    name: 'Supino Máquina',
-    desc: 'Ajuste o banco para alinhar as mãos ao peito e empurre as alavancas sem perder o contato das costas com o encosto.',
-  },
-  gb3: {
-    name: 'Puxada Frontal',
-    desc: 'Puxe a barra em direção ao peito com o tronco estável, conduzindo o movimento com as costas e não apenas com os braços.',
-  },
-  gb4: {
-    name: 'Desenvolvimento Máquina',
-    desc: 'Empurre as alavancas acima da cabeça sem travar os cotovelos, mantendo ombros baixos e abdômen firme.',
-  },
-  gb5: {
-    name: 'Abdominal',
-    desc: 'Eleve o tronco com controle focando na contração do abdômen e evitando puxar o pescoço com as mãos.',
-  },
-  gb6: {
-    name: 'Cadeira Extensora',
-    desc: 'Estenda os joelhos até perto do topo, segure um instante e retorne devagar para manter tensão no quadríceps.',
-  },
-  gb7: {
-    name: 'Mesa Flexora',
-    desc: 'Flexione os joelhos puxando o rolo em direção aos glúteos e desça lentamente para trabalhar bem posteriores.',
-  },
-  gb8: {
-    name: 'Remada Baixa',
-    desc: 'Puxe o triângulo em direção ao abdômen com peito aberto, mantendo a lombar neutra e as escápulas ativas.',
-  },
-  gb9: {
-    name: 'Rosca Direta Polia',
-    desc: 'Mantenha os cotovelos ao lado do corpo e flexione os braços sem balançar o tronco para isolar melhor o bíceps.',
-  },
-  gb10: {
-    name: 'Tríceps Pulley',
-    desc: 'Empurre a barra para baixo estendendo os cotovelos por completo e volte devagar sem deixar os ombros subirem.',
-  },
-  gi1: {
-    name: 'Supino Reto',
-    desc: 'Desça a barra com controle até a linha média do peito e empurre mantendo escápulas firmes no banco.',
-  },
-  gi2: {
-    name: 'Supino Inclinado',
-    desc: 'Use um banco inclinado, conduza a carga em direção ao peito superior e suba sem perder estabilidade nos ombros.',
-  },
-  gi3: {
-    name: 'Supino com Halteres',
-    desc: 'Desça os halteres com amplitude controlada ao lado do peito e empurre de volta mantendo o mesmo caminho dos dois braços.',
-  },
-  gi4: {
-    name: 'Tríceps Testa',
-    desc: 'Deitado no banco, flexione apenas os cotovelos para levar a barra próxima da testa e retorne estendendo com controle.',
-  },
-  gi5: {
-    name: 'Tríceps Corda',
-    desc: 'Empurre a corda para baixo separando as pontas no final para aumentar a contração do tríceps.',
-  },
-  gi6: {
-    name: 'Puxada Frontal',
-    desc: 'Traga a barra até a parte alta do peito com peito aberto e cotovelos apontando para baixo.',
-  },
-  gi7: {
-    name: 'Remada Curvada',
-    desc: 'Incline o tronco, mantenha a coluna firme e puxe a barra em direção ao abdômen sem usar embalo.',
-  },
-  gi8: {
-    name: 'Remada Baixa',
-    desc: 'Puxe o triângulo para a cintura com tronco estável e foque em fechar as escápulas no fim de cada repetição.',
-  },
-  gi9: {
-    name: 'Rosca Direta',
-    desc: 'Flexione os braços sem mover os cotovelos para frente, controlando a descida para manter tensão no bíceps.',
-  },
-  gi10: {
-    name: 'Mesa Flexora',
-    desc: 'Puxe o rolo para perto dos glúteos e retorne devagar para enfatizar a parte posterior das coxas.',
-  },
-  gi11: {
-    name: 'Agachamento Livre',
-    desc: 'Posicione a barra com firmeza nas costas, desça com quadril e joelhos alinhados e suba mantendo o tronco forte.',
-  },
-  gi12: {
-    name: 'Leg Press',
-    desc: 'Controle a descida da plataforma e empurre pelo meio do pé sem tirar o quadril do encosto.',
-  },
-  gi13: {
-    name: 'Cadeira Extensora',
-    desc: 'Eleve o rolo até estender os joelhos, segure um instante no topo e volte sem deixar a carga despencar.',
-  },
-  gi14: {
-    name: 'Desenvolvimento',
-    desc: 'Empurre a carga acima da cabeça mantendo punhos neutros, glúteos contraídos e abdômen ativo.',
-  },
-  gi15: {
-    name: 'Elevação Lateral',
-    desc: 'Levante os halteres até a linha dos ombros com leve flexão nos cotovelos e sem usar impulso do tronco.',
-  },
-  ga1: {
-    name: 'Supino Reto',
-    desc: 'Trabalhe com carga alta, desça a barra com controle e empurre mantendo escápulas firmes e trajetória consistente.',
-  },
-  ga2: {
-    name: 'Supino Inclinado Barra',
-    desc: 'No banco inclinado, leve a barra ao peito superior e suba com foco em força e estabilidade de ombros.',
-  },
-  ga3: {
-    name: 'Desenvolvimento Militar',
-    desc: 'Empurre a barra acima da cabeça com o tronco travado, controlando a descida sem perder alinhamento.',
-  },
-  ga4: {
-    name: 'Elevação Lateral',
-    desc: 'Levante os halteres até a altura dos ombros com controle fino para manter tensão contínua nos deltóides.',
-  },
-  ga5: {
-    name: 'Paralelas',
-    desc: 'Incline levemente o tronco, desça até uma boa amplitude e suba com firmeza mantendo ombros estáveis.',
-  },
-  ga6: {
-    name: 'Barra Fixa',
-    desc: 'Puxe o corpo até o queixo passar da barra, controlando a descida completa para maximizar dorsais e bíceps.',
-  },
-  ga7: {
-    name: 'Remada Cavalinho',
-    desc: 'Puxe a pegada em direção ao tronco com coluna firme e foco em contrair costas no final de cada repetição.',
-  },
-  ga8: {
-    name: 'Pulldown',
-    desc: 'Traga a barra em arco até a frente do corpo mantendo braços quase estendidos para enfatizar dorsais.',
-  },
-  ga9: {
-    name: 'Rosca Scott',
-    desc: 'Apoie os braços no banco scott e execute a rosca sem tirar os cotovelos do suporte.',
-  },
-  ga10: {
-    name: 'Rosca Martelo',
-    desc: 'Suba os halteres com pegada neutra e retorne devagar para recrutar bíceps e braquiorradial.',
-  },
-  ga11: {
-    name: 'Agachamento Frontal',
-    desc: 'Sustente a barra à frente dos ombros, desça com tronco ereto e suba pressionando o solo com força.',
-  },
-  ga12: {
-    name: 'Levantamento Terra',
-    desc: 'Mantenha a barra próxima das tíbias, gere tensão no tronco e estenda quadril e joelhos ao mesmo tempo.',
-  },
-  ga13: {
-    name: 'Leg Press',
-    desc: 'Use carga alta com controle total na descida e empurre sem perder a posição do quadril no banco.',
-  },
-  ga14: {
-    name: 'Mesa Flexora',
-    desc: 'Flexione os joelhos com força, segure a contração por um instante e desça lentamente.',
-  },
-  ga15: {
-    name: 'Panturrilha',
-    desc: 'Desça bem os calcanhares, suba até a ponta dos pés e mantenha o ritmo controlado para aumentar o tempo sob tensão.',
-  },
+  // Casa
+  Bodyweight_Squat: { name: 'Agachamento Livre', desc: 'Mantenha os pés na largura dos ombros, desça o quadril com controle e suba empurrando o chão com os calcanhares.' },
+  Pushups: { name: 'Flexão de Braço', desc: 'Mantenha o corpo em linha reta, desça o peito próximo ao solo e empurre com firmeza mantendo o core contraído.' },
+  Plank: { name: 'Prancha Isométrica', desc: 'Apoie-se nos antebraços e pontas dos pés, mantendo o abdômen e glúteos sob tensão constante.' },
+  Crunches: { name: 'Abdominal Crunch', desc: 'Eleve apenas as escápulas do chão focando na contração da parte superior do abdômen.' },
+  Bodyweight_Walking_Lunge: { name: 'Afundo Alternado', desc: 'Dê um passo à frente e flexione ambos os joelhos até formar ângulos de 90 graus.' },
+  Dumbbell_Lunges: { name: 'Afundo', desc: 'Desça com o tronco ereto e o joelho de trás próximo ao solo para recrutar pernas e glúteos.' },
+  Freehand_Jump_Squat: { name: 'Agachamento com Salto', desc: 'Agache e salte de forma explosiva, amortecendo a aterrissagem para iniciar a próxima repetição.' },
+  Burpees: { name: 'Burpee Completo', desc: 'Movimento dinâmico que combina agachamento, flexão e salto para condicionamento total.' },
+  Russian_Twist: { name: 'Giro Russo', desc: 'Sentado com tronco inclinado, gire de lado a lado para trabalhar os oblíquos com controle.' },
+  Hyperextensions_Back_Extensions: { name: 'Hiperextensão Lombar', desc: 'Eleve o tronco na cadeira romana para fortalecer a lombar e eretores da espinha.' },
+  Air_Bike: { name: 'Bicicleta Abdominal', desc: 'Alterne cotovelo e joelho opostos em movimento contínuo simulando um pedal.' },
+  Butt_Lift_Bridge: { name: 'Ponte de Glúteo', desc: 'Eleve o quadril em direção ao teto apertando os glúteos intensamente no topo do movimento.' },
+  'Push-Ups_-_Close_Triceps_Position': { name: 'Flexão Diamante', desc: 'Mãos juntas formando um diamante para focar a carga de trabalho no tríceps.' },
+  Bench_Dips: { name: 'Mergulho no Banco', desc: 'Apoie as mãos em um banco e desça o corpo flexionando os cotovelos para isolar o tríceps.' },
+  Pullups: { name: 'Barra Fixa', desc: 'Puxe o corpo até o queixo passar a barra, controlando a descida para maximizar dorsais.' },
+  'Chin-Up': { name: 'Barra Supinada', desc: 'Puxe o corpo com as palmas voltadas para você para enfatizar o trabalho de bíceps.' },
+  Mountain_Climbers: { name: 'Escalador', desc: 'Em posição de prancha, traga os joelhos ao peito alternadamente em ritmo acelerado.' },
+  Side_Bridge: { name: 'Prancha Lateral', desc: 'Sustente o peso sobre um antebraço mantendo o corpo reto e quadril elevado.' },
+  Inchworm: { name: 'Caminhada de Mãos', desc: 'Saia da posição de pé, caminhe com as mãos até a prancha e retorne sentindo o alongamento.' },
+
+  // Academia
+  Barbell_Full_Squat: { name: 'Agachamento Barra', desc: 'Posicione a barra no trapézio, desça com coluna neutra e suba com potência nas pernas.' },
+  'Barbell_Bench_Press_-_Medium_Grip': { name: 'Supino Reto', desc: 'Desça a barra até tocar levemente o peito e empurre com explosão mantendo as costas firmes.' },
+  'One-Arm_Dumbbell_Row': { name: 'Remada Alternada', desc: 'Puxe a carga em direção ao abdômen apertando as costas.' },
+  Seated_Cable_Rows: { name: 'Remada Baixa Polia', desc: 'Puxe o triângulo em direção ao abdômen retraindo totalmente as escápulas no final.' },
+  Barbell_Shoulder_Press: { name: 'Desenvolvimento Barra', desc: 'Empurre a barra acima da cabeça com o core travado e sem usar impulso das pernas.' },
+  Ab_Crunch_Machine: { name: 'Abdominal Máquina', desc: 'Flexione o tronco na máquina focando na contração profunda do reto abdominal.' },
+  Leg_Press: { name: 'Leg Press 45°', desc: 'Empurre a plataforma com os calcanhares sem travar totalmente os joelhos no topo.' },
+  'Barbell_Incline_Bench_Press_-_Medium_Grip': { name: 'Supino Inclinado', desc: 'Trabalhe a porção superior do peitoral controlando a barra em todo o range.' },
+  'Close-Grip_Front_Lat_Pulldown': { name: 'Puxada Frontal', desc: 'Puxe a barra em direção ao peito focando em trazer os cotovelos para baixo e para trás.' },
+  'Wide-Grip_Lat_Pulldown': { name: 'Puxada Aberta', desc: 'Utilize pegada larga para focar na expansão lateral das dorsais.' },
+  Leg_Extensions: { name: 'Cadeira Extensora', desc: 'Estenda os joelhos até o topo e aperte o quadríceps por um segundo.' },
+  Barbell_Curl: { name: 'Rosca Direta Barra', desc: 'Flexione os braços mantendo os cotovelos fixos ao lado do corpo para isolar o bíceps.' },
+  Triceps_Pushdown: { name: 'Tríceps Pulley', desc: 'Empurre a barra para baixo até estender completamente os braços sentindo o tríceps.' },
+  Barbell_Deadlift: { name: 'Levantamento Terra', desc: 'Tire a barra do chão mantendo-a próxima às pernas e use a força do quadril e costas.' },
+  Dumbbell_Alternate_Bicep_Curl: { name: 'Rosca Alternada', desc: 'Alterne a flexão dos braços com halteres, girando o punho no topo.' },
+  Lying_Leg_Curls: { name: 'Mesa Flexora', desc: 'Puxe o rolo em direção aos glúteos focando nos isquiotibiais.' },
+  Seated_Calf_Raise: { name: 'Panturrilha Sentado', desc: 'Suba e desça a carga focando no alongamento e contração do sóleo.' },
+  Cable_Crossover: { name: 'Cross Over', desc: 'Traga as polias à frente do corpo cruzando levemente para pico de contração no peito.' },
+  'Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head': { name: 'Tríceps Testa', desc: 'Deitado, leve a barra em direção à testa flexionando apenas os cotovelos.' },
+  Preacher_Curl: { name: 'Rosca Scott', desc: 'Apoie os braços no banco scott para isolamento total do bíceps sem roubo.' },
+  Hack_Squat: { name: 'Agachamento Hack', desc: 'Use a máquina hack para enfatizar o quadríceps com segurança lombar.' },
+  Face_Pull: { name: 'Face Pull', desc: 'Puxe a corda em direção ao rosto abrindo os cotovelos para atingir o deltoide posterior.' },
+  'Stiff-Legged_Barbell_Deadlift': { name: 'Stiff Barra', desc: 'Desça a barra mantendo as pernas quase estendidas para alongar os posteriores.' },
 };
 
 const STATIC_EXERCISE_MAP = new Map<string, any>();
@@ -353,6 +161,7 @@ const COACH_TIPS = {
 
 type SelectedExercise = {
   id: string;
+  exerciseId?: string;
   name: string;
   reps: string;
   desc: string;
@@ -545,9 +354,10 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
     }, { rootMargin: '220px' });
 
     observer.observe(rowRef.current);
-
     return () => observer.disconnect();
   }, [shouldLoadImage]);
+
+  const translated = useExerciseTranslation(exercise.id, presentation.displayName, exercise.instructions);
 
   return (
     <button
@@ -573,7 +383,7 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-sm font-black text-dk dark:text-white">{presentation.displayName}</p>
+          <p className="line-clamp-2 text-sm font-black text-dk dark:text-white">{translated.name}</p>
           {isSelected ? <CheckCircle2 size={16} className="shrink-0 text-gd" /> : null}
         </div>
         <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/45">
@@ -632,7 +442,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [translatedExerciseCatalogSearch, setTranslatedExerciseCatalogSearch] = useState('');
   const [isExerciseCatalogSearchTranslating, setIsExerciseCatalogSearchTranslating] = useState(false);
   const [exerciseCatalogApiResults, setExerciseCatalogApiResults] = useState<ExerciseDbCatalogExercise[]>([]);
-  const [isExerciseCatalogApiSearching, setIsExerciseCatalogApiSearching] = useState(false);
+
   const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
 
   // Workout Tracker State
@@ -715,7 +525,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       totalVolume: 0,
       totalSets: 0,
       exercises: workoutData.exercises.map((ex: any) => ({
-        exerciseId: ex.exerciseDbId ?? '',
+        exerciseId: ex.exerciseDbId || ex.id || '',
         name: ex.name,
         image: ex.image,
         notes: '',
@@ -1011,7 +821,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           (_, index) => index * pageSize,
         );
         const seenIds = new Set<string>();
-        const pages = await Promise.all(offsets.map((currentOffset) => fetchExerciseCatalogPage(currentOffset, pageSize)));
+        const pages = offsets.map((currentOffset) => getExercisePage(currentOffset, pageSize));
         const previewExercises: ExerciseDbCatalogExercise[] = [];
 
         pages.forEach((page) => {
@@ -1061,7 +871,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       setTranslatedExerciseCatalogSearch('');
       setIsExerciseCatalogSearchTranslating(false);
       setExerciseCatalogApiResults([]);
-      setIsExerciseCatalogApiSearching(false);
+      
       return;
     }
 
@@ -1069,7 +879,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       setTranslatedExerciseCatalogSearch('');
       setExerciseCatalogApiResults([]);
       setIsExerciseCatalogSearchTranslating(false);
-      setIsExerciseCatalogApiSearching(false);
+      
       return;
     }
 
@@ -1077,7 +887,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     setTranslatedExerciseCatalogSearch(localTranslation && localTranslation !== searchQuery ? localTranslation : '');
 
     let isCancelled = false;
-    setIsExerciseCatalogApiSearching(true);
+    
 
     const runSearch = async () => {
       try {
@@ -1085,23 +895,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           ? localTranslation
           : searchQuery;
 
-        let results = await searchExerciseCatalogByName(primaryTerm, 16);
+        let results = searchExercisesByName(primaryTerm, 16);
 
         if (!results.length && primaryTerm !== searchQuery) {
-          results = await searchExerciseCatalogByName(searchQuery, 16);
+          results = searchExercisesByName(searchQuery, 16);
         }
 
-        if (!results.length && !localTranslation && searchQuery.length >= 3) {
-          setIsExerciseCatalogSearchTranslating(true);
-          const translatedQuery = await translatePortugueseQueryToEnglish(searchQuery);
-          if (isCancelled) return;
-
-          const normalizedTranslated = translatedQuery.trim();
-          if (normalizedTranslated && normalizedTranslated !== searchQuery) {
-            setTranslatedExerciseCatalogSearch(normalizedTranslated);
-            results = await searchExerciseCatalogByName(normalizedTranslated, 16);
-          }
-        }
+        // Rely solely on local translation for search
+        setIsExerciseCatalogSearchTranslating(false);
 
         if (!isCancelled) {
           setExerciseCatalogApiResults(results);
@@ -1114,7 +915,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       } finally {
         if (!isCancelled) {
           setIsExerciseCatalogSearchTranslating(false);
-          setIsExerciseCatalogApiSearching(false);
+          
         }
       }
     };
@@ -1171,38 +972,19 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     playSound('UI');
     setActiveCustomExerciseIndex(idx);
 
-    // Build a Portuguese description immediately from already-translated labels
-    const focus = presentation.targetLabel.toLowerCase();
-    const area = presentation.bodyPartLabel.toLowerCase();
-    const equip = presentation.equipmentLabel.toLowerCase();
-    const areaLabel = area && area !== focus ? ` com foco em ${area}` : '';
-    const equipLabel = equip
-      ? equip === 'peso corporal' ? ' usando o peso do corpo' : ` usando ${equip}`
-      : '';
-    const ptDesc = `Trabalha ${focus}${areaLabel}${equipLabel}.`;
-
     setCustomExercises((prev) => {
       const next = [...prev];
       const current = next[idx];
       if (!current) return prev;
-      next[idx] = { ...current, name: presentation.displayName, desc: ptDesc, image: '', exerciseDbId: exercise.id };
+      next[idx] = { 
+        ...current, 
+        name: presentation.displayName, 
+        desc: presentation.description, 
+        image: '', 
+        exerciseDbId: exercise.id 
+      };
       return next;
     });
-
-    // Attempt to enhance with a full translated description if English one is available
-    const englishDesc = exercise.description?.trim();
-    if (englishDesc) {
-      translateToPortuguese(englishDesc).then((translated) => {
-        if (translated && translated !== englishDesc) {
-          setCustomExercises((prev) => {
-            const next = [...prev];
-            if (!next[idx] || next[idx].exerciseDbId !== exercise.id) return prev;
-            next[idx] = { ...next[idx], desc: translated };
-            return next;
-          });
-        }
-      });
-    }
   }, [playSound]);
 
   const handleAddCustomWorkout = React.useCallback(() => {
@@ -1887,6 +1669,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           const originalEx = getOriginalExercise(ex.exerciseId);
                           setSelectedExercise({
                             id: ex.exerciseId,
+                            exerciseId: ex.exerciseId,
                             name: ex.name,
                             reps: originalEx?.reps || '',
                             desc: originalEx?.desc || '',
@@ -1896,6 +1679,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         }}
                       >
                         <ResolvedExerciseImage
+                          exerciseId={ex.exerciseId}
                           exerciseName={ex.name}
                           overrideSrc={ex.image}
                           alt={ex.name}
@@ -1911,7 +1695,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                          <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-dk dark:text-white lg:text-[1.05rem]">{ex.name}</h3>
+                          <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-dk dark:text-white lg:text-[1.05rem]">
+                            <TranslatedName id={ex.exerciseId} originalName={ex.name} />
+                          </h3>
                           <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -2209,6 +1995,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             >
               <div className="relative h-[46vh] min-h-[280px] w-full shrink-0 bg-black/5 dark:bg-white/5 sm:h-[54vh] sm:min-h-[340px]">
                 <ResolvedExerciseImage
+                  exerciseId={selectedExercise.exerciseId || selectedExercise.id}
                   exerciseName={selectedExercise.name}
                   overrideSrc={selectedExercise.image}
                   alt={selectedExercise.name}
@@ -2233,7 +2020,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     </span>
                   </div>
                   <h3 className="text-2xl sm:text-3xl font-black text-white drop-shadow-md">
-                    {selectedExercise.name}
+                    <TranslatedName id={selectedExercise.exerciseId || selectedExercise.id} originalName={selectedExercise.name} />
                   </h3>
                 </div>
               </div>
@@ -2242,7 +2029,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 <div className="space-y-3">
                   <h4 className="text-xs font-black uppercase tracking-[2px] text-gd">Instruções de Execução</h4>
                   <p className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
-                    {selectedExercise.desc}
+                    <TranslatedInstructions id={selectedExercise.exerciseId || selectedExercise.id} fallback={selectedExercise.desc} />
                   </p>
                 </div>
 
@@ -2400,7 +2187,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           placeholder="Buscar por nome, região do corpo, músculo ou equipamento"
                           className="w-full rounded-xl border border-cd bg-white p-3 text-sm font-semibold text-dk focus:border-gd focus:outline-none dark:border-white/10 dark:bg-black/20 dark:text-white"
                         />
-                        {(isExerciseCatalogSearchTranslating || isExerciseCatalogApiSearching) && exerciseCatalogSearch.trim() && (
+                        {(isExerciseCatalogSearchTranslating ) && exerciseCatalogSearch.trim() && (
                           <p className="mt-2 text-[11px] font-semibold text-gd">
                             Buscando exercícios relacionados...
                           </p>
@@ -2411,7 +2198,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         ref={catalogListRef}
                         className="mt-4 max-h-[56vh] overflow-y-auto pr-1"
                       >
-                        {hasExerciseCatalogSearch && isExerciseCatalogLoading && !filteredExerciseCatalog.length && !isExerciseCatalogApiSearching && (
+                        {hasExerciseCatalogSearch && isExerciseCatalogLoading && !filteredExerciseCatalog.length && (
                           <ExerciseCatalogLoadingState loadedCount={exerciseCatalogLoadedCount} />
                         )}
 
@@ -2443,7 +2230,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           </div>
                         )}
 
-                        {!isExerciseCatalogLoading && !isExerciseCatalogApiSearching && !exerciseCatalogError && !filteredExerciseCatalog.length && (
+                        {!isExerciseCatalogLoading && !exerciseCatalogError && !filteredExerciseCatalog.length && (
                           <div className="rounded-[20px] border border-dashed border-black/10 px-4 py-8 text-center text-sm font-semibold text-gr dark:border-white/10 dark:text-white/55">
                             Nenhum exercício encontrado para essa busca.
                           </div>

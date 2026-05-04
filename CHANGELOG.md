@@ -5,6 +5,33 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.50.0] - 2026-04-15 - app-mobile
+
+### ⚡ Performance & Offline
+- **ExerciseDB → Dataset Local Stático**: Substituída dependência da API RapidAPI (paga e online) por um dataset local embutido no bundle.
+  - Busca de exercícios instantânea e 100% offline.
+  - Redução drástica na latência ao pesquisar e adicionar exercícios.
+  - Imagens de exercícios agora usam URLs diretas do ExerciseDB, eliminando downloads de blobs.
+  - Download do dataset (~1324 exercícios) processado em tempo de build.
+
+### 🔧 Melhorias Técnicas
+- Removidas chaves de API RapidAPI (ExerciseDB) do projeto.
+- Novo script de build para processar `exercises.csv` em `src/data/exercises.ts`.
+- Novo `exerciseCatalog.ts` substituindo o antigo `exerciseDb.ts` com scoring local.
+- Otimização do hook `useExerciseImage` para evitar caches desnecessários de ObjectURL.
+
+### 📦 Arquivos Modificados
+- `scripts/buildExerciseData.js` (novo)
+- `src/data/exercises.ts` (novo)
+- `src/services/exerciseCatalog.ts` (novo)
+- `src/services/exerciseDb.ts` (deletado)
+- `src/hooks/useExerciseImage.ts`
+- `src/utils/exerciseImages.ts`
+- `src/pages/Treinos/index.tsx`
+- `.env`
+- `src/vite-env.d.ts`
+- `package.json`
+
 ## [0.49.0] - 2026-04-15 - app-mobile
 
 ### ✨ Novo
@@ -43,6 +70,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 - Corrigido ReferenceError de `currentBreathingTech` no CrisisModePage
 - Tema "Sistema" agora aplica modo escuro/claro corretamente na inicialização
 - Menu mobile agora previne scroll da página atrás do overlay
+- **Android:** Google Maps API Key configurado em `local.properties` para mapa nativo
+- **Android:** Permissão de notificações solicitada automaticamente na primeira inicialização (se usuário logado)
 
 ### ♿ Acessibilidade
 - Adicionado `aria-label` em botões sem texto discernível

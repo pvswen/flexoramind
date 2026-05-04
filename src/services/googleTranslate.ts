@@ -11,6 +11,25 @@ const pendingTranslations = new Map<string, Promise<string>>();
 let hasWarnedAboutMissingTranslateKey = false;
 let hasWarnedAboutAndroidIdentity = false;
 
+// ── PERSISTENT CACHE HELPERS ────────────────────────────────────────────────
+const CACHE_KEY_PREFIX = 'flexoramind_translation_v1:';
+
+const getPersistentCache = (key: string): string | null => {
+  try {
+    return localStorage.getItem(CACHE_KEY_PREFIX + key);
+  } catch {
+    return null;
+  }
+};
+
+const setPersistentCache = (key: string, value: string) => {
+  try {
+    localStorage.setItem(CACHE_KEY_PREFIX + key, value);
+  } catch {
+    // Ignore quota/private mode errors
+  }
+};
+
 const normalizeTranslationQuery = (value: string): string => value
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
@@ -39,131 +58,24 @@ const ptPendingTranslations = new Map<string, Promise<string>>();
 export const translateToPortuguese = async (text: string): Promise<string> => {
   const trimmed = text.trim();
   if (!trimmed) return '';
-  if (!GOOGLE_TRANSLATE_API_KEY || !GOOGLE_TRANSLATE_ANDROID_PACKAGE || !GOOGLE_TRANSLATE_ANDROID_SHA1) {
-    return trimmed;
-  }
-
-  const cacheKey = trimmed.slice(0, 120);
-  if (ptTranslationCache.has(cacheKey)) return ptTranslationCache.get(cacheKey)!;
-  if (ptPendingTranslations.has(cacheKey)) return ptPendingTranslations.get(cacheKey)!;
-
-  const req = (async () => {
-    try {
-      const response = await fetch(GOOGLE_TRANSLATE_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GOOGLE_TRANSLATE_API_KEY,
-          'X-Android-Package': GOOGLE_TRANSLATE_ANDROID_PACKAGE,
-          'X-Android-Cert': GOOGLE_TRANSLATE_ANDROID_SHA1,
-        },
-        body: JSON.stringify({ q: trimmed, source: 'en', target: 'pt', format: 'text' }),
-      });
-      if (!response.ok) return trimmed;
-      const payload = await response.json();
-      const translated = payload?.data?.translations?.[0]?.translatedText;
-      if (typeof translated !== 'string' || !translated.trim()) return trimmed;
-      const sanitized = decodeHtmlEntities(translated).trim();
-      ptTranslationCache.set(cacheKey, sanitized);
-      return sanitized;
-    } catch {
-      return trimmed;
-    } finally {
-      ptPendingTranslations.delete(cacheKey);
-    }
-  })();
-
-  ptPendingTranslations.set(cacheKey, req);
-  return req;
+  
+  // Free Mode: Always return trimmed text without calling Google API
+  const cacheKey = 'pt:' + trimmed.slice(0, 100);
+  const persistent = getPersistentCache(cacheKey);
+  if (persistent) return persistent;
+  
+  return trimmed;
 };
 
 export const translatePortugueseQueryToEnglish = async (query: string): Promise<string> => {
   const trimmedQuery = query.trim();
-  if (!trimmedQuery) {
-    return '';
-  }
+  if (!trimmedQuery) return '';
 
-  if (!GOOGLE_TRANSLATE_API_KEY) {
-    if (!hasWarnedAboutMissingTranslateKey) {
-      hasWarnedAboutMissingTranslateKey = true;
-      console.warn('[GoogleTranslate] VITE_GOOGLE_TRANSLATE_API_KEY ausente. A busca vai usar apenas os termos locais.');
-    }
+  // Free Mode: Always return trimmed query without calling Google API
+  const cacheKey = 'en:' + normalizeTranslationQuery(trimmedQuery);
+  const persistent = getPersistentCache(cacheKey);
+  if (persistent) return persistent;
 
-    return trimmedQuery;
-  }
-
-  if (!GOOGLE_TRANSLATE_ANDROID_PACKAGE || !GOOGLE_TRANSLATE_ANDROID_SHA1) {
-    if (!hasWarnedAboutAndroidIdentity) {
-      hasWarnedAboutAndroidIdentity = true;
-      console.warn('[GoogleTranslate] Identificacao Android ausente. Defina VITE_GOOGLE_TRANSLATE_ANDROID_PACKAGE e VITE_GOOGLE_TRANSLATE_ANDROID_SHA1 para usar chave restrita.');
-    }
-    return trimmedQuery;
-  }
-
-  const cacheKey = normalizeTranslationQuery(trimmedQuery);
-  if (!cacheKey) {
-    return trimmedQuery;
-  }
-
-  const cachedTranslation = translationCache.get(cacheKey);
-  if (cachedTranslation) {
-    return cachedTranslation;
-  }
-
-  const pendingTranslation = pendingTranslations.get(cacheKey);
-  if (pendingTranslation) {
-    return pendingTranslation;
-  }
-
-  const translationRequest = (async () => {
-    try {
-      const response = await fetch(
-        GOOGLE_TRANSLATE_ENDPOINT,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': GOOGLE_TRANSLATE_API_KEY,
-            'X-Android-Package': GOOGLE_TRANSLATE_ANDROID_PACKAGE,
-            'X-Android-Cert': GOOGLE_TRANSLATE_ANDROID_SHA1,
-          },
-          body: JSON.stringify({
-            q: trimmedQuery,
-            source: 'pt',
-            target: 'en',
-            format: 'text',
-          }),
-        },
-      );
-
-      if (!response.ok) {
-        console.warn('[GoogleTranslate] Falha ao traduzir termo da busca.', {
-          status: response.status,
-          query: trimmedQuery,
-        });
-        return trimmedQuery;
-      }
-
-      const payload = await response.json();
-      const translatedText = payload?.data?.translations?.[0]?.translatedText;
-      if (typeof translatedText !== 'string' || !translatedText.trim()) {
-        return trimmedQuery;
-      }
-
-      const sanitizedTranslation = decodeHtmlEntities(translatedText).trim();
-      translationCache.set(cacheKey, sanitizedTranslation);
-      return sanitizedTranslation;
-    } catch (error) {
-      console.warn('[GoogleTranslate] Erro ao traduzir termo da busca.', {
-        query: trimmedQuery,
-        error,
-      });
-      return trimmedQuery;
-    } finally {
-      pendingTranslations.delete(cacheKey);
-    }
-  })();
-
-  pendingTranslations.set(cacheKey, translationRequest);
-  return translationRequest;
+  return trimmedQuery;
 };
+

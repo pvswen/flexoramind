@@ -1,21 +1,8 @@
 import { EXERCISE_MAPPING } from '../constants';
+import { EXERCISES, Exercise } from '../data/exercises';
 import { translateToEnglish } from '../utils/translations';
 
-type ExerciseDbExercise = {
-  id: string;
-  name: string;
-};
-
-export type ExerciseDbCatalogExercise = {
-  id: string;
-  name: string;
-  bodyPart: string;
-  equipment: string;
-  target: string;
-  description?: string;
-  difficulty?: string;
-  category?: string;
-};
+export type CatalogExercise = Exercise;
 
 export type ExerciseCatalogPresentation = {
   displayName: string;
@@ -27,41 +14,10 @@ export type ExerciseCatalogPresentation = {
   searchIndex: string;
 };
 
-const EXERCISEDB_API_KEY = import.meta.env.VITE_EXERCISEDB_RAPIDAPI_KEY?.trim() || '';
-const EXERCISEDB_API_HOST = import.meta.env.VITE_EXERCISEDB_RAPIDAPI_HOST?.trim() || 'exercisedb.p.rapidapi.com';
-const EXERCISEDB_BASE_URL = `https://${EXERCISEDB_API_HOST}`;
-const EXERCISEDB_IMAGE_RESOLUTION = 180;
-
-const exerciseImageCache = new Map<string, string | null>();
-const exerciseImageByIdCache = new Map<string, string | null>();
-const pendingExerciseImageRequests = new Map<string, Promise<string | null>>();
-const pendingExerciseImageByIdRequests = new Map<string, Promise<string | null>>();
-const exerciseCatalogPageCache = new Map<string, ExerciseDbCatalogExercise[]>();
-const pendingExerciseCatalogPageRequests = new Map<string, Promise<ExerciseDbCatalogExercise[]>>();
-const exerciseCatalogSearchCache = new Map<string, ExerciseDbCatalogExercise[]>();
-const pendingCatalogSearchRequests = new Map<string, Promise<ExerciseDbCatalogExercise[]>>();
-
-let hasWarnedAboutMissingApiKey = false;
-
 const exerciseCatalogPresentationCache = new Map<string, ExerciseCatalogPresentation>();
 
 const TITLE_CASE_CONNECTORS = new Set([
-  'a',
-  'as',
-  'com',
-  'da',
-  'das',
-  'de',
-  'do',
-  'dos',
-  'e',
-  'em',
-  'na',
-  'nas',
-  'no',
-  'nos',
-  'para',
-  'por',
+  'a', 'as', 'com', 'da', 'das', 'de', 'do', 'dos', 'e', 'em', 'na', 'nas', 'no', 'nos', 'para', 'por',
 ]);
 
 const BODY_PART_LABELS: Record<string, string> = {
@@ -143,31 +99,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const CATALOG_SEARCH_STOP_WORDS = new Set([
-  'a',
-  'ao',
-  'aos',
-  'as',
-  'com',
-  'da',
-  'das',
-  'de',
-  'do',
-  'dos',
-  'e',
-  'em',
-  'na',
-  'nas',
-  'no',
-  'nos',
-  'o',
-  'of',
-  'os',
-  'para',
-  'por',
-  'the',
-  'um',
-  'uma',
-  'with',
+  'a', 'ao', 'aos', 'as', 'com', 'da', 'das', 'de', 'do', 'dos', 'e', 'em', 'na', 'nas', 'no', 'nos', 'o', 'of', 'os', 'para', 'por', 'the', 'um', 'uma', 'with',
 ]);
 
 const FRIENDLY_NAME_REPLACEMENTS: Array<readonly [RegExp, string]> = [
@@ -262,6 +194,19 @@ const FRIENDLY_NAME_REPLACEMENTS: Array<readonly [RegExp, string]> = [
   [/\bleverage\b/g, 'guiada'],
   [/\bbody weight\b/g, 'peso corporal'],
   [/\bweighted\b/g, 'com carga'],
+  [/\bdumbbell alternate biceps curl\b/g, 'rosca alternada com halteres'],
+  [/\bdumbbell concentration curl\b/g, 'rosca concentração'],
+  [/\bseated dumbbell press\b/g, 'desenvolvimento com halteres sentado'],
+  [/\barbell bench press\b/g, 'supino reto com barra'],
+  [/\barbell deadlift\b/g, 'levantamento terra com barra'],
+  [/\bleg extension\b/g, 'cadeira extensora'],
+  [/\blying leg curl\b/g, 'mesa flexora'],
+  [/\bstanding calf raise\b/g, 'panturrilha em pé'],
+  [/\bcable crossover\b/g, 'cross over'],
+  [/\bface pull\b/g, 'face pull'],
+  [/\badductor\b/g, 'cadeira adutora'],
+  [/\babductor\b/g, 'cadeira abdutora'],
+
 ];
 
 const capitalizePortugueseWord = (word: string): string => word.replace(/[a-zà-ÿ]/i, (char) => char.toUpperCase());
@@ -357,7 +302,7 @@ export const matchesExerciseCatalogSearch = (searchIndex: string, query: string)
 };
 
 export const getExerciseCatalogPresentation = (
-  exercise: ExerciseDbCatalogExercise,
+  exercise: CatalogExercise,
 ): ExerciseCatalogPresentation => {
   const cachedPresentation = exerciseCatalogPresentationCache.get(exercise.id);
   if (cachedPresentation) {
@@ -367,10 +312,11 @@ export const getExerciseCatalogPresentation = (
   const bodyPartLabel = getDictionaryLabel(exercise.bodyPart, BODY_PART_LABELS) || humanizeExerciseCatalogName(exercise.bodyPart);
   const targetLabel = getDictionaryLabel(exercise.target, TARGET_LABELS) || humanizeExerciseCatalogName(exercise.target);
   const equipmentLabel = getDictionaryLabel(exercise.equipment, EQUIPMENT_LABELS) || humanizeExerciseCatalogName(exercise.equipment);
-  const categoryLabel = getDictionaryLabel(exercise.category, CATEGORY_LABELS) || humanizeExerciseCatalogName(exercise.category || '');
+  const categoryLabel = 'Geral'; // Kaggle dataset doesn't have categories
   const displayName = humanizeExerciseCatalogName(exercise.name);
-  const description = exercise.description?.trim()
-    || buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel);
+  const description = exercise.instructions.length > 0
+    ? exercise.instructions.join(' ')
+    : buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel);
 
   const presentation: ExerciseCatalogPresentation = {
     displayName,
@@ -388,9 +334,7 @@ export const getExerciseCatalogPresentation = (
       targetLabel,
       exercise.equipment,
       equipmentLabel,
-      exercise.category || '',
       categoryLabel,
-      exercise.description || '',
       description,
     ].join(' ')),
   };
@@ -498,252 +442,42 @@ const scoreExerciseName = (candidateName: string, query: string): number => {
   return 38 + matchedTokens * 8 - extraTokens * 3;
 };
 
-const buildExerciseDbHeaders = (): HeadersInit => ({
-  'x-rapidapi-key': EXERCISEDB_API_KEY,
-  'x-rapidapi-host': EXERCISEDB_API_HOST,
-  'Content-Type': 'application/json',
-});
+export const getAllExercises = (): CatalogExercise[] => EXERCISES;
 
-const fetchExerciseMatches = async (searchTerm: string): Promise<ExerciseDbExercise[]> => {
-  const response = await fetch(
-    `${EXERCISEDB_BASE_URL}/exercises/name/${encodeURIComponent(searchTerm)}?limit=10`,
-    {
-      method: 'GET',
-      headers: buildExerciseDbHeaders(),
-    },
-  );
-
-  if (!response.ok) {
-    return [];
-  }
-
-  const payload = await response.json();
-  if (!Array.isArray(payload)) {
-    return [];
-  }
-
-  return payload.filter((exercise): exercise is ExerciseDbExercise => (
-    typeof exercise?.id === 'string' &&
-    typeof exercise?.name === 'string'
-  ));
+export const getExercisePage = (offset: number, limit: number = 10): CatalogExercise[] => {
+  return EXERCISES.slice(offset, offset + limit);
 };
 
-const fetchExerciseImageBlobUrl = async (exerciseId: string): Promise<string | null> => {
-  const response = await fetch(
-    `${EXERCISEDB_BASE_URL}/image?exerciseId=${encodeURIComponent(exerciseId)}&resolution=${EXERCISEDB_IMAGE_RESOLUTION}`,
-    {
-      method: 'GET',
-      headers: buildExerciseDbHeaders(),
-    },
-  );
+export const searchExercisesByName = (query: string, limit: number = 20): CatalogExercise[] => {
+  const normalizedQuery = normalizeExerciseKey(query);
+  if (!normalizedQuery) return [];
 
-  if (!response.ok) {
-    return null;
-  }
+  const searchTerms = buildSearchTerms(query);
+  
+  const results = EXERCISES.map(exercise => {
+    let maxScore = -1;
+    for (const term of searchTerms) {
+      const scoreCurrent = scoreExerciseName(exercise.name, term);
+      if (scoreCurrent > maxScore) maxScore = scoreCurrent;
+    }
+    return { exercise, score: maxScore };
+  }).filter(r => r.score >= 0)
+    .sort((a, b) => b.score - a.score)
+    .map(r => r.exercise)
+    .slice(0, limit);
 
-  const blob = await response.blob();
-  if (!blob.type.startsWith('image/')) {
-    return null;
-  }
-
-  return URL.createObjectURL(blob);
+  return results;
 };
 
-export const fetchExerciseCatalogPage = async (
-  offset: number,
-  limit = 10,
-): Promise<ExerciseDbCatalogExercise[]> => {
-  const cacheKey = `${offset}:${limit}`;
-  const cachedPage = exerciseCatalogPageCache.get(cacheKey);
-  if (cachedPage) {
-    return cachedPage;
-  }
-
-  const pendingPageRequest = pendingExerciseCatalogPageRequests.get(cacheKey);
-  if (pendingPageRequest) {
-    return pendingPageRequest;
-  }
-
-  const pageRequest = (async () => {
-    if (!EXERCISEDB_API_KEY) {
-      return [];
-    }
-
-    const response = await fetch(
-      `${EXERCISEDB_BASE_URL}/exercises?offset=${offset}&limit=${limit}`,
-      {
-        method: 'GET',
-        headers: buildExerciseDbHeaders(),
-      },
-    );
-
-    if (!response.ok) {
-      return [];
-    }
-
-    const payload = await response.json();
-    if (!Array.isArray(payload)) {
-      return [];
-    }
-
-    const exercises = payload.filter((exercise): exercise is ExerciseDbCatalogExercise => (
-      typeof exercise?.id === 'string' &&
-      typeof exercise?.name === 'string' &&
-      typeof exercise?.bodyPart === 'string' &&
-      typeof exercise?.equipment === 'string' &&
-      typeof exercise?.target === 'string'
-    ));
-
-    exerciseCatalogPageCache.set(cacheKey, exercises);
-    return exercises;
-  })().finally(() => {
-    pendingExerciseCatalogPageRequests.delete(cacheKey);
-  });
-
-  pendingExerciseCatalogPageRequests.set(cacheKey, pageRequest);
-  return pageRequest;
+export const getExerciseById = (id: string): CatalogExercise | undefined => {
+  return EXERCISES.find(e => e.id === id);
 };
 
-export const getCachedExerciseImage = (exerciseName: string): string | null | undefined => {
-  const normalizedName = normalizeExerciseKey(exerciseName);
-  if (!normalizedName) return undefined;
-
-  return exerciseImageCache.get(normalizedName);
+export const getExerciseImageUrl = (id: string): string | null => {
+  const exercise = getExerciseById(id);
+  return exercise?.gifUrl || null;
 };
 
-export const getCachedExerciseImageById = (exerciseId: string): string | null | undefined => {
-  const normalizedId = exerciseId.trim();
-  if (!normalizedId) return undefined;
-
-  return exerciseImageByIdCache.get(normalizedId);
-};
-
-export const resolveExerciseImageById = async (exerciseId: string): Promise<string | null> => {
-  const normalizedId = exerciseId.trim();
-  if (!normalizedId) return null;
-
-  const cachedImage = exerciseImageByIdCache.get(normalizedId);
-  if (cachedImage !== undefined) {
-    return cachedImage;
-  }
-
-  const pendingRequest = pendingExerciseImageByIdRequests.get(normalizedId);
-  if (pendingRequest) {
-    return pendingRequest;
-  }
-
-  const imageRequest = (async () => {
-    if (!EXERCISEDB_API_KEY) {
-      if (!hasWarnedAboutMissingApiKey) {
-        hasWarnedAboutMissingApiKey = true;
-        console.warn('[ExerciseDB] VITE_EXERCISEDB_RAPIDAPI_KEY ausente. As imagens do workout tracker nao serao carregadas.');
-      }
-
-      exerciseImageByIdCache.set(normalizedId, null);
-      return null;
-    }
-
-    try {
-      const imageUrl = await fetchExerciseImageBlobUrl(normalizedId);
-      exerciseImageByIdCache.set(normalizedId, imageUrl);
-      return imageUrl;
-    } catch (error) {
-      console.warn('[ExerciseDB] Falha ao baixar imagem do exercicio pelo id.', { exerciseId: normalizedId, error });
-      exerciseImageByIdCache.set(normalizedId, null);
-      return null;
-    }
-  })().finally(() => {
-    pendingExerciseImageByIdRequests.delete(normalizedId);
-  });
-
-  pendingExerciseImageByIdRequests.set(normalizedId, imageRequest);
-  return imageRequest;
-};
-
-export const resolveExerciseImage = async (exerciseName: string): Promise<string | null> => {
-  const normalizedName = normalizeExerciseKey(exerciseName);
-  if (!normalizedName) return null;
-
-  const cachedImage = exerciseImageCache.get(normalizedName);
-  if (cachedImage !== undefined) {
-    return cachedImage;
-  }
-
-  const pendingRequest = pendingExerciseImageRequests.get(normalizedName);
-  if (pendingRequest) {
-    return pendingRequest;
-  }
-
-  const imageRequest = (async () => {
-    if (!EXERCISEDB_API_KEY) {
-      if (!hasWarnedAboutMissingApiKey) {
-        hasWarnedAboutMissingApiKey = true;
-        console.warn('[ExerciseDB] VITE_EXERCISEDB_RAPIDAPI_KEY ausente. As imagens do workout tracker nao serao carregadas.');
-      }
-
-      exerciseImageCache.set(normalizedName, null);
-      return null;
-    }
-
-    const searchTerms = buildSearchTerms(exerciseName);
-    let bestMatch: { exercise: ExerciseDbExercise; score: number } | null = null;
-
-    for (const searchTerm of searchTerms) {
-      try {
-        const matches = await fetchExerciseMatches(searchTerm);
-
-        matches.forEach((exercise) => {
-          const score = Math.max(
-            scoreExerciseName(exercise.name, exerciseName),
-            scoreExerciseName(exercise.name, searchTerm),
-          );
-
-          if (score < 0) {
-            return;
-          }
-
-          if (!bestMatch || score > bestMatch.score) {
-            bestMatch = { exercise, score };
-          }
-        });
-
-        if (bestMatch?.score === 100) {
-          break;
-        }
-      } catch (error) {
-        console.warn('[ExerciseDB] Falha ao buscar exercicio na RapidAPI.', { exerciseName, searchTerm, error });
-      }
-    }
-
-    if (!bestMatch) {
-      exerciseImageCache.set(normalizedName, null);
-      return null;
-    }
-
-    try {
-      const imageUrl = await fetchExerciseImageBlobUrl(bestMatch.exercise.id);
-      exerciseImageCache.set(normalizedName, imageUrl);
-      exerciseImageByIdCache.set(bestMatch.exercise.id, imageUrl);
-      return imageUrl;
-    } catch (error) {
-      console.warn('[ExerciseDB] Falha ao baixar imagem do exercicio.', {
-        exerciseId: bestMatch.exercise.id,
-        exerciseName,
-        error,
-      });
-      exerciseImageCache.set(normalizedName, null);
-      return null;
-    }
-  })().finally(() => {
-    pendingExerciseImageRequests.delete(normalizedName);
-  });
-
-  pendingExerciseImageRequests.set(normalizedName, imageRequest);
-  return imageRequest;
-};
-
-// ── Local PT → EN exercise search term mapping ─────────────────────────────
-// Used as a synchronous fallback when Google Translate is unavailable or slow.
 const PT_EN_SEARCH_TERMS: Record<string, string> = {
   agachamento: 'squat',
   flexao: 'push up',
@@ -771,101 +505,43 @@ const PT_EN_SEARCH_TERMS: Record<string, string> = {
   burpee: 'burpee',
   stiff: 'stiff leg deadlift',
   paralela: 'dips',
-  barrafixia: 'pull up',
+  barrafixa: 'pull up',
   crucifixo: 'fly',
   mergulho: 'dip',
   escalador: 'mountain climber',
   bicicleta: 'bicycle crunch',
   salto: 'jump',
   corrida: 'run',
-  agachamentolivre: 'bodyweight squat',
+  extensora: 'leg extension',
+  flexora: 'leg curl',
+  adutora: 'adductor',
+  abdutora: 'abductor',
+  martelo: 'hammer',
+  direta: 'barbell curl',
+  inclinado: 'incline',
+  declinado: 'decline',
+  unilateral: 'one arm',
+  halteres: 'dumbbell',
+  barra: 'barbell',
+  polia: 'cable',
+  maquina: 'machine',
 };
 
-/**
- * Synchronously translates a Portuguese exercise search query to English
- * using a local term mapping. Returns null if no mapping is found.
- */
 export const localTranslatePtQueryToEn = (query: string): string | null => {
   const normalized = normalizeExerciseKey(query);
   if (!normalized) return null;
 
-  // Exact word match first
   if (PT_EN_SEARCH_TERMS[normalized]) {
     return PT_EN_SEARCH_TERMS[normalized];
   }
 
-  // Try matching any PT key that appears as a whole token in the query
   const queryTokens = normalized.split(' ').filter(Boolean);
   const translated = queryTokens.map((token) => PT_EN_SEARCH_TERMS[token] || token);
 
-  // If any token was translated, return the assembled English string
   const hasTranslation = translated.some((t, i) => t !== queryTokens[i]);
   if (hasTranslation) {
     return translated.join(' ');
   }
 
   return null;
-};
-
-/**
- * Searches the ExerciseDB catalog by name via the API, returning full exercise
- * objects. Results are cached to avoid redundant API calls.
- */
-export const searchExerciseCatalogByName = async (
-  query: string,
-  limit = 20,
-): Promise<ExerciseDbCatalogExercise[]> => {
-  const normalizedQuery = normalizeExerciseKey(query);
-  if (!normalizedQuery) return [];
-
-  if (!EXERCISEDB_API_KEY) {
-    if (!hasWarnedAboutMissingApiKey) {
-      hasWarnedAboutMissingApiKey = true;
-      console.warn('[ExerciseDB] VITE_EXERCISEDB_RAPIDAPI_KEY ausente. A busca por nome não funcionará.');
-    }
-    return [];
-  }
-
-  const cacheKey = `name:${normalizedQuery}:${limit}`;
-  const cached = exerciseCatalogSearchCache.get(cacheKey);
-  if (cached) return cached;
-
-  const pending = pendingCatalogSearchRequests.get(cacheKey);
-  if (pending) return pending;
-
-  const request = (async () => {
-    try {
-      const response = await fetch(
-        `${EXERCISEDB_BASE_URL}/exercises/name/${encodeURIComponent(query.trim())}?limit=${limit}`,
-        { method: 'GET', headers: buildExerciseDbHeaders() },
-      );
-
-      if (!response.ok) {
-        console.warn('[ExerciseDB] Falha na busca por nome.', { query, status: response.status });
-        return [];
-      }
-
-      const payload = await response.json();
-      if (!Array.isArray(payload)) return [];
-
-      const exercises = payload.filter((exercise): exercise is ExerciseDbCatalogExercise => (
-        typeof exercise?.id === 'string' &&
-        typeof exercise?.name === 'string' &&
-        typeof exercise?.bodyPart === 'string' &&
-        typeof exercise?.equipment === 'string' &&
-        typeof exercise?.target === 'string'
-      ));
-
-      exerciseCatalogSearchCache.set(cacheKey, exercises);
-      return exercises;
-    } catch (error) {
-      console.warn('[ExerciseDB] Erro ao buscar exercícios por nome.', { query, error });
-      return [];
-    }
-  })().finally(() => {
-    pendingCatalogSearchRequests.delete(cacheKey);
-  });
-
-  pendingCatalogSearchRequests.set(cacheKey, request);
-  return request;
 };

@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 import {
@@ -40,6 +40,37 @@ interface ReleaseNote {
 }
 
 const RELEASES: ReleaseNote[] = [
+  {
+    version: 'v0.50.0',
+    date: '15 Apr 2026',
+    summary: 'Dataset local de exercícios (1324 itens) eliminando dependência de API externa e permitindo uso offline total.',
+    changes: [
+      {
+        type: 'perf',
+        title: 'ExerciseDB → Dataset Local Estático',
+        description: 'Substituída API da RapidAPI por dataset local embutido. Busca instantânea, 100% offline e sem latência de rede.',
+        scope: 'src/services/exerciseCatalog.ts, src/data/exercises.ts',
+      },
+      {
+        type: 'ref',
+        title: 'Novo serviço ExerciseCatalog',
+        description: 'Implementação de busca e scoring local de exercícios, removendo dependência de chaves de API pagas.',
+        scope: 'src/services/exerciseCatalog.ts',
+      },
+      {
+        type: 'perf',
+        title: 'Otimização de imagens de exercícios',
+        description: 'Imagens agora carregam diretamente via URL (gifUrl), reduzindo processamento de blobs e melhorando o tempo de renderização.',
+        scope: 'useExerciseImage.ts, exerciseImages.ts',
+      },
+      {
+        type: 'ref',
+        title: 'Cleanup de dependências legadas',
+        description: 'Removidas chaves de API RapidAPI do .env e tipos associados no vite-env.d.ts.',
+        scope: '.env, vite-env.d.ts',
+      },
+    ],
+  },
   {
     version: 'v0.49.0',
     date: '15 Apr 2026',
@@ -92,6 +123,12 @@ const RELEASES: ReleaseNote[] = [
         title: 'Interface mobile-first refinada',
         description: 'Touch targets melhorados, tamanhos de fonte otimizados, espacamentos ajustados para mobile.',
         scope: 'src/pages/CrisisModePage/index.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Android: Mapa nativo e permissão de notificações',
+        description: 'Google Maps API Key configurado no local.properties. Permissão de notificações solicitada automaticamente na primeira inicialização quando usuário já está logado.',
+        scope: 'android/local.properties, src/App.tsx',
       },
     ],
   },

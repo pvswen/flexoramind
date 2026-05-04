@@ -2,6 +2,7 @@
 
 import { EXERCISE_MAPPING } from '../constants';
 import { translateToEnglish } from './translations';
+import { searchExercisesByName } from '../services/exerciseCatalog';
 
 export const EXERCISE_IMAGES: Record<string, string> = {
   'Sentar e Levantar': 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Front_Squat/0.jpg',
@@ -130,6 +131,13 @@ export const getExerciseImage = (exerciseName: string): string | null => {
   for (const candidate of normalizedCandidates) {
     const match = EXERCISE_IMAGE_LOOKUP.get(normalizeExerciseKey(candidate));
     if (match) return match;
+  }
+
+  const results = searchExercisesByName(exerciseName);
+  const gifUrl = results?.[0]?.gifUrl;
+  if (gifUrl) {
+    addLookupEntry(exerciseName, gifUrl);
+    return gifUrl;
   }
 
   // Debug: log missing exercises so the issue can be investigated

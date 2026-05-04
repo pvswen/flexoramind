@@ -502,6 +502,26 @@ function AppContent() {
     return () => clearTimeout(timer);
   }, [isMobileViewport, showLoading]);
 
+  // Solicitar permissão de notificações quando usuário está logado e notificações não estão ativadas
+  useEffect(() => {
+    // Só executa quando app carregou, usuário está logado e é Android nativo
+    if (showLoading || !user || !isAndroidNative) return;
+
+    const requestNotificationPermission = async () => {
+      if (typeof window === 'undefined' || !('Notification' in window)) return;
+
+      // Se permissão não foi decidida ainda (default), solicita
+      if (Notification.permission === 'default') {
+        // Aguarda 3 segundos após carregamento para não interromper experiência
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const permission = await Notification.requestPermission();
+        console.log('[App] Notification permission requested:', permission);
+      }
+    };
+
+    void requestNotificationPermission();
+  }, [showLoading, user, isAndroidNative]);
+
   useEffect(() => {
     if (!user || showLoading) return;
     if (!shouldPrefetchRoutes() || isLiteAnimations) return;

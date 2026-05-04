@@ -16,7 +16,7 @@ const RECENT_UPDATES = [
   { v: 'v0.49.0', t: 'Modo Crise renovado com mais recursos', d: 'Novo design mobile-first, Safety Plan, múltiplas técnicas de aterramento e respiração, afirmações favoritas.', type: 'feat' },
   { v: 'v0.49.0', t: 'Otimizações de performance e animações', d: 'Animações 40% mais rápidas, scroll bloqueado no menu mobile, tema sistema corrigido.', type: 'perf' },
   { v: 'v0.49.0', t: 'SleepTracker com input customizado', d: 'Seletor de hora de dormir manual com auto-formatação. Renomeado para "Pontuação Atual".', type: 'feat' },
-  { v: 'v0.49.0', t: 'Acessibilidade melhorada', d: 'Novo hook useReducedMotion detecta preferências do sistema e adapta animações.', type: 'feat' },
+  { v: 'v0.49.0', t: 'Android: Mapa e notificações corrigidos', d: 'Google Maps API Key configurado. Permissão de notificações solicitada automaticamente na primeira inicialização.', type: 'fix' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
