@@ -30,7 +30,6 @@ import {
   matchesExerciseCatalogSearch,
   searchExercisesByName,
 } from '../../services/exerciseCatalog';
-import { translatePortugueseQueryToEnglish, translateToPortuguese } from '../../services/googleTranslate';
 import { triggerHaptic } from '../../utils/haptic';
 
 

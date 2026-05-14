@@ -678,8 +678,7 @@ function AppContent() {
 
         const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
         const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
-        const legacySessionKey = `zenfit:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
-        if (sessionStorage.getItem(sessionKey) || sessionStorage.getItem(legacySessionKey)) return;
+        if (sessionStorage.getItem(sessionKey)) return;
 
         const lastLogin = new Date(state.lastLoginDate);
         const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
@@ -690,7 +689,6 @@ function AppContent() {
           icon: '/logo.svg',
         });
         sessionStorage.setItem(sessionKey, '1');
-        sessionStorage.setItem(legacySessionKey, '1');
       } catch {
         // Keep silent when the lazy-loaded reminder engine fails.
       }

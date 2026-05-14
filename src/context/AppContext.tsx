@@ -308,7 +308,6 @@ const defaultState: AppState = {
 };
 
 const BOOTSTRAP_CACHE_PREFIX = 'flexoramind_bootstrap_v1';
-const LEGACY_BOOTSTRAP_CACHE_PREFIX = 'zenfit_bootstrap_v1';
 const BOOTSTRAP_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14;
 
 type BootstrapCachePayload = {
@@ -377,24 +376,16 @@ function buildBootstrapState(source: AppState): Partial<AppState> {
 
 function readBootstrapState(uid: string): Partial<AppState> | null {
   if (typeof window === 'undefined') return null;
-  const storageKeys = [`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, `${LEGACY_BOOTSTRAP_CACHE_PREFIX}:${uid}`];
-  for (const cacheKey of storageKeys) {
-    try {
-      const raw = localStorage.getItem(cacheKey);
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as BootstrapCachePayload;
-      if (!parsed || parsed.uid !== uid) continue;
-      if (Date.now() - parsed.ts > BOOTSTRAP_CACHE_TTL_MS) continue;
-
-      if (cacheKey.startsWith(`${LEGACY_BOOTSTRAP_CACHE_PREFIX}:`)) {
-        localStorage.setItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, raw);
-      }
-      return parsed.state || null;
-    } catch {
-      // Try next key.
-    }
+  try {
+    const raw = localStorage.getItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as BootstrapCachePayload;
+    if (!parsed || parsed.uid !== uid) return null;
+    if (Date.now() - parsed.ts > BOOTSTRAP_CACHE_TTL_MS) return null;
+    return parsed.state || null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function writeBootstrapState(uid: string, state: AppState) {
@@ -405,10 +396,7 @@ function writeBootstrapState(uid: string, state: AppState) {
       ts: Date.now(),
       state: buildBootstrapState(state),
     };
-    const serialized = JSON.stringify(payload);
-    localStorage.setItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, serialized);
-    // Keep legacy key mirrored during migration to avoid regressions on rollback builds.
-    localStorage.setItem(`${LEGACY_BOOTSTRAP_CACHE_PREFIX}:${uid}`, serialized);
+    localStorage.setItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, JSON.stringify(payload));
   } catch {
     // Ignore storage quota/private mode failures.
   }
@@ -705,9 +693,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 const _pendingBadgeDispatch = new Set<string>();
 
 const LAST_AUTH_PROVIDER_KEY = 'flexoramind:last_auth_provider';
-const LAST_AUTH_PROVIDER_KEY_LEGACY = 'zenfit:last_auth_provider';
 const LAST_AUTH_EMAIL_KEY = 'flexoramind:last_auth_email';
-const LAST_AUTH_EMAIL_KEY_LEGACY = 'zenfit:last_auth_email';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -782,12 +768,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           '';
         if (bestProvider) {
           window.localStorage.setItem(LAST_AUTH_PROVIDER_KEY, bestProvider);
-          window.localStorage.setItem(LAST_AUTH_PROVIDER_KEY_LEGACY, bestProvider);
         }
         if (currentUser.email) {
           const normalizedEmail = currentUser.email.toLowerCase();
           window.localStorage.setItem(LAST_AUTH_EMAIL_KEY, normalizedEmail);
-          window.localStorage.setItem(LAST_AUTH_EMAIL_KEY_LEGACY, normalizedEmail);
         }
       }
       setUser(currentUser);
