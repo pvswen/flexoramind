@@ -5,6 +5,13 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.51.5] - 2026-05-14 - cards e navegacao mobile
+
+### Correcoes
+- Corrigida a opcao "Profundidade dos cards" em Temas, fazendo os modos Seco, Suave e Forte alterarem de fato blur, sombra e sensacao de profundidade.
+- Ajustado o gesto/botao de voltar em dispositivos moveis para navegar dentro do app sem redirecionar o usuario para fora da pagina.
+- Unificado o comportamento do botao Voltar do topo com o fluxo global de navegacao, preservando interceptacoes internas como sessoes de treino ativas.
+
 ## [0.51.4] - 2026-05-14 - remaining desktop pages
 
 ### Aparencia

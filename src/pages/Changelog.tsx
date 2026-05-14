@@ -41,6 +41,25 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.51.5',
+    date: '14 May 2026',
+    summary: 'Correcoes na profundidade dos cards e no comportamento de voltar em dispositivos moveis.',
+    changes: [
+      {
+        type: 'fix',
+        title: 'Profundidade dos cards funcionando',
+        description: 'A opcao em Temas agora aplica corretamente os modos Seco, Suave e Forte, alterando blur, sombra e sensacao de profundidade dos cards.',
+        scope: 'src/components/ThemeController.tsx, src/index.css',
+      },
+      {
+        type: 'fix',
+        title: 'Voltar mobile fica dentro do app',
+        description: 'O gesto ou botao de voltar do navegador em dispositivos moveis agora retorna para a tela anterior do app, ou para Inicio, sem redirecionar o usuario para fora da pagina.',
+        scope: 'src/App.tsx, src/components/Topbar.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.51.4',
     date: '14 May 2026',
     summary: 'Adaptacao desktop aplicada as paginas restantes que ainda nao usavam a nova densidade.',

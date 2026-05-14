@@ -98,13 +98,7 @@ export const Topbar = memo(function Topbar({
               <div className="flex items-center gap-1 sm:gap-2 min-w-0">
                 {activeTab !== 'dashboard' && (
                   <button
-                    onClick={() => {
-                      const event = new CustomEvent('app-back-request', { cancelable: true });
-                      window.dispatchEvent(event);
-                      if (!event.defaultPrevented) {
-                        onGoBack();
-                      }
-                    }}
+                    onClick={onGoBack}
                     className="min-[1180px]:hidden p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-all active:scale-95"
                     aria-label="Voltar"
                   >

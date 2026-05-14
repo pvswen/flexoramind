@@ -45,6 +45,58 @@ function resolveCustomThemeColors(theme: CustomTheme, appearance: 'light' | 'dar
       };
 }
 
+function resolveGlassDepthVars({
+  appearance,
+  glassBlur,
+  isDefault,
+}: {
+  appearance: 'light' | 'dark';
+  glassBlur: 'none' | 'soft' | 'strong';
+  isDefault: boolean;
+}) {
+  const isDark = appearance === 'dark';
+
+  if (glassBlur === 'none') {
+    return {
+      cardBlur: '0px',
+      chromeBlur: '0px',
+      opacity: isDefault ? '1' : isDark ? '0.94' : '0.98',
+      cardShadow: isDark
+        ? '0 8px 22px rgba(0, 0, 0, 0.20)'
+        : '0 8px 24px rgba(15, 23, 42, 0.06)',
+      chromeShadow: isDark
+        ? '0 10px 26px rgba(0, 0, 0, 0.24)'
+        : '0 8px 24px rgba(15, 23, 42, 0.07)',
+    };
+  }
+
+  if (glassBlur === 'strong') {
+    return {
+      cardBlur: isDefault ? '0px' : '32px',
+      chromeBlur: isDefault ? '0px' : '28px',
+      opacity: isDefault ? '1' : isDark ? '0.76' : '0.84',
+      cardShadow: isDark
+        ? '0 30px 68px rgba(0, 0, 0, 0.48)'
+        : '0 28px 64px rgba(15, 23, 42, 0.18)',
+      chromeShadow: isDark
+        ? '0 24px 54px rgba(0, 0, 0, 0.42)'
+        : '0 22px 52px rgba(15, 23, 42, 0.16)',
+    };
+  }
+
+  return {
+    cardBlur: isDefault ? '0px' : '18px',
+    chromeBlur: isDefault ? '0px' : '20px',
+    opacity: isDefault ? '1' : isDark ? '0.84' : '0.92',
+    cardShadow: isDark
+      ? '0 22px 46px rgba(0, 0, 0, 0.32)'
+      : '0 18px 40px rgba(15, 23, 42, 0.10)',
+    chromeShadow: isDark
+      ? '0 18px 38px rgba(0, 0, 0, 0.28)'
+      : '0 16px 34px rgba(15, 23, 42, 0.12)',
+  };
+}
+
 export const ThemeController = () => {
   const { state } = useAppContext();
   const prevPropsRef = useRef<string>('');
@@ -283,8 +335,16 @@ export const ThemeController = () => {
         styleEl.textContent = `:root{${rules}}`;
       }
 
-      root.style.setProperty('--glass-blur', isDefault ? '0px' : '18px');
-      root.style.setProperty('--glass-opacity', isDefault ? '1' : appearance === 'dark' ? '0.84' : '0.92');
+      const glassDepthVars = resolveGlassDepthVars({
+        appearance,
+        glassBlur,
+        isDefault,
+      });
+      root.style.setProperty('--glass-blur', glassDepthVars.cardBlur);
+      root.style.setProperty('--glass-chrome-blur', glassDepthVars.chromeBlur);
+      root.style.setProperty('--glass-opacity', glassDepthVars.opacity);
+      root.style.setProperty('--glass-card-shadow', glassDepthVars.cardShadow);
+      root.style.setProperty('--glass-chrome-shadow', glassDepthVars.chromeShadow);
       root.style.setProperty('--card-radius', '24px');
 
       root.setAttribute('data-theme-id', isDefault ? 'default' : 'themed');

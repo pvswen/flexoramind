@@ -117,6 +117,9 @@ const DESKTOP_LAYOUT_TABS = new Set([
   'changelog',
 ]);
 
+const APP_HISTORY_STATE_KEY = '__flexoramindApp';
+const APP_BACK_GUARD_STATE_KEY = '__flexoramindBackGuard';
+
 // Lazy-initialize the exercise catalog during idle time.
 // This keeps the 821 KB exercises.json out of the initial bundle.
 function prefetchExerciseCatalog() {
@@ -407,23 +410,45 @@ function AppContent() {
     return () => document.removeEventListener('click', handleGlobalHaptics, { capture: true });
   }, [state.settings.hapticsEnabled]);
 
-  const handleSetActiveTab = useCallback((tab: string) => {
+  const navigateToTab = useCallback((tab: string) => {
+    if (tab === activeTabRef.current) return;
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
-    playSound('UI');
-    tabHistoryRef.current.push(activeTabRef.current);
     try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
     startTransition(() => {
       setActiveTab(tab);
     });
-  }, [playSound]);
+  }, []);
+
+  const handleSetActiveTab = useCallback((tab: string) => {
+    if (tab === activeTabRef.current) return;
+    playSound('UI');
+    tabHistoryRef.current.push(activeTabRef.current);
+    if (tabHistoryRef.current.length > 40) {
+      tabHistoryRef.current = tabHistoryRef.current.slice(-40);
+    }
+    navigateToTab(tab);
+  }, [navigateToTab, playSound]);
 
   const handleGoBack = useCallback(() => {
     const prev = tabHistoryRef.current.pop();
-    const target = (prev && prev !== activeTabRef.current) ? prev : 'dashboard';
-    TAB_PREFETCHERS[target]?.().catch(() => undefined);
-    try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
-    startTransition(() => setActiveTab(target));
-  }, []);
+    const target = (prev && prev !== activeTabRef.current)
+      ? prev
+      : activeTabRef.current !== 'dashboard'
+        ? 'dashboard'
+        : null;
+
+    if (!target) return;
+    navigateToTab(target);
+  }, [navigateToTab]);
+
+  const handleAppBackRequest = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const event = new CustomEvent('app-back-request', { cancelable: true });
+    window.dispatchEvent(event);
+    if (!event.defaultPrevented) {
+      handleGoBack();
+    }
+  }, [handleGoBack]);
   const [activeSubTab, setActiveSubTab] = useState<string | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const resolvedAnimationMode = useMemo(
@@ -444,6 +469,7 @@ function AppContent() {
     () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android',
     [],
   );
+  const shouldTrapBrowserBack = isMobileViewport || isAndroidNative;
   const dispatchSystemNotification = useCallback((payload: {
     key: string;
     title: string;
@@ -486,14 +512,7 @@ function AppContent() {
       .then(({ App: CapApp }) => {
         if (disposed) return;
         void CapApp.addListener('backButton', () => {
-          const prev = tabHistoryRef.current.pop();
-          if (prev && prev !== activeTabRef.current) {
-            TAB_PREFETCHERS[prev]?.().catch(() => undefined);
-            try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
-            startTransition(() => setActiveTab(prev));
-          } else {
-            CapApp.exitApp();
-          }
+          handleAppBackRequest();
         }).then((subscription) => {
           if (disposed) {
             void subscription.remove();
@@ -508,7 +527,49 @@ function AppContent() {
       disposed = true;
       if (listener) listener.remove();
     };
-  }, [isAndroidNative, handleSetActiveTab]);
+  }, [isAndroidNative, handleAppBackRequest]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!shouldTrapBrowserBack) return;
+
+    const asHistoryObject = (stateValue: unknown): Record<string, unknown> => {
+      return stateValue && typeof stateValue === 'object' && !Array.isArray(stateValue)
+        ? { ...(stateValue as Record<string, unknown>) }
+        : {};
+    };
+
+    const pushBackGuard = () => {
+      const currentState = asHistoryObject(window.history.state);
+      if (currentState[APP_BACK_GUARD_STATE_KEY]) return;
+
+      window.history.pushState({
+        ...currentState,
+        [APP_HISTORY_STATE_KEY]: true,
+        [APP_BACK_GUARD_STATE_KEY]: true,
+      }, '', window.location.href);
+    };
+
+    const currentState = asHistoryObject(window.history.state);
+    if (!currentState[APP_HISTORY_STATE_KEY]) {
+      window.history.replaceState({
+        ...currentState,
+        [APP_HISTORY_STATE_KEY]: true,
+        [APP_BACK_GUARD_STATE_KEY]: false,
+      }, '', window.location.href);
+    }
+    pushBackGuard();
+
+    const handlePopState = () => {
+      handleAppBackRequest();
+      window.setTimeout(pushBackGuard, 0);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [handleAppBackRequest, shouldTrapBrowserBack]);
 
   // 3-state smart render gate:
   //  1. Auth not resolved yet → show loading (brief, ~50ms from SDK cache)
@@ -801,7 +862,7 @@ function AppContent() {
               isSidebarCollapsed={isSidebarCollapsed}
               setActiveTab={handleSetActiveTab}
               activeTab={activeTab}
-              onGoBack={handleGoBack}
+              onGoBack={handleAppBackRequest}
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
