@@ -1,7 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 
-// Module-level vibration setting — synced from AppContext settings
-let vibrationLevel: 'off' | 'light' | 'strong' = 'light';
+export type VibrationLevel = 'off' | 'light' | 'medium' | 'strong';
+type HapticType = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
+
+// Module-level vibration setting, synced from AppContext settings.
+let vibrationLevel: VibrationLevel = 'light';
 type HapticsModule = typeof import('@capacitor/haptics');
 let hapticsModulePromise: Promise<HapticsModule> | null = null;
 
@@ -12,14 +15,16 @@ const loadHapticsModule = () => {
   return hapticsModulePromise;
 };
 
-export type VibrationPreference = 'off' | 'light' | 'strong' | boolean | undefined;
+export type VibrationPreference = VibrationLevel | boolean | undefined;
 
 export const resolveVibrationPreference = (
   hapticsEnabled: boolean | undefined,
   level: VibrationPreference,
-): 'off' | 'light' | 'strong' => {
+): VibrationLevel => {
   if (!hapticsEnabled) return 'off';
-  return level === 'strong' ? 'strong' : 'light';
+  if (level === false || level === 'off') return 'off';
+  if (level === 'light' || level === 'medium' || level === 'strong') return level;
+  return 'light';
 };
 
 export const getNotificationVibrationPattern = (
@@ -28,22 +33,48 @@ export const getNotificationVibrationPattern = (
 ): number[] | undefined => {
   const resolvedLevel = resolveVibrationPreference(hapticsEnabled, level);
   if (resolvedLevel === 'off') return undefined;
-  return resolvedLevel === 'strong' ? [300, 100, 300, 100, 300] : [100, 50, 100];
+  if (resolvedLevel === 'strong') return [300, 100, 300, 100, 300];
+  if (resolvedLevel === 'medium') return [180, 70, 180];
+  return [100, 50, 100];
 };
 
-export const setVibrationLevel = (level: 'off' | 'light' | 'strong') => {
+export const setVibrationLevel = (level: VibrationLevel) => {
   vibrationLevel = level;
 };
 
-export const triggerHaptic = (type: 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error' = 'light'): void => {
+const getWebVibrationPattern = (type: HapticType, level: Exclude<VibrationLevel, 'off'>): number | number[] => {
+  const base = level === 'strong' ? 32 : level === 'medium' ? 20 : 10;
+
+  switch (type) {
+    case 'light':
+      return base;
+    case 'medium':
+      return level === 'strong' ? 48 : level === 'medium' ? 32 : 18;
+    case 'heavy':
+      return level === 'strong' ? 72 : level === 'medium' ? 48 : 28;
+    case 'success':
+      return [base, 45, base];
+    case 'warning':
+      return [base * 2, 80, base * 2];
+    case 'error':
+      return [base * 3, 50, base * 2, 50, base * 3];
+    default:
+      return base;
+  }
+};
+
+export const triggerHaptic = (type: HapticType = 'light'): void => {
   if (vibrationLevel === 'off') return;
 
   if (Capacitor.isNativePlatform()) {
     void loadHapticsModule()
       .then(({ Haptics, ImpactStyle, NotificationType }) => {
-        // Map vibration level + type to ImpactStyle
-        const useHeavy = vibrationLevel === 'strong' && (type === 'heavy' || type === 'medium');
-        const style = useHeavy ? ImpactStyle.Heavy : vibrationLevel === 'strong' ? ImpactStyle.Medium : ImpactStyle.Light;
+        const style =
+          vibrationLevel === 'strong'
+            ? ImpactStyle.Heavy
+            : vibrationLevel === 'medium'
+              ? ImpactStyle.Medium
+              : ImpactStyle.Light;
 
         if (type === 'success') {
           void Haptics.notification({ type: NotificationType.Success });
@@ -59,15 +90,7 @@ export const triggerHaptic = (type: 'light' | 'medium' | 'heavy' | 'success' | '
     return;
   }
 
-  // Web fallback (navigator.vibrate not available in Android WebView, but works in browsers)
-  if (!navigator.vibrate) return;
-  switch (type) {
-    case 'light': navigator.vibrate(10); break;
-    case 'medium': navigator.vibrate(20); break;
-    case 'heavy': navigator.vibrate(50); break;
-    case 'success': navigator.vibrate([20, 50, 20]); break;
-    case 'warning': navigator.vibrate([50, 100, 50]); break;
-    case 'error': navigator.vibrate([100, 50, 100, 50, 100]); break;
-    default: navigator.vibrate(10);
-  }
+  const webNavigator = typeof navigator !== 'undefined' ? navigator : undefined;
+  if (!webNavigator?.vibrate) return;
+  webNavigator.vibrate(getWebVibrationPattern(type, vibrationLevel));
 };

@@ -8,7 +8,7 @@ import { cn, glassCardClass } from '../lib/utils';
 import {
   Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
   ChevronRight, Palette, BellOff, Smartphone, Bell,
-  Lock, Shield, Zap, HelpCircle, Eye, EyeOff, User, Rocket,
+  Lock, Shield, HelpCircle, Eye, EyeOff, User, Rocket,
   Vibrate, Activity,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
@@ -194,6 +194,17 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     { value: 'lite', label: 'Leve', description: 'Reduz blur, sombras e movimento para navegação rápida.' },
     { value: 'off', label: 'Fluido', description: 'Prioriza resposta imediata, sem animações decorativas.' },
   ] as const;
+  const currentVibrationLevel =
+    state.settings.notificationVibration === 'medium' ||
+    state.settings.notificationVibration === 'strong' ||
+    state.settings.notificationVibration === 'light'
+      ? state.settings.notificationVibration
+      : 'light';
+  const vibrationLevels = [
+    { value: 'light', label: 'Leve', haptic: 'light' },
+    { value: 'medium', label: 'Média', haptic: 'medium' },
+    { value: 'strong', label: 'Forte', haptic: 'heavy' },
+  ] as const;
   const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
   const syncThemePreference = React.useCallback((theme: AppSettings['theme']) => {
     const themeModes = {
@@ -279,6 +290,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     children,
     onPress,
     danger = false,
+    stacked = false,
   }: {
     icon: React.ElementType;
     iconBg?: string;
@@ -288,18 +300,31 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     children?: React.ReactNode;
     onPress?: () => void;
     danger?: boolean;
+    stacked?: boolean;
   }) => {
     const content = (
-      <div className="flex items-center gap-3 min-h-[52px]">
-        <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', iconBg)}>
-          <Icon size={16} className={iconColor} />
+      <div className={cn(stacked ? 'py-2' : 'flex items-center gap-3 min-h-[52px]')}>
+        <div className="flex min-h-[52px] w-full items-center gap-3">
+          <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', iconBg)}>
+            <Icon size={16} className={iconColor} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className={cn('text-[13.5px] font-semibold leading-tight', danger ? 'text-red-500' : 'text-dk dark:text-white')}>
+              {label}
+            </p>
+            {description && (
+              <p className="mt-0.5 text-[11px] leading-snug text-gr dark:text-white/45">
+                {description}
+              </p>
+            )}
+          </div>
+          {!stacked && children}
         </div>
-        <div className="flex-1 min-w-0">
-          <p className={cn('text-[13.5px] font-semibold leading-tight', danger ? 'text-red-500' : 'text-dk dark:text-white')}>
-            {label}
-          </p>
-        </div>
-        {children}
+        {stacked && children && (
+          <div className="mt-2 pl-12">
+            {children}
+          </div>
+        )}
       </div>
     );
 
@@ -743,19 +768,20 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-indigo-500/10"
               iconColor="text-indigo-500"
               label="Tema"
+              stacked
             >
-              <div className="flex flex-col items-end gap-1.5">
-                <p className="text-right text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
+              <div className="flex w-full flex-col items-start gap-1.5">
+                <p className="text-left text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
                   Tema ativo: <span className="text-dk dark:text-white">{activeThemeName}</span>
                 </p>
-                <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+                <div className="flex w-full flex-wrap items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
                   {(['light', 'system', 'dark'] as const).map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => { triggerHaptic('light'); syncThemePreference(t); }}
                       className={cn(
-                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96] flex items-center gap-1',
+                        'flex-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96] flex items-center justify-center gap-1',
                         state.settings.theme === t
                           ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                           : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
@@ -782,31 +808,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               </button>
             </Row>
             <Row
-              icon={Zap}
-              iconBg="bg-amber-500/10"
-              iconColor="text-amber-500"
-              label="Animações"
-            >
-              <Toggle
-                value={!!state.settings.allAnimations}
-                onToggle={() => {
-                  const nextEnabled = !state.settings.allAnimations;
-                  applySettingsPatch({
-                    allAnimations: nextEnabled,
-                    animationProfile: nextEnabled && state.settings.animationProfile === 'off'
-                      ? 'auto'
-                      : state.settings.animationProfile,
-                  });
-                }}
-              />
-            </Row>
-            <Row
               icon={Activity}
               iconBg="bg-rose-500/10"
               iconColor="text-rose-500"
-              label="Perfil de desempenho"
+              label="Animações"
+              stacked
             >
-              <div className="flex max-w-[58vw] flex-wrap justify-end gap-1 rounded-xl border border-black/5 bg-cr p-1 dark:border-white/10 dark:bg-white/5 sm:max-w-none">
+              <div className="flex w-full flex-wrap gap-1 rounded-xl border border-black/5 bg-cr p-1 dark:border-white/10 dark:bg-white/5">
                 {performanceProfiles.map((profile) => (
                   <button
                     key={profile.value}
@@ -814,7 +822,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                     onClick={() => { triggerHaptic('light'); applyPerformanceProfile(profile.value); }}
                     title={profile.description}
                     className={cn(
-                      'rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-all duration-150 ease-out active:scale-[0.96]',
+                      'min-w-[66px] flex-1 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-all duration-150 ease-out active:scale-[0.96]',
                       currentAnimationProfile === profile.value
                         ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                         : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
@@ -882,80 +890,56 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               icon={Vibrate}
               iconBg="bg-indigo-500/10"
               iconColor="text-indigo-500"
-              label="Haptics"
+              label="Vibração"
             >
               <Toggle
                 value={state.settings.hapticsEnabled ?? false}
                 onToggle={() => {
                   const nextEnabled = !(state.settings.hapticsEnabled ?? false);
-                  const currentLevel = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
                   applySettingsPatch({
                     hapticsEnabled: nextEnabled,
-                    ...(nextEnabled ? { notificationVibration: currentLevel } : {}),
+                    ...(nextEnabled ? { notificationVibration: currentVibrationLevel } : {}),
                   });
+                  if (nextEnabled) {
+                    window.setTimeout(() => {
+                      triggerHaptic(currentVibrationLevel === 'strong' ? 'heavy' : currentVibrationLevel);
+                    }, 0);
+                  }
                 }}
               />
             </Row>
 
-            {isNativeAndroid && (state.settings.hapticsEnabled ?? false) && (
+            {(state.settings.hapticsEnabled ?? false) && (
               <Row
                 icon={Vibrate}
                 iconBg="bg-indigo-500/10"
                 iconColor="text-indigo-500"
-                label="Intensidade tátil"
+                label="Intensidade de Vibração"
+                stacked
               >
-                <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {(['light', 'strong'] as const).map((v) => {
-                    const current = state.settings.notificationVibration === 'strong' ? 'strong' : 'light';
-                    return (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => {
-                          triggerHaptic(v === 'strong' ? 'heavy' : 'light');
-                          applySettingsPatch({ notificationVibration: v });
-                        }}
-                        className={cn(
-                          'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
-                          current === v
-                            ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                            : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                        )}
-                        aria-label={`Set vibration intensity to ${v}`}
-                      >
-                        {v === 'light' ? 'Leve' : 'Forte'}
-                      </button>
-                    );
-                  })}
+                <div className="flex w-full flex-wrap items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
+                  {vibrationLevels.map((v) => (
+                    <button
+                      key={v.value}
+                      type="button"
+                      onClick={() => {
+                        applySettingsPatch({ notificationVibration: v.value });
+                        window.setTimeout(() => triggerHaptic(v.haptic), 0);
+                      }}
+                      className={cn(
+                        'min-w-[74px] flex-1 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
+                        currentVibrationLevel === v.value
+                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
+                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
+                      )}
+                      aria-label={`Definir intensidade de vibração como ${v.label}`}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
                 </div>
               </Row>
             )}
-
-            {/* Mobile exclusive: background tracking */}
-            <Row
-              icon={Activity}
-              iconBg="bg-rose-500/10"
-              iconColor="text-rose-500"
-              label="Rastreio em segundo plano"
-            >
-              <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                {(['pause', 'continue'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => { triggerHaptic('light'); applySettingsPatch({ stepTrackingBackgroundMode: v }); }}
-                    className={cn(
-                      'px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
-                      (state.settings.stepTrackingBackgroundMode || 'pause') === v
-                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                        : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                    )}
-                  >
-                    {v === 'pause' ? 'Pausar' : 'Continuar'}
-                  </button>
-                ))}
-              </div>
-            </Row>
           </Card>
         </div>
         </div>

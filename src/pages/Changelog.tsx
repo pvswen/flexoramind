@@ -43,7 +43,7 @@ const RELEASES: ReleaseNote[] = [
   {
     version: 'v0.51.6',
     date: '14 May 2026',
-    summary: 'Modo Crise refeito e nova camada de desempenho para navegação mobile mais fluida.',
+    summary: 'Modo Crise refeito, menu mobile animado e nova configuração de animações.',
     changes: [
       {
         type: 'ui',
@@ -53,9 +53,21 @@ const RELEASES: ReleaseNote[] = [
       },
       {
         type: 'perf',
-        title: 'Perfis de desempenho no app',
-        description: 'Configurações agora oferece os perfis Auto, Visual, Leve e Fluido para ajustar animações, blur e efeitos conforme o dispositivo.',
+        title: 'Animações nas configurações',
+        description: 'Configurações agora concentra os perfis Auto, Visual, Leve e Fluido em Animações, ajustando movimento, blur e efeitos conforme o dispositivo.',
         scope: 'src/pages/Config.tsx, src/App.tsx, src/index.css',
+      },
+      {
+        type: 'ui',
+        title: 'Menu mobile animado',
+        description: 'A abertura e o fechamento do menu mobile receberam transições mais suaves, com overlay, folha inferior e alça sincronizados.',
+        scope: 'src/components/Sidebar.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Vibração na web',
+        description: 'A configuração agora se chama Vibração, ganhou intensidade Leve, Média e Forte, e também usa vibração em navegadores compatíveis.',
+        scope: 'src/pages/Config.tsx, src/utils/haptic.ts',
       },
       {
         type: 'fix',

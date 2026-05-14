@@ -314,7 +314,7 @@ export const Sidebar = React.memo(({
         </div>
       </nav>
 
-      {/* Mobile Drawer Menu — UNCHANGED */}
+      {/* Mobile drawer menu */}
       <AnimatePresence initial={false}>
         {isMobileMenuOpen && (
           <>
@@ -322,20 +322,33 @@ export const Sidebar = React.memo(({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="fixed inset-0 bg-black/40 z-[115] min-[1180px]:hidden menu-overlay-surface will-change-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 transform-gpu will-change-transform"
+              initial={{ y: '104%', opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: '104%', opacity: 0, scale: 0.985 }}
+              transition={{
+                type: 'spring',
+                stiffness: 420,
+                damping: 36,
+                mass: 0.82,
+                opacity: { duration: 0.14 },
+                scale: { duration: 0.18, ease: 'easeOut' },
+              }}
+              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 origin-bottom transform-gpu will-change-transform"
             >
               {/* Drag handle */}
               <div className="flex justify-center pt-3 pb-0 shrink-0">
-                <div className="w-10 h-1 rounded-full bg-black/12 dark:bg-white/15" />
+                <motion.div
+                  initial={{ width: 28, opacity: 0.55 }}
+                  animate={{ width: 40, opacity: 1 }}
+                  exit={{ width: 28, opacity: 0.55 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  className="h-1 rounded-full bg-black/12 dark:bg-white/15"
+                />
               </div>
 
               {/* Header: profile summary + close */}

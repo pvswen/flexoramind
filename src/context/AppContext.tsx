@@ -7,7 +7,7 @@ export interface AppSettings {
   notifications: boolean;
   hydrationReminders?: boolean;
   notificationSound?: boolean;
-  notificationVibration?: 'off' | 'light' | 'strong';
+  notificationVibration?: 'off' | 'light' | 'medium' | 'strong';
   hapticsEnabled?: boolean;
   allAnimations: boolean;
   animationProfile: 'auto' | 'full' | 'lite' | 'off';
