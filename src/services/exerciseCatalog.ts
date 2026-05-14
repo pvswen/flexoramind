@@ -1,5 +1,6 @@
 import { EXERCISE_MAPPING } from '../constants';
 import type { Exercise } from '../data/exercisesLoader';
+import { getExerciseContentPtBr } from '../data/exerciseContentPtBr';
 import { translateToEnglish } from '../utils/translations';
 
 // Exercises are lazy-loaded via exercisesLoader.ts to keep them out of the initial bundle.
@@ -326,10 +327,11 @@ export const getExerciseCatalogPresentation = (
   const targetLabel = getDictionaryLabel(exercise.target, TARGET_LABELS) || humanizeExerciseCatalogName(exercise.target);
   const equipmentLabel = getDictionaryLabel(exercise.equipment, EQUIPMENT_LABELS) || humanizeExerciseCatalogName(exercise.equipment);
   const categoryLabel = 'Geral'; // Kaggle dataset doesn't have categories
-  const displayName = humanizeExerciseCatalogName(exercise.name);
-  const description = exercise.instructions.length > 0
+  const localizedContent = getExerciseContentPtBr(exercise.id);
+  const displayName = localizedContent?.title || humanizeExerciseCatalogName(exercise.name);
+  const description = localizedContent?.description || (exercise.instructions.length > 0
     ? exercise.instructions.join(' ')
-    : buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel);
+    : buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel));
 
   const presentation: ExerciseCatalogPresentation = {
     displayName,
@@ -349,6 +351,8 @@ export const getExerciseCatalogPresentation = (
       equipmentLabel,
       categoryLabel,
       description,
+      localizedContent?.instructions.join(' ') || '',
+      localizedContent?.aliases.join(' ') || '',
     ].join(' ')),
   };
 
@@ -468,10 +472,19 @@ export const searchExercisesByName = (query: string, limit: number = 20): Catalo
   const searchTerms = buildSearchTerms(query);
   
   const results = _exercises.map(exercise => {
+    const presentation = getExerciseCatalogPresentation(exercise);
+    const localizedContent = getExerciseContentPtBr(exercise.id);
+    const candidates = [
+      exercise.name,
+      presentation.displayName,
+      ...(localizedContent?.aliases || []),
+    ];
     let maxScore = -1;
     for (const term of searchTerms) {
-      const scoreCurrent = scoreExerciseName(exercise.name, term);
-      if (scoreCurrent > maxScore) maxScore = scoreCurrent;
+      for (const candidate of candidates) {
+        const scoreCurrent = scoreExerciseName(candidate, term);
+        if (scoreCurrent > maxScore) maxScore = scoreCurrent;
+      }
     }
     return { exercise, score: maxScore };
   }).filter(r => r.score >= 0)
@@ -487,6 +500,9 @@ export const getExerciseById = (id: string): CatalogExercise | undefined => {
 };
 
 export const getExerciseImageUrl = (id: string): string | null => {
+  const localizedContent = getExerciseContentPtBr(id);
+  if (localizedContent?.image) return localizedContent.image;
+
   const exercise = getExerciseById(id);
   return exercise?.gifUrl || null;
 };

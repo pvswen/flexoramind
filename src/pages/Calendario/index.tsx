@@ -205,7 +205,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     };
 
     return (
-        <div className="pb-24 space-y-5">
+        <div className="app-page-spacing app-page-stack">
             {/* Page header */}
             <div className="flex items-center justify-between">
                 <div>

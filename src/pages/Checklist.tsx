@@ -186,7 +186,7 @@ export const Checklist = React.memo(function Checklist({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className={cn('phys-page pb-24', !isEmbedded && 'space-y-5')}
+      className={cn('phys-page', !isEmbedded && 'app-page-spacing app-page-stack')}
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-6')}>
         <CardGlow />

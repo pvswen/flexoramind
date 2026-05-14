@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn } from '../../lib/utils';
 import { Activity, Scale, Pill, Sparkles, X } from 'lucide-react';
-import { openSystemNotificationSettings } from '../../utils/notificationSettings';
+import { canEnableNotificationSetting, ensureNotificationPermission } from '../../utils/notificationPermission';
 import { useSwipe } from '../../hooks/useSwipe';
 
 import { SaudeDicas } from './SaudeDicas';
@@ -63,14 +63,9 @@ export const Saude = React.memo(({
   );
 
   const handleToggleHydration = async (checked: boolean) => {
-    if (checked && typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'default') {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') return;
-      } else if (Notification.permission === 'denied') {
-        await openSystemNotificationSettings();
-        return;
-      }
+    if (checked) {
+      const permission = await ensureNotificationPermission();
+      if (!canEnableNotificationSetting(permission)) return;
     }
     updateSettings({ hydrationReminders: checked });
   };
@@ -300,7 +295,7 @@ export const Saude = React.memo(({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.15 }}
-      className="phys-page space-y-6 h-full overflow-hidden"
+      className="phys-page app-page-spacing app-page-stack overflow-hidden"
       {...swipeHandlers}
     >
       {/* Tab Header */}

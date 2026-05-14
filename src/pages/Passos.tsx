@@ -180,7 +180,7 @@ export const Passos = React.memo(() => {
   return (
     <div className="passos-page-shell passos-theme-page w-full">
       <div className="passos-theme-bg-clone relative w-full">
-        <div className="passos-content-shell mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 min-[430px]:px-5 md:px-8 lg:px-10 xl:px-12 pb-[calc(7.75rem+env(safe-area-inset-bottom))] pt-4">
+        <div className="passos-content-shell mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-10 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-2 md:pt-4">
 
           {/* ── Step counter hero ── */}
           <section className={cn(glassCardClass, 'overflow-hidden rounded-3xl')}>

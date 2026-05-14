@@ -20,6 +20,7 @@ import { useTimerContext } from '../../context/TimerContext';
 import { useSoundContext } from '../../context/SoundContext';
 import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseImage';
 import { useExerciseTranslation } from '../../hooks/useExerciseTranslation';
+import { getExerciseContentPtBr } from '../../data/exerciseContentPtBr';
 import {
   type ExerciseCatalogPresentation,
   type CatalogExercise as ExerciseDbCatalogExercise,
@@ -106,8 +107,17 @@ const STATIC_EXERCISE_MAP = new Map<string, any>();
 for (const plan of [...Object.values(WORKOUTS), ...Object.values(GYM_WORKOUTS)]) {
   for (const day of Object.values(plan.schedule)) {
     for (const exercise of (day as any).exercises) {
+      const localizedContent = getExerciseContentPtBr(exercise.id);
       const override = EXERCISE_RECOMMENDATION_OVERRIDES[exercise.id];
-      STATIC_EXERCISE_MAP.set(exercise.id, override ? { ...exercise, ...override } : exercise);
+      STATIC_EXERCISE_MAP.set(exercise.id, {
+        ...exercise,
+        ...(localizedContent ? {
+          name: localizedContent.title,
+          desc: localizedContent.description,
+          image: localizedContent.image,
+        } : {}),
+        ...(override || {}),
+      });
     }
   }
 }
@@ -1034,8 +1044,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
       className={cn(
-        "phys-page space-y-6 sm:space-y-8 min-h-screen pb-28",
-        activeSession ? "pt-[64px] md:pt-[80px]" : "pt-20 md:pt-28"
+        "phys-page app-page-spacing space-y-6 sm:space-y-8 min-h-screen",
+        activeSession ? "!pt-[64px] md:!pt-[80px]" : "!pt-20 md:!pt-28"
       )}
     >
       {/* ── Tab Navigation ─────────────────────────────────────────── */}

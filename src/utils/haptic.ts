@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 export type VibrationLevel = 'off' | 'light' | 'medium' | 'strong';
-type HapticType = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
+export type HapticType = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
 
 // Module-level vibration setting, synced from AppContext settings.
 let vibrationLevel: VibrationLevel = 'light';

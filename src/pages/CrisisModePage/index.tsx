@@ -423,7 +423,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto flex w-full max-w-6xl flex-col gap-4 pb-28 pt-3 sm:gap-5 md:pt-6"
+      className="app-page-spacing app-page-stack"
     >
       <section className="relative overflow-hidden rounded-[32px] border border-red-500/18 bg-linear-to-br from-red-500/14 via-orange-500/8 to-transparent p-5 shadow-[0_24px_56px_rgba(239,68,68,0.16)] dark:border-red-400/18 dark:from-red-500/18 dark:via-orange-500/10">
         <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red-500/20 blur-3xl" />

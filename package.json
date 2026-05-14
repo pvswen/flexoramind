@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "audit:exercises": "node scripts/auditExerciseContent.mjs",
     "preview": "vite preview",
     "build:exercises": "node scripts/buildExerciseData.js",
     "exercise-images:sync": "node scripts/fetchExerciseDbImages.js",

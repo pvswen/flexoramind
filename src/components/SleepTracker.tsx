@@ -268,7 +268,7 @@ export const SleepTracker = React.memo(() => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
-      className="space-y-4 pb-28 pt-4 md:pt-6 overflow-x-hidden"
+      className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       {/* ══ Score Principal ════════════════════════════════════════════════════ */}
       <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>

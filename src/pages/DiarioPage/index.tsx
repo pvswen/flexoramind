@@ -106,7 +106,7 @@ export const DiarioPage = React.memo(() => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
-      className="space-y-4 pb-28 pt-4 md:pt-6 overflow-x-hidden"
+      className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />

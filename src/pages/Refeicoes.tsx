@@ -771,7 +771,7 @@ export const Refeicoes = React.memo(() => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
-      className="phys-page space-y-6"
+      className="phys-page app-page-spacing app-page-stack"
     >
       {/* Nutritional Goal Banner */}
       <NutritionalGoal />

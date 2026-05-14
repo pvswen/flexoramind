@@ -1555,6 +1555,38 @@
   .app-page-shell {
     position: relative;
   }
+
+  .app-page-spacing {
+    width: 100%;
+    max-width: 80rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 0.5rem;
+    padding-bottom: 8rem;
+  }
+
+  .app-page-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .app-page-spacing {
+      padding-top: 1rem;
+      padding-bottom: 3rem;
+    }
+
+    .app-page-stack {
+      gap: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .app-page-spacing {
+      max-width: none;
+    }
+  }
 }
 
 /* Desktop layout pass for authenticated app pages. Mobile/tablet spacing remains

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
- Check, Monitor, Moon, Palette, Plus, Sparkles, Sun, Trash2, Wand2, Crown, Pencil, Loader2,
+ Check, Monitor, Moon, Plus, Sun, Trash2, Wand2, Crown, Pencil, Loader2,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAppContext } from '../context/AppContext';
@@ -372,8 +372,6 @@ export default function Customizacao() {
  const activeThemeSummary = activeCustomTheme
  ? 'Paleta personalizada criada por voce.'
  : THEME_INFO[currentThemeId]?.summary;
- const activeThemeTone = activeCustomTheme ? 'Personalizado' : (THEME_INFO[currentThemeId]?.tone || 'Padrao');
-
  const backgroundEnabled = state.customization?.showThemeBackground === true;
  const currentBackgroundOpacity = Math.round(Math.min(1, Math.max(0, state.customization?.bgOpacity ?? 0.18)) * 100);
  const currentGlassBlur = state.customization?.glassBlur || 'soft';
@@ -468,14 +466,14 @@ export default function Customizacao() {
  initial={{ opacity: 0, y: 10 }}
  animate={{ opacity: 1, y: 0 }}
  transition={{ duration: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
- className="space-y-6 pb-24 will-change-transform"
+ className="app-page-spacing app-page-stack will-change-transform"
  >
  {/* ── Active Theme Hero Card ─────────────────────────────────────────── */}
  <motion.section
  initial={{ opacity: 0, y: 8 }}
  animate={{ opacity: 1, y: 0 }}
  transition={{ duration: 0.12, delay: 0.10, ease: [0.25, 0.1, 0.25, 1] }}
- className="rounded-[28px] border border-black/6 bg-white/80 p-5 shadow-[0_18px_44px_rgba(15,23,42,0.09)] dark:border-white/8 dark:bg-white/4 will-change-transform"
+ className="overflow-hidden rounded-[28px] border border-black/6 bg-white/80 shadow-[0_18px_44px_rgba(15,23,42,0.09)] dark:border-white/8 dark:bg-white/4 will-change-transform"
  >
  {/* Gradient accent stripe */}
  <div
@@ -483,25 +481,9 @@ export default function Customizacao() {
  style={{ background: `linear-gradient(90deg, ${activeColors.primary}, ${activeColors.secondary}, ${activeColors.accent})` }}
  />
 
- <div className="pt-5">
- {/* Row: label + badges */}
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div className="inline-flex items-center gap-1.5 rounded-full border border-gd/22 bg-gd/7 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.22em] text-gd">
- <Palette size={11} />
- Coleção Visual
- </div>
-
- <div className="flex flex-wrap items-center gap-1.5">
-
- <div className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-black/3 px-2.5 py-1 text-[10px] font-semibold text-dk dark:border-white/10 dark:bg-white/5 dark:text-white/75">
- <Sparkles size={11} />
- {activeThemeTone}
- </div>
- </div>
- </div>
-
+ <div className="p-5">
  {/* Active theme preview */}
- <div className="mt-2">
+ <div>
  <div className="flex items-start justify-between gap-3 mb-4">
  <div>
  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/35">Tema ativo</p>

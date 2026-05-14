@@ -178,7 +178,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   };
 
   return (
-    <div className="animate-fade-up w-full max-w-7xl lg:max-w-none mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
+    <div className="app-page-spacing app-page-stack animate-fade-up">
 
       {/* Weekly Review Modal */}
       <AnimatePresence>

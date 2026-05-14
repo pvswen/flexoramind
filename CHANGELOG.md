@@ -5,6 +5,26 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.51.8] - 2026-05-14 - exercícios PT-BR e espaçamento global
+
+### Novo
+- Adicionada uma camada local de conteúdo em português brasileiro para os exercícios usados em Treinos, com título, descrição, instruções curtas, aliases de busca e imagem gratuita por exercício.
+- Adicionada auditoria local para garantir que os exercícios dos treinos prontos não fiquem sem conteúdo PT-BR obrigatório.
+
+### Melhorias
+- O catálogo de exercícios agora prioriza conteúdo PT-BR local e mantém fallback para a base antiga quando o exercício ainda não foi curado.
+- Imagens por ID continuam funcionando sem depender de tradução paga ou chamada de API em tempo real.
+- Padronizadas margens, largura máxima, paddings e espaçamento vertical das principais telas com o mesmo padrão visual da tela de Início.
+
+## [0.51.7] - 2026-05-14 - UI de Configurações e Perfil
+
+### Aparência
+- Refeita a abertura de Configurações com cabeçalho mais direto, indicadores de tema, animações e vibração.
+- Refeita a tela Meu Perfil com avatar em destaque, leitura visual mais limpa, formulário menos pesado e badges em painel próprio.
+
+### Manutenção
+- Funcionalidades existentes de perfil, foto, métricas, notificações, navegação, senha, conta e badges foram preservadas.
+
 ## [0.51.6] - 2026-05-14 - animações mobile e modo crise
 
 ### Novo
@@ -17,6 +37,9 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 - O menu mobile agora tem animações de abertura e fechamento com overlay, folha inferior e alça sincronizados.
 - A configuração agora se chama Vibração, com intensidades Leve, Média e Forte também em navegadores compatíveis.
 - Configurações com múltiplas opções agora exibem os controles abaixo do nome e do ícone.
+- Controles de Configurações foram extraídos para componentes compartilhados, removendo duplicação local.
+- Permissões de notificação agora usam um fluxo centralizado em Configurações, Saúde e inicialização do app.
+- Removido o arquivo legado `src/data/constants.ts`, que duplicava tarefas e cardápios sem uso na aplicação.
 - Reduzidos custos de transição, blur, sombras e animações decorativas no modo leve.
 - Removido o controle de execução em segundo plano das Configurações.
 

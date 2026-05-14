@@ -42,7 +42,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
-      className="space-y-6 pb-20 w-full"
+      className="app-page-spacing app-page-stack"
     >
       <PageHero
         eyebrow="Suporte e privacidade"

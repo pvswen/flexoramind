@@ -137,7 +137,7 @@ export const MentalPage = React.memo(() => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
-      className="space-y-5 pb-28 pt-4 md:pt-6 overflow-x-hidden"
+      className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <div className="space-y-4">
 

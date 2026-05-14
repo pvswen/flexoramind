@@ -5,16 +5,16 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', icon: 'Home', label: 'Inicio' },
+  { id: 'dashboard', icon: 'Home', label: 'Início' },
   { id: 'checklist', icon: 'CheckSquare', label: 'Rotina' },
-  { id: 'xp', icon: 'Trophy', label: 'Saude Geral' },
+  { id: 'xp', icon: 'Trophy', label: 'Saúde Geral' },
   { id: 'saude', icon: 'Calendar', label: 'Agenda' },
   { id: 'passos', icon: 'Activity', label: 'Passos' },
   { id: 'mental', icon: 'Book', label: 'Mental' },
   { id: 'treinos', icon: 'Dumbbell', label: 'Treinos' },
   { id: 'desafios', icon: 'Target', label: 'Desafios' },
-  { id: 'refeicoes', icon: 'Utensils', label: 'Refeicoes' },
+  { id: 'refeicoes', icon: 'Utensils', label: 'Refeições' },
   { id: 'compartilhar', icon: 'Share2', label: 'Compartilhar' },
   { id: 'perfil', icon: 'User', label: 'Meu Perfil' },
-  { id: 'config', icon: 'Settings', label: 'Configuracoes' },
+  { id: 'config', icon: 'Settings', label: 'Configurações' },
 ];

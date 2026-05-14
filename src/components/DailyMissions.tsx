@@ -6,7 +6,7 @@ import { CardGlow } from './CardGlow';
 import { useAppContext, DayData } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { triggerHaptic } from '../utils/haptic';
-import { TOTAL_TASKS } from '../constants';
+import { TOTAL_TASKS } from '../data/core/tasks';
 
 interface DailyMission {
   id: string;

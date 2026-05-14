@@ -5,19 +5,19 @@ import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
 import { ThemeController } from './components/ThemeController';
-import { cn } from './lib/utils';
+import { cn, glassCardClass } from './lib/utils';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
 import { LEVELS } from './data/core/levels';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
-import { glassCardClass } from './lib/utils';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
 import { loadExercises } from './data/exercisesLoader';
+import { isNotificationGranted, requestNotificationPermissionIfDefault } from './utils/notificationPermission';
 
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
@@ -538,8 +538,7 @@ function AppContent() {
     body: string;
     icon?: string;
   }) => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
-    if (Notification.permission !== 'granted') return;
+    if (typeof window === 'undefined' || !isNotificationGranted()) return;
 
     const now = Date.now();
     const delivered = deliveredNotificationKeysRef.current;
@@ -666,13 +665,10 @@ function AppContent() {
     if (showLoading || !user || !isAndroidNative) return;
 
     const requestNotificationPermission = async () => {
-      if (typeof window === 'undefined' || !('Notification' in window)) return;
-
-      // Se permissão não foi decidida ainda (default), solicita
-      if (Notification.permission === 'default') {
-        // Aguarda 3 segundos após carregamento para não interromper experiência
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        const permission = await Notification.requestPermission();
+      // Aguarda 3 segundos após carregamento para não interromper experiência
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const permission = await requestNotificationPermissionIfDefault();
+      if (permission !== 'unsupported') {
         console.log('[App] Notification permission requested:', permission);
       }
     };
@@ -760,8 +756,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
-    if (Notification.permission !== 'granted') return;
+    if (typeof window === 'undefined' || !isNotificationGranted()) return;
 
     const runReminderTick = () => {
       const {
@@ -840,7 +835,7 @@ function AppContent() {
     if (typeof window === 'undefined') return;
     if (!state.settings?.notifications) return;
     if (!state.lastLoginDate) return;
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!isNotificationGranted()) return;
 
     let cancelled = false;
 

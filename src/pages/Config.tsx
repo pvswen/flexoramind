@@ -3,20 +3,26 @@ import ReactDOM from 'react-dom';
 import { useAppContext, type AppSettings, type CustomizationState } from '../context/AppContext';
 import { DESKTOP_GROUPS } from '../components/Sidebar';
 import { THEMES } from '../constants';
-import { Capacitor } from '@capacitor/core';
-import { cn, glassCardClass } from '../lib/utils';
+import { cn } from '../lib/utils';
 import {
   Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
-  ChevronRight, Palette, BellOff, Smartphone, Bell,
-  Lock, Shield, HelpCircle, Eye, EyeOff, User, Rocket,
+  ChevronRight, Palette, BellOff, Bell,
+  Lock, Shield, HelpCircle, Eye, EyeOff,
   Vibrate, Activity,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
-import { openSystemNotificationSettings } from '../utils/notificationSettings';
-import { PageHero, PageMetaPill, PagePanel, PageSectionLabel } from '../components/PageScaffold';
+import { PagePanel, PageSectionLabel } from '../components/PageScaffold';
+import { SegmentedControl, SettingsRow as Row, SettingsToggle as Toggle } from '../components/SettingsControls';
+import {
+  canEnableNotificationSetting,
+  ensureNotificationPermission,
+  getNotificationPermissionState,
+  openNotificationSettingsAndRefreshPermission,
+  type AppNotificationPermission,
+} from '../utils/notificationPermission';
 
 // ✓ Config mobile — redesign completo (v0.43.0)
 
@@ -25,8 +31,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     state, updateSettings, updateCustomization, persistPublicState, logout,
     clearHistory, setError, deleteAccount, deactivateAccount,
   } = useAppContext();
-  const isNativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
-
   // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [quickAccessOpen, setQuickAccessOpen] = useState(false);
@@ -35,7 +39,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeactivating, setIsDeactivating] = useState(false);
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
+  const [notifPermission, setNotifPermission] = useState<AppNotificationPermission>('default');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -45,11 +49,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const [showPasswordSheet, setShowPasswordSheet] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      setNotifPermission(Notification.permission);
-    } else {
-      setNotifPermission('unsupported');
-    }
+    setNotifPermission(getNotificationPermissionState());
   }, []);
 
   useEffect(() => {
@@ -71,23 +71,15 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
   // ── Notification helpers ───────────────────────────────────────────────────
   const openNotificationSettingsAndRefresh = React.useCallback(async () => {
-    await openSystemNotificationSettings();
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      setNotifPermission(Notification.permission);
-    }
+    setNotifPermission(await openNotificationSettingsAndRefreshPermission());
   }, []);
 
   const requestAndToggleNotif = async (key: 'notifications' | 'hydrationReminders') => {
     const newState = !state.settings[key];
-    if (newState && typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'default') {
-        const permission = await Notification.requestPermission();
-        setNotifPermission(permission);
-        if (permission !== 'granted') return;
-      } else if (Notification.permission === 'denied') {
-        await openNotificationSettingsAndRefresh();
-        return;
-      }
+    if (newState) {
+      const permission = await ensureNotificationPermission();
+      setNotifPermission(permission);
+      if (!canEnableNotificationSetting(permission)) return;
     }
     applySettingsPatch({ [key]: newState } as Partial<AppSettings>);
   };
@@ -170,14 +162,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     }
   };
 
-  const userInitials = (() => {
-    const name = state.name || state.email || '?';
-    return name
-      .split(' ')
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
-      .join('');
-  })();
   const activeThemeId = state.customization?.themeId || 'default';
   const currentAnimationProfile =
     state.settings.allAnimations === false
@@ -206,6 +190,14 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     { value: 'strong', label: 'Forte', haptic: 'heavy' },
   ] as const;
   const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
+  const configurableNavItems = React.useMemo(
+    () => DESKTOP_GROUPS.flatMap((group) => group.items).filter((item) => item.id !== 'dashboard'),
+    [],
+  );
+  const navItemsById = React.useMemo(
+    () => new Map(configurableNavItems.map((item) => [item.id, item])),
+    [configurableNavItems],
+  );
   const syncThemePreference = React.useCallback((theme: AppSettings['theme']) => {
     const themeModes = {
       ...(state.customization?.themeModes || {}),
@@ -255,25 +247,147 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     }
   }, [applyCustomizationPatch, applySettingsPatch]);
 
-  // ── Micro-components ───────────────────────────────────────────────────────
-  const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
+  const Panel = ({
+    icon: Icon,
+    title,
+    eyebrow,
+    children,
+    className,
+  }: {
+    icon: React.ElementType;
+    title: string;
+    eyebrow: string;
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <PagePanel className={cn('overflow-hidden rounded-[28px]', className)}>
+      <div className="flex items-center gap-3 border-b border-black/5 px-4 py-4 dark:border-white/5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gd/10 text-gd">
+          <Icon size={18} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr/55 dark:text-white/35">{eyebrow}</p>
+          <h2 className="text-[15px] font-black leading-tight text-dk dark:text-white">{title}</h2>
+        </div>
+      </div>
+      {children}
+    </PagePanel>
+  );
+
+  const NavPreview = ({ ids, empty }: { ids: string[]; empty: string }) => {
+    const selectedItems = ids
+      .map((id) => navItemsById.get(id))
+      .filter(Boolean) as Array<NonNullable<ReturnType<typeof navItemsById.get>>>;
+
+    if (!selectedItems.length) {
+      return <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/40">{empty}</p>;
+    }
+
+    return (
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {selectedItems.map((item) => {
+          const ItemIcon = item.icon;
+          return (
+            <span key={item.id} className="inline-flex items-center gap-1 rounded-lg border border-gd/15 bg-gd/8 px-2 py-0.5 text-[10px] font-bold text-gd">
+              <ItemIcon size={10} />
+              {item.label.split(' ')[0]}
+            </span>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const NavSelector = ({
+    selected,
+    max,
+    onChange,
+  }: {
+    selected: string[];
+    max?: number;
+    onChange: (next: string[]) => void;
+  }) => (
+    <div className="grid grid-cols-2 gap-2 pt-3">
+      {configurableNavItems.map((item) => {
+        const isSelected = selected.includes(item.id);
+        const isDisabled = Boolean(max && selected.length >= max && !isSelected);
+        const ItemIcon = item.icon;
+
+        return (
+          <button
+            key={item.id}
+            type="button"
+            disabled={isDisabled}
+            onClick={() => {
+              triggerHaptic('light');
+              if (isSelected) {
+                onChange(selected.filter((id) => id !== item.id));
+                return;
+              }
+              if (max && selected.length >= max) return;
+              onChange([...selected, item.id]);
+            }}
+            className={cn(
+              'flex min-h-[48px] items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[12px] font-bold transition-all',
+              isSelected
+                ? 'border-gd bg-gd/10 text-gd shadow-sm'
+                : 'border-transparent bg-cr text-gr hover:bg-black/5 dark:bg-white/5 dark:text-white/60 dark:hover:bg-white/10',
+              isDisabled && 'cursor-not-allowed opacity-45',
+            )}
+          >
+            <ItemIcon size={15} className="shrink-0" />
+            <span className="min-w-0 truncate">{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const AccountAction = ({
+    icon: Icon,
+    label,
+    tone,
+    onClick,
+    haptic = 'light',
+  }: {
+    icon: React.ElementType;
+    label: string;
+    tone: 'neutral' | 'warning' | 'danger';
+    onClick: () => void;
+    haptic?: 'light' | 'medium';
+  }) => (
     <button
       type="button"
-      role="switch"
-      aria-checked={value}
-      aria-label={value ? 'Desativar' : 'Ativar'}
-      disabled={disabled}
-      onClick={() => { triggerHaptic('light'); onToggle(); }}
+      onClick={() => {
+        triggerHaptic(haptic);
+        onClick();
+      }}
       className={cn(
-        'w-12 h-6 rounded-full relative shrink-0 transition-all duration-200 ease-out active:scale-95',
-        value ? 'bg-gd shadow-[0_4px_12px_rgba(58,134,255,0.35)]' : 'bg-gray-300 dark:bg-gray-600',
-        disabled && 'opacity-40 cursor-not-allowed',
+        'group flex w-full items-center gap-3 border-b border-black/5 px-4 py-3.5 text-left transition-colors last:border-0 dark:border-white/5',
+        tone === 'neutral' && 'active:bg-black/5 dark:active:bg-white/5',
+        tone === 'warning' && 'active:bg-orange-50/60 dark:active:bg-orange-500/5',
+        tone === 'danger' && 'active:bg-red-50/60 dark:active:bg-red-500/10',
       )}
     >
-      <div className={cn(
-        'w-4 h-4 bg-white rounded-full absolute top-1 transition-transform duration-200 ease-out shadow',
-        value ? 'translate-x-7' : 'translate-x-1',
-      )} />
+      <div
+        className={cn(
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-transform group-active:scale-95',
+          tone === 'neutral' && 'bg-zinc-100 text-zinc-500 dark:bg-white/8 dark:text-white/50',
+          tone === 'warning' && 'bg-orange-50 text-orange-500 dark:bg-orange-500/10',
+          tone === 'danger' && 'bg-red-100 text-red-500 dark:bg-red-500/15',
+        )}
+      >
+        <Icon size={17} />
+      </div>
+      <p
+        className={cn(
+          'min-w-0 flex-1 text-[13.5px] font-semibold leading-tight',
+          tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-dk dark:text-white',
+        )}
+      >
+        {label}
+      </p>
+      <ChevronRight size={15} className="shrink-0 text-gr/30 dark:text-white/20" />
     </button>
   );
 
@@ -281,77 +395,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     <PageSectionLabel label={label} colorClassName={color} className="mb-3" />
   );
 
-  const Row = ({
-    icon: Icon,
-    iconBg = 'bg-black/5 dark:bg-white/5',
-    iconColor = 'text-gr dark:text-white/40',
-    label,
-    description,
-    children,
-    onPress,
-    danger = false,
-    stacked = false,
-  }: {
-    icon: React.ElementType;
-    iconBg?: string;
-    iconColor?: string;
-    label: string;
-    description?: string;
-    children?: React.ReactNode;
-    onPress?: () => void;
-    danger?: boolean;
-    stacked?: boolean;
-  }) => {
-    const content = (
-      <div className={cn(stacked ? 'py-2' : 'flex items-center gap-3 min-h-[52px]')}>
-        <div className="flex min-h-[52px] w-full items-center gap-3">
-          <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0', iconBg)}>
-            <Icon size={16} className={iconColor} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className={cn('text-[13.5px] font-semibold leading-tight', danger ? 'text-red-500' : 'text-dk dark:text-white')}>
-              {label}
-            </p>
-            {description && (
-              <p className="mt-0.5 text-[11px] leading-snug text-gr dark:text-white/45">
-                {description}
-              </p>
-            )}
-          </div>
-          {!stacked && children}
-        </div>
-        {stacked && children && (
-          <div className="mt-2 pl-12">
-            {children}
-          </div>
-        )}
-      </div>
-    );
-
-    if (onPress) {
-      return (
-        <button
-          type="button"
-          onClick={() => { triggerHaptic('light'); onPress(); }}
-          className={cn(
-            'w-full text-left px-4 py-1.5 border-b border-black/5 dark:border-white/5 last:border-0',
-            'transition-colors active:bg-black/5 dark:active:bg-white/5',
-            danger && 'hover:bg-red-50 dark:hover:bg-red-500/5',
-          )}
-        >
-          {content}
-        </button>
-      );
-    }
-    return (
-      <div className="px-4 py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
-        {content}
-      </div>
-    );
-  };
-
   const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <PagePanel className={cn('overflow-hidden', className)}>{children}</PagePanel>
+    <PagePanel className={cn('overflow-hidden rounded-[28px]', className)}>{children}</PagePanel>
   );
 
   // ── Confirmation overlays (portaled) ───────────────────────────────────────
@@ -556,52 +601,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18 }}
-        className="pb-28 space-y-6"
+        className="app-page-spacing app-page-stack"
       >
         {/* ── 1. Profile hero ──────────────────────────────────────────────── */}
-        <PagePanel className="theme-frosted-surface relative overflow-hidden rounded-[32px] p-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-gd via-gm/70 to-gd/60" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.10),transparent_65%)]" />
-          <div className="relative p-5 flex items-center gap-4">
-            <div className="relative shrink-0">
-              {state.photoURL ? (
-                <img src={state.photoURL} alt="avatar" className="w-20 h-20 rounded-full object-cover ring-4 ring-white/25 bg-white" loading="lazy" />
-              ) : (
-                <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center ring-4 ring-white/20">
-                  <span className="text-2xl font-black text-white">{userInitials}</span>
-                </div>
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-lg font-black text-white line-clamp-2 leading-tight">{state.name || 'Usuário'}</p>
-              <p className="text-xs text-white/55 line-clamp-1 mt-0.5">{state.email || '—'}</p>
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                {isNativeAndroid && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-white/15 text-white px-2 py-0.5 rounded-full border border-white/20">
-                    <Smartphone size={9} /> Android
-                  </span>
-                )}
-
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => { triggerHaptic('light'); setActiveTab('perfil'); }}
-              aria-label="Ir para o perfil"
-              className="shrink-0 w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 self-start"
-            >
-              <User size={16} className="text-white" />
-            </button>
-          </div>
-          <div className="relative border-t border-white/10 flex divide-x divide-white/10">
-            <QuickLink icon={User} label="Perfil" tab="perfil" />
-            <QuickLink icon={Palette} label="Temas" tab="customizacao" />
-            <QuickLink icon={HelpCircle} label="Ajuda" tab="ajuda" />
-          </div>
-        </PagePanel>
-
-        {/* ── Desktop Grid Wrapper ────────────────────────────────────────── */}
-        <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start space-y-6 lg:space-y-0">
+        <div className="grid gap-5 min-[1180px]:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)]">
           <div className="space-y-6">
             {/* Navigation Settings */}
             <div className="min-[1180px]:hidden">
@@ -774,23 +777,16 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 <p className="text-left text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
                   Tema ativo: <span className="text-dk dark:text-white">{activeThemeName}</span>
                 </p>
-                <div className="flex w-full flex-wrap items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {(['light', 'system', 'dark'] as const).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => { triggerHaptic('light'); syncThemePreference(t); }}
-                      className={cn(
-                        'flex-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96] flex items-center justify-center gap-1',
-                        state.settings.theme === t
-                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                      )}
-                    >
-                      {t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Sistema'}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  options={[
+                    { value: 'light', label: 'Claro' },
+                    { value: 'system', label: 'Sistema' },
+                    { value: 'dark', label: 'Escuro' },
+                  ] as const}
+                  value={state.settings.theme}
+                  onChange={syncThemePreference}
+                  buttonClassName="flex items-center justify-center gap-1"
+                />
               </div>
             </Row>
             <Row
@@ -814,24 +810,17 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               label="Animações"
               stacked
             >
-              <div className="flex w-full flex-wrap gap-1 rounded-xl border border-black/5 bg-cr p-1 dark:border-white/10 dark:bg-white/5">
-                {performanceProfiles.map((profile) => (
-                  <button
-                    key={profile.value}
-                    type="button"
-                    onClick={() => { triggerHaptic('light'); applyPerformanceProfile(profile.value); }}
-                    title={profile.description}
-                    className={cn(
-                      'min-w-[66px] flex-1 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-all duration-150 ease-out active:scale-[0.96]',
-                      currentAnimationProfile === profile.value
-                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                        : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                    )}
-                  >
-                    {profile.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                options={performanceProfiles.map((profile) => ({
+                  value: profile.value,
+                  label: profile.label,
+                  title: profile.description,
+                }))}
+                value={currentAnimationProfile}
+                onChange={applyPerformanceProfile}
+                className="grid grid-cols-4"
+                buttonClassName="min-w-0 px-1.5"
+              />
             </Row>
           </Card>
         </div>
@@ -917,27 +906,22 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 label="Intensidade de Vibração"
                 stacked
               >
-                <div className="flex w-full flex-wrap items-center gap-1 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {vibrationLevels.map((v) => (
-                    <button
-                      key={v.value}
-                      type="button"
-                      onClick={() => {
-                        applySettingsPatch({ notificationVibration: v.value });
-                        window.setTimeout(() => triggerHaptic(v.haptic), 0);
-                      }}
-                      className={cn(
-                        'min-w-[74px] flex-1 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
-                        currentVibrationLevel === v.value
-                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                      )}
-                      aria-label={`Definir intensidade de vibração como ${v.label}`}
-                    >
-                      {v.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  options={vibrationLevels.map((v) => ({
+                    value: v.value,
+                    label: v.label,
+                    ariaLabel: `Definir intensidade de vibração como ${v.label}`,
+                    haptic: v.haptic,
+                  }))}
+                  value={currentVibrationLevel}
+                  haptics={false}
+                  onChange={(value) => {
+                    const nextLevel = vibrationLevels.find((item) => item.value === value);
+                    applySettingsPatch({ notificationVibration: value });
+                    window.setTimeout(() => triggerHaptic(nextLevel?.haptic || 'light'), 0);
+                  }}
+                  buttonClassName="min-w-[74px] px-3"
+                />
               </Row>
             )}
           </Card>

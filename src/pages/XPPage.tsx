@@ -197,7 +197,7 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="mx-auto w-full max-w-7xl space-y-6 pb-24 pt-2"
+      className="app-page-spacing app-page-stack"
     >
       <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-7')}>
         <CardGlow />

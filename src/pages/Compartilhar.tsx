@@ -395,7 +395,7 @@ export function Compartilhar() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="max-w-7xl lg:max-w-none mx-auto lg:mx-0 space-y-6 pb-24 lg:pb-8 lg:px-4"
+      className="app-page-spacing app-page-stack"
     >
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <div className="text-center space-y-2 pt-4 mb-2">
@@ -410,7 +410,7 @@ export function Compartilhar() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start px-4 sm:px-0">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         {/* ── Preview Panel ───────────────────────────────────────────── */}
         <div className="col-span-1 lg:col-span-5 flex flex-col items-center order-1 lg:order-none">
           <div className="w-full max-w-[380px] relative">

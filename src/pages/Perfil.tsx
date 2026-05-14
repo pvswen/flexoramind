@@ -310,7 +310,7 @@ function ProfileHighlightCard({
   valueClassName?: string;
 }) {
   return (
-    <div className="rounded-[18px] border border-gd/22 bg-gd/[0.08] px-3 py-3.5 text-center">
+    <div className="rounded-[22px] border border-white/10 bg-white/[0.07] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
       <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">{label}</div>
       <div className={cn('mt-1.5 text-[1.65rem] leading-none font-black tracking-tight', valueClassName)}>{value}</div>
       <div className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{note}</div>
@@ -626,7 +626,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
-      className="pb-20 space-y-4"
+      className="app-page-spacing app-page-stack"
     >
       {cropSrc && (
         <ImageCropper
@@ -641,34 +641,35 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       )}
 
       {/* Main Card: Hero + Form + Metrics */}
-      <div className={cn(glassCardClass, 'overflow-hidden p-0')}>
-        <div className="relative overflow-hidden bg-[linear-gradient(160deg,#0d1117_0%,#0f1623_45%,#0d1829_100%)] px-5 pt-5 pb-5 sm:px-6">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gd/14 blur-3xl" />
-          <div className="pointer-events-none absolute -left-8 bottom-0 h-36 w-36 rounded-full bg-gm/8 blur-3xl" />
+      <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
+        <div className="relative overflow-hidden bg-[linear-gradient(145deg,#0a1021_0%,#0f1f33_48%,#132438_100%)] px-5 pb-5 pt-5 sm:px-6">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-gd/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-12 bottom-0 h-44 w-44 rounded-full bg-gm/14 blur-3xl" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_12%,rgba(255,255,255,0.12),transparent_28%)]" />
 
           <div className="relative space-y-4">
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-4 sm:gap-5">
               <div className="shrink-0 flex flex-col items-center gap-2.5">
                 <div className="relative">
                   <div
                     className={cn(
-                      'relative h-[84px] w-[84px] rounded-full cursor-pointer',
+                      'relative h-[92px] w-[92px] rounded-[32px] cursor-pointer',
                       !photoBase64 && 'flex items-center justify-center'
                     )}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <div className={cn('h-full w-full rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-sm bg-gd/10', !photoBase64 && 'flex items-center justify-center')}>
+                    <div className={cn('h-full w-full overflow-hidden rounded-[32px] border border-white/12 bg-gd/10 shadow-[0_20px_44px_rgba(0,0,0,0.24)]', !photoBase64 && 'flex items-center justify-center')}>
                       {photoBase64 ? (
                         <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       ) : (
-                        <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-[1.55rem] font-black">
+                        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-gd to-gm text-[1.7rem] font-black text-white">
                           {name?.charAt(0)?.toUpperCase() || '?'}
                         </div>
                       )}
                     </div>
 
                     {currentBadge && (
-                      <div className="absolute -left-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
+                      <div className="absolute -left-1 -top-1 flex h-7 w-7 items-center justify-center rounded-2xl border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
                         <div className="h-3.5 w-3.5">
                           {currentBadge.icon('currentColor')}
                         </div>
@@ -679,7 +680,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="absolute -bottom-2 -right-1 flex h-8 w-8 items-center justify-center rounded-[18px] border border-white/12 bg-gd text-white shadow-[0_12px_22px_rgba(37,99,235,0.28)] transition hover:opacity-95"
+                    className="absolute -bottom-2 -right-1 flex h-9 w-9 items-center justify-center rounded-2xl border border-white/12 bg-gd text-white shadow-[0_12px_22px_rgba(37,99,235,0.28)] transition hover:opacity-95 active:scale-95"
                   >
                     <Camera size={14} />
                   </button>
@@ -688,7 +689,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); playSound('UI'); setPhotoBase64(''); }}
-                      className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-red-400/30 bg-[#251217] text-red-300 shadow-md transition hover:bg-red-500 hover:text-white"
+                    className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-2xl border border-red-400/30 bg-[#251217] text-red-300 shadow-md transition hover:bg-red-500 hover:text-white"
                     >
                       <Trash2 size={11} />
                     </button>
@@ -700,7 +701,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     type="button"
                     onClick={() => void handleSavePhotoOnly()}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1 rounded-full bg-gd px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_24px_rgba(37,99,235,0.24)] disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-2xl bg-gd px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_24px_rgba(37,99,235,0.24)] disabled:opacity-60"
                   >
                     <Save size={10} />
                     Salvar foto
@@ -710,15 +711,15 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="relative min-h-[84px] pr-12 flex items-center">
+                <div className="relative flex min-h-[92px] items-center pr-12">
                   <div className="min-w-0 w-full flex flex-col items-start justify-center text-left">
-                    <h2 className="line-clamp-2 text-[clamp(1.45rem,4.9vw,2.1rem)] font-black leading-tight text-white">
+                    <h1 className="line-clamp-2 text-[clamp(1.55rem,5vw,2.25rem)] font-black leading-tight text-white">
                       {name || 'Meu Perfil'}
-                    </h2>
+                    </h1>
                     <p className="mt-1 line-clamp-1 text-[11px] font-bold text-gd">
                       {profileBadgeTitle}
                     </p>
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1.5">
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.07] px-2.5 py-1.5">
                       <Star size={10} className="text-gd" />
                       <span className="text-[9px] font-black text-white/65 uppercase tracking-[0.16em] leading-none">
                         {experienceLevelLabel}
@@ -729,7 +730,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                   <button
                     type="button"
                     onClick={() => setActiveTab?.('compartilhar')}
-                    className="absolute right-0 top-0 shrink-0 flex h-10 w-10 items-center justify-center rounded-[20px] border border-white/10 bg-white/[0.06] text-white/55 transition hover:bg-white/[0.10] hover:text-white"
+                    className="absolute right-0 top-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-white/60 transition hover:bg-white/[0.12] hover:text-white active:scale-95"
                   >
                     <Share2 size={17} />
                   </button>
@@ -738,7 +739,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             </div>
 
             {profileHighlights.length > 0 && (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {profileHighlights.map((item) => (
                   <ProfileHighlightCard
                     key={item.label}
@@ -755,8 +756,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
         <div className="p-5 sm:p-6">
         <SectionHeader icon={User} label="Editar Perfil" />
-        <form onSubmit={handleSaveProfile} className="space-y-4">
-          <div className="rounded-[28px] border border-black/5 bg-white/50 p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.04] space-y-3.5">
+        <form onSubmit={handleSaveProfile} className="space-y-5">
+          <div className="space-y-3.5 border-b border-black/5 pb-5 dark:border-white/5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Dados básicos</p>
@@ -822,7 +823,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-black/5 bg-white/50 p-4 sm:p-5 dark:border-white/8 dark:bg-white/[0.04] space-y-3.5">
+          <div className="space-y-3.5 border-b border-black/5 pb-5 dark:border-white/5">
             <div>
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Preferências de perfil</p>
               <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Defina sexo biológico e nível atual para melhorar a leitura das métricas.</p>
@@ -940,18 +941,18 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       </div>
 
       {/* Badges */}
-      <div className={cn(glassCardClass, 'p-5')}>
-        <div className="mb-3 flex items-start justify-between gap-3">
+      <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
+        <div className="flex items-start justify-between gap-3 border-b border-black/5 px-5 py-5 dark:border-white/5">
           <SectionHeader icon={Award} label="Badges de Missão" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
           <span className="rounded-full border border-gd/25 bg-gd/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-gd">
             {unlockedBadgesCount}/{badgeStates.length}
           </span>
         </div>
-        <p className="mb-4 text-[11px] text-gr dark:text-white/55">
+        <p className="px-5 pt-4 text-[11px] text-gr dark:text-white/55">
           Cada badge é desbloqueado pelo progresso das missões da página de Progresso (XP).
         </p>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+        <div className="grid grid-cols-3 gap-2.5 p-5 sm:grid-cols-5">
           {badgeStates.map((badge) => {
             const isActive = currentBadgeId === badge.id && badge.unlocked;
             const color = isActive

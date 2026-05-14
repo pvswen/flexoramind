@@ -41,6 +41,37 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.51.8',
+    date: '14 May 2026',
+    summary: 'Exercícios em português, imagens preservadas e espaçamento global alinhado à tela de Início.',
+    changes: [
+      {
+        type: 'feat',
+        title: 'Conteúdo PT-BR em Treinos',
+        description: 'O catálogo essencial de Treinos agora prioriza títulos, descrições, instruções curtas, aliases de busca e imagens por exercício em português brasileiro.',
+        scope: 'src/data/exerciseContentPtBr.ts, src/services/exerciseCatalog.ts, src/pages/Treinos/index.tsx',
+      },
+      {
+        type: 'fix',
+        title: 'Fallbacks preservados',
+        description: 'Exercícios fora da curadoria local continuam usando o catálogo antigo, evitando quebra de busca, seleção, imagem ou treino personalizado.',
+        scope: 'src/services/exerciseCatalog.ts, src/hooks/useExerciseTranslation.ts',
+      },
+      {
+        type: 'ui',
+        title: 'Espaçamento padronizado',
+        description: 'As principais telas passaram a usar o mesmo padrão de margem, largura, padding e espaçamento vertical da tela de Início.',
+        scope: 'src/index.css, src/pages/*',
+      },
+      {
+        type: 'ref',
+        title: 'Auditoria de exercícios',
+        description: 'Foi adicionada uma validação local para impedir que exercícios usados nos treinos fiquem sem conteúdo PT-BR obrigatório.',
+        scope: 'scripts/auditExerciseContent.mjs, package.json',
+      },
+    ],
+  },
+  {
     version: 'v0.51.6',
     date: '14 May 2026',
     summary: 'Modo Crise refeito, menu mobile animado e nova configuração de animações.',
@@ -68,6 +99,12 @@ const RELEASES: ReleaseNote[] = [
         title: 'Vibração na web',
         description: 'A configuração agora se chama Vibração, ganhou intensidade Leve, Média e Forte, e também usa vibração em navegadores compatíveis.',
         scope: 'src/pages/Config.tsx, src/utils/haptic.ts',
+      },
+      {
+        type: 'ref',
+        title: 'Duplicações removidas',
+        description: 'Controles de Configurações, permissão de notificações, navegação e dados legados foram simplificados para reduzir manutenção duplicada.',
+        scope: 'src/components/SettingsControls.tsx, src/utils/notificationPermission.ts, src/constants.tsx',
       },
       {
         type: 'fix',
@@ -655,7 +692,7 @@ export function Changelog({ onBack }: ChangelogProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.18 }}
-      className="max-w-6xl mx-auto pb-28 lg:pb-10 px-4 lg:px-4 space-y-6"
+      className="app-page-spacing app-page-stack"
     >
       <PageHero
         icon={RefreshCw}

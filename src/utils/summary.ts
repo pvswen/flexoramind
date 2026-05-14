@@ -1,5 +1,5 @@
 import { AppState } from '../context/AppContext';
-import { TOTAL_TASKS } from '../constants';
+import { TOTAL_TASKS } from '../data/core/tasks';
 
 export const calculateWeeklySummary = (state: AppState, currentDay: number) => {
   let completedTasks = 0;

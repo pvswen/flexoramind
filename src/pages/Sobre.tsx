@@ -418,7 +418,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="w-full flex flex-col gap-6 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+      className="app-page-spacing app-page-stack"
     >
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-[32px]">
