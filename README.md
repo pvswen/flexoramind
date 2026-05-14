@@ -1,10 +1,10 @@
-# FlexoraMind - App Mobile
+# FlexoraMind - App Web
 
-> Branch `app-mobile` · Aplicativo Android completo (React + Vite + Capacitor).
+> Aplicativo web principal do FlexoraMind (React + Vite).
 
 ## Sobre esta branch
 
-Esta branch contem o aplicativo principal do FlexoraMind, com foco em saude fisica e mental no mobile.
+Esta branch contem o aplicativo principal do FlexoraMind, com foco em saude fisica e mental na web.
 
 - Landing page: `landing-page`
 - Indice do repositorio: `main`
@@ -14,7 +14,7 @@ Esta branch contem o aplicativo principal do FlexoraMind, com foco em saude fisi
 - React 19 + TypeScript
 - Vite
 - Tailwind CSS
-- Capacitor (Android)
+- Capacitor (compatibilidade Android existente)
 - Firebase (Auth + Firestore)
 
 ## Rodar localmente
@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-## Android
+## Android (compatibilidade existente)
 
 ```bash
 npm run android:run
@@ -37,17 +37,6 @@ npm run build
 npm run android:sync
 npm run android:apk:debug
 ```
-
-## Mobile updater (OTA beta)
-
-Arquivos de manifesto:
-
-- `public/beta-update.json`
-- `public/beta-update.example.json`
-
-Base URL atual do updater/download:
-
-- `https://flexoramind.web.app`
 
 ## Qualidade e manutencao
 

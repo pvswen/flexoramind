@@ -18,7 +18,6 @@
     "android:run:cap": "npm run build && npx cap run android",
     "android:apk:debug": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug",
     "android:apk:release": "npm run build && npx cap sync android && cd android && gradlew.bat assembleRelease",
-    "android:deploy": "firebase appdistribution:distribute public/downloads/flexoramind-0.49.0.apk --app 1:143237925145:android:17f69a75adbd64093d5d88",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
