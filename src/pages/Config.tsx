@@ -1031,6 +1031,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         </div>
         </div>
 
+        </div>
+
         {/* App version footnote */}
         <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
           FlexoraMind {__APP_VERSION__ as string}

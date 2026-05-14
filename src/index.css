@@ -1554,6 +1554,136 @@
   }
 }
 
+/* Desktop layout pass for authenticated app pages. Mobile/tablet spacing remains
+   controlled by the page components and Tailwind classes. */
+@media (min-width: 1180px) {
+  .app-content-frame.desktop-layout-frame {
+    isolation: isolate;
+    position: relative;
+  }
+
+  .app-content-frame.desktop-layout-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-sb) 34%, transparent), transparent 46%),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-gd) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(0deg, color-mix(in srgb, var(--color-gm) 5%, transparent) 1px, transparent 1px);
+    background-size: auto, 52px 52px, 52px 52px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.48) 45%, transparent 88%);
+    opacity: 0.62;
+  }
+
+  .dark .app-content-frame.desktop-layout-frame::before {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, #ffffff 8%, transparent), transparent 48%),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-gd) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(0deg, color-mix(in srgb, var(--color-gm) 8%, transparent) 1px, transparent 1px);
+    opacity: 0.42;
+  }
+
+  .app-content-frame.desktop-layout-frame > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .app-content-frame.desktop-layout-frame:not(.passos-tab-content) {
+    padding-left: clamp(1.5rem, 2.8vw, 3.75rem);
+    padding-right: clamp(1.5rem, 2.8vw, 3.75rem);
+  }
+
+  .app-page-shell.desktop-layout-page {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-bottom: clamp(2rem, 2.5vw, 3.5rem);
+  }
+
+  .app-page-shell.desktop-layout-page > [class*="max-w-6xl"],
+  .app-page-shell.desktop-layout-page > [class*="max-w-7xl"] {
+    max-width: none;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="passos"] {
+    max-width: none;
+    padding-bottom: 0;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="passos"] .passos-content-shell {
+    max-width: min(1280px, calc(100% - clamp(3rem, 5vw, 6rem)));
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="calendario"] {
+    max-width: 1180px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="calendario"] #calendario-grid {
+    padding: clamp(1rem, 1.35vw, 1.35rem);
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="calendario"] #calendario-grid .grid-cols-7 {
+    gap: 0.35rem;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="calendario"] #calendario-grid .grid-cols-7 > button {
+    aspect-ratio: auto !important;
+    min-height: 48px;
+    height: clamp(48px, 4.25vw, 68px);
+    border-radius: 16px;
+    font-size: 0.78rem;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="sobre"] {
+    max-width: 1180px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="changelog"] {
+    max-width: 1120px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="changelog"] > [class*="max-w-6xl"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-page-shell.desktop-layout-page .theme-surface-card:not(.passos-map-isolated) {
+    outline: 1px solid color-mix(in srgb, var(--color-gd) 10%, transparent);
+    outline-offset: -1px;
+  }
+
+  .app-page-shell.desktop-layout-page .theme-surface-card:not(.passos-map-isolated):is(:hover, :focus-within) {
+    outline-color: color-mix(in srgb, var(--color-gd) 18%, transparent);
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="passos"] .passos-map-isolated {
+    outline: none;
+  }
+}
+
+@media (min-width: 1680px) {
+  .app-page-shell.desktop-layout-page {
+    max-width: 1320px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="sobre"] {
+    max-width: 1220px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="changelog"] {
+    max-width: 1160px;
+  }
+
+  .app-page-shell.desktop-layout-page[data-tab="passos"] .passos-content-shell {
+    max-width: min(1320px, calc(100% - 7rem));
+  }
+}
+
 /* ============================================================
    DEFAULT + THEMED SHARED VISUAL LANGUAGE
    Align legacy pages with the newer Temas/Perfil refinement.

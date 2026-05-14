@@ -94,6 +94,29 @@ const IDLE_PREFETCHERS = [
   loadRefeicoes,
 ];
 
+const DESKTOP_LAYOUT_TABS = new Set([
+  'dashboard',
+  'calendario',
+  'treinos',
+  'refeicoes',
+  'checklist',
+  'saude',
+  'passos',
+  'mental',
+  'diario',
+  'meditacao',
+  'sono',
+  'crise',
+  'xp',
+  'perfil',
+  'config',
+  'customizacao',
+  'compartilhar',
+  'ajuda',
+  'sobre',
+  'changelog',
+]);
+
 // Lazy-initialize the exercise catalog during idle time.
 // This keeps the 821 KB exercises.json out of the initial bundle.
 function prefetchExerciseCatalog() {
@@ -716,6 +739,8 @@ function AppContent() {
     setIsSidebarCollapsed((prev) => !prev);
   }, []);
 
+  const useDesktopPageLayout = DESKTOP_LAYOUT_TABS.has(activeTab);
+
   if (showLoading) {
     if (showLoadingOverlay) return <Loading isMobile={isMobileViewport} />;
     return <div className="w-full min-h-screen bg-cr" />;
@@ -781,6 +806,7 @@ function AppContent() {
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
                 "app-content-frame flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
+                useDesktopPageLayout && "desktop-layout-frame",
                 activeTab === 'passos'
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
                   : "px-4 sm:px-6 md:px-8 lg:px-10 max-w-7xl lg:max-w-none",
@@ -788,7 +814,10 @@ function AppContent() {
                   activeTab === 'treinos' ? "pt-0 md:pt-0" :
                   "pt-20 md:pt-32"
                 )
-              )}>
+              )}
+              data-tab={activeTab}
+              data-desktop-layout={useDesktopPageLayout ? 'true' : undefined}
+              >
               {/* Mobile Brand Header */}
               {activeTab === 'dashboard' && (
                 <div className="min-[1180px]:hidden flex items-center justify-start gap-0 mb-3 transition-all duration-500 animate-fade-down">
@@ -857,8 +886,11 @@ function AppContent() {
                   transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.14, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
                   className={cn(
                     "w-full app-page-shell",
+                    useDesktopPageLayout && "desktop-layout-page",
                     activeTab === 'passos' && "passos-tab-active"
                   )}
+                  data-tab={activeTab}
+                  data-desktop-layout={useDesktopPageLayout ? 'true' : undefined}
                 >
                   <PageErrorBoundary pageName={activeTab}>
                   <Suspense fallback={<Loading isMobile={isMobileViewport} />}>

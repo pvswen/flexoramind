@@ -41,6 +41,70 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.51.4',
+    date: '14 May 2026',
+    summary: 'Adaptacao desktop aplicada as paginas restantes que ainda nao usavam a nova densidade.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Paginas restantes alinhadas ao desktop',
+        description: 'Sobre e Notas de Atualizacao agora entram na mesma moldura desktop das telas principais, com largura e leitura mais equilibradas em monitores grandes.',
+        scope: 'src/App.tsx, src/index.css',
+      },
+      {
+        type: 'ui',
+        title: 'Changelog com largura textual mais contida',
+        description: 'A pagina de notas recebeu limite desktop proprio para evitar linhas e cards excessivamente largos, sem alterar mobile/tablet.',
+        scope: 'src/index.css',
+      },
+    ],
+  },
+  {
+    version: 'v0.51.3',
+    date: '14 May 2026',
+    summary: 'Ajuste de densidade dos conteudos em desktop, com calendario da Agenda Geral mais compacto.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Conteudo desktop com escala mais adequada',
+        description: 'As paginas principais agora usam largura maxima mais controlada no desktop, evitando que cards e grids fiquem grandes demais em telas largas.',
+        scope: 'src/index.css',
+      },
+      {
+        type: 'ui',
+        title: 'Agenda Geral compactada no desktop',
+        description: 'O calendario deixou de esticar os dias como quadrados gigantes no desktop e agora usa altura controlada para melhorar leitura e proporcao.',
+        scope: 'src/index.css',
+      },
+    ],
+  },
+  {
+    version: 'v0.51.2',
+    date: '14 May 2026',
+    summary: 'Acabamento visual desktop nas paginas principais, sem impacto no layout mobile/tablet.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Aparencia desktop refinada',
+        description: 'Inicio, Agenda Geral, Treinos, Refeicoes, Rotina, Saude, Passos, Mente, Diario, Meditacao, Balanco de Sono, Modo Crise, Progresso (XP), Meu Perfil, Configuracoes, Temas, Compartilhar e Ajuda/Privacidade receberam uma camada visual desktop com fundo sutil e realce tematico nos cards.',
+        scope: 'src/index.css',
+      },
+    ],
+  },
+  {
+    version: 'v0.51.1',
+    date: '14 May 2026',
+    summary: 'Adaptacao desktop das paginas principais do app, preservando a experiencia mobile.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Layout desktop padronizado nas telas principais',
+        description: 'Inicio, Agenda Geral, Treinos, Refeicoes, Rotina, Saude, Passos, Mente, Diario, Meditacao, Balanco de Sono, Modo Crise, Progresso (XP), Meu Perfil, Configuracoes, Temas, Compartilhar e Ajuda/Privacidade agora usam uma moldura desktop consistente com gutters fluidos e largura maxima controlada.',
+        scope: 'src/App.tsx, src/index.css',
+      },
+    ],
+  },
+  {
     version: 'v0.51.0',
     date: '14 May 2026',
     summary: 'Modernizacao da interface Desktop (Edge-to-Edge), novo Criador de Temas e sensores de passos web.',

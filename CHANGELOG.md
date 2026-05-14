@@ -5,6 +5,34 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.51.4] - 2026-05-14 - remaining desktop pages
+
+### Aparencia
+- Incluidas as paginas restantes roteadas na moldura desktop: Sobre e Notas de Atualizacao.
+- Aplicada largura desktop propria para Sobre e Changelog, evitando cards e linhas textuais largos demais em monitores grandes.
+- A mudanca permanece restrita ao breakpoint desktop; mobile/tablet seguem sem alteracao de layout.
+
+## [0.51.3] - 2026-05-14 - desktop density
+
+### Aparencia
+- Ajustada a escala interna das paginas principais em desktop, com largura maxima mais controlada para evitar cards e grids grandes demais em telas largas.
+- Compactado o calendario da Agenda Geral no desktop: os dias deixam de esticar como quadrados gigantes e passam a ter altura controlada.
+- A mudanca continua restrita a telas desktop; mobile/tablet nao recebem alteracao de layout.
+
+## [0.51.2] - 2026-05-14 - desktop appearance
+
+### Aparencia
+- Refinada a aparencia desktop das paginas Inicio, Agenda Geral, Treinos, Refeicoes, Rotina, Saude, Passos, Mente, Diario, Meditacao, Balanco de Sono, Modo Crise, Progresso (XP), Meu Perfil, Configuracoes, Temas, Compartilhar e Ajuda/Privacidade.
+- Adicionada uma camada visual de fundo sutil para telas grandes e um realce tematico nos cards das paginas alvo.
+- A mudanca fica restrita ao breakpoint desktop; mobile/tablet permanecem sem alteracao de layout.
+
+## [0.51.1] - 2026-05-14 - desktop layout
+
+### Aparencia
+- Adaptado o layout desktop das paginas Inicio, Agenda Geral, Treinos, Refeicoes, Rotina, Saude, Passos, Mente, Diario, Meditacao, Balanco de Sono, Modo Crise, Progresso (XP), Meu Perfil, Configuracoes, Temas, Compartilhar e Ajuda/Privacidade.
+- O ajuste fica restrito ao breakpoint desktop, com gutters fluidos, largura maxima controlada e tratamento especifico para a pagina Passos.
+- Interface mobile/tablet, regras de negocio e componentes internos foram preservados.
+
 ## [0.50.0] - 2026-04-15 - app-mobile
 
 ### ⚡ Performance & Offline
