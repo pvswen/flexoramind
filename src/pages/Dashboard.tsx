@@ -13,10 +13,10 @@ import { triggerHaptic } from '../utils/haptic';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
-  { v: 'v0.49.0', t: 'Modo Crise renovado com mais recursos', d: 'Novo design mobile-first, Safety Plan, múltiplas técnicas de aterramento e respiração, afirmações favoritas.', type: 'feat' },
-  { v: 'v0.49.0', t: 'Otimizações de performance e animações', d: 'Animações 40% mais rápidas, scroll bloqueado no menu mobile, tema sistema corrigido.', type: 'perf' },
-  { v: 'v0.49.0', t: 'SleepTracker com input customizado', d: 'Seletor de hora de dormir manual com auto-formatação. Renomeado para "Pontuação Atual".', type: 'feat' },
-  { v: 'v0.49.0', t: 'Android: Mapa e notificações corrigidos', d: 'Google Maps API Key configurado. Permissão de notificações solicitada automaticamente na primeira inicialização.', type: 'fix' },
+  { v: 'v0.52.0', t: 'Ajuda e notas refeitas', d: 'Páginas de Ajuda, Privacidade e Notas de Atualização com visual minimalista e premium.', type: 'feat' },
+  { v: 'v0.52.0', t: 'Exercícios locais em português', d: 'Biblioteca inicial com 500 exercícios de academia e 300 exercícios para casa.', type: 'feat' },
+  { v: 'v0.52.0', t: 'Navegação mais leve', d: 'Troca de páginas sem loading com blur e sombras do modo claro suavizadas.', type: 'perf' },
+  { v: 'v0.52.0', t: 'Série personalizada filtrada', d: 'Criação de séries usando somente exercícios locais, com filtros por músculo e equipamento.', type: 'fix' },
 ];
 
 export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab: (id: string) => void, setSubTab: (tab: string | null) => void }) => {
@@ -220,7 +220,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                   {([
                     { Icon: Flame,        label: 'Sequência',  value: `${weeklyStats.streak} dias`,    colorTxt: 'text-orange-400', colorBg: 'bg-orange-400/10', nav: 'calendario' },
                     { Icon: Dumbbell,     label: 'Treinos',    value: `${weeklyStats.workouts}x`,       colorTxt: accent.text,       colorBg: accent.iconBg,      nav: 'treinos' },
-                    { Icon: CheckCircle2, label: 'Check-ins',  value: `${weeklyStats.checkins}/7`,      colorTxt: 'text-emerald-400',colorBg: 'bg-emerald-400/10',nav: 'saude' },
+                    { Icon: CheckCircle2, label: 'Registros',   value: `${weeklyStats.checkins}/7`,      colorTxt: 'text-emerald-400',colorBg: 'bg-emerald-400/10',nav: 'saude' },
                     { Icon: Zap,          label: 'XP Total',   value: `${weeklyStats.xp} XP`,          colorTxt: 'text-yellow-400', colorBg: 'bg-yellow-400/10', nav: 'xp' },
                   ] as const).map((s, i) => (
                     <button
@@ -617,7 +617,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                   </div>
                   <div>
                     <div className={`text-[10px] font-black uppercase tracking-[2px] ${accent.text}`}>Rotina Diária</div>
-                    <h3 className="text-base font-black text-dk dark:text-white">Timeline de Hábitos</h3>
+                    <h3 className="text-base font-black text-dk dark:text-white">Linha do tempo de hábitos</h3>
                   </div>
                 </div>
                 <div className={cn(
@@ -747,7 +747,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                     <span className={cn(
                       'text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full',
                       u.type === 'feat' ? `${accent.bgGrad} text-white` : u.type === 'fix' ? 'bg-red-500 text-white' : 'bg-purple-500 text-white'
-                    )}>{u.type === 'feat' ? 'Novo' : u.type === 'fix' ? 'Fix' : 'Visual'}</span>
+                    )}>{u.type === 'feat' ? 'Novo' : u.type === 'fix' ? 'Correção' : u.type === 'perf' ? 'Desempenho' : 'Visual'}</span>
                   </div>
                   <div className="text-[12px] font-bold text-dk dark:text-white">{u.t}</div>
                   <div className="text-[11px] text-gr leading-tight mt-0.5">{u.d}</div>

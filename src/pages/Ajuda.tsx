@@ -1,176 +1,202 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { cn } from '../lib/utils';
-import { ShieldCheck, Lock, Eye, Database, Info, Sparkles, ChevronRight, HelpCircle, ChevronDown, ArrowLeft } from 'lucide-react';
-import { PageHero, PageMetaPill, PagePanel } from '../components/PageScaffold';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Database,
+  HelpCircle,
+  Lock,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { cn, glassCardClass } from '../lib/utils';
 
 interface AjudaProps {
   onBack: () => void;
   onGoToChangelog: () => void;
 }
 
+const FAQS = [
+  {
+    question: 'Como o XP é calculado?',
+    answer: 'Você ganha XP ao concluir hábitos, registrar treinos, fazer check-ins e manter consistência. O objetivo é medir presença, não perfeição.',
+  },
+  {
+    question: 'Consigo usar o app sem internet?',
+    answer: 'Sim. Os registros principais continuam disponíveis no aparelho e são sincronizados quando a conexão volta.',
+  },
+  {
+    question: 'Onde altero minhas metas?',
+    answer: 'Ajustes de peso, perfil, notificações e preferências ficam em Configurações e Meu Perfil.',
+  },
+  {
+    question: 'Posso apagar meus dados?',
+    answer: 'Sim. Você pode solicitar remoção da conta e dos dados vinculados. Dados desativados são removidos após o prazo operacional informado no app.',
+  },
+];
+
+const PRIVACY_ITEMS = [
+  {
+    icon: Database,
+    title: 'Dados essenciais',
+    text: 'Guardamos apenas informações necessárias para hábitos, treinos, saúde, progresso e autenticação.',
+  },
+  {
+    icon: Lock,
+    title: 'Acesso protegido',
+    text: 'A conta usa autenticação segura e regras de acesso para manter seus registros vinculados ao seu usuário.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Sem venda de dados',
+    text: 'Seus dados não são vendidos. Eles são usados para entregar métricas, histórico e personalização dentro do FlexoraMind.',
+  },
+  {
+    icon: Trash2,
+    title: 'Controle do usuário',
+    text: 'Você pode atualizar informações, desativar conta e solicitar remoção conforme a política de privacidade.',
+  },
+];
+
 export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const faqs = [
-    {
-      q: 'Como funciona o sistema de XP?',
-      a: 'Você ganha XP ao completar tarefas diárias, registrar treinos e manter a consistência. Quanto mais XP, maior seu nível e evolução visual no app.',
-    },
-    {
-      q: 'Posso usar o app offline?',
-      a: 'Sim, você pode usar o app offline. Quando você estiver conectado à internet novamente, seus dados serão transferidos automaticamente para a nuvem.',
-    },
-    {
-      q: 'Como altero minha meta de peso?',
-      a: 'Vá em "Meu Perfil" e atualize o campo "Meta de Peso". O app ajustará suas métricas automaticamente.',
-    },
-    {
-      q: 'O que acontece se eu desativar minha conta?',
-      a: 'Sua conta será desativada temporariamente. Caso você não a reative, seus dados serão automaticamente apagados após 30 dias.',
-    },
-  ];
-
-  const privacyItems = [
-    { icon: Database, title: 'Coleta de Dados', desc: 'Coletamos apenas o necessário para o funcionamento do app, como peso e registros de treino.' },
-    { icon: Eye, title: 'Uso das Informações', desc: 'Seus dados são usados exclusivamente para gerar métricas de saúde e acompanhar seu progresso.' },
-    { icon: Lock, title: 'Segurança', desc: 'Utilizamos autenticação segura (Firebase) para garantir que apenas você acesse seus dados.' },
-  ];
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.15 }}
+      transition={{ duration: 0.14 }}
       className="app-page-spacing app-page-stack"
     >
-      <PageHero
-        eyebrow="Suporte e privacidade"
-        icon={ShieldCheck}
-        actions={(
-          <>
+      <section className={cn(glassCardClass, 'rounded-[28px] p-6 sm:p-8')}>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gd/15 bg-gd/8 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+              <ShieldCheck size={12} />
+              Ajuda e privacidade
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-3xl">
+              Respostas claras, dados protegidos.
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">
+              Um resumo simples sobre suporte, uso dos dados e controle da sua conta no FlexoraMind.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={onBack}
-              className="inline-flex items-center gap-2 rounded-[20px] border border-black/8 bg-white/70 px-4 py-3 text-sm font-black text-dk transition hover:border-gd/18 hover:text-gd dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+              className="inline-flex items-center gap-2 rounded-[18px] border border-black/8 bg-white/70 px-4 py-2.5 text-sm font-black text-dk transition-colors hover:border-gd/25 hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
             >
               <ArrowLeft size={15} />
               Voltar
             </button>
             <button
               onClick={onGoToChangelog}
-              className="inline-flex items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-sm font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.24)] transition hover:opacity-95"
+              className="inline-flex items-center gap-2 rounded-[18px] bg-gd px-4 py-2.5 text-sm font-black text-white transition-opacity hover:opacity-90"
             >
               <Sparkles size={15} />
               Novidades
-              <ChevronRight size={14} className="opacity-70" />
+              <ChevronRight size={14} />
             </button>
-          </>
-        )}
-        meta={(
-          <>
-            <PageMetaPill tone="accent">4 respostas rapidas</PageMetaPill>
-            <PageMetaPill>Firebase protegido</PageMetaPill>
-            <PageMetaPill tone="success">Dados nao vendidos</PageMetaPill>
-          </>
-        )}
-      />
+          </div>
+        </div>
+      </section>
 
-      {/* ── Main Content Grid ─────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
-        {/* ── Perguntas Frequentes ────────────────────────── */}
-        <PagePanel className="p-5">
-          <div className="flex items-center gap-2.5 mb-5">
-            <div className="w-8 h-8 bg-gd/10 rounded-xl flex items-center justify-center shrink-0">
-              <HelpCircle size={16} className="text-gd" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <section className={cn(glassCardClass, 'rounded-[24px] p-5 sm:p-6')}>
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gd/10 text-gd">
+              <HelpCircle size={18} />
             </div>
             <div>
-              <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Perguntas Frequentes</p>
-              <h3 className="text-sm font-bold text-dk dark:text-white">Suporte Rápido</h3>
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/70 dark:text-white/40">Suporte</p>
+              <h2 className="text-lg font-black text-dk dark:text-white">Perguntas rápidas</h2>
             </div>
           </div>
 
-          <div className="space-y-2">
-            {faqs.map((faq, i) => (
-              <div key={i} className="rounded-2xl border border-black/5 dark:border-white/5 overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
-                >
-                  <p className="text-[13px] font-bold text-dk dark:text-white leading-snug">{faq.q}</p>
-                  <ChevronDown
-                    size={15}
-                    className={cn('text-gr/50 shrink-0 transition-transform duration-200', openFaq === i && 'rotate-180 text-gd')}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {openFaq === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="text-[12px] text-gr dark:text-white/50 leading-relaxed px-4 pb-4">{faq.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+          <div className="divide-y divide-black/6 overflow-hidden rounded-[18px] border border-black/6 dark:divide-white/8 dark:border-white/8">
+            {FAQS.map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <div key={faq.question} className="bg-white/55 dark:bg-white/[0.03]">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
+                  >
+                    <span className="text-sm font-black text-dk dark:text-white">{faq.question}</span>
+                    <ChevronDown size={16} className={cn('shrink-0 text-gr transition-transform', isOpen && 'rotate-180 text-gd')} />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.12 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-4 pb-4 text-sm leading-relaxed text-gr dark:text-white/58">
+                          {faq.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 rounded-[20px] border border-gd/15 bg-gd/[0.06] p-4">
+            <div className="flex items-start gap-3">
+              <MessageCircle size={17} className="mt-0.5 shrink-0 text-gd" />
+              <div>
+                <p className="text-sm font-black text-dk dark:text-white">Precisa de suporte?</p>
+                <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">
+                  Envie uma descrição curta do problema com horário aproximado e, se possível, um print da tela.
+                </p>
               </div>
-            ))}
+            </div>
           </div>
+        </section>
 
-          <div className="mt-5 pt-5 border-t border-black/5 dark:border-white/5 flex flex-col items-center gap-3">
-            <p className="text-xs text-gr dark:text-white/40">Não encontrou o que procurava?</p>
-            <button className="bg-gd text-white px-8 py-3 rounded-2xl font-black text-xs hover:opacity-90 shadow-lg shadow-gd/20 transition-all hover:-translate-y-0.5">
-              Falar com Suporte
-            </button>
-          </div>
-        </PagePanel>
-
-        {/* ── Política de Privacidade ──────────────────────── */}
-        <PagePanel className="p-5">
-          <div className="flex items-center gap-2.5 mb-5">
-            <div className="w-8 h-8 bg-gd/10 rounded-xl flex items-center justify-center shrink-0">
-              <ShieldCheck size={16} className="text-gd" />
+        <section className={cn(glassCardClass, 'rounded-[24px] p-5 sm:p-6')}>
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+              <ShieldCheck size={18} />
             </div>
             <div>
-              <p className="text-[10px] font-extrabold text-gr/50 dark:text-white/25 uppercase tracking-[0.15em]">Sua Segurança</p>
-              <h3 className="text-sm font-bold text-dk dark:text-white">Política de Privacidade</h3>
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/70 dark:text-white/40">Privacidade</p>
+              <h2 className="text-lg font-black text-dk dark:text-white">Política resumida</h2>
             </div>
           </div>
 
-          <p className="text-[13px] text-gr dark:text-white/50 mb-4 leading-relaxed bg-black/5 dark:bg-white/5 p-4 rounded-2xl border border-black/5 dark:border-white/5">
-            O <strong className="text-dk dark:text-white font-black">FlexoraMind</strong> valoriza sua privacidade. Seus dados são armazenados com infraestrutura Tier-1 do Firebase (Google).
-          </p>
-
-          <div className="space-y-2.5">
-            {privacyItems.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 bg-cr dark:bg-white/5 rounded-2xl border border-black/5 dark:border-white/5">
-                <div className="w-9 h-9 rounded-xl bg-gd/10 flex items-center justify-center text-gd shrink-0 border border-gd/15">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {PRIVACY_ITEMS.map((item) => (
+              <div key={item.title} className="rounded-[20px] border border-black/6 bg-white/55 p-4 dark:border-white/8 dark:bg-white/[0.03]">
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-2xl bg-gd/10 text-gd">
                   <item.icon size={16} />
                 </div>
-                <div>
-                  <p className="text-[13px] font-bold text-dk dark:text-white leading-tight">{item.title}</p>
-                  <p className="text-[11.5px] text-gr dark:text-white/40 mt-1 leading-relaxed">{item.desc}</p>
-                </div>
+                <h3 className="text-sm font-black text-dk dark:text-white">{item.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-gr dark:text-white/55">{item.text}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 p-4 bg-amber-500/10 rounded-2xl border border-amber-500/10 flex items-start gap-3">
-            <Info size={15} className="text-amber-500 shrink-0 mt-0.5" />
-            <p className="text-[11.5px] text-amber-600/80 dark:text-amber-500/70 leading-relaxed font-medium">
-              Seus dados nunca são vendidos ou compartilhados com terceiros. Ao utilizar o FlexoraMind, você concorda com o processamento seguro de seus dados.
-            </p>
+          <div className="mt-5 flex flex-col gap-3 rounded-[20px] border border-black/6 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Atualizado em</p>
+              <p className="mt-1 text-sm font-black text-dk dark:text-white">14 de maio de 2026</p>
+            </div>
+            <span className="inline-flex w-fit items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-500">
+              Protegido
+            </span>
           </div>
-
-          <div className="mt-5 pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
-            <span className="text-[10px] font-bold text-gr/50 uppercase tracking-wider">Ref: 03 Abr 2026</span>
-            <span className="px-2.5 py-1 bg-green-500/10 text-green-500 rounded-lg text-[9px] font-black uppercase tracking-[2px] border border-green-500/20">Protegido</span>
-          </div>
-        </PagePanel>
-
+        </section>
       </div>
     </motion.div>
   );

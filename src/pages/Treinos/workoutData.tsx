@@ -39,7 +39,7 @@ export const WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-gp dark:bg-gd/20',
     border: 'border-gl/30 dark:border-gd/50',
     desc: 'Ative seu corpo com movimentos fundamentais e crie o hábito da saúde.',
-    rounds: 'Full Body · 3×/semana',
+    rounds: 'Corpo inteiro · 3×/semana',
     schedule: {
       1: { focus: 'Corpo Todo A', exercises: [
         ex('Bodyweight_Squat', 'Agachamento Livre', '3×12', 'Desça o quadril com controle e suba com força nos calcanhares.'),
@@ -71,7 +71,7 @@ export const WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-sky-100 dark:bg-sky-900/30',
     border: 'border-sky-200 dark:border-sky-800',
     desc: 'Evolução consistente com foco em hipertrofia e definição.',
-    rounds: 'Push/Pull/Legs · 4×/semana',
+    rounds: 'Empurrar/Puxar/Pernas · 4×/semana',
     schedule: {
       1: { focus: 'Empurrar (Superior)', exercises: [
         ex('Pushups', 'Flexão de Braço', '4×15', 'Controle a descida e exploda na subida para máximo peitoral.'),
@@ -87,7 +87,7 @@ export const WORKOUTS: Record<string, WorkoutPlan> = {
         ex('Chin-Up', 'Barra Supinada', '3×Máx', 'Flexione os bíceps intensamente em cada repetição.'),
         ex('Hyperextensions_Back_Extensions', 'Hiperextensão Lombar', '3×15', 'Fortaleça sua lombar com controle e melhore a postura.'),
       ]},
-      5: { focus: 'Core & Funcional', exercises: [
+      5: { focus: 'Abdômen e funcional', exercises: [
         ex('Freehand_Jump_Squat', 'Agachamento com Salto', '3×10', 'Agache e salte de forma explosiva, amorteça a queda suavemente na volta.'),
         ex('Plank', 'Prancha Abdominal', '4×45s', 'Respiração controlada sob tensão máxima do core.'),
         ex('Lying_Leg_Curls', 'Mesa Flexora', '3×12', 'Puxe o rolo em direção aos glúteos focando nos posteriores.'),
@@ -103,7 +103,7 @@ export const WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-rose-100 dark:bg-rose-900/30',
     border: 'border-rose-200 dark:border-rose-800',
     desc: 'Atinga o seu ápice físico com treinos de alta performance.',
-    rounds: 'PPL + Power · 5×/semana',
+    rounds: 'Empurrar/Puxar/Pernas + potência · 5×/semana',
     schedule: {
       1: { focus: 'Peito & Tríceps', exercises: [
         ex('Pushups', 'Flexão até Falha', '3×Máx', 'Termine o treino esgotando as fibras do peitoral.'),
@@ -116,12 +116,12 @@ export const WORKOUTS: Record<string, WorkoutPlan> = {
         ex('Freehand_Jump_Squat', 'Agachamento Salto', '4×12', 'Salto máximo seguido de aterrisagem estável.'),
         ex('Barbell_Full_Squat', 'Agachamento Barra', '3×12', 'Use carga se possível para maior recrutamento.'),
       ]},
-      4: { focus: 'Ombros & Core', exercises: [
+      4: { focus: 'Ombros e abdômen', exercises: [
         ex('Handstand_Push-Ups', 'Flexão Parada Mão', '4×8', 'Máximo desafio para deltoides e estabilidade.'),
         ex('Plank', 'Prancha com Toque', '4×60s', 'Toque os ombros sem balançar o quadril na prancha.'),
         ex('Air_Bike', 'Bicicleta Abdominal', '3×25', 'Ritmo moderado com máxima amplitude de giro.'),
       ]},
-      5: { focus: 'Full Power', exercises: [
+      5: { focus: 'Potência total', exercises: [
         ex('Freehand_Jump_Squat', 'Salto Contínuos', '4×12', 'Mínimo tempo de contato com o solo entre saltos.'),
         ex('Pushups', 'Flexão Dinâmica', '4×15', 'Mantenha um ritmo rápido sem perder a postura.'),
         ex('Mountain_Climbers', 'Escalador Veloz', '4×30s', 'Velocidade de sprint para queima calórica máxima.'),
@@ -141,7 +141,7 @@ export const GYM_WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-emerald-100 dark:bg-emerald-900/30',
     border: 'border-emerald-200 dark:border-emerald-800',
     desc: 'Adaptação muscular com equipamentos modernos e seguros.',
-    rounds: 'Full Body · 3×/semana',
+    rounds: 'Corpo inteiro · 3×/semana',
     schedule: {
       1: { focus: 'Base Muscular A', exercises: [
         ex('Barbell_Full_Squat', 'Agachamento Barra', '3×12', 'Barra alta, desça com coluna neutra e suba firme.'),
@@ -172,7 +172,7 @@ export const GYM_WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-sky-100 dark:bg-sky-900/30',
     border: 'border-sky-200 dark:border-sky-800',
     desc: 'Intensidade elevada e divisões específicas para hipertrofia.',
-    rounds: 'PPL · 4×/semana',
+    rounds: 'Empurrar/Puxar/Pernas · 4×/semana',
     schedule: {
       1: { focus: 'Empurrar (Peito/Ombro)', exercises: [
         ex('Barbell_Bench_Press_-_Medium_Grip', 'Supino Reto Barra', '4×10', 'Carga desafiadora com técnica perfeita.'),
@@ -192,7 +192,7 @@ export const GYM_WORKOUTS: Record<string, WorkoutPlan> = {
         ex('Leg_Extensions', 'Cadeira Extensora', '3×15', 'Aperte o quadríceps no topo por 1 segundo.'),
         ex('Burpees', 'Burpees', '3×10', 'Movimento dinâmico para condicionamento total.'),
       ]},
-      5: { focus: 'Core & Força Real', exercises: [
+      5: { focus: 'Abdômen e força real', exercises: [
         ex('Barbell_Deadlift', 'Levantamento Terra', '3×8', 'Recrute toda a cadeia posterior com força pura.'),
         ex('Ab_Crunch_Machine', 'Abdominal Máquina', '4×15', 'Mantenha a contração constante no abdômen.'),
         ex('Plank', 'Prancha Pró', '4×45s', 'Alinhamento perfeito sem qualquer oscilação.'),
@@ -208,9 +208,9 @@ export const GYM_WORKOUTS: Record<string, WorkoutPlan> = {
     bg: 'bg-rose-100 dark:bg-rose-900/30',
     border: 'border-rose-200 dark:border-rose-800',
     desc: 'Volume máximo e técnicas avançadas para atletas de elite.',
-    rounds: 'PPL + Foco · 5×/semana',
+    rounds: 'Empurrar/Puxar/Pernas + foco · 5×/semana',
     schedule: {
-      1: { focus: 'Power Peitoral', exercises: [
+      1: { focus: 'Força de peitoral', exercises: [
         ex('Barbell_Bench_Press_-_Medium_Grip', 'Supino Reto Pesado', '5×6', 'Foco em força máxima com técnica de elite.'),
         ex('Triceps_Pushdown', 'Tríceps Pulley V', '4×12', 'Finalize o tríceps com volume e pump máximo.'),
       ]},

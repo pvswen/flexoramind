@@ -7,7 +7,7 @@ export function Loading({ isMobile = false }: { isMobile?: boolean }) {
       className={
         isMobile
           ? 'fixed inset-0 flex items-center justify-center bg-cr/95 z-[9999]'
-          : 'fixed inset-0 flex items-center justify-center bg-cr/80 backdrop-blur-sm z-[9999]'
+          : 'fixed inset-0 flex items-center justify-center bg-cr/90 z-[9999]'
       }
     >
       <div className="flex flex-col items-center gap-4 px-6">

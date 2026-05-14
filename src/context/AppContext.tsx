@@ -200,7 +200,7 @@ export interface CustomWorkout {
   id: string;
   title: string;
   days?: number[];
-  exercises: { id: string; name: string; reps: string; desc: string; icon: React.ReactNode; image?: string; restTime?: number }[];
+  exercises: { id: string; name: string; reps: string; desc: string; icon: React.ReactNode; image?: string; exerciseDbId?: string; restTime?: number }[];
 }
 
 export interface WorkoutSet {
@@ -221,6 +221,7 @@ export interface WorkoutSession {
   totalSets: number;
   exercises: {
     exerciseId: string;
+    catalogExerciseId?: string;
     name: string;
     image?: string;
     notes?: string;

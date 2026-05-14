@@ -317,7 +317,7 @@ export const SleepTracker = React.memo(() => {
         <div className={cn(glassCardClass, 'p-4')}>
           <div className="flex items-center gap-2 mb-1">
             <Flame size={14} className="text-orange-500" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gr dark:text-white/55">Streak</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-gr dark:text-white/55">Sequência</span>
           </div>
           <p className="text-2xl font-black text-dk dark:text-white">{currentStreak} <span className="text-sm font-normal text-gr dark:text-white/50">dias</span></p>
         </div>

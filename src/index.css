@@ -124,8 +124,8 @@
   --color-gr: #5a606a;
   --color-grl: #8a919e;
 
-  --shadow-sh: 0 2px 16px rgba(0, 0, 0, 0.05);
-  --shadow-shl: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --shadow-sh: 0 2px 12px rgba(15, 23, 42, 0.04);
+  --shadow-shl: 0 8px 24px rgba(15, 23, 42, 0.07);
 
   --radius-r: 18px;
   --radius-rs: 11px;
@@ -2652,5 +2652,23 @@
   );
   background-size: 800px 100%;
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Light mode shadow tuning */
+.light {
+  --shadow-sh: 0 2px 12px rgba(15, 23, 42, 0.04);
+  --shadow-shl: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+
+.light .shadow-lg {
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.075) !important;
+}
+
+.light .shadow-xl {
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.085) !important;
+}
+
+.light .shadow-2xl {
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.10) !important;
 }
 

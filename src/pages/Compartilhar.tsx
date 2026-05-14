@@ -574,11 +574,11 @@ export function Compartilhar() {
           {/* Stats preview */}
           <div className={cn(glassCardClass, "p-5 md:p-7 bg-linear-to-r from-gd/6 to-transparent")}>
             <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2 mb-4">
-              <Flame size={13} className="text-gd" /> Stats no Card
+              <Flame size={13} className="text-gd" /> Estatísticas no cartão
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { icon: Flame, label: 'Streak', value: `${stats.streak} dias` },
+                { icon: Flame, label: 'Sequência', value: `${stats.streak} dias` },
                 { icon: Zap, label: 'XP Total', value: `${state.xp}` },
                 { icon: Dumbbell, label: 'Treinos', value: `${stats.workoutCount}` },
                 { icon: BookOpen, label: 'Diário', value: `${stats.diaryCount} entradas` },

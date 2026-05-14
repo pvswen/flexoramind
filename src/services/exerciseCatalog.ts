@@ -6,8 +6,10 @@ import { translateToEnglish } from '../utils/translations';
 // Exercises are lazy-loaded via exercisesLoader.ts to keep them out of the initial bundle.
 // Call initExerciseCatalog(exercises) once after loadExercises() resolves.
 let _exercises: Exercise[] = [];
+let createdExerciseLibraryCache: Record<CreatedExerciseEnvironment, CatalogExercise[]> | null = null;
 
 export type CatalogExercise = Exercise;
+export type CreatedExerciseEnvironment = 'casa' | 'academia';
 
 /**
  * Initialize the catalog with the exercises loaded from exercisesLoader.
@@ -16,6 +18,7 @@ export type CatalogExercise = Exercise;
 export function initExerciseCatalog(exercises: Exercise[]): void {
   _exercises = exercises;
   exerciseCatalogPresentationCache.clear();
+  createdExerciseLibraryCache = null;
 }
 
 export type ExerciseCatalogPresentation = {
@@ -25,6 +28,10 @@ export type ExerciseCatalogPresentation = {
   equipmentLabel: string;
   categoryLabel: string;
   description: string;
+  instructions: string[];
+  aliases: string[];
+  image: string;
+  environment: CreatedExerciseEnvironment;
   searchIndex: string;
 };
 
@@ -297,6 +304,121 @@ const buildExerciseCatalogDescription = (
   return `Trabalha ${focusTarget}${areaLabel}${equipmentLabelText}.`;
 };
 
+const CREATED_EXERCISE_LIMITS: Record<CreatedExerciseEnvironment, number> = {
+  academia: 500,
+  casa: 300,
+};
+
+const HOME_EQUIPMENT = new Set([
+  'band',
+  'body weight',
+  'medicine ball',
+  'roller',
+  'stability ball',
+]);
+
+const getCreatedExerciseEnvironment = (exercise: CatalogExercise): CreatedExerciseEnvironment => (
+  HOME_EQUIPMENT.has(normalizeExerciseKey(exercise.equipment)) ? 'casa' : 'academia'
+);
+
+const getExerciseActionLabel = (exercise: CatalogExercise): string => {
+  const normalizedName = normalizeExerciseKey(exercise.name);
+  const normalizedTarget = normalizeExerciseKey(exercise.target);
+
+  if (normalizedName.includes('squat')) return 'agachamento';
+  if (normalizedName.includes('lunge')) return 'afundo';
+  if (normalizedName.includes('deadlift')) return 'levantamento';
+  if (normalizedName.includes('press') || normalizedName.includes('push')) return 'empurrar';
+  if (normalizedName.includes('row') || normalizedName.includes('pull')) return 'puxar';
+  if (normalizedName.includes('curl')) return 'flexão de braços';
+  if (normalizedName.includes('raise')) return 'elevação';
+  if (normalizedName.includes('extension')) return 'extensão';
+  if (normalizedName.includes('crunch') || normalizedName.includes('sit up')) return 'contração abdominal';
+  if (normalizedName.includes('stretch')) return 'alongamento';
+  if (normalizedTarget.includes('cardio')) return 'condicionamento';
+  return 'movimento principal';
+};
+
+const buildCreatedExerciseDescription = ({
+  displayName,
+  bodyPartLabel,
+  targetLabel,
+  equipmentLabel,
+  environment,
+}: {
+  displayName: string;
+  bodyPartLabel: string;
+  targetLabel: string;
+  equipmentLabel: string;
+  environment: CreatedExerciseEnvironment;
+}): string => {
+  const target = targetLabel.toLowerCase();
+  const bodyPart = bodyPartLabel.toLowerCase();
+  const equipment = equipmentLabel.toLowerCase();
+  const place = environment === 'academia' ? 'na academia' : 'em casa';
+  const bodyComplement = bodyPart && bodyPart !== target ? ` e apoio em ${bodyPart}` : '';
+  const equipmentComplement = equipment === 'peso corporal'
+    ? ' usando o peso do corpo'
+    : ` usando ${equipment}`;
+
+  return `${displayName} foi criado para treinar ${target}${bodyComplement} ${place}${equipmentComplement}, com execução controlada e foco em boa postura.`;
+};
+
+const buildCreatedExerciseInstructions = ({
+  exercise,
+  bodyPartLabel,
+  targetLabel,
+  equipmentLabel,
+  environment,
+}: {
+  exercise: CatalogExercise;
+  bodyPartLabel: string;
+  targetLabel: string;
+  equipmentLabel: string;
+  environment: CreatedExerciseEnvironment;
+}): string[] => {
+  const target = targetLabel.toLowerCase();
+  const bodyPart = bodyPartLabel.toLowerCase();
+  const equipment = equipmentLabel.toLowerCase();
+  const action = getExerciseActionLabel(exercise);
+  const setup = equipment === 'peso corporal'
+    ? environment === 'academia'
+      ? 'Escolha uma área firme e livre ao redor do corpo.'
+      : 'Separe um espaço seguro em casa, com piso firme e sem objetos por perto.'
+    : environment === 'academia'
+      ? `Ajuste ${equipment} antes de começar e teste a amplitude sem pressa.`
+      : `Separe ${equipment} e confirme que ele está estável para o movimento.`;
+
+  return [
+    setup,
+    `Posicione o corpo com coluna neutra, abdômen firme e ${bodyPart} alinhado.`,
+    `Inicie o ${action} direcionando o esforço para ${target}, sem usar impulso desnecessário.`,
+    'Volte à posição inicial devagar, mantendo controle até o fim da repetição.',
+    'Respire de forma contínua e interrompa se sentir dor articular ou perda de postura.',
+  ];
+};
+
+const buildCreatedExerciseAliases = ({
+  exercise,
+  displayName,
+  bodyPartLabel,
+  targetLabel,
+  equipmentLabel,
+}: {
+  exercise: CatalogExercise;
+  displayName: string;
+  bodyPartLabel: string;
+  targetLabel: string;
+  equipmentLabel: string;
+}): string[] => dedupeSearchTerms([
+  displayName,
+  exercise.name,
+  bodyPartLabel,
+  targetLabel,
+  equipmentLabel,
+  humanizeExerciseCatalogName(exercise.name),
+]);
+
 export const matchesExerciseCatalogSearch = (searchIndex: string, query: string): boolean => {
   const normalizedQuery = normalizeExerciseKey(query);
   if (!normalizedQuery) {
@@ -328,10 +450,34 @@ export const getExerciseCatalogPresentation = (
   const equipmentLabel = getDictionaryLabel(exercise.equipment, EQUIPMENT_LABELS) || humanizeExerciseCatalogName(exercise.equipment);
   const categoryLabel = 'Geral'; // Kaggle dataset doesn't have categories
   const localizedContent = getExerciseContentPtBr(exercise.id);
+  const environment = getCreatedExerciseEnvironment(exercise);
   const displayName = localizedContent?.title || humanizeExerciseCatalogName(exercise.name);
-  const description = localizedContent?.description || (exercise.instructions.length > 0
-    ? exercise.instructions.join(' ')
-    : buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel));
+  const generatedDescription = buildCreatedExerciseDescription({
+    displayName,
+    bodyPartLabel,
+    targetLabel,
+    equipmentLabel,
+    environment,
+  });
+  const generatedInstructions = buildCreatedExerciseInstructions({
+    exercise,
+    bodyPartLabel,
+    targetLabel,
+    equipmentLabel,
+    environment,
+  });
+  const aliases = dedupeSearchTerms([
+    ...(localizedContent?.aliases || []),
+    ...buildCreatedExerciseAliases({
+      exercise,
+      displayName,
+      bodyPartLabel,
+      targetLabel,
+      equipmentLabel,
+    }),
+  ]);
+  const description = localizedContent?.description || generatedDescription || buildExerciseCatalogDescription(bodyPartLabel, targetLabel, equipmentLabel);
+  const instructions = localizedContent?.instructions?.length ? localizedContent.instructions : generatedInstructions;
 
   const presentation: ExerciseCatalogPresentation = {
     displayName,
@@ -340,6 +486,10 @@ export const getExerciseCatalogPresentation = (
     equipmentLabel,
     categoryLabel,
     description,
+    instructions,
+    aliases,
+    image: localizedContent?.image || exercise.gifUrl,
+    environment,
     searchIndex: normalizeExerciseKey([
       exercise.name,
       displayName,
@@ -351,8 +501,8 @@ export const getExerciseCatalogPresentation = (
       equipmentLabel,
       categoryLabel,
       description,
-      localizedContent?.instructions.join(' ') || '',
-      localizedContent?.aliases.join(' ') || '',
+      instructions.join(' '),
+      aliases.join(' '),
     ].join(' ')),
   };
 
@@ -461,6 +611,41 @@ const scoreExerciseName = (candidateName: string, query: string): number => {
 
 export const getAllExercises = (): CatalogExercise[] => _exercises;
 
+const buildCreatedExerciseLibrary = (): Record<CreatedExerciseEnvironment, CatalogExercise[]> => {
+  const library: Record<CreatedExerciseEnvironment, CatalogExercise[]> = {
+    academia: [],
+    casa: [],
+  };
+
+  for (const exercise of _exercises) {
+    const environment = getCreatedExerciseEnvironment(exercise);
+    if (library[environment].length >= CREATED_EXERCISE_LIMITS[environment]) {
+      continue;
+    }
+
+    library[environment].push(exercise);
+  }
+
+  return library;
+};
+
+export const getCreatedExerciseLibrary = (
+  environment?: CreatedExerciseEnvironment,
+): CatalogExercise[] => {
+  if (!createdExerciseLibraryCache) {
+    createdExerciseLibraryCache = buildCreatedExerciseLibrary();
+  }
+
+  if (environment) {
+    return createdExerciseLibraryCache[environment];
+  }
+
+  return [
+    ...createdExerciseLibraryCache.academia,
+    ...createdExerciseLibraryCache.casa,
+  ];
+};
+
 export const getExercisePage = (offset: number, limit: number = 10): CatalogExercise[] => {
   return _exercises.slice(offset, offset + limit);
 };
@@ -471,12 +656,16 @@ export const searchExercisesByName = (query: string, limit: number = 20): Catalo
 
   const searchTerms = buildSearchTerms(query);
   
-  const results = _exercises.map(exercise => {
+  const sourceExercises = getCreatedExerciseLibrary();
+  const results = sourceExercises.map(exercise => {
     const presentation = getExerciseCatalogPresentation(exercise);
     const localizedContent = getExerciseContentPtBr(exercise.id);
     const candidates = [
       exercise.name,
       presentation.displayName,
+      presentation.description,
+      ...presentation.instructions,
+      ...presentation.aliases,
       ...(localizedContent?.aliases || []),
     ];
     let maxScore = -1;

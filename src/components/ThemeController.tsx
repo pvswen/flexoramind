@@ -63,10 +63,10 @@ function resolveGlassDepthVars({
       opacity: isDefault ? '1' : isDark ? '0.94' : '0.98',
       cardShadow: isDark
         ? '0 8px 22px rgba(0, 0, 0, 0.20)'
-        : '0 8px 24px rgba(15, 23, 42, 0.06)',
+        : '0 6px 18px rgba(15, 23, 42, 0.045)',
       chromeShadow: isDark
         ? '0 10px 26px rgba(0, 0, 0, 0.24)'
-        : '0 8px 24px rgba(15, 23, 42, 0.07)',
+        : '0 6px 18px rgba(15, 23, 42, 0.055)',
     };
   }
 
@@ -77,10 +77,10 @@ function resolveGlassDepthVars({
       opacity: isDefault ? '1' : isDark ? '0.76' : '0.84',
       cardShadow: isDark
         ? '0 30px 68px rgba(0, 0, 0, 0.48)'
-        : '0 28px 64px rgba(15, 23, 42, 0.18)',
+        : '0 18px 42px rgba(15, 23, 42, 0.11)',
       chromeShadow: isDark
         ? '0 24px 54px rgba(0, 0, 0, 0.42)'
-        : '0 22px 52px rgba(15, 23, 42, 0.16)',
+        : '0 16px 38px rgba(15, 23, 42, 0.10)',
     };
   }
 
@@ -90,10 +90,10 @@ function resolveGlassDepthVars({
     opacity: isDefault ? '1' : isDark ? '0.84' : '0.92',
     cardShadow: isDark
       ? '0 22px 46px rgba(0, 0, 0, 0.32)'
-      : '0 18px 40px rgba(15, 23, 42, 0.10)',
+      : '0 12px 30px rgba(15, 23, 42, 0.07)',
     chromeShadow: isDark
       ? '0 18px 38px rgba(0, 0, 0, 0.28)'
-      : '0 16px 34px rgba(15, 23, 42, 0.12)',
+      : '0 10px 26px rgba(15, 23, 42, 0.08)',
   };
 }
 

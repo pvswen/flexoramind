@@ -156,7 +156,7 @@ export const MentalPage = React.memo(() => {
             <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${A.grad}`} />
             <CardGlow />
             <div className="relative z-10">
-              <SL icon={Smile} label="Check-in do Dia" />
+              <SL icon={Smile} label="Registro do dia" />
               <p className="text-xs text-gr dark:text-white/60 mb-4">Como você está agora?</p>
               <div className="flex justify-between gap-1.5 mb-5">
                 {MOOD_DATA.map((m) => (
@@ -199,8 +199,8 @@ export const MentalPage = React.memo(() => {
                 )}
               >
                 {moodSaved
-                  ? <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="flex items-center gap-2"><CheckCircle2 size={16} /> Check-in Salvo!</motion.span>
-                  : <><CheckCircle2 size={16} /> Salvar Check-in</>}
+                  ? <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="flex items-center gap-2"><CheckCircle2 size={16} /> Registro salvo!</motion.span>
+                  : <><CheckCircle2 size={16} /> Salvar registro</>}
               </button>
             </div>
           </div>

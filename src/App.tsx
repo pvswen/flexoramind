@@ -363,6 +363,10 @@ function LevelUpModal() {
   );
 }
 
+const PageRouteFallback = () => (
+  <div className="min-h-[180px] w-full" aria-hidden="true" />
+);
+
 const PTITLES: Record<string, string> = {
   passos: 'Passos',
   dashboard: 'Início',
@@ -1010,7 +1014,7 @@ function AppContent() {
                         ? { opacity: 0 }
                         : activeTab === 'passos'
                           ? { opacity: 0, y: 0 }
-                          : { opacity: 0, y: 8 }
+                          : { opacity: 0, y: 6 }
                   }
                   animate={{ opacity: 1, y: 0 }}
                   exit={
@@ -1020,9 +1024,9 @@ function AppContent() {
                         ? { opacity: 0 }
                         : activeTab === 'passos'
                           ? { opacity: 0, y: 0 }
-                          : { opacity: 0, y: -8 }
+                          : { opacity: 0, y: -6 }
                   }
-                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.08 : 0.14, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.07 : 0.12, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
                   className={cn(
                     "w-full app-page-shell",
                     useDesktopPageLayout && "desktop-layout-page",
@@ -1032,7 +1036,7 @@ function AppContent() {
                   data-desktop-layout={useDesktopPageLayout ? 'true' : undefined}
                 >
                   <PageErrorBoundary pageName={activeTab}>
-                  <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
+                  <Suspense fallback={<PageRouteFallback />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} />}

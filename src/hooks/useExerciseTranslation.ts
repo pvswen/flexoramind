@@ -3,23 +3,37 @@ import { getExerciseCatalogPresentation, getExerciseById } from '../services/exe
 
 export interface TranslatedExercise {
   name: string;
-  instructions: string;
+  description: string;
+  instructions: string[];
   loading: boolean;
 }
 
 export function useExerciseTranslation(id: string, originalName: string, originalInstructions: string[]) {
   const result = useMemo(() => {
-    if (!id) return { name: originalName, instructions: originalInstructions.join('\n'), loading: false };
+    if (!id) {
+      return {
+        name: originalName,
+        description: '',
+        instructions: originalInstructions,
+        loading: false,
+      };
+    }
 
     const exercise = getExerciseById(id);
     if (!exercise) {
-      return { name: originalName, instructions: originalInstructions.join('\n'), loading: false };
+      return {
+        name: originalName,
+        description: '',
+        instructions: originalInstructions,
+        loading: false,
+      };
     }
 
     const presentation = getExerciseCatalogPresentation(exercise);
     return {
       name: presentation.displayName,
-      instructions: presentation.description,
+      description: presentation.description,
+      instructions: presentation.instructions,
       loading: false
     };
   }, [id, originalName, originalInstructions]);

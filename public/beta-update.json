@@ -1,22 +1,22 @@
 ﻿{
-  "version": "0.48.0",
+  "version": "0.52.0",
   "channel": "beta",
-  "title": "FlexoraMind 0.48.0",
-  "summary": "Performance: fontes nao-bloqueantes, FOUC eliminado, bundle menor e correcoes de codigo.",
+  "title": "FlexoraMind 0.52.0",
+  "summary": "Páginas premium, exercícios locais em português e navegação mais fluida.",
   "notes": [
-    "Fontes Google carregadas de forma nao-bloqueante — FCP reduzido",
-    "FOUC de tema eliminado: CSS vars criticas injetadas antes do React montar",
-    "THEMES movido para modulo dedicado, reduzindo bundle sincrono inicial",
-    "Chunks separados para @tanstack/react-virtual e html-to-image",
-    "Prefetch idle habilitado no mobile (ate 2 rotas)",
-    "Fix: setTimeout dentro de setState substituido por queueMicrotask",
-    "Fix: ID de refeicao agora combina timestamp + random (sem colisoes)",
-    "Fix: user tipado como Firebase User | null no AppContext",
-    "Fix: overrides de exercicio aplicados sem mutar objeto importado",
-    "Ref: objetos de treino depreciados removidos do bundle"
+    "Ajuda e Privacidade refeitas com visual minimalista e premium",
+    "Notas de Atualização refeitas com leitura mais simples e filtros em português",
+    "Biblioteca inicial com 500 exercícios de academia e 300 exercícios para casa",
+    "Textos, descrições e instruções de exercícios criados localmente em português",
+    "Imagens dos exercícios preservadas a partir do catálogo externo por contexto",
+    "Nova série personalizada com filtros por grupo muscular e equipamento",
+    "Passos no desktop mostra apenas contagem e métricas, sem rastreio",
+    "Troca de páginas sem loading com blur; blur reservado para troca de temas",
+    "Sombras do modo claro suavizadas",
+    "Termos visíveis em inglês revisados e traduzidos"
   ],
-  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-0.48.0.apk",
+  "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-0.52.0.apk",
   "force": false,
-  "publishedAt": "2026-04-13T21:20:00.000Z"
+  "publishedAt": "2026-05-14T16:00:00.000Z"
 }
 

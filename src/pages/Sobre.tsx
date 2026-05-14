@@ -180,10 +180,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'saude', tab: 'saude',
         label: 'Saúde & Métricas',
-        desc: 'Check-in diário, peso, hidratação, suplementos com lembretes e dicas práticas de bem-estar.',
+        desc: 'Registro diário, peso, hidratação, suplementos com lembretes e dicas práticas de bem-estar.',
         Icon: Heart,
         accent: 'text-rose-500 bg-rose-500/10 border-rose-500/20',
-        chips: ['Check-in', 'Peso & IMC', 'Hidratação', 'Suplementos'],
+        chips: ['Registro', 'Peso e IMC', 'Hidratação', 'Suplementos'],
       },
       {
         id: 'passos', tab: 'passos',
@@ -209,7 +209,7 @@ const SECTIONS: FeatureSection[] = [
         desc: 'Hábitos organizados em módulos, pomodoro integrado e XP a cada tarefa concluída do dia.',
         Icon: CheckSquare,
         accent: 'text-[#3A86FF] bg-[#3A86FF]/10 border-[#3A86FF]/20',
-        chips: ['Módulos diários', 'Pomodoro', 'XP por tarefa', 'Streak'],
+        chips: ['Módulos diários', 'Pomodoro', 'XP por tarefa', 'Sequência'],
       },
       {
         id: 'mental', tab: 'mental',
@@ -449,7 +449,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           {/* Live stats */}
           <div className="flex flex-wrap gap-2 justify-center mt-2 max-w-[340px] sm:max-w-none">
             <StatPill label="Dias completos" value={daysCompleted} Icon={CheckSquare} />
-            <StatPill label="Streak atual" value={streak} Icon={Zap} />
+            <StatPill label="Sequência atual" value={streak} Icon={Zap} />
             <StatPill label="Entradas diário" value={diaryEntries} Icon={Book} />
             <StatPill label="Treinos logados" value={workoutSessions} Icon={Dumbbell} />
             <StatPill label={`Badges (${BADGES.length} total)`} value={unlockedBadges} Icon={Star} />

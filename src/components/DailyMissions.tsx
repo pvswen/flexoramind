@@ -64,7 +64,7 @@ const MISSIONS_POOL: DailyMission[] = [
   {
     id: 'dm_mood',
     icon: Smile,
-    title: 'Check-in de humor',
+    title: 'Registro de humor',
     desc: 'Registre como está se sentindo',
     xp: 10,
     check: (state, _k, todayDate) => !!(state.dailyCheckins?.[todayDate]?.mood),

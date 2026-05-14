@@ -190,7 +190,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
         { label: 'Dias concluídos', value: completedDays },
         { label: 'Dias restantes', value: Math.max(0, todayDaysInMonth - currentDay) },
         { label: 'Taxa de conclusão', value: `${Math.round((completedDays / todayDaysInMonth) * 100)}%` },
-        { label: 'Streak atual', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
+        { label: 'Sequência atual', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
     ], [completedDays, todayDaysInMonth, currentDay, state.days]);
 
     const allTasks = MODULES.flatMap(m => m.tasks);
@@ -578,7 +578,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     {[
                                                                         { label: 'Diário preenchido', done: !!selDiary?.text },
                                                                         { label: 'Gratidões registradas', done: !!selDiary?.tags?.length },
-                                                                        { label: 'Check-in realizado', done: true },
+                                                                        { label: 'Registro realizado', done: true },
                                                                     ].map((item, idx) => (
                                                                         <div key={idx} className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
                                                                             <span className="text-xs text-gr">{item.label}</span>

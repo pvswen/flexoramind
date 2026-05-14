@@ -21,15 +21,16 @@ import { useSoundContext } from '../../context/SoundContext';
 import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseImage';
 import { useExerciseTranslation } from '../../hooks/useExerciseTranslation';
 import { getExerciseContentPtBr } from '../../data/exerciseContentPtBr';
+import { loadExercises } from '../../data/exercisesLoader';
 import {
   type ExerciseCatalogPresentation,
   type CatalogExercise as ExerciseDbCatalogExercise,
-  getExercisePage,
   getExerciseCatalogPresentation,
   getExerciseById,
-  localTranslatePtQueryToEn,
+  getAllExercises,
+  getCreatedExerciseLibrary,
+  initExerciseCatalog,
   matchesExerciseCatalogSearch,
-  searchExercisesByName,
 } from '../../services/exerciseCatalog';
 import { triggerHaptic } from '../../utils/haptic';
 
@@ -52,7 +53,26 @@ const TranslatedName = ({ id, originalName }: { id: string, originalName: string
 const TranslatedInstructions = ({ id, fallback }: { id: string, fallback: string }) => {
   const exercise = getExerciseById(id);
   const translated = useExerciseTranslation(id, exercise?.name || '', exercise?.instructions || []);
-  return <>{translated.instructions || fallback}</>;
+  const steps = translated.instructions.length > 0
+    ? translated.instructions
+    : fallback
+      ? [fallback]
+      : ['Execute o movimento com controle, mantendo postura estável e respiração contínua.'];
+
+  return (
+    <ol className="space-y-3">
+      {steps.map((step, index) => (
+        <li key={`${id || 'custom'}-${index}`} className="flex gap-3">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[11px] font-black text-gd">
+            {index + 1}
+          </span>
+          <span className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
+            {step}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 };
 
 const EXERCISE_RECOMMENDATION_OVERRIDES: Record<string, ExerciseRecommendationOverride> = {
@@ -99,7 +119,7 @@ const EXERCISE_RECOMMENDATION_OVERRIDES: Record<string, ExerciseRecommendationOv
   'Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head': { name: 'Tríceps Testa', desc: 'Deitado, leve a barra em direção à testa flexionando apenas os cotovelos.' },
   Preacher_Curl: { name: 'Rosca Scott', desc: 'Apoie os braços no banco scott para isolamento total do bíceps sem roubo.' },
   Hack_Squat: { name: 'Agachamento Hack', desc: 'Use a máquina hack para enfatizar o quadríceps com segurança lombar.' },
-  Face_Pull: { name: 'Face Pull', desc: 'Puxe a corda em direção ao rosto abrindo os cotovelos para atingir o deltoide posterior.' },
+  Face_Pull: { name: 'Puxada para o rosto', desc: 'Puxe a corda em direção ao rosto abrindo os cotovelos para atingir o deltoide posterior.' },
   'Stiff-Legged_Barbell_Deadlift': { name: 'Stiff Barra', desc: 'Desça a barra mantendo as pernas quase estendidas para alongar os posteriores.' },
 };
 
@@ -162,7 +182,7 @@ const COACH_TIPS = {
   },
   advanced: {
     tip: "Explore técnicas como Drop set e Rest-pause. Intensidade + volume + progressão = hipertrofia máxima.",
-    focus: "Performance & Máxima Hipertrofia",
+    focus: "Desempenho e hipertrofia máxima",
     color: "text-gd dark:text-gl",
     bg: "bg-gp dark:bg-gd/10"
   }
@@ -283,9 +303,26 @@ const ResolvedExerciseImage = React.memo(({
 
 ResolvedExerciseImage.displayName = 'ResolvedExerciseImage';
 
-const EXERCISE_CATALOG_PREVIEW_PAGE_SIZE = 12;
-const EXERCISE_CATALOG_PREVIEW_PAGES = 2;
-const EXERCISE_CATALOG_REMOTE_SEARCH_MIN_LENGTH = 2;
+const CATALOG_BODY_FILTERS = [
+  { key: 'all', label: 'Tudo', terms: [] },
+  { key: 'peito', label: 'Peito', terms: ['peito', 'peitoral'] },
+  { key: 'costas', label: 'Costas', terms: ['costas', 'dorsais', 'trapézio'] },
+  { key: 'pernas', label: 'Pernas', terms: ['pernas', 'quadríceps', 'posterior de coxa', 'glúteos', 'panturrilhas'] },
+  { key: 'ombros', label: 'Ombros', terms: ['ombros', 'deltoides'] },
+  { key: 'bracos', label: 'Braços', terms: ['braços', 'bíceps', 'tríceps', 'antebraços'] },
+  { key: 'abdomen', label: 'Abdômen', terms: ['abdômen', 'abdominal', 'lombar'] },
+  { key: 'cardio', label: 'Cardio', terms: ['cardio', 'condicionamento', 'cardiorrespiratório'] },
+] as const;
+
+const CATALOG_EQUIPMENT_FILTERS = [
+  { key: 'all', label: 'Todos', terms: [] },
+  { key: 'peso-corporal', label: 'Peso corporal', terms: ['peso corporal'] },
+  { key: 'halter', label: 'Halter', terms: ['halter'] },
+  { key: 'barra', label: 'Barra', terms: ['barra', 'barra w', 'barra olímpica'] },
+  { key: 'polia', label: 'Polia', terms: ['polia'] },
+  { key: 'maquina', label: 'Máquina', terms: ['máquina', 'smith'] },
+  { key: 'elastico', label: 'Elástico', terms: ['elástico', 'faixa elástica'] },
+] as const;
 
 const ExerciseCatalogLoadingState = React.memo(({
   loadedCount,
@@ -448,9 +485,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [exerciseCatalogSearch, setExerciseCatalogSearch] = useState('');
   const deferredExerciseCatalogSearch = useDeferredValue(exerciseCatalogSearch);
   const hasExerciseCatalogSearch = exerciseCatalogSearch.trim().length > 0;
-  const [translatedExerciseCatalogSearch, setTranslatedExerciseCatalogSearch] = useState('');
-  const [isExerciseCatalogSearchTranslating, setIsExerciseCatalogSearchTranslating] = useState(false);
-  const [exerciseCatalogApiResults, setExerciseCatalogApiResults] = useState<ExerciseDbCatalogExercise[]>([]);
+  const [exerciseCatalogBodyFilter, setExerciseCatalogBodyFilter] = useState<(typeof CATALOG_BODY_FILTERS)[number]['key']>('all');
+  const [exerciseCatalogEquipmentFilter, setExerciseCatalogEquipmentFilter] = useState<(typeof CATALOG_EQUIPMENT_FILTERS)[number]['key']>('all');
+  const hasExerciseCatalogFilters = exerciseCatalogBodyFilter !== 'all' || exerciseCatalogEquipmentFilter !== 'all';
 
   const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
 
@@ -483,6 +520,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       for (const workout of state.customWorkouts[type as 'casa' | 'academia']) {
         for (const exercise of workout.exercises) {
           map.set(exercise.id, exercise);
+          if (exercise.exerciseDbId) {
+            map.set(exercise.exerciseDbId, exercise);
+          }
         }
       }
     }
@@ -534,7 +574,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       totalVolume: 0,
       totalSets: 0,
       exercises: workoutData.exercises.map((ex: any) => ({
-        exerciseId: ex.exerciseDbId || ex.id || '',
+        exerciseId: ex.id || ex.exerciseDbId || '',
+        catalogExerciseId: ex.exerciseDbId || (getExerciseById(ex.id) ? ex.id : undefined),
         name: ex.name,
         image: ex.image,
         notes: '',
@@ -824,35 +865,25 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       setHasAttemptedExerciseCatalogLoad(true);
 
       try {
-        const pageSize = EXERCISE_CATALOG_PREVIEW_PAGE_SIZE;
-        const offsets = Array.from(
-          { length: EXERCISE_CATALOG_PREVIEW_PAGES },
-          (_, index) => index * pageSize,
-        );
-        const seenIds = new Set<string>();
-        const pages = offsets.map((currentOffset) => getExercisePage(currentOffset, pageSize));
-        const previewExercises: ExerciseDbCatalogExercise[] = [];
+        if (getAllExercises().length === 0) {
+          const loadedExercises = await loadExercises();
+          initExerciseCatalog(loadedExercises);
+        }
 
-        pages.forEach((page) => {
-          page.forEach((exercise) => {
-            if (seenIds.has(exercise.id)) return;
-            seenIds.add(exercise.id);
-            previewExercises.push(exercise);
-          });
-        });
+        const createdExercises = getCreatedExerciseLibrary(workoutType);
 
         if (isCancelled) return;
 
-        setExerciseCatalog(previewExercises);
-        setExerciseCatalogLoadedCount(previewExercises.length);
+        setExerciseCatalog(createdExercises);
+        setExerciseCatalogLoadedCount(createdExercises.length);
 
-        if (!previewExercises.length && !isCancelled) {
-          setExerciseCatalogError('Não foi possível carregar as sugestões iniciais da ExerciseDB.');
+        if (!createdExercises.length && !isCancelled) {
+          setExerciseCatalogError('Não foi possível carregar a biblioteca criada para este tipo de treino.');
         }
       } catch (error) {
         if (!isCancelled) {
-          console.warn('[ExerciseDB] Falha ao carregar sugestões iniciais de exercícios.', error);
-          setExerciseCatalogError('Falha ao carregar sugestões de exercícios.');
+          console.warn('[Exercícios] Falha ao carregar biblioteca criada.', error);
+          setExerciseCatalogError('Falha ao carregar a biblioteca de exercícios.');
         }
       } finally {
         if (!isCancelled) {
@@ -866,7 +897,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return () => {
       isCancelled = true;
     };
-  }, [exerciseCatalog.length, hasAttemptedExerciseCatalogLoad, isExerciseCatalogLoading, showCustomModal]);
+  }, [exerciseCatalog.length, hasAttemptedExerciseCatalogLoad, isExerciseCatalogLoading, showCustomModal, workoutType]);
 
   useEffect(() => {
     if (!showCustomModal && exerciseCatalog.length === 0) {
@@ -875,66 +906,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   }, [exerciseCatalog.length, showCustomModal]);
 
   useEffect(() => {
-    const searchQuery = deferredExerciseCatalogSearch.trim();
-    if (!searchQuery) {
-      setTranslatedExerciseCatalogSearch('');
-      setIsExerciseCatalogSearchTranslating(false);
-      setExerciseCatalogApiResults([]);
-      
-      return;
-    }
-
-    if (searchQuery.length < EXERCISE_CATALOG_REMOTE_SEARCH_MIN_LENGTH) {
-      setTranslatedExerciseCatalogSearch('');
-      setExerciseCatalogApiResults([]);
-      setIsExerciseCatalogSearchTranslating(false);
-      
-      return;
-    }
-
-    const localTranslation = localTranslatePtQueryToEn(searchQuery);
-    setTranslatedExerciseCatalogSearch(localTranslation && localTranslation !== searchQuery ? localTranslation : '');
-
-    let isCancelled = false;
-    
-
-    const runSearch = async () => {
-      try {
-        const primaryTerm = localTranslation && localTranslation !== searchQuery
-          ? localTranslation
-          : searchQuery;
-
-        let results = searchExercisesByName(primaryTerm, 16);
-
-        if (!results.length && primaryTerm !== searchQuery) {
-          results = searchExercisesByName(searchQuery, 16);
-        }
-
-        // Rely solely on local translation for search
-        setIsExerciseCatalogSearchTranslating(false);
-
-        if (!isCancelled) {
-          setExerciseCatalogApiResults(results);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          console.warn('[ExerciseDB] Falha ao buscar exercícios para série personalizada.', { searchQuery, error });
-          setExerciseCatalogApiResults([]);
-        }
-      } finally {
-        if (!isCancelled) {
-          setIsExerciseCatalogSearchTranslating(false);
-          
-        }
-      }
-    };
-
-    void runSearch();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [deferredExerciseCatalogSearch]);
+    if (!showCustomModal) return;
+    setExerciseCatalog([]);
+    setExerciseCatalogLoadedCount(0);
+    setHasAttemptedExerciseCatalogLoad(false);
+    setExerciseCatalogError(null);
+    setExerciseCatalogSearch('');
+    setExerciseCatalogBodyFilter('all');
+    setExerciseCatalogEquipmentFilter('all');
+  }, [showCustomModal, workoutType]);
 
   const exerciseCatalogEntries = useMemo<ExerciseCatalogEntry[]>(() => (
     exerciseCatalog.map((exercise) => ({
@@ -945,27 +925,19 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const filteredExerciseCatalog = useMemo(() => {
     const searchQuery = deferredExerciseCatalogSearch.trim();
+    const selectedBodyFilter = CATALOG_BODY_FILTERS.find((filter) => filter.key === exerciseCatalogBodyFilter);
+    const selectedEquipmentFilter = CATALOG_EQUIPMENT_FILTERS.find((filter) => filter.key === exerciseCatalogEquipmentFilter);
 
-    if (!searchQuery) {
-      return exerciseCatalogEntries;
-    }
+    return exerciseCatalogEntries.filter(({ presentation }) => {
+      const matchesSearch = !searchQuery || matchesExerciseCatalogSearch(presentation.searchIndex, searchQuery);
+      const matchesBody = !selectedBodyFilter || selectedBodyFilter.key === 'all'
+        || selectedBodyFilter.terms.some((term) => matchesExerciseCatalogSearch(presentation.searchIndex, term));
+      const matchesEquipment = !selectedEquipmentFilter || selectedEquipmentFilter.key === 'all'
+        || selectedEquipmentFilter.terms.some((term) => matchesExerciseCatalogSearch(presentation.searchIndex, term));
 
-    const translatedQuery = translatedExerciseCatalogSearch.trim();
-
-    // Filter local catalog
-    const localResults = exerciseCatalogEntries.filter(({ presentation }) => (
-      matchesExerciseCatalogSearch(presentation.searchIndex, searchQuery)
-      || (!!translatedQuery && translatedQuery !== searchQuery && matchesExerciseCatalogSearch(presentation.searchIndex, translatedQuery))
-    ));
-
-    // Merge API search results (prepend, deduplicate against local)
-    const localIds = new Set(localResults.map((e) => e.exercise.id));
-    const apiEntries = exerciseCatalogApiResults
-      .filter((ex) => !localIds.has(ex.id))
-      .map((ex) => ({ exercise: ex, presentation: getExerciseCatalogPresentation(ex) }));
-
-    return [...apiEntries, ...localResults];
-  }, [deferredExerciseCatalogSearch, exerciseCatalogApiResults, exerciseCatalogEntries, translatedExerciseCatalogSearch]);
+      return matchesSearch && matchesBody && matchesEquipment;
+    });
+  }, [deferredExerciseCatalogSearch, exerciseCatalogBodyFilter, exerciseCatalogEntries, exerciseCatalogEquipmentFilter]);
 
   const catalogVirtualizer = useVirtualizer({
     count: filteredExerciseCatalog.length,
@@ -989,7 +961,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         ...current, 
         name: presentation.displayName, 
         desc: presentation.description, 
-        image: '', 
+        image: presentation.image,
         exerciseDbId: exercise.id 
       };
       return next;
@@ -1020,6 +992,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         desc: ex.desc,
         icon: ex.icon,
         image: ex.image,
+        exerciseDbId: ex.exerciseDbId,
         restTime: ex.restTime ?? 60,
       }))
     };
@@ -1032,7 +1005,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     setCustomDays([]);
     setCustomExercises([createEmptyCustomExercise()]);
     setExerciseCatalogSearch('');
-    setExerciseCatalogApiResults([]);
+    setExerciseCatalogBodyFilter('all');
+    setExerciseCatalogEquipmentFilter('all');
     setActiveCustomExerciseIndex(0);
     setActiveWorkout(newWorkout.id);
   }, [customTitle, customExercises, customDays, addCustomWorkout, workoutType, playSound]);
@@ -1648,6 +1622,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               {activeSession.exercises.map((ex, exIdx) => {
                 const allDone = ex.sets.every(s => s.completed);
                 const completedSets = ex.sets.filter((set) => set.completed).length;
+                const catalogExerciseId = ex.catalogExerciseId || ex.exerciseId;
                 return (
                   <motion.div
                     key={ex.exerciseId ? `${ex.exerciseId}-${exIdx}` : `${ex.name}-${exIdx}`}
@@ -1675,10 +1650,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         )}
                         onClick={() => {
                           playSound('UI');
-                          const originalEx = getOriginalExercise(ex.exerciseId);
+                          const originalEx = getOriginalExercise(catalogExerciseId) || getOriginalExercise(ex.exerciseId);
                           setSelectedExercise({
                             id: ex.exerciseId,
-                            exerciseId: ex.exerciseId,
+                            exerciseId: catalogExerciseId,
                             name: ex.name,
                             reps: originalEx?.reps || '',
                             desc: originalEx?.desc || '',
@@ -1688,7 +1663,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         }}
                       >
                         <ResolvedExerciseImage
-                          exerciseId={ex.exerciseId}
+                          exerciseId={catalogExerciseId}
                           exerciseName={ex.name}
                           overrideSrc={ex.image}
                           alt={ex.name}
@@ -1703,15 +1678,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       {/* Name + actions */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
+                        <div className="min-w-0">
                           <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-dk dark:text-white lg:text-[1.05rem]">
-                            <TranslatedName id={ex.exerciseId} originalName={ex.name} />
+                            <TranslatedName id={catalogExerciseId} originalName={ex.name} />
                           </h3>
                           <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => toggleFavorite(ex.exerciseId)} aria-label={favoriteExerciseIds.has(ex.exerciseId) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(ex.exerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
-                            <Heart size={16} className={favoriteExerciseIds.has(ex.exerciseId) ? "fill-current" : ""} />
+                          <button onClick={() => toggleFavorite(catalogExerciseId)} aria-label={favoriteExerciseIds.has(catalogExerciseId) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(catalogExerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
+                            <Heart size={16} className={favoriteExerciseIds.has(catalogExerciseId) ? "fill-current" : ""} />
                           </button>
                           <button onClick={() => shareExercise(ex)} aria-label="Compartilhar exercício" className="flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 text-gr transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:text-sky-500 dark:border-white/8 dark:bg-white/[0.04]">
                             <Share2 size={16} />
@@ -2037,9 +2012,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
                 <div className="space-y-3">
                   <h4 className="text-xs font-black uppercase tracking-[2px] text-gd">Instruções de Execução</h4>
-                  <p className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
-                    <TranslatedInstructions id={selectedExercise.exerciseId || selectedExercise.id} fallback={selectedExercise.desc} />
-                  </p>
+                  <TranslatedInstructions id={selectedExercise.exerciseId || selectedExercise.id} fallback={selectedExercise.desc} />
                 </div>
 
                 <div className="flex flex-col gap-3">
@@ -2178,11 +2151,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         <div>
                           <p className="text-sm font-black uppercase tracking-[0.18em] text-dk dark:text-white">Biblioteca de Exercícios</p>
                           <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
-                            Busque e toque em um exercício para preencher o item {activeCustomExerciseIndex + 1}.
+                            Use apenas exercícios criados para {workoutType === 'academia' ? 'academia' : 'casa'} e toque em um item para preencher o exercício {activeCustomExerciseIndex + 1}.
                           </p>
                         </div>
                         <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
-                          {exerciseCatalogSearch.trim()
+                          {exerciseCatalogSearch.trim() || hasExerciseCatalogFilters
                             ? `${filteredExerciseCatalog.length} resultado${filteredExerciseCatalog.length === 1 ? '' : 's'}`
                             : `${exerciseCatalogLoadedCount} exercício${exerciseCatalogLoadedCount === 1 ? '' : 's'}`}
                         </div>
@@ -2196,11 +2169,50 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           placeholder="Buscar por nome, região do corpo, músculo ou equipamento"
                           className="w-full rounded-xl border border-cd bg-white p-3 text-sm font-semibold text-dk focus:border-gd focus:outline-none dark:border-white/10 dark:bg-black/20 dark:text-white"
                         />
-                        {(isExerciseCatalogSearchTranslating ) && exerciseCatalogSearch.trim() && (
-                          <p className="mt-2 text-[11px] font-semibold text-gd">
-                            Buscando exercícios relacionados...
-                          </p>
-                        )}
+                      </div>
+
+                      <div className="mt-3 space-y-3">
+                        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                          {CATALOG_BODY_FILTERS.map((filter) => {
+                            const selected = exerciseCatalogBodyFilter === filter.key;
+                            return (
+                              <button
+                                key={filter.key}
+                                type="button"
+                                onClick={() => setExerciseCatalogBodyFilter(filter.key)}
+                                className={cn(
+                                  'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors',
+                                  selected
+                                    ? 'border-gd/30 bg-gd/10 text-gd'
+                                    : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
+                                )}
+                              >
+                                {filter.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                          {CATALOG_EQUIPMENT_FILTERS.map((filter) => {
+                            const selected = exerciseCatalogEquipmentFilter === filter.key;
+                            return (
+                              <button
+                                key={filter.key}
+                                type="button"
+                                onClick={() => setExerciseCatalogEquipmentFilter(filter.key)}
+                                className={cn(
+                                  'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors',
+                                  selected
+                                    ? 'border-gd/30 bg-gd/10 text-gd'
+                                    : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
+                                )}
+                              >
+                                {filter.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
 
                       <div

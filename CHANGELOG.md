@@ -1,9 +1,25 @@
-# Changelog
+# Notas de Atualização
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
+
+## [0.52.0] - 2026-05-14 - páginas premium e exercícios locais
+
+### Novo
+- Refeitas do zero as páginas Ajuda e Privacidade e Notas de Atualização, com aparência mais simples, minimalista e premium.
+- Criada a biblioteca inicial de 800 exercícios locais: 500 feitos na academia e 300 feitos em casa.
+- Adicionados filtros por grupo muscular e equipamento no menu de nova série personalizada.
+
+### Melhorias
+- Instruções dos exercícios passam a aparecer como passo a passo numerado, em vez de descrição genérica.
+- Textos, nomes, descrições e instruções de exercícios agora são criados localmente em português; o catálogo externo fica apenas como fonte de imagem por contexto.
+- A criação de série personalizada usa somente os exercícios criados localmente, sem listar exercícios crus do catálogo externo.
+- A página Passos no desktop remove ações de rastreio e mostra apenas a contagem e métricas de leitura.
+- A troca de páginas não exibe mais loading com blur; a navegação usa animação curta e fluida, deixando blur apenas para troca de temas.
+- Sombras do modo claro foram suavizadas para reduzir peso visual.
+- Termos visíveis em inglês foram revisados e traduzidos para português com acentuação correta.
 
 ## [0.51.8] - 2026-05-14 - exercícios PT-BR e espaçamento global
 
@@ -13,7 +29,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ### Melhorias
 - O catálogo de exercícios agora prioriza conteúdo PT-BR local e mantém fallback para a base antiga quando o exercício ainda não foi curado.
-- Imagens por ID continuam funcionando sem depender de tradução paga ou chamada de API em tempo real.
+- Imagens por ID continuam funcionando sem depender de tradução paga ou chamada externa em tempo real.
 - Padronizadas margens, largura máxima, paddings e espaçamento vertical das principais telas com o mesmo padrão visual da tela de Início.
 
 ## [0.51.7] - 2026-05-14 - UI de Configurações e Perfil
@@ -54,7 +70,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ### Aparencia
 - Incluidas as paginas restantes roteadas na moldura desktop: Sobre e Notas de Atualizacao.
-- Aplicada largura desktop propria para Sobre e Changelog, evitando cards e linhas textuais largos demais em monitores grandes.
+- Aplicada largura desktop própria para Sobre e Notas de Atualização, evitando cartões e linhas textuais largos demais em monitores grandes.
 - A mudanca permanece restrita ao breakpoint desktop; mobile/tablet seguem sem alteracao de layout.
 
 ## [0.51.3] - 2026-05-14 - desktop density
@@ -80,15 +96,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ## [0.50.0] - 2026-04-15 - app-mobile
 
-### ⚡ Performance & Offline
-- **ExerciseDB → Dataset Local Stático**: Substituída dependência da API RapidAPI (paga e online) por um dataset local embutido no bundle.
+### ⚡ Desempenho e uso offline
+- **Catálogo externo → dados locais estáticos**: Substituída dependência da busca externa paga e online por um conjunto local embutido no pacote.
   - Busca de exercícios instantânea e 100% offline.
   - Redução drástica na latência ao pesquisar e adicionar exercícios.
-  - Imagens de exercícios agora usam URLs diretas do ExerciseDB, eliminando downloads de blobs.
+  - Imagens de exercícios agora usam URLs diretas do catálogo de imagens, eliminando downloads de blobs.
   - Download do dataset (~1324 exercícios) processado em tempo de build.
 
 ### 🔧 Melhorias Técnicas
-- Removidas chaves de API RapidAPI (ExerciseDB) do projeto.
+- Removidas chaves antigas de busca remota do projeto.
 - Novo script de build para processar `exercises.csv` em `src/data/exercises.ts`.
 - Novo `exerciseCatalog.ts` substituindo o antigo `exerciseDb.ts` com scoring local.
 - Otimização do hook `useExerciseImage` para evitar caches desnecessários de ObjectURL.
@@ -110,7 +126,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 ### ✨ Novo
 - **CrisisModePage**: Títulos simplificados e novas funcionalidades
   - Botão CVV destacado na seção de emergência
-  - Safety Plan checklist para plano de segurança
+  - Lista de plano de segurança
   - Múltiplas técnicas de aterramento (5-4-3-2-1, gelo, relaxamento muscular)
   - Seletor de técnicas de respiração com múltiplas opções
   - Sistema de favoritos e afirmações personalizadas
@@ -120,10 +136,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 ### 🎨 Aparência
 - Removido título "Modo Crise" do header para design mais limpo
 - Renomeado "Balanço de Sono" para "Pontuação Atual" no SleepTracker
-- Interface mobile-first refinada em todo o CrisisModePage
+- Interface móvel refinada em toda a página Modo Crise
 - Melhorias em touch targets para acessibilidade
 
-### ⚡ Performance
+### ⚡ Desempenho
 - **Animações otimizadas em todos os componentes principais**
   - `Config.tsx`: Overlays com `will-change-transform`, removidos inline styles
   - `CrisisModePage.tsx`: `AnimatePresence` com `mode="wait"` e `initial={false}`
@@ -143,7 +159,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 - Corrigido ReferenceError de `currentBreathingTech` no CrisisModePage
 - Tema "Sistema" agora aplica modo escuro/claro corretamente na inicialização
 - Menu mobile agora previne scroll da página atrás do overlay
-- **Android:** Google Maps API Key configurado em `local.properties` para mapa nativo
+- **Android:** chave do Google Maps configurada em `local.properties` para mapa nativo
 - **Android:** Permissão de notificações solicitada automaticamente na primeira inicialização (se usuário logado)
 
 ### ♿ Acessibilidade

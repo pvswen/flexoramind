@@ -1,16 +1,21 @@
 ﻿{
-  "version": "0.46.2",
+  "version": "0.52.0",
   "channel": "beta",
-  "title": "FlexoraMind 0.46.2",
-  "summary": "Atualizacao obrigatoria com melhorias de estabilidade, login web e notas de atualizacao refeitas",
+  "title": "FlexoraMind 0.52.0",
+  "summary": "Páginas premium, exercícios locais em português e navegação mais fluida",
   "notes": [
-    "Pagina de Notas de Atualizacao refeita com leitura mais clara e filtros por tipo",
-    "Login com Google no web mais estavel com fallback de popup para redirect",
-    "Erros de autenticacao no onboarding exibem causa real para diagnostico rapido",
-    "Limpeza de caracteres quebrados nas telas de texto da aplicacao"
+    "Ajuda e Privacidade refeitas com visual minimalista e premium",
+    "Notas de Atualização refeitas com leitura mais simples e filtros em português",
+    "Biblioteca inicial com 500 exercícios de academia e 300 exercícios para casa",
+    "Textos, descrições e instruções de exercícios criados localmente em português",
+    "Nova série personalizada com filtros por grupo muscular e equipamento",
+    "Passos no desktop mostra apenas contagem e métricas, sem rastreio",
+    "Troca de páginas sem loading com blur; blur reservado para troca de temas",
+    "Sombras do modo claro suavizadas",
+    "Termos visíveis em inglês revisados e traduzidos"
   ],
   "downloadUrl": "https://flexoramind.web.app/downloads/flexoramind-beta.apk",
-  "force": true,
-  "publishedAt": "2026-04-12T21:30:00.000Z"
+  "force": false,
+  "publishedAt": "2026-05-14T16:00:00.000Z"
 }
 

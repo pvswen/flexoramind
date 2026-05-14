@@ -70,7 +70,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           <div className="w-20 h-20 bg-gd rounded-full flex items-center justify-center mb-6 shadow-xl shadow-gd/20">
             <CheckCircle2 size={40} className="text-white" />
           </div>
-          <h2 className="text-3xl font-serif font-black text-dk dark:text-white mb-2">Check-in Concluído!</h2>
+          <h2 className="text-3xl font-serif font-black text-dk dark:text-white mb-2">Registro concluído!</h2>
           <p className="text-gr mb-8 max-w-xs">Seu progresso foi registrado com sucesso. Continue mantendo a constância!</p>
           
           <button 

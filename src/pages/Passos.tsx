@@ -4,10 +4,8 @@ import {
   Flame,
   Footprints,
   Lightbulb,
-  Monitor,
   Play,
   RefreshCw,
-  Smartphone,
   Square,
   Target,
   Trophy,
@@ -209,9 +207,11 @@ export const Passos = React.memo(() => {
               </div>
 
               {/* Status text */}
-              <p className="text-sm font-semibold text-gr">
-                {statusText}
-              </p>
+              {isMobileWeb && (
+                <p className="text-sm font-semibold text-gr">
+                  {statusText}
+                </p>
+              )}
 
               {/* Controls — mobile web only */}
               {isMobileWeb && (
@@ -246,15 +246,6 @@ export const Passos = React.memo(() => {
                 </div>
               )}
 
-              {/* Desktop notice */}
-              {!isMobileWeb && (
-                <div className="flex w-full items-center gap-3 rounded-2xl border border-black/8 bg-black/4 px-4 py-3 dark:border-white/8 dark:bg-white/[0.04]">
-                  <Monitor size={16} className="shrink-0 text-gr dark:text-white/40" />
-                  <p className="text-left text-xs font-semibold leading-relaxed text-gr dark:text-white/50">
-                    O rastreio de passos usa o acelerômetro e só funciona em smartphones Android ou iPhone. No desktop os passos não são contabilizados.
-                  </p>
-                </div>
-              )}
             </div>
           </section>
 
@@ -276,7 +267,7 @@ export const Passos = React.memo(() => {
               <p className="mt-1.5 text-xs font-semibold text-gr">dias acima de {ACTIVE_STREAK_THRESHOLD.toLocaleString('pt-BR')}</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Streak</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sequência</p>
               <div className="mt-2.5 flex items-end gap-1.5">
                 <p className="text-[36px] font-black leading-none text-dk">{streak}</p>
                 <Flame className="mb-1 text-orange-400" size={22} />
@@ -367,7 +358,7 @@ export const Passos = React.memo(() => {
           </section>
 
           {/* ── Extra stats ── */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <section className={cn('grid grid-cols-1 gap-3', isMobileWeb && 'sm:grid-cols-2')}>
             <div className={cn(glassCardClass, 'flex items-center gap-4 p-4 sm:p-5')}>
               <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gd/10">
                 <Trophy size={18} className="text-gd" />
@@ -378,16 +369,18 @@ export const Passos = React.memo(() => {
                 <p className="mt-1 text-xs font-semibold text-gr">{bestDay.label.toUpperCase()} esta semana</p>
               </div>
             </div>
-            <div className={cn(glassCardClass, 'flex items-center gap-4 p-4 sm:p-5')}>
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gd/10">
-                <Footprints size={18} className="text-gd" />
+            {isMobileWeb && (
+              <div className={cn(glassCardClass, 'flex items-center gap-4 p-4 sm:p-5')}>
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gd/10">
+                  <Footprints size={18} className="text-gd" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sensor</p>
+                  <p className="mt-1 truncate text-sm font-black leading-tight text-dk">{stepTracking.statusText}</p>
+                  <p className="mt-1 text-xs font-semibold text-gr">estado do rastreio</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sensor</p>
-                <p className="mt-1 truncate text-sm font-black leading-tight text-dk">{stepTracking.statusText}</p>
-                <p className="mt-1 text-xs font-semibold text-gr">estado do rastreio</p>
-              </div>
-            </div>
+            )}
           </section>
 
           {/* ── Tips ── */}
