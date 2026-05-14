@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Shield, Bug, MessageSquare, HelpCircle, Mail, ChevronRight, ExternalLink, Send, CheckCircle2 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { panelTransition } from '../lib/motion';
 
 type Section = 'privacy' | 'bugs' | 'faq' | null;
 
@@ -51,7 +52,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
               )}
             >
               <div className="flex items-center gap-4">
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110", s.bg, s.color)}>
+                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.04]", s.bg, s.color)}>
                   <s.icon size={20} />
                 </div>
                 <span className="font-bold text-dk text-sm">{s.title}</span>
@@ -72,7 +73,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                 initial={hideOtherSections ? false : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.15, ease: 'easeInOut' }}
+                transition={panelTransition}
                 className="overflow-hidden"
               >
                 <div className={cn(

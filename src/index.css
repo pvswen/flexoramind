@@ -137,12 +137,16 @@
   --theme-gl: #F59E0B; /* Amber 400 */
   --theme-gp: #eff6ff; /* Blue 50 */
   --theme-gxp: #dbeafe; /* Blue 100 */
+  --app-card-radius: 24px;
+  --app-inner-radius: 12px;
 
   /* Physical section color — teal base, varies per theme */
   --color-phys: #0D9488;
-  --motion-fast: 150ms;
-  --motion-page: 160ms;
-  --motion-panel: 200ms;
+  --motion-fast: 220ms;
+  --motion-page: 260ms;
+  --motion-panel: 300ms;
+  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .theme-mental {
@@ -154,9 +158,27 @@
   --theme-gxp: #dbeafe; /* Blue 100 */
 }
 
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (hover: none), (update: slow) {
+  .glass {
+    transition-duration: 180ms;
+  }
+}
+
 /* --- Base Card Styles --- */
 .glass {
-  @apply transition-all duration-300;
+  @apply transition-[transform,opacity,background-color,border-color,box-shadow] duration-300;
+  transition-timing-function: var(--motion-ease-standard);
   background-color: var(--color-cd);
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: 12px;
@@ -1720,8 +1742,8 @@
 }
 
 /* ============================================================
-   DEFAULT + THEMED SHARED VISUAL LANGUAGE
-   Align legacy pages with the newer Temas/Perfil refinement.
+   SHARED APP VISUAL LANGUAGE
+   Align legacy pages with the Início dashboard surface system.
    ============================================================ */
 
 [data-theme-id="default"] .app-page-shell h1,
@@ -1745,13 +1767,13 @@
 
 [data-theme-id="default"] .app-page-shell .theme-surface-card,
 [data-theme-id="themed"] .app-page-shell .theme-surface-card {
-  border-radius: 30px;
+  border-radius: var(--app-card-radius);
   background-image:
-    radial-gradient(circle at top right, rgba(37, 99, 235, 0.11) 0%, transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 28%);
+    linear-gradient(180deg, color-mix(in srgb, #ffffff 20%, transparent) 0%, transparent 30%),
+    linear-gradient(135deg, color-mix(in srgb, var(--color-gd) 8%, transparent) 0%, transparent 42%);
   box-shadow: var(--glass-card-shadow,
     inset 0 1px 0 rgba(255, 255, 255, 0.58),
-    0 22px 48px rgba(15, 23, 42, 0.12)
+    0 14px 40px rgba(15, 23, 42, 0.08)
   );
 }
 
@@ -1760,12 +1782,27 @@
 [data-theme-id="themed"].dark .app-page-shell .theme-surface-card,
 .dark [data-theme-id="themed"] .app-page-shell .theme-surface-card {
   background-image:
-    radial-gradient(circle at top right, rgba(59, 130, 246, 0.16) 0%, transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 24%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 26%),
+    linear-gradient(135deg, color-mix(in srgb, var(--color-gd) 14%, transparent) 0%, transparent 44%);
   box-shadow: var(--glass-card-shadow,
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 24px 52px rgba(0, 0, 0, 0.34)
   );
+}
+
+[data-theme-id="default"] .app-page-shell .theme-surface-card:is(.cursor-pointer, button, a, [role="button"]),
+[data-theme-id="themed"] .app-page-shell .theme-surface-card:is(.cursor-pointer, button, a, [role="button"]) {
+  transition:
+    transform var(--motion-panel, 200ms) ease,
+    box-shadow var(--motion-panel, 200ms) ease,
+    border-color var(--motion-fast, 150ms) ease,
+    background-color var(--motion-fast, 150ms) ease;
+}
+
+[data-theme-id="default"] .app-page-shell .theme-surface-card:is(.cursor-pointer, button, a, [role="button"]):hover,
+[data-theme-id="themed"] .app-page-shell .theme-surface-card:is(.cursor-pointer, button, a, [role="button"]):hover {
+  transform: translateY(-0.25rem);
+  box-shadow: var(--glass-card-shadow, 0 18px 42px color-mix(in srgb, var(--color-gd) 12%, rgba(15, 23, 42, 0.08)));
 }
 
 [data-theme-id="default"] .app-page-shell input:not(.search-input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
@@ -1774,7 +1811,7 @@
 [data-theme-id="themed"] .app-page-shell input:not(.search-input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 [data-theme-id="themed"] .app-page-shell textarea:not(.search-input),
 [data-theme-id="themed"] .app-page-shell select:not(.search-input) {
-  border-radius: 24px !important;
+  border-radius: var(--app-card-radius) !important;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
   background: rgba(15, 23, 42, 0.04) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
@@ -1787,10 +1824,10 @@
 [data-theme-id="themed"] .app-page-shell input:not(.search-input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
 [data-theme-id="themed"] .app-page-shell textarea:not(.search-input):focus,
 [data-theme-id="themed"] .app-page-shell select:not(.search-input):focus {
-  border-color: rgba(37, 99, 235, 0.5) !important;
+  border-color: color-mix(in srgb, var(--color-gd) 52%, transparent) !important;
   background: rgba(255, 255, 255, 0.92) !important;
   box-shadow:
-    0 0 0 4px rgba(37, 99, 235, 0.12),
+    0 0 0 4px color-mix(in srgb, var(--color-gd) 14%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
   outline: none;
 }
@@ -1824,11 +1861,16 @@
 .dark [data-theme-id="themed"] .app-page-shell input:not(.search-input):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
 .dark [data-theme-id="themed"] .app-page-shell textarea:not(.search-input):focus,
 .dark [data-theme-id="themed"] .app-page-shell select:not(.search-input):focus {
-  border-color: rgba(59, 130, 246, 0.54) !important;
+  border-color: color-mix(in srgb, var(--color-gd) 54%, transparent) !important;
   background: rgba(255, 255, 255, 0.07) !important;
   box-shadow:
-    0 0 0 4px rgba(37, 99, 235, 0.18),
+    0 0 0 4px color-mix(in srgb, var(--color-gd) 18%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme-id="default"] .app-page-shell :is(button, a)[class*="border-gd"][class*="bg-gd/"],
+[data-theme-id="themed"] .app-page-shell :is(button, a)[class*="border-gd"][class*="bg-gd/"] {
+  background-color: color-mix(in srgb, var(--color-gd) 10%, transparent);
 }
 
 /* Custom scrollbar */
@@ -2061,7 +2103,7 @@
 }
 
 [data-theme-name="vidro"] .theme-nav-dock .mobile-dock-button-active .mobile-dock-icon {
-  border-color: rgba(37, 99, 235, 0.12);
+  border-color: color-mix(in srgb, var(--color-gd) 12%, transparent);
 }
 
 .theme-nav-dock .mobile-dock-button-active .mobile-dock-label {

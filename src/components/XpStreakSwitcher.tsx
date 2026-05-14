@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, PanInfo } from 'motion/react';
 import { Zap, Flame } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { softSpring } from '../lib/motion';
 
 export function XpStreakSwitcher() {
   const { state } = useAppContext();
@@ -41,7 +42,7 @@ export function XpStreakSwitcher() {
     >
       <motion.div
         animate={{ x: showXp ? 0 : -xpWidth }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        transition={softSpring}
         className="absolute flex"
       >
         <div ref={xpRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-gp dark:bg-gxp text-gd text-[10px] font-semibold whitespace-nowrap w-[108px]">

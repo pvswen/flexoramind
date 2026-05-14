@@ -12,7 +12,8 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { cn, glassCardClass } from '../lib/utils';
+import { panelTransition, pageTransition } from '../lib/motion';
+import { appHeroEyebrowClass, cn, glassCardClass } from '../lib/utils';
 
 interface AjudaProps {
   onBack: () => void;
@@ -68,13 +69,13 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.14 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
       <section className={cn(glassCardClass, 'rounded-[28px] p-6 sm:p-8')}>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gd/15 bg-gd/8 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+            <div className={cn(appHeroEyebrowClass, 'mb-4')}>
               <ShieldCheck size={12} />
               Ajuda e privacidade
             </div>
@@ -137,7 +138,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.12 }}
+                        transition={panelTransition}
                         className="overflow-hidden"
                       >
                         <p className="px-4 pb-4 text-sm leading-relaxed text-gr dark:text-white/58">

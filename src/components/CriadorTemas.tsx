@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Wand2, Loader2, Sun, Moon, Palette, ChevronRight } from 'lucide-react';
 import { cn, glassCardClass } from '../lib/utils';
+import { panelTransition, softSpring } from '../lib/motion';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
 
@@ -56,7 +57,7 @@ function ColorPicker({ label, value, onChange, onClose }: {
         initial={{ y: 30, scale: 0.95, opacity: 0 }}
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={{ y: 20, scale: 0.95, opacity: 0 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        transition={softSpring}
         className="w-full max-w-sm rounded-[32px] bg-white dark:bg-[#131C2B] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -67,7 +68,7 @@ function ColorPicker({ label, value, onChange, onClose }: {
               key={value}
               initial={{ scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              transition={softSpring}
               className="h-10 w-10 rounded-2xl border border-black/10 dark:border-white/10 shadow-inner"
               style={{ backgroundColor: value }}
             />
@@ -105,10 +106,10 @@ function ColorPicker({ label, value, onChange, onClose }: {
                 onClick={() => commit(color)}
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.015, type: 'spring', stiffness: 400, damping: 22 }}
-                whileTap={{ scale: 0.8 }}
+                transition={{ ...panelTransition, delay: i * 0.012 }}
+                whileTap={{ scale: 0.94 }}
                 className={cn(
-                  'aspect-square rounded-xl border-2 transition-[border-color,box-shadow,transform] duration-200 hover:scale-110 hover:shadow-lg',
+                  'aspect-square rounded-xl border-2 transition-[border-color,box-shadow,transform] duration-300 hover:scale-[1.04] hover:shadow-md',
                   active
                     ? 'border-gd ring-2 ring-gd ring-offset-2 ring-offset-white dark:ring-offset-[#131C2B] z-10'
                     : 'border-transparent shadow-sm',
@@ -254,13 +255,13 @@ export default function CriadorTemas({
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+          transition={{ ...panelTransition, delay: 0.08 }}
           className="relative flex shrink-0 items-center gap-4 bg-white/80 dark:bg-[#0F1929]/80 backdrop-blur-md px-6 py-5 border-b border-black/5 dark:border-white/[0.06] z-10"
         >
           <motion.div
             initial={{ scale: 0.5, rotate: -30, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 20 }}
+            transition={{ ...softSpring, delay: 0.14 }}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] shadow-lg shadow-blue-500/20"
             style={{ background: 'linear-gradient(135deg,#2563EB,#0F766E)' }}
           >
@@ -283,8 +284,8 @@ export default function CriadorTemas({
 
           <motion.button
             type="button" onClick={onClose}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9, rotate: 90 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96, rotate: 45 }}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/5 dark:bg-white/5 text-dk/50 dark:text-white/50 hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
           >
             <X size={18} />
@@ -409,7 +410,7 @@ export default function CriadorTemas({
                   initial={{ opacity: 0, rotate: -90 }}
                   animate={{ opacity: 1, rotate: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <Loader2 size={20} className="animate-spin" />
                 </motion.span>
@@ -419,7 +420,7 @@ export default function CriadorTemas({
                   initial={{ opacity: 0, rotate: 20 }}
                   animate={{ opacity: 1, rotate: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <Wand2 size={20} />
                 </motion.span>

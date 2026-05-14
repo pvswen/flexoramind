@@ -5,8 +5,10 @@ import { WORKOUTS } from '../Treinos';
 import { CheckinGrid } from '../../components/CheckinGrid';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition, panelTransition, softOut } from '../../lib/motion';
 import { openSystemNotificationSettings } from '../../utils/notificationSettings';
 import { CardGlow } from '../../components/CardGlow';
+import { PageHero } from '../../components/PageHero';
 import React, { useState, useEffect } from 'react';
 import { Book, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -192,6 +194,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
         { label: 'Taxa de conclusão', value: `${Math.round((completedDays / todayDaysInMonth) * 100)}%` },
         { label: 'Sequência atual', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
     ], [completedDays, todayDaysInMonth, currentDay, state.days]);
+    const activeReminders = React.useMemo(() => (state.reminders || []).filter(reminder => reminder.active).length, [state.reminders]);
+    const diaryEntriesCount = React.useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
+    const monthCompletionRate = React.useMemo(() => `${Math.round((completedDays / Math.max(1, todayDaysInMonth)) * 100)}%`, [completedDays, todayDaysInMonth]);
 
     const allTasks = MODULES.flatMap(m => m.tasks);
     const allExercises = Object.values(WORKOUTS).flatMap(w => Object.values(w.schedule).flatMap(d => d?.exercises ?? []));
@@ -206,8 +211,40 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
     return (
         <div className="app-page-spacing app-page-stack">
+            <PageHero
+                eyebrow="Agenda Geral"
+                title="Painel da jornada"
+                description={`${today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} - calendario, check-in, treinos e lembretes em uma visao unica.`}
+                icon={CalendarIcon}
+                metrics={[
+                    {
+                        icon: CheckCircle2,
+                        label: 'Concluidos',
+                        value: completedDays,
+                        helper: 'dias registrados',
+                    },
+                    {
+                        icon: TrendingUp,
+                        label: 'Taxa',
+                        value: monthCompletionRate,
+                        helper: 'conclusao do mes',
+                    },
+                    {
+                        icon: Bell,
+                        label: 'Avisos',
+                        value: activeReminders,
+                        helper: `${state.reminders?.length || 0} lembretes`,
+                    },
+                    {
+                        icon: Book,
+                        label: 'Diario',
+                        value: diaryEntriesCount,
+                        helper: 'entradas salvas',
+                    },
+                ]}
+            />
             {/* Page header */}
-            <div className="flex items-center justify-between">
+            <div className="hidden items-center justify-between">
                 <div>
                     <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda Geral</h1>
                     <p className="text-[11px] text-gr mt-0.5">
@@ -223,7 +260,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             </div>
 
             {/* Tab bar */}
-            <div className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-2xl border border-black/5 dark:border-white/5">
+            <div className="flex gap-1 rounded-2xl border border-black/5 bg-white/60 p-1 shadow-sm backdrop-blur-xl dark:border-white/8 dark:bg-white/[0.04]">
                 {([
                     { id: 'calendario' as const, label: 'Agenda', icon: CalendarIcon },
                     { id: 'treinos' as const, label: 'Treinos', icon: Dumbbell },
@@ -251,10 +288,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 {calTab === 'calendario' && (
                     <motion.div
                         key="calendario"
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 8 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={pageTransition}
                         className="space-y-4"
                     >
                         {/* Calendar card */}
@@ -288,7 +325,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     initial={{ opacity: 0, y: -8, scale: 0.95 }}
                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                                     exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                                                    transition={{ duration: 0.15 }}
+                                                    transition={panelTransition}
                                                     className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-30 bg-sb border border-black/10 dark:border-white/10 rounded-2xl shadow-xl p-3 w-56"
                                                 >
                                                     <div className="flex items-center justify-between mb-2 px-1">
@@ -414,7 +451,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: 10 }}
-                                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                    transition={panelTransition}
                                     className={cn(glassCardClass, "overflow-hidden")}
                                 >
                                     <div className="h-0.5 bg-linear-to-r from-gd to-gm" />
@@ -466,7 +503,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                                         <AnimatePresence mode="wait">
                                             {dayCardTab === 'diario' && (
-                                                <motion.div key="dc-diario" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+                                                <motion.div key="dc-diario" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22, ease: softOut }}>
                                                     {(() => {
                                                         const dk2 = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const de = state.diary[dk2];
@@ -547,7 +584,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 </motion.div>
                                             )}
                                             {dayCardTab === 'saude' && (
-                                                <motion.div key="dc-saude" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+                                                <motion.div key="dc-saude" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22, ease: softOut }}>
                                                     {(() => {
                                                         const selDateStr = selectedDay ? new Date(viewYear, viewMonth, selectedDay).toISOString().split('T')[0] : '';
                                                         const selCheckin = state.dailyCheckins?.[selDateStr];
@@ -594,7 +631,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 </motion.div>
                                             )}
                                             {dayCardTab === 'treino' && (
-                                                <motion.div key="dc-treino" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+                                                <motion.div key="dc-treino" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22, ease: softOut }}>
                                                     {(() => {
                                                         const selRelKey = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const wk = (state.workouts[selRelKey] || []);
@@ -689,10 +726,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 {calTab === 'lembretes' && (
                     <motion.div
                         key="lembretes"
-                        initial={{ opacity: 0, x: 8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -8 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={pageTransition}
                         className="space-y-4"
                     >
                         <div id="treinos-personalizados-card" className={cn(glassCardClass, "p-5")}>
@@ -860,7 +897,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                             exit={{ opacity: 0, height: 0 }}
-                                            transition={{ duration: 0.15 }}
+                                            transition={panelTransition}
                                             className="mt-5 pt-5 border-t border-gl/10 space-y-4 p-4 rounded-2xl bg-gm/5 border border-gm/20"
                                         >
                                             <div className="flex items-center gap-2 mb-1">
@@ -934,7 +971,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            transition={{ duration: 0.15 }}
+                                            transition={panelTransition}
                                             className="mt-4 p-3 bg-gd/10 border border-gd/20 rounded-xl text-center"
                                         >
                                             <p className="text-xs font-bold text-gd">{saveMessage}</p>
@@ -949,10 +986,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 {calTab === 'treinos' && (
                     <motion.div
                         key="treinos"
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 8 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={pageTransition}
                         className="space-y-5"
                     >
                         {/* Header */}
@@ -1014,10 +1051,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 {calTab === 'resumo' && (
                     <motion.div
                         key="resumo"
-                        initial={{ opacity: 0, x: 8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -8 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={pageTransition}
                         className="space-y-4"
                     >
                         {/* Stats grid */}

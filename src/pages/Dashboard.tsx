@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, QUOTES, TOTAL_TASKS, AFFIRMATIONS, MOOD_EMOJIS, MODULES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
+import { panelTransition, softOut, softSpring } from '../lib/motion';
 import { CardGlow } from '../components/CardGlow';
 import { motion, AnimatePresence } from 'motion/react';
 import { Trophy, CheckCircle2, Flame, Brain, BicepsFlexed, Moon, BookOpen, Target, ChevronRight, Share2, Sparkles, Edit3, Scale, Droplets, Pill, Dumbbell, Quote, Smile, CalendarDays, HeartPulse, BedDouble, Star, Lightbulb, RefreshCw, Zap, Activity, Bell, X, TrendingUp, Calendar, Frown, Meh, SmilePlus, ArrowRight } from 'lucide-react';
@@ -9,10 +10,12 @@ import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { useSoundContext } from '../context/SoundContext';
 import { HomeCarousel } from '../components/HomeCarousel';
 import { DailyMissions } from '../components/DailyMissions';
+import { PwaInstallCard } from '../components/PwaInstallPrompt';
 import { triggerHaptic } from '../utils/haptic';
 
 // Recent changelog preview
 const RECENT_UPDATES = [
+  { v: 'v0.53.0', t: 'Animações e painéis XP', d: 'Movimentos mais suaves, heros padronizados e novas interfaces para Treinos, Passos e Agenda Geral.', type: 'perf' },
   { v: 'v0.52.0', t: 'Ajuda e notas refeitas', d: 'Páginas de Ajuda, Privacidade e Notas de Atualização com visual minimalista e premium.', type: 'feat' },
   { v: 'v0.52.0', t: 'Exercícios locais em português', d: 'Biblioteca inicial com 500 exercícios de academia e 300 exercícios para casa.', type: 'feat' },
   { v: 'v0.52.0', t: 'Navegação mais leve', d: 'Troca de páginas sem loading com blur e sombras do modo claro suavizadas.', type: 'perf' },
@@ -194,7 +197,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
               initial={{ opacity: 0, y: 60 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 60 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              transition={softSpring}
               onClick={(e) => e.stopPropagation()}
               className={cn(glassCardClass, 'w-full max-w-sm p-6 relative overflow-hidden')}
             >
@@ -371,6 +374,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       {/* 1. Hero / Foco do Dia */}
       <section className="flex flex-col gap-4">
         <HomeCarousel setActiveTab={setActiveTab} />
+        <PwaInstallCard />
       </section>
 
       {/* 2. Próximas Ações de Contexto */}
@@ -416,7 +420,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
                   <div className={`text-[10px] font-black ${accent.text} tracking-[2px] uppercase mb-1`}>Nível Atual</div>
                   <div className="text-xl font-serif font-black text-dk dark:text-white uppercase tracking-tight">{lv.name}</div>
                 </div>
-                <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0 shadow-sm opacity-90 group-hover:scale-110 transition-transform`}>
+                <div className={`w-12 h-12 rounded-2xl ${accent.iconBg} ${accent.text} flex items-center justify-center shrink-0 shadow-sm opacity-90 transition-transform duration-300 group-hover:scale-[1.04]`}>
                   {lv.icon}
                 </div>
               </div>
@@ -446,14 +450,14 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
           ].map((item, i, arr) => (
             <div key={i} className={cn("col-span-1", i === arr.length - 1 ? "col-span-2 md:col-span-4 lg:col-span-1" : "")}>
               <motion.div 
-                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04, duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...panelTransition, delay: 0.04 + i * 0.035 }}
                 onClick={() => { playSound('UI'); setActiveTab(item.id); }}
-                className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-center items-center text-center group")}
+                className={cn(glassCardClass, "relative overflow-hidden p-4 sm:p-5 h-full cursor-pointer hover:-translate-y-0.5 hover:shadow-lg transition-[transform,box-shadow,border-color,background-color] duration-300 flex flex-col justify-center items-center text-center group")}
               >
                 <div className={`absolute top-0 left-0 right-0 h-0.5 ${accent.gradH} opacity-70`} />
                 <CardGlow />
                 <div className={`text-[10px] font-bold ${accent.text} tracking-[2px] uppercase mb-2 relative z-10`}>{item.title}</div>
-                <div className={`text-3xl ${accent.text} mb-1 group-hover:scale-110 transition-transform relative z-10`}>{item.icon}</div>
+                <div className={`text-3xl ${accent.text} mb-1 transition-transform duration-300 group-hover:scale-[1.04] relative z-10`}>{item.icon}</div>
                 <div className="text-2xl font-serif font-black text-dk dark:text-white relative z-10">{item.val}</div>
                 <div className="text-[10px] text-gr/70 font-bold uppercase relative z-10">{item.sub}</div>
               </motion.div>
@@ -732,7 +736,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             {RECENT_UPDATES.map((u, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: i * 0.05, duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ delay: i * 0.04, duration: 0.24, ease: softOut }}
                 className={`flex gap-3 p-3.5 bg-black/3 dark:bg-white/3 rounded-2xl border border-black/5 dark:border-white/8 hover:${accent.borderLight} transition-all`}
               >
                 <div className={cn(

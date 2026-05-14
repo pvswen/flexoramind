@@ -1,6 +1,7 @@
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, THEMES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
+import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
@@ -397,19 +398,19 @@ export function Compartilhar() {
       transition={{ duration: 0.35, ease: 'easeOut' }}
       className="app-page-spacing app-page-stack"
     >
+      <PageHero
+        eyebrow="Compartilhar"
+        title="Card de progresso"
+        description="Monte uma imagem com sua evolução, escolha o formato e publique seu momento da jornada."
+        icon={Share2}
+        metrics={[
+          { icon: Flame, label: 'Sequência', value: `${stats.streak}d`, helper: `${stats.overallPct}% concluído` },
+          { icon: Zap, label: 'XP', value: state.xp, helper: stats.lv.name },
+          { icon: Dumbbell, label: 'Treinos', value: stats.workoutCount, helper: 'registrados' },
+          { icon: BookOpen, label: 'Diário', value: stats.diaryCount, helper: 'entradas' },
+        ]}
+      />
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <div className="text-center space-y-2 pt-4 mb-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gd/10 text-gd text-[10px] font-black uppercase tracking-[3px] mb-2">
-          <Share2 size={12} /> Compartilhar
-        </div>
-        <h1 className="text-2xl md:text-4xl font-black text-dk dark:text-white tracking-tight">
-          Inspire o Mundo
-        </h1>
-        <p className="text-xs md:text-sm text-gr font-medium max-w-md mx-auto">
-          Gere um card visual com seu progresso e compartilhe nas redes
-        </p>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         {/* ── Preview Panel ───────────────────────────────────────────── */}
         <div className="col-span-1 lg:col-span-5 flex flex-col items-center order-1 lg:order-none">
@@ -487,7 +488,8 @@ export function Compartilhar() {
         <div className="col-span-1 lg:col-span-7 space-y-5 order-2 lg:order-none">
           {/* Message */}
           <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4 relative overflow-hidden")}>
-            <div className="absolute top-0 right-0 w-48 h-48 bg-gd/4 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/30 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/6 via-transparent to-transparent" />
             <div className="relative z-10 space-y-4">
               <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
                 <Type size={13} className="text-gd" /> Sua Mensagem

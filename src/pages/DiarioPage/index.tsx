@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { BarChart3, BookOpen, CheckCircle2, Clock, Heart, Pen, Quote, Sparkles } from 'lucide-react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
+import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { DIARY_TAGS, JOURNALING_PROMPTS } from '../../constants';
 import { calculateWeeklySummary } from '../../utils/summary';
@@ -100,14 +102,35 @@ export const DiarioPage = React.memo(() => {
     setGratitude(['', '', '']);
   };
 
+  const wordsDraft = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const moodAverage = (() => {
+    const values = moodHistory.map((item) => item.mood).filter(Boolean);
+    if (!values.length) return '--';
+    return `${(values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)}/5`;
+  })();
+  const gratitudeProgress = `${gratitude.filter((item) => item.trim()).length}/3`;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
+      <PageHero
+        eyebrow="Diário emocional"
+        title="Registro de reflexão"
+        description="Organize pensamentos, humor e gratidão em um painel mais direto, mantendo o histórico da sua jornada mental."
+        icon={BookOpen}
+        metrics={[
+          { icon: Pen, label: 'Rascunho', value: wordsDraft, helper: 'palavras agora' },
+          { icon: BarChart3, label: 'Humor 7d', value: moodAverage, helper: 'média registrada' },
+          { icon: Heart, label: 'Gratidão', value: gratitudeProgress, helper: 'itens preenchidos' },
+          { icon: Clock, label: 'Histórico', value: diaryHistory.length, helper: 'entradas recentes' },
+        ]}
+      />
+
       <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
         <CardGlow />

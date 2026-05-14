@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn, glassCardClass } from '../../lib/utils';
+import { panelTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
 import {
   Sparkles,
@@ -356,7 +357,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.18 }}
+      transition={panelTransition}
       className="space-y-5"
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>

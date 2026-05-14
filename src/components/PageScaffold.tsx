@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { cn, glassCardClass } from '../lib/utils';
+import { pageTransition } from '../lib/motion';
+import { appAccentLineClass, appHeroEyebrowClass, appSectionLabelClass, cn, glassCardClass } from '../lib/utils';
 
 export function PageHero({
   eyebrow,
@@ -25,21 +26,20 @@ export function PageHero({
     <motion.section
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      transition={pageTransition}
       className={cn(
         glassCardClass,
-        'theme-frosted-surface relative overflow-hidden rounded-[32px] px-5 py-6 sm:px-6 sm:py-7',
+        'theme-frosted-surface relative overflow-hidden px-5 py-6 sm:px-6 sm:py-7',
         className,
       )}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.18),transparent_34%),radial-gradient(circle_at_bottom_left,rgba(46,196,182,0.14),transparent_30%)]" />
-      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gd/10 blur-3xl" />
-      <div className="pointer-events-none absolute -left-8 bottom-0 h-24 w-24 rounded-full bg-[color:var(--color-phys)]/10 blur-3xl" />
+      <div className={appAccentLineClass} />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/8 via-transparent to-gm/6" />
 
       <div className="relative z-10 flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-gd">
+            <div className={appHeroEyebrowClass}>
               {Icon ? <Icon size={12} /> : null}
               {eyebrow}
             </div>
@@ -105,7 +105,8 @@ export function PageSectionLabel({
   return (
     <p
       className={cn(
-        'px-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-gr/55 dark:text-white/28',
+        appSectionLabelClass,
+        'mb-3',
         colorClassName,
         className,
       )}
@@ -122,5 +123,5 @@ export function PagePanel({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={cn(glassCardClass, 'overflow-hidden rounded-[30px]', className)}>{children}</div>;
+  return <div className={cn(glassCardClass, 'relative overflow-hidden', className)}>{children}</div>;
 }

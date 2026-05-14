@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
 import { cn, glassCardClass } from '../lib/utils';
+import { pageTransition, panelTransition } from '../lib/motion';
 import { CardGlow } from './CardGlow';
+import { PageHero } from './PageHero';
 import {
   Moon, Clock, Star, Target, CheckCircle2, Lightbulb,
   Coffee, Smartphone, Thermometer, VolumeX, Sunrise, CalendarDays,
@@ -163,7 +165,7 @@ const ProtocolCard = ({ item }: { item: typeof NIGHT_PROTOCOL[0] }) => {
             initial={{ height: 0, opacity: 0 }} 
             animate={{ height: 'auto', opacity: 1 }} 
             exit={{ height: 0, opacity: 0 }} 
-            transition={{ duration: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={panelTransition}
             className="overflow-hidden will-change-[height,opacity]"
           >
             <p className="pt-2 text-[11px] text-gr dark:text-white/60 leading-relaxed">{item.text}</p>
@@ -267,9 +269,21 @@ export const SleepTracker = React.memo(() => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
+      <PageHero
+        eyebrow="Balanço de sono"
+        title="Painel de recuperação"
+        description="Veja a qualidade da noite, ajuste sua meta e mantenha uma rotina de descanso consistente."
+        icon={Moon}
+        metrics={[
+          { icon: Star, label: 'Score', value: todayScore, helper: scoreLabel },
+          { icon: Clock, label: 'Horas', value: `${sleepHours.toFixed(1)}h`, helper: `meta ${sleepGoal}h` },
+          { icon: Target, label: 'Qualidade', value: `${sleepQuality}/5`, helper: qualityMeta.label },
+          { icon: Award, label: 'Conquistas', value: `${earnedBadges.length}/${SLEEP_BADGES.length}`, helper: `${currentStreak} dias em sequência` },
+        ]}
+      />
       {/* ══ Score Principal ════════════════════════════════════════════════════ */}
       <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${A.grad}`} />

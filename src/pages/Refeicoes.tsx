@@ -7,7 +7,9 @@ import {
   ShoppingCart, Plus, Check, Trash2, Flame, Star, Sun, Clock, Leaf, Edit3, X
 } from 'lucide-react';
 import { cn, glassCardClass } from '../lib/utils';
+import { pageTransition, panelTransition } from '../lib/motion';
 import { CardGlow } from '../components/CardGlow';
+import { PageHero } from '../components/PageHero';
 import { useAppContext, CustomMeal } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
@@ -764,15 +766,40 @@ export const Refeicoes = React.memo(() => {
     const customOnes = (state.customMeals?.[dayName] || []).map(m => ({ ...m, isSuggestion: false }));
     return [...suggestions, ...customOnes];
   }, [selectedDay, state.customMeals, state.hiddenSuggestions, dayName]);
+  const customMealsForDay = state.customMeals?.[dayName] || [];
+  const visibleKcal = currentMeals.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
+  const shoppingSummary = useMemo(() => {
+    const allIngredients = Array.from(new Set([
+      ...MEAL_PLAN.flatMap(d => d.meals.flatMap(m => m.ings)),
+      ...Object.values(state.customMeals || {}).flatMap((dayMeals: any) => dayMeals.flatMap((m: any) => m.ings || [])),
+    ]));
+    return {
+      total: allIngredients.length,
+      checked: allIngredients.filter((item) => state.shopping?.[item]).length,
+    };
+  }, [state.customMeals, state.shopping]);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="phys-page app-page-spacing app-page-stack"
     >
+      <PageHero
+        eyebrow="Refeições"
+        title="Painel alimentar"
+        description="Organize o cardápio semanal, acompanhe o jejum e mantenha sua lista de compras sincronizada."
+        icon={UtensilsCrossed}
+        metrics={[
+          { icon: Clock, label: 'Dia', value: dayName, helper: `${currentMeals.length} refeições visíveis` },
+          { icon: Flame, label: 'Calorias', value: visibleKcal, helper: 'kcal no cardápio' },
+          { icon: Plus, label: 'Minhas', value: customMealsForDay.length, helper: 'refeições personalizadas' },
+          { icon: ShoppingCart, label: 'Compras', value: `${shoppingSummary.checked}/${shoppingSummary.total}`, helper: 'itens marcados' },
+        ]}
+      />
+
       {/* Nutritional Goal Banner */}
       <NutritionalGoal />
 
@@ -783,7 +810,7 @@ export const Refeicoes = React.memo(() => {
       <div className="relative overflow-hidden group">
         <div className="absolute inset-0 bg-linear-to-r from-amber-500/10 to-orange-500/5 backdrop-blur-md rounded-2xl border border-amber-500/20 shadow-lg shadow-amber-500/5" />
         <div className="relative z-10 p-5 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 border border-amber-500/30 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 border border-amber-500/30 transition-transform duration-300 group-hover:scale-[1.04]">
             <Info size={20} className="text-amber-500" />
           </div>
           <div className="space-y-0.5">
@@ -873,10 +900,10 @@ export const Refeicoes = React.memo(() => {
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedDay}
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={panelTransition}
               className="grid grid-cols-1 md:grid-cols-2 gap-3"
             >
               {currentMeals.map((meal, i) => (

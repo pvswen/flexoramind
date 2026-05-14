@@ -188,14 +188,18 @@ export const Checklist = React.memo(function Checklist({
       transition={{ duration: 0.2 }}
       className={cn('phys-page', !isEmbedded && 'app-page-spacing app-page-stack')}
     >
-      <section className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-6')}>
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
         <CardGlow />
+        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-75" />
         <div className="absolute inset-0 pointer-events-none bg-linear-to-br from-gd/10 via-transparent to-gl/10" />
 
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] font-black text-gd">Rotina do Dia</p>
+              <p className="inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] uppercase tracking-[0.18em] font-black text-gd">
+                <Sparkles size={11} />
+                Rotina do Dia
+              </p>
               <h2 className="mt-1 font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Painel de consistência</h2>
             </div>
             <div className="rounded-2xl border border-gd/25 bg-gd/10 px-3 py-2 text-right">

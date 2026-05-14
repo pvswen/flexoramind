@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { panelTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
 import {
   Sparkles,
@@ -121,7 +122,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.18 }}
+      transition={panelTransition}
       className="space-y-5"
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>

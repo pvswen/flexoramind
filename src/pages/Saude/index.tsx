@@ -4,7 +4,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { useSoundContext } from '../../context/SoundContext';
 import { cn } from '../../lib/utils';
-import { Activity, Scale, Pill, Sparkles, X } from 'lucide-react';
+import { pageTransition } from '../../lib/motion';
+import { PageHero } from '../../components/PageHero';
+import { Activity, Scale, Pill, Sparkles, X, Droplets } from 'lucide-react';
 import { canEnableNotificationSetting, ensureNotificationPermission } from '../../utils/notificationPermission';
 import { useSwipe } from '../../hooks/useSwipe';
 
@@ -253,6 +255,9 @@ export const Saude = React.memo(({
     }
     return totalCount > 0 ? `${Math.round((takenCount / totalCount) * 100)}%` : '0%';
   }, [supplementWeekSummary]);
+  const hydrationGoal = state.hydrationGoal || state.weight * 0.035;
+  const hydrationToday = (todayCheckin as any).hydration || 0;
+  const supplementsTakenToday = dailyLogs.filter((log: SupplementLog) => log.taken).length;
 
   const supplementRecommendations = useMemo(() => {
     const recs = [
@@ -294,12 +299,25 @@ export const Saude = React.memo(({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="phys-page app-page-spacing app-page-stack overflow-hidden"
       {...swipeHandlers}
     >
+      <PageHero
+        eyebrow="Saúde"
+        title="Painel físico"
+        description="Acompanhe métricas corporais, hidratação e suplementos em um único resumo antes de navegar pelas abas."
+        icon={Activity}
+        metrics={[
+          { icon: Activity, label: 'IMC', value: bmi.toFixed(1), helper: bmiInfo.label },
+          { icon: Scale, label: 'TDEE', value: tdee, helper: 'kcal/dia' },
+          { icon: Droplets, label: 'Hidratação', value: `${hydrationToday.toFixed(1)}L`, helper: `meta ${hydrationGoal.toFixed(1)}L` },
+          { icon: Pill, label: 'Suplementos', value: `${supplementsTakenToday}/${dailyLogs.length}`, helper: `semana ${weeklyAdherence}` },
+        ]}
+      />
+
       {/* Tab Header */}
-      <div className="grid grid-cols-4 bg-cd/50 p-1 rounded-2xl border border-gl/10">
+      <div className="grid grid-cols-4 rounded-2xl border border-black/5 bg-white/60 p-1 shadow-sm backdrop-blur-xl dark:border-white/8 dark:bg-white/[0.04]">
         {TABS.map((tab) => (
           <button
             key={tab.id}

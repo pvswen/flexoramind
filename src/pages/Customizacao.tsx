@@ -5,6 +5,7 @@ import {
  Check, Monitor, Moon, Plus, Sun, Trash2, Wand2, Crown, Pencil, Loader2,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { pageTransition, panelTransition } from '../lib/motion';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme, CustomizationState } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
@@ -465,14 +466,14 @@ export default function Customizacao() {
  <motion.div
  initial={{ opacity: 0, y: 10 }}
  animate={{ opacity: 1, y: 0 }}
- transition={{ duration: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
+ transition={pageTransition}
  className="app-page-spacing app-page-stack will-change-transform"
  >
  {/* ── Active Theme Hero Card ─────────────────────────────────────────── */}
  <motion.section
  initial={{ opacity: 0, y: 8 }}
  animate={{ opacity: 1, y: 0 }}
- transition={{ duration: 0.12, delay: 0.10, ease: [0.25, 0.1, 0.25, 1] }}
+ transition={{ ...panelTransition, delay: 0.08 }}
  className="overflow-hidden rounded-[28px] border border-black/6 bg-white/80 shadow-[0_18px_44px_rgba(15,23,42,0.09)] dark:border-white/8 dark:bg-white/4 will-change-transform"
  >
  {/* Gradient accent stripe */}
@@ -546,7 +547,7 @@ export default function Customizacao() {
  type="button"
  onClick={() => setThemeFilter(f.key)}
  className={cn(
- 'rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-150 active:scale-[0.96]',
+ 'rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-300 active:scale-[0.98]',
  themeFilter === f.key
  ? 'border-gd bg-gd text-white shadow-[0_6px_16px_rgba(37,99,235,0.28)]'
  : 'border-black/8 bg-white/70 text-gr dark:border-white/10 dark:bg-white/5 dark:text-white/55 hover:border-gd/30 hover:text-dk dark:hover:text-white',
@@ -561,7 +562,7 @@ export default function Customizacao() {
  <motion.section
  initial={{ opacity: 0, y: 8 }}
  animate={{ opacity: 1, y: 0 }}
- transition={{ duration: 0.12, delay: 0.06, ease: [0.25, 0.1, 0.25, 1] }}
+ transition={{ ...panelTransition, delay: 0.06 }}
  className="space-y-4 will-change-transform"
  >
  {/* Grid de temas */}
@@ -659,7 +660,7 @@ export default function Customizacao() {
  onClick={() => applyCustomTheme(theme)}
  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyCustomTheme(theme); } }}
  className={cn(
- 'relative flex h-[72px] w-[72px] cursor-pointer flex-col overflow-hidden rounded-[22px] border p-2.5 transition-[transform,box-shadow,border-color,background-color] duration-150 will-change-transform hover:-translate-y-1 active:scale-95',
+ 'relative flex h-[72px] w-[72px] cursor-pointer flex-col overflow-hidden rounded-[22px] border p-2.5 transition-[transform,box-shadow,border-color,background-color] duration-300 will-change-transform hover:-translate-y-0.5 active:scale-[0.98]',
  isActive
  ? 'border-white/20 ring-2 ring-gd ring-offset-2 ring-offset-white shadow-[0_12px_24px_rgba(37,99,235,0.22)] dark:ring-offset-slate-950'
  : 'border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.06)]',
@@ -742,11 +743,11 @@ export default function Customizacao() {
  <AnimatePresence>
  {isChangingTheme && (
  <motion.div
- initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
- animate={{ opacity: 1, backdropFilter: 'blur(16px)' }}
- exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/20 dark:bg-black/60 will-change-[opacity,backdrop-filter]"
+ initial={{ opacity: 0 }}
+ animate={{ opacity: 1 }}
+ exit={{ opacity: 0 }}
+ transition={panelTransition}
+ className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/20 backdrop-blur-md dark:bg-black/60 will-change-[opacity]"
  >
  <motion.div
  initial={{ scale: 0.9, opacity: 0 }}

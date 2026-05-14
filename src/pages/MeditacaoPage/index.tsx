@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Activity, BookOpen, Brain, CheckCircle2, Pause, Play, Sparkles, Square, Wind } from 'lucide-react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
+import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
 
@@ -142,15 +144,34 @@ export const MeditacaoPage = React.memo(() => {
 
     setSelectedQuickSessionId(null);
   };
+  const selectedQuickSession = selectedQuickSessionId
+    ? QUICK_SESSIONS.find((session) => session.id === selectedQuickSessionId)
+    : null;
+  const timerLabel = selfCareTimer.time > 0
+    ? `${Math.floor(selfCareTimer.time / 60)}:${String(selfCareTimer.time % 60).padStart(2, '0')}`
+    : '0:00';
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
+      <PageHero
+        eyebrow="Meditação"
+        title="Pausa guiada"
+        description="Use sessões rápidas e respiração ritmada para regular o corpo antes de seguir para a próxima tarefa."
+        icon={Sparkles}
+        metrics={[
+          { icon: Play, label: 'Timer', value: timerLabel, helper: selfCareTimer.running ? 'em andamento' : 'pronto para iniciar' },
+          { icon: Wind, label: 'Técnica', value: currentTech.label, helper: currentTech.sub },
+          { icon: Activity, label: 'Fase', value: currentPhase?.name || 'Preparar', helper: selectedQuickSession?.title || 'Ritual livre' },
+          { icon: Brain, label: 'Jornada', value: `Dia ${currentDay}`, helper: 'registro mental' },
+        ]}
+      />
+
       <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
         <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
         <CardGlow />

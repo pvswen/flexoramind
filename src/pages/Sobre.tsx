@@ -4,6 +4,7 @@ import { cn, glassCardClass } from '../lib/utils';
 import { useAppContext, DayData } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
 import { MISSIONS } from '../constants';
+import { PwaInstallButton } from '../components/PwaInstallPrompt';
 import { Dumbbell, Utensils, Moon, Brain, Book, Wind, Share2, Palette, CheckSquare, Zap, Star, Heart, Footprints, Calendar } from 'lucide-react';
 
 // ─── Inline SVG Icons ─────────────────────────────────────────────────────────
@@ -296,10 +297,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'config', tab: 'config',
         label: 'Configurações & conta',
-        desc: 'Notificações, canal beta, animações adaptativas, segurança e controles avançados de conta.',
+        desc: 'Notificações, experiência web, animações adaptativas, segurança e controles avançados de conta.',
         Icon: IcoShield,
         accent: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
-        chips: ['Notificações', 'Canal beta', 'Privacidade', 'Conta'],
+        chips: ['Notificações', 'Web', 'Privacidade', 'Conta'],
       },
     ],
   },
@@ -353,9 +354,7 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
         'hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
       )}
     >
-      {/* Top-right glow */}
-      <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: 'radial-gradient(circle, rgba(58,134,255,0.12), transparent 70%)' }} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       <div className="flex items-start gap-4">
         <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border', item.accent)}>
@@ -424,7 +423,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <section className="relative overflow-hidden rounded-[32px]">
         {/* Gradient background */}
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] via-[#0d2a3a] to-[#081a1a]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(58,134,255,0.30),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(46,196,182,0.25),transparent_55%)]" />
+        <div className="absolute inset-0 bg-linear-to-br from-gd/22 via-transparent to-gm/18" />
         {/* Grid overlay */}
         <div className="absolute inset-0 opacity-[0.04]"
           style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
@@ -460,7 +459,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="inline-flex items-center gap-2 rounded-[18px] bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(58,134,255,0.25)] hover:opacity-95 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[18px] bg-linear-to-r from-gm to-gd px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-gd/25 hover:opacity-95 transition-all active:scale-95"
             >
               Abrir início <IcoArrow className="w-3.5 h-3.5" />
             </button>
@@ -678,7 +677,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       {/* ── FOOTER CTA ───────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-[28px]">
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] to-[#0d2a3a]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(46,196,182,0.14),transparent_65%)]" />
+        <div className="absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
         <div className="relative z-10 px-6 py-7 sm:px-8 text-center flex flex-col items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-linear-to-br from-[#2EC4B6] to-[#3A86FF]">
             <IcoZap className="w-6 h-6 text-white" />
@@ -697,6 +696,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             >
               Ir para início <IcoArrow className="w-3.5 h-3.5" />
             </button>
+            <PwaInstallButton tone="dark" label="Instalar app" />
             <button
               type="button"
               onClick={() => setActiveTab('changelog')}

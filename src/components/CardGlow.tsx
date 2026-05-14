@@ -10,13 +10,13 @@ export const CardGlow: React.FC<CardGlowProps> = React.memo(({ className }) => {
     <>
       <div 
         className={cn(
-          "absolute -right-4 -top-4 w-16 h-16 bg-gd/10 rounded-full blur-2xl transform-gpu pointer-events-none",
+          "absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/30 to-transparent transform-gpu pointer-events-none",
           className
         )} 
       />
       <div 
         className={cn(
-          "absolute -right-4 -top-4 w-16 h-16 bg-gd/20 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 will-change-[opacity] transform-gpu pointer-events-none",
+          "absolute right-0 top-0 h-20 w-28 bg-linear-to-bl from-gd/10 via-gm/6 to-transparent opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100 will-change-[opacity] transform-gpu pointer-events-none",
           className
         )} 
       />

@@ -4,11 +4,12 @@ import { useAppContext, type AppSettings, type CustomizationState } from '../con
 import { DESKTOP_GROUPS } from '../components/Sidebar';
 import { THEMES } from '../constants';
 import { cn } from '../lib/utils';
+import { panelTransition, softSpring } from '../lib/motion';
 import {
   Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
   ChevronRight, Palette, BellOff, Bell,
   Lock, Shield, HelpCircle, Eye, EyeOff,
-  Vibrate, Activity,
+  Vibrate, Activity, Download,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
@@ -16,6 +17,8 @@ import { SupportSections } from '../components/SupportSections';
 import { triggerHaptic } from '../utils/haptic';
 import { PagePanel, PageSectionLabel } from '../components/PageScaffold';
 import { SegmentedControl, SettingsRow as Row, SettingsToggle as Toggle } from '../components/SettingsControls';
+import { PwaInstallButton } from '../components/PwaInstallPrompt';
+import { usePwaInstallPrompt } from '../hooks/usePwaInstallPrompt';
 import {
   canEnableNotificationSetting,
   ensureNotificationPermission,
@@ -47,6 +50,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showPasswordSheet, setShowPasswordSheet] = useState(false);
+  const pwaInstall = usePwaInstallPrompt();
 
   useEffect(() => {
     setNotifPermission(getNotificationPermissionState());
@@ -436,7 +440,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         initial={{ scale: 0.92, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.92, opacity: 0, y: 12 }}
-        transition={{ duration: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+        transition={panelTransition}
         className="bg-white dark:bg-zinc-900 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl border border-black/8 dark:border-white/8 will-change-transform"
       >
         <div className={cn('w-16 h-16 rounded-2xl flex items-center justify-center mb-6 mx-auto', iconBg)}>
@@ -515,7 +519,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+            transition={softSpring}
             onClick={(e) => e.stopPropagation()}
             className="bg-white dark:bg-zinc-900 rounded-t-[2.5rem] p-6 pb-10 border-t border-black/8 dark:border-white/8 w-full max-w-[480px] mx-auto will-change-transform"
           >
@@ -600,7 +604,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18 }}
+        transition={panelTransition}
         className="app-page-spacing app-page-stack"
       >
         {/* ── 1. Profile hero ──────────────────────────────────────────────── */}
@@ -803,6 +807,16 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 Abrir <ChevronRight size={13} />
               </button>
             </Row>
+            {pwaInstall.isWebsite && (
+              <Row
+                icon={Download}
+                iconBg="bg-gm/10"
+                iconColor="text-gm"
+                label="Instalar app web"
+              >
+                <PwaInstallButton tone="compact" label="Instalar" />
+              </Row>
+            )}
             <Row
               icon={Activity}
               iconBg="bg-rose-500/10"

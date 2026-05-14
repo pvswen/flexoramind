@@ -193,9 +193,6 @@ function BrandLockup() {
     <div className="flex items-center gap-3">
       <div className="relative size-14 overflow-hidden rounded-2xl border border-white/15 bg-linear-to-br from-cyan-400/20 to-blue-500/20 p-1.5 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
         <img src={Logo} alt="FlexoraMind" className="size-full object-contain" />
-        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-blue-400/40 bg-black/60 px-1 py-0.5 text-[6px] font-black uppercase tracking-wider text-blue-300">
-          BETA
-        </span>
       </div>
       <div className="font-serif text-[28px] font-black leading-none tracking-tighter text-white">
         Flexora<span className="text-routine-gradient">Mind</span>
@@ -783,17 +780,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
           transition={{ duration: 1.5, ease: 'easeInOut' }}
         />
         <div className="absolute inset-0 bg-[#02030a]/40" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(34,211,238,0.14),transparent_35%),radial-gradient(circle_at_85%_85%,rgba(59,130,246,0.18),transparent_42%),linear-gradient(180deg,rgba(2,3,10,0.4),rgba(2,3,10,0.92))]" />
-        <motion.div
-          className="absolute -left-28 top-16 size-64 rounded-full bg-cyan-400/10 blur-3xl"
-          animate={{ x: [0, 28, -18, 0], y: [0, -18, 24, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute -right-24 bottom-4 size-72 rounded-full bg-blue-500/10 blur-3xl"
-          animate={{ x: [0, -20, 12, 0], y: [0, 24, -14, 0] }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,3,10,0.32),rgba(2,3,10,0.92)),linear-gradient(135deg,rgba(34,211,238,0.12),transparent_42%),linear-gradient(315deg,rgba(59,130,246,0.14),transparent_48%)]" />
       </div>
 
       {/* ── WELCOME MODE — full-screen imersivo ─────────────────────────────── */}

@@ -24,7 +24,7 @@ export function SettingsToggle({
       }}
       className={cn(
         'relative h-6 w-12 shrink-0 rounded-full transition-all duration-200 ease-out active:scale-95',
-        value ? 'bg-gd shadow-[0_4px_12px_rgba(58,134,255,0.35)]' : 'bg-gray-300 dark:bg-gray-600',
+        value ? 'bg-gd shadow-md shadow-gd/30' : 'bg-gray-300 dark:bg-gray-600',
         disabled && 'cursor-not-allowed opacity-40',
       )}
     >

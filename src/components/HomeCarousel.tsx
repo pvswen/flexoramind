@@ -191,9 +191,8 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
               slide.gradient,
             )}
           >
-            {/* Background radial glow */}
-            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
-            <div className="pointer-events-none absolute -left-8 bottom-0 h-36 w-36 rounded-full bg-black/10 blur-2xl" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/12 via-transparent to-black/10" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/30" />
 
             {/* Top row */}
             <div className="relative z-10 flex items-start justify-between">

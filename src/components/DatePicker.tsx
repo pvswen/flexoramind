@@ -267,12 +267,12 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 40 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 34, mass: 0.9 }}
               className="relative w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2rem] overflow-hidden"
               style={{
                 background: 'rgba(10,12,20,0.88)',
-                backdropFilter: 'blur(40px)',
-                WebkitBackdropFilter: 'blur(40px)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
                 border: '1px solid rgba(255,255,255,0.10)',
                 boxShadow: '0 32px 80px rgba(0,0,0,0.6)',
               }}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Moon, Zap, Smile, Heart, Activity, Dumbbell, Target, Cloud, Brain, ChevronLeft, CheckCircle2, Frown, Meh, SmilePlus, Laugh } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { panelTransition, softOut } from '../lib/motion';
 import { useSoundContext } from '../context/SoundContext';
 import { useAppContext } from '../context/AppContext';
 
@@ -65,6 +66,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
+          transition={panelTransition}
           className="flex flex-col items-center"
         >
           <div className="w-20 h-20 bg-gd rounded-full flex items-center justify-center mb-6 shadow-xl shadow-gd/20">
@@ -78,7 +80,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
               playSound('UI');
               onSave(data);
             }}
-            className="w-full max-w-xs py-4 bg-gd text-white rounded-2xl font-bold shadow-lg hover:bg-gm transition-all transform hover:scale-105"
+            className="w-full max-w-xs py-4 bg-gd text-white rounded-2xl font-bold shadow-lg hover:bg-gm transition-[background-color,transform,box-shadow] duration-300 hover:scale-[1.02]"
           >
             Fechar e Salvar
           </button>
@@ -100,10 +102,10 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
       <AnimatePresence mode="wait">
       <motion.div 
         key={step}
-        initial={{ opacity: 0, x: 20 }}
+        initial={{ opacity: 0, x: 12 }}
         animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.12 }}
+        exit={{ opacity: 0, x: -12 }}
+        transition={{ duration: 0.24, ease: softOut }}
         className="flex flex-col items-center w-full"
       >
         <div className={cn("p-4 rounded-full mb-6", steps[step].color)}>
@@ -127,8 +129,8 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
                     aria-label={`Humor ${val} de 5`}
                     aria-pressed={data.mood === val}
                     className={cn(
-                      "p-4 rounded-2xl transition-all hover:scale-105 flex flex-col items-center gap-2", 
-                      data.mood === val ? "bg-gm shadow-xl scale-110" : "bg-gp dark:bg-gxp"
+                      "p-4 rounded-2xl transition-[transform,background-color,box-shadow] duration-300 hover:scale-[1.02] flex flex-col items-center gap-2", 
+                      data.mood === val ? "bg-gm shadow-lg scale-[1.04]" : "bg-gp dark:bg-gxp"
                     )}
                   >
                     <Icon size={32} className={cn(data.mood === val ? "text-white" : m.color)} />
@@ -156,7 +158,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'trainingIntensity' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, trainingIntensity: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.trainingIntensity === m ? "bg-gd text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, trainingIntensity: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-[transform,background-color,box-shadow] duration-300", data.trainingIntensity === m ? "bg-gd text-white scale-[1.04] shadow-md" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}
@@ -165,7 +167,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'muscleSoreness' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, muscleSoreness: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.muscleSoreness === m ? "bg-red-500 text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, muscleSoreness: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-[transform,background-color,box-shadow] duration-300", data.muscleSoreness === m ? "bg-red-500 text-white scale-[1.04] shadow-md" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}
@@ -174,7 +176,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'motivation' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, motivation: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.motivation === m ? "bg-gd text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, motivation: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-[transform,background-color,box-shadow] duration-300", data.motivation === m ? "bg-gd text-white scale-[1.04] shadow-md" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}
@@ -183,7 +185,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'stressLevel' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, stressLevel: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.stressLevel === m ? "bg-grl text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, stressLevel: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-[transform,background-color,box-shadow] duration-300", data.stressLevel === m ? "bg-grl text-white scale-[1.04] shadow-md" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}
@@ -192,7 +194,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'anxietyLevel' && (
             <div className="flex gap-2 justify-center">
               {[1, 2, 3, 4, 5].map(m => (
-                <button key={m} onClick={() => { playSound('UI'); setData({...data, anxietyLevel: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-all", data.anxietyLevel === m ? "bg-gd text-white scale-110 shadow-lg" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
+                <button key={m} onClick={() => { playSound('UI'); setData({...data, anxietyLevel: m}); }} className={cn("px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-bold transition-[transform,background-color,box-shadow] duration-300", data.anxietyLevel === m ? "bg-gd text-white scale-[1.04] shadow-md" : "bg-gp dark:bg-gxp text-dk dark:text-white")}>
                   {m}
                 </button>
               ))}

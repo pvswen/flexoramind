@@ -6,6 +6,7 @@ import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
 import { ThemeController } from './components/ThemeController';
 import { cn, glassCardClass } from './lib/utils';
+import { softSpring } from './lib/motion';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
@@ -313,7 +314,7 @@ function LevelUpModal() {
           initial={{ scale: 0.6, opacity: 0, y: 40 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.8, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+          transition={softSpring}
           onClick={e => e.stopPropagation()}
           className={cn(
             glassCardClass,
@@ -992,9 +993,8 @@ function AppContent() {
                       </g>
                     </g>
                   </svg>
-                  <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px] flex items-center gap-2">
-                    <span>Flexora<span className="text-routine-gradient">Mind</span></span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-gd/10 text-gd font-sans tracking-widest uppercase font-black border border-gd/20 mt-1">BETA</span>
+                  <div className="font-serif text-dk dark:text-white font-black text-3xl tracking-tighter ml-[2px]">
+                    Flexora<span className="text-routine-gradient">Mind</span>
                   </div>
                 </div>
               )}

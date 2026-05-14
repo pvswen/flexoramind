@@ -22,6 +22,7 @@ import {
 import { useAppContext } from '../context/AppContext';
 import { useDeviceSteps } from '../hooks/useDeviceSteps';
 import { cn, glassCardClass } from '../lib/utils';
+import { PageHero } from '../components/PageHero';
 
 const DAILY_GOAL = 6000;
 const ACTIVE_STREAK_THRESHOLD = 2000;
@@ -179,9 +180,91 @@ export const Passos = React.memo(() => {
     <div className="passos-page-shell passos-theme-page w-full">
       <div className="passos-theme-bg-clone relative w-full">
         <div className="passos-content-shell mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-10 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-2 md:pt-4">
+          <PageHero
+            eyebrow="Passos"
+            title="Painel de movimento"
+            description="Acompanhe o volume do dia, a consistencia semanal e a meta recomendada sem perder o ritmo da rotina."
+            icon={Footprints}
+            metrics={[
+              {
+                icon: Footprints,
+                label: 'Hoje',
+                value: todaySteps.toLocaleString('pt-BR'),
+                helper: `${goalProgress}% da meta diaria`,
+              },
+              {
+                icon: BarChart3,
+                label: 'Media',
+                value: weeklyAverage.toLocaleString('pt-BR'),
+                helper: 'passos por dia',
+              },
+              {
+                icon: Flame,
+                label: 'Sequencia',
+                value: streak,
+                helper: 'dias ativos',
+              },
+              {
+                icon: Target,
+                label: 'Meta ideal',
+                value: recommendedTarget.toLocaleString('pt-BR'),
+                helper: 'sugestao de hoje',
+              },
+            ]}
+          >
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-gr">
+                  <span>{goalProgress}% concluido</span>
+                  <span>{DAILY_GOAL.toLocaleString('pt-BR')} passos</span>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full bg-black/6 dark:bg-white/6">
+                  <div
+                    className="h-full rounded-full bg-linear-to-r from-gd via-gl to-gm transition-[width] duration-500 ease-out"
+                    style={{ width: `${goalProgress}%` }}
+                  />
+                </div>
+              </div>
+
+              {isMobileWeb && (
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <p className="text-xs font-semibold text-gr sm:flex-1">{statusText}</p>
+                  <div className="flex items-center gap-2">
+                    {!isTracking ? (
+                      <button
+                        type="button"
+                        onClick={() => startTracking()}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-3 text-sm font-black text-white shadow-md shadow-gd/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
+                      >
+                        <Play size={15} />
+                        Iniciar
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => stopTracking()}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 text-sm font-black text-white shadow-md shadow-red-500/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
+                      >
+                        <Square size={15} />
+                        Parar
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => resetSteps()}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/8 bg-black/4 text-gr transition-[background-color,transform] duration-300 active:scale-[0.98] dark:border-white/8 dark:bg-white/4 dark:text-white/60"
+                      title="Zerar passos"
+                    >
+                      <RefreshCw size={14} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </PageHero>
 
           {/* ── Step counter hero ── */}
-          <section className={cn(glassCardClass, 'overflow-hidden rounded-3xl')}>
+          <section className={cn(glassCardClass, 'hidden overflow-hidden rounded-3xl')}>
             <div className="p-6 sm:p-8 flex flex-col items-center gap-4 text-center">
               <div className="flex size-20 items-center justify-center rounded-full bg-gd/10">
                 <Footprints size={36} className="text-gd" />

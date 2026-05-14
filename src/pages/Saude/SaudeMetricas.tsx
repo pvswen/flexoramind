@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { panelTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
 import { History, Plus, ChevronRight } from 'lucide-react';
 import type { HealthMetrics } from '../../context/AppContext';
@@ -38,7 +39,7 @@ export const SaudeMetricas: React.FC<SaudeMetricasProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.15 }}
+      transition={panelTransition}
       className="space-y-6"
     >
       <div className="flex justify-between items-center">
@@ -50,7 +51,7 @@ export const SaudeMetricas: React.FC<SaudeMetricasProps> = ({
             setMetricForm({ weight: metricForm.weight, height: metricForm.height, bodyFat: 0, activityLevel: 1.2 });
             setShowMetricModal(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gd text-white rounded-xl text-xs font-bold shadow-lg hover:scale-105 transition-all"
+          className="flex items-center gap-2 px-4 py-2 bg-gd text-white rounded-xl text-xs font-bold shadow-lg transition-[opacity,transform] duration-300 hover:scale-[1.02]"
         >
           <Plus size={16} />
           Nova Medição
@@ -64,7 +65,7 @@ export const SaudeMetricas: React.FC<SaudeMetricasProps> = ({
             onClick={() => setExpandedMetric(expandedMetric === m.date ? null : m.date)}
             className={cn(
               glassCardClass,
-              'p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10 group'
+              'p-5 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-gd/10 group'
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-4">

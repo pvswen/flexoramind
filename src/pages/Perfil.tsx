@@ -9,6 +9,8 @@ import { useSoundContext } from '../context/SoundContext';
 import { auth, updateProfile as updateFirebaseProfile, db, doc, setDoc } from '../firebase';
 import { storage, storageRef, uploadBytes, getDownloadURL } from '../firebase-storage';
 import { cn, glassCardClass } from '../lib/utils';
+import { pageTransition } from '../lib/motion';
+import { PageHero } from '../components/PageHero';
 import { MISSIONS } from '../constants';
 import { BADGES, type MissionBadgeId } from '../data/core/badges';
 
@@ -625,7 +627,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
       {cropSrc && (
@@ -640,12 +642,24 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         />
       )}
 
+      <PageHero
+        eyebrow="Meu perfil"
+        title={name || 'Meu Perfil'}
+        description="Ajuste dados pessoais, foto, metas e badges com uma leitura rápida do seu estado atual."
+        icon={User}
+        metrics={[
+          { icon: Star, label: 'Nível', value: experienceLevelLabel, helper: profileBadgeTitle },
+          { icon: Heart, label: 'IMC', value: healthMetrics ? healthMetrics.bmi : '--', helper: healthMetrics ? healthMetrics.bmiCategory : 'Complete seus dados' },
+          { icon: Award, label: 'Badges', value: `${unlockedBadgesCount}/${badgeStates.length}`, helper: 'missões desbloqueadas' },
+          { icon: Target, label: 'Meta', value: weightGoal ? `${weightGoal}kg` : '--', helper: 'peso desejado' },
+        ]}
+      />
+
       {/* Main Card: Hero + Form + Metrics */}
       <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
         <div className="relative overflow-hidden bg-[linear-gradient(145deg,#0a1021_0%,#0f1f33_48%,#132438_100%)] px-5 pb-5 pt-5 sm:px-6">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-gd/20 blur-3xl" />
-          <div className="pointer-events-none absolute -left-12 bottom-0 h-44 w-44 rounded-full bg-gm/14 blur-3xl" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_12%,rgba(255,255,255,0.12),transparent_28%)]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
 
           <div className="relative space-y-4">
             <div className="flex items-start gap-4 sm:gap-5">

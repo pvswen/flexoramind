@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { panelTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
 import {
   Activity,
@@ -74,7 +75,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={panelTransition}
       className="space-y-6"
     >
       {/* Quick Stats Grid */}

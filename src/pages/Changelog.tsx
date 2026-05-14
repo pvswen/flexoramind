@@ -12,7 +12,8 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { cn, glassCardClass } from '../lib/utils';
+import { pageTransition } from '../lib/motion';
+import { appHeroEyebrowClass, cn, glassCardClass } from '../lib/utils';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -35,6 +36,33 @@ type ReleaseNote = {
 };
 
 const RELEASES: ReleaseNote[] = [
+  {
+    version: 'v0.53.0',
+    date: '14 de maio de 2026',
+    summary: 'Animações mais suaves, heros padronizados e telas de Treinos, Passos e Agenda no padrão XP.',
+    changes: [
+      {
+        type: 'interface',
+        title: 'Heros padronizados',
+        description: 'Os painéis principais agora usam o mesmo selo, acento superior, brilho e cards de métricas inspirados em Progresso XP.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Movimento mais leve',
+        description: 'Transições bruscas foram suavizadas, escalas exageradas reduzidas e dispositivos com baixa taxa de atualização recebem movimento mínimo.',
+      },
+      {
+        type: 'treinos',
+        title: 'Treinos com painel XP',
+        description: 'A tela de Treinos ganhou resumo de plano, semana, histórico e sessão ativa sem remover biblioteca, série personalizada ou treino em andamento.',
+      },
+      {
+        type: 'interface',
+        title: 'Passos e Agenda redesenhados',
+        description: 'Passos e Agenda Geral receberam painel de métricas, cards com acento e navegação mais consistente com a experiência de Progresso.',
+      },
+    ],
+  },
   {
     version: 'v0.52.0',
     date: '14 de maio de 2026',
@@ -196,13 +224,13 @@ export function Changelog({ onBack }: ChangelogProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.14 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
       <section className={cn(glassCardClass, 'rounded-[28px] p-6 sm:p-8')}>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gd/15 bg-gd/8 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+            <div className={cn(appHeroEyebrowClass, 'mb-4')}>
               <RefreshCw size={12} />
               Notas de atualização
             </div>

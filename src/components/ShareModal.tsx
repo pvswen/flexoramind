@@ -206,7 +206,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
             <div className="flex-1 bg-[#0a0d06] p-8 sm:p-12 flex items-center justify-center relative overflow-hidden min-h-[400px] lg:min-h-0">
               {/* Decorative Background for Preview */}
               <div className="absolute inset-0 opacity-20">
-                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,rgba(168,213,90,0.15),transparent_70%)]" />
+                <div className="absolute inset-0 bg-linear-to-br from-gd/18 via-transparent to-gm/12" />
               </div>
 
               <div className="relative z-10 w-full max-w-[320px] aspect-[9/16] rounded-3xl overflow-hidden shadow-[0_32px_64px_-12px_rgba(0,0,0,0.5)] border border-white/10 group">

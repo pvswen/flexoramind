@@ -2,7 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Smile, Heart, Wind, CheckCircle2, Phone, Eye, Ear, Hand, Flower2, Coffee, Sparkles, ChevronRight, Flame, Gift, Sun, Sprout, RefreshCcw, Activity, Droplets, Brain, ArrowRight } from 'lucide-react';
 import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition, panelTransition } from '../../lib/motion';
 import { CardGlow } from '../../components/CardGlow';
+import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
 import { MOOD_DATA, AFFIRMATIONS } from '../../constants';
@@ -129,6 +131,8 @@ export const MentalPage = React.memo(() => {
 
   // ── Affirmation ───────────────────────────────────────────────────────────
   const [currentAffirmation] = useState(() => AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)]);
+  const selectedMoodLabel = MOOD_DATA.find((item) => item.v === mood)?.lb || 'Pendente';
+  const guidedProgress = sessionDone ? 'Completa' : `${sessionStep + 1}/${SESSION_STEPS.length}`;
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
@@ -136,9 +140,22 @@ export const MentalPage = React.memo(() => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.15 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
+      <PageHero
+        eyebrow="Mente"
+        title="Painel mental"
+        description="Acompanhe humor, energia e práticas rápidas para atravessar o dia com mais clareza."
+        icon={Brain}
+        metrics={[
+          { icon: Smile, label: 'Humor', value: selectedMoodLabel, helper: mood ? 'Registro em andamento' : 'Aguardando check-in' },
+          { icon: Activity, label: 'Energia', value: energy ? `${energy}/5` : '--', helper: energy ? 'Nível selecionado' : 'Sem leitura agora' },
+          { icon: Sparkles, label: 'Sessão', value: guidedProgress, helper: sessionDone ? 'Prática concluída' : SESSION_STEPS[sessionStep]?.title },
+          { icon: Flame, label: 'Jornada', value: `Dia ${currentDay}`, helper: 'Sequência pessoal' },
+        ]}
+      />
+
       <div className="space-y-4">
 
           {/* Afirmação do Dia */}
@@ -165,7 +182,7 @@ export const MentalPage = React.memo(() => {
                     onClick={() => setMood(m.v)}
                     className={cn(
                       'flex-1 flex flex-col items-center gap-1 py-3 rounded-2xl text-2xl transition-all',
-                      mood === m.v ? 'bg-gd scale-110 shadow-lg shadow-gd/30' : 'bg-black/3 dark:bg-white/3 grayscale opacity-50 hover:opacity-80'
+                      mood === m.v ? 'bg-gd scale-[1.04] shadow-md shadow-gd/25' : 'bg-black/3 dark:bg-white/3 grayscale opacity-50 hover:opacity-80'
                     )}
                   >
                     {m.em}
@@ -242,7 +259,7 @@ export const MentalPage = React.memo(() => {
                 const step = SESSION_STEPS[sessionStep];
                 return (
                   <AnimatePresence mode="wait">
-                    <motion.div key={step.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.18 }}>
+                    <motion.div key={step.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={panelTransition}>
                       <div className="flex items-center gap-2 mb-2">
                         <step.icon size={16} className={A.text} />
                         <h4 className="text-sm font-black text-dk dark:text-white">{step.title}</h4>

@@ -206,9 +206,6 @@ export const Sidebar = React.memo(({
         <div className="px-5 lg:px-6 pt-6 pb-5 flex items-center gap-2 border-b border-black/5 dark:border-white/5 shrink-0">
           <div className="relative shrink-0 w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gd/10 p-1 shadow-sm overflow-hidden">
             <img src={Logo} alt="FlexoraMind" className="w-full h-full object-contain" />
-            <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full border border-gd/40 bg-black/60 px-0.5 py-0 text-[5px] font-black uppercase tracking-widest text-gd">
-              BETA
-            </span>
           </div>
           <div className="font-serif text-dk dark:text-white font-black text-lg lg:text-xl tracking-tighter leading-none">
             <span>Flexora<span className="text-routine-gradient">Mind</span></span>
