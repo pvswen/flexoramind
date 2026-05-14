@@ -1,8 +1,21 @@
 import { EXERCISE_MAPPING } from '../constants';
-import { EXERCISES, Exercise } from '../data/exercises';
+import type { Exercise } from '../data/exercisesLoader';
 import { translateToEnglish } from '../utils/translations';
 
+// Exercises are lazy-loaded via exercisesLoader.ts to keep them out of the initial bundle.
+// Call initExerciseCatalog(exercises) once after loadExercises() resolves.
+let _exercises: Exercise[] = [];
+
 export type CatalogExercise = Exercise;
+
+/**
+ * Initialize the catalog with the exercises loaded from exercisesLoader.
+ * Must be called before using getAllExercises(), searchExercisesByName(), etc.
+ */
+export function initExerciseCatalog(exercises: Exercise[]): void {
+  _exercises = exercises;
+  exerciseCatalogPresentationCache.clear();
+}
 
 export type ExerciseCatalogPresentation = {
   displayName: string;
@@ -442,10 +455,10 @@ const scoreExerciseName = (candidateName: string, query: string): number => {
   return 38 + matchedTokens * 8 - extraTokens * 3;
 };
 
-export const getAllExercises = (): CatalogExercise[] => EXERCISES;
+export const getAllExercises = (): CatalogExercise[] => _exercises;
 
 export const getExercisePage = (offset: number, limit: number = 10): CatalogExercise[] => {
-  return EXERCISES.slice(offset, offset + limit);
+  return _exercises.slice(offset, offset + limit);
 };
 
 export const searchExercisesByName = (query: string, limit: number = 20): CatalogExercise[] => {
@@ -454,7 +467,7 @@ export const searchExercisesByName = (query: string, limit: number = 20): Catalo
 
   const searchTerms = buildSearchTerms(query);
   
-  const results = EXERCISES.map(exercise => {
+  const results = _exercises.map(exercise => {
     let maxScore = -1;
     for (const term of searchTerms) {
       const scoreCurrent = scoreExerciseName(exercise.name, term);
@@ -470,7 +483,7 @@ export const searchExercisesByName = (query: string, limit: number = 20): Catalo
 };
 
 export const getExerciseById = (id: string): CatalogExercise | undefined => {
-  return EXERCISES.find(e => e.id === id);
+  return _exercises.find(e => e.id === id);
 };
 
 export const getExerciseImageUrl = (id: string): string | null => {

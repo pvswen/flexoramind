@@ -1,5 +1,4 @@
 import { WORKOUTS, GYM_WORKOUTS } from './workoutData';
-import { EXERCISES } from '../../data/exercises';
 export { WORKOUTS, GYM_WORKOUTS };
 import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,6 +25,7 @@ import {
   type CatalogExercise as ExerciseDbCatalogExercise,
   getExercisePage,
   getExerciseCatalogPresentation,
+  getExerciseById,
   localTranslatePtQueryToEn,
   matchesExerciseCatalogSearch,
   searchExercisesByName,
@@ -43,13 +43,13 @@ type ExerciseRecommendationOverride = {
 
 // ── TRANSLATION COMPONENTS ──────────────────────────────────────────────────
 const TranslatedName = ({ id, originalName }: { id: string, originalName: string }) => {
-  const exercise = EXERCISES.find((e: any) => e.id === id);
+  const exercise = getExerciseById(id);
   const translated = useExerciseTranslation(id, originalName, exercise?.instructions || []);
   return <>{translated.name}</>;
 };
 
 const TranslatedInstructions = ({ id, fallback }: { id: string, fallback: string }) => {
-  const exercise = EXERCISES.find((e: any) => e.id === id);
+  const exercise = getExerciseById(id);
   const translated = useExerciseTranslation(id, exercise?.name || '', exercise?.instructions || []);
   return <>{translated.instructions || fallback}</>;
 };

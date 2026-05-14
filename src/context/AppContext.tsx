@@ -402,19 +402,10 @@ function writeBootstrapState(uid: string, state: AppState) {
   }
 }
 
-const SENSITIVE_FIELDS: Array<keyof AppState> = [
-  'dob',
-  'height',
-  'weight',
-  'gender',
-  'startDate',
-  'weightHistory',
-  'healthHistory',
-  'weightGoal',
-  'hydrationGoal',
-];
-const SENSITIVE_FIELD_SET = new Set<string>(SENSITIVE_FIELDS as string[]);
+// All fields are now stored in a single users/{uid} document.
+// No more public/private split — simplifies Firestore usage and halves read count.
 const OMITTED_FIRESTORE_KEYS = new Set(['icon']);
+
 
 function sanitizeForFirestore(value: unknown): unknown {
   if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return undefined;
@@ -447,26 +438,11 @@ function sanitizeForFirestore(value: unknown): unknown {
   return undefined;
 }
 
-function splitPersistencePayload(state: AppState) {
-  const publicRaw: Record<string, unknown> = {};
-  const privateRaw: Record<string, unknown> = {};
-
-  for (const [field, value] of Object.entries(state as unknown as Record<string, unknown>)) {
-    if (SENSITIVE_FIELD_SET.has(field)) {
-      privateRaw[field] = value;
-      continue;
-    }
-    publicRaw[field] = value;
-  }
-
-  const publicSnapshot = JSON.stringify(sanitizeForFirestore(publicRaw) ?? {});
-  const privateSnapshot = JSON.stringify(sanitizeForFirestore(privateRaw) ?? {});
-
+function serializeState(state: AppState) {
+  const snapshot = JSON.stringify(sanitizeForFirestore(state as unknown as Record<string, unknown>) ?? {});
   return {
-    publicSnapshot,
-    privateSnapshot,
-    publicData: JSON.parse(publicSnapshot) as Record<string, unknown>,
-    privateData: JSON.parse(privateSnapshot) as Record<string, unknown>,
+    snapshot,
+    data: JSON.parse(snapshot) as Record<string, unknown>,
   };
 }
 
@@ -743,10 +719,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
   const didHydrateOnceRef = React.useRef(false);
-  const lastSavedPublicSnapshotRef = React.useRef('');
-  const lastSavedPrivateSnapshotRef = React.useRef('');
+  const lastSavedSnapshotRef = React.useRef('');
   const lastSavedThemeSnapshotRef = React.useRef('');
-  const [isDataLoadedPrivate, setIsDataLoadedPrivate] = useState(false);
   const isDeveloper = !!state.isDeveloper;
 
   // Keep haptic module in sync with user's vibration setting
@@ -785,22 +759,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!isAuthReady) return;
 
     setIsDataLoaded(false);
-    setIsDataLoadedPrivate(false);
     didHydrateOnceRef.current = false;
-    lastSavedPublicSnapshotRef.current = '';
-    lastSavedPrivateSnapshotRef.current = '';
+    lastSavedSnapshotRef.current = '';
     lastSavedThemeSnapshotRef.current = '';
 
     if (user) {
       const docRef = doc(db, 'users', user.uid);
-      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
-      let didResolvePublicSnapshot = false;
-      let publicFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+      let didResolveSnapshot = false;
+      let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
-      const clearPublicFallback = () => {
-        if (publicFallbackTimer) {
-          clearTimeout(publicFallbackTimer);
-          publicFallbackTimer = null;
+      const clearFallback = () => {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
         }
       };
 
@@ -817,8 +788,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Safety timeout: avoid long blocking spinner when network/cache is slow.
-      publicFallbackTimer = setTimeout(() => {
-        if (didResolvePublicSnapshot) return;
+      fallbackTimer = setTimeout(() => {
+        if (didResolveSnapshot) return;
         const currentUser = auth.currentUser;
         setState((prev) => ({
           ...prev,
@@ -829,10 +800,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setIsDataLoaded(true);
       }, 2500);
 
-      // Listen to Public Data
-      const unsubscribePublic = onSnapshot(docRef, (docSnap) => {
-        didResolvePublicSnapshot = true;
-        clearPublicFallback();
+      // Single listener for all user data (public + private consolidated)
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        didResolveSnapshot = true;
+        clearFallback();
 
         if (docSnap.exists()) {
           const data = docSnap.data() as AppState;
@@ -894,19 +865,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setIsDataLoaded(true);
         } else {
           if (isDeletingAccount.current) return;
-          // Filter sensitivity out for new root doc
-          const publicOnly: Record<string, unknown> = { ...defaultState };
-          SENSITIVE_FIELDS.forEach(f => delete publicOnly[f]);
-
-          // Seed profile from Firebase Auth (important for Google login: name, email, photo)
+          // Seed a minimal profile from Firebase Auth
+          const seedState: Record<string, unknown> = {};
           const currentUser = auth.currentUser;
           if (currentUser) {
-            if (currentUser.displayName) publicOnly.name = currentUser.displayName;
-            if (currentUser.email) publicOnly.email = currentUser.email;
-            if (currentUser.photoURL) publicOnly.photoURL = currentUser.photoURL;
+            if (currentUser.displayName) seedState.name = currentUser.displayName;
+            if (currentUser.email) seedState.email = currentUser.email;
+            if (currentUser.photoURL) seedState.photoURL = currentUser.photoURL;
           }
-          
-          const sanitizedSeed = (sanitizeForFirestore(publicOnly) as Partial<AppState>) || {};
+          const sanitizedSeed = (sanitizeForFirestore(seedState) as Partial<AppState>) || {};
           setDoc(docRef, sanitizedSeed).catch(err =>
             handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`, { suppressUserEvent: true })
           );
@@ -917,8 +884,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setIsDataLoaded(true);
         }
       }, (error) => {
-        didResolvePublicSnapshot = true;
-        clearPublicFallback();
+        didResolveSnapshot = true;
+        clearFallback();
 
         handleFirestoreError(error, OperationType.GET, `users/${user.uid}`, { suppressUserEvent: true });
 
@@ -929,41 +896,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             settings: { ...prev.settings, ...(cachedBootstrap.settings || {}) },
             customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) } as CustomizationState,
           }));
-          showUserError('Não foi possível sincronizar com a nuvem agora. Exibindo os últimos dados salvos neste dispositivo.');
+          showUserError('Nao foi possivel sincronizar com a nuvem agora. Exibindo os ultimos dados salvos neste dispositivo.');
         } else {
           showUserError(getFriendlyFirestoreErrorMessage(error, OperationType.GET, `users/${user.uid}`));
         }
         setIsDataLoaded(true);
       });
 
-      // Listen to Private Data
-      const unsubscribePrivate = onSnapshot(privateDocRef, (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setState(prev => ({ ...prev, ...data }));
-        }
-        setIsDataLoadedPrivate(true);
-      }, (error) => {
-        handleFirestoreError(error, OperationType.GET, `users/${user.uid}/private/data`, { suppressUserEvent: true });
-        console.warn('Private data access restricted or not found', error);
-        setIsDataLoadedPrivate(true);
-      });
-
       return () => {
-        clearPublicFallback();
-        unsubscribePublic();
-        unsubscribePrivate();
+        clearFallback();
+        unsubscribe();
       };
     } else {
       setState(defaultState);
       loadedUid.current = null;
       setIsDataLoaded(true);
-      setIsDataLoadedPrivate(true);
     }
   }, [user, isAuthReady]);
 
   // Combined Loading State
-  const isFullyLoaded = isDataLoaded && isDataLoadedPrivate;
+  const isFullyLoaded = isDataLoaded;
 
   // Save to Firestore with debounce
   useEffect(() => {
@@ -975,38 +927,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const timeoutId = setTimeout(() => {
       const docRef = doc(db, 'users', user.uid);
-      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
-      const {
-        publicSnapshot,
-        privateSnapshot,
-        publicData,
-        privateData,
-      } = splitPersistencePayload(state);
+      const { snapshot, data } = serializeState(state);
 
       // First fully-loaded render comes from Firestore hydration.
-      // Skip an immediate write-back and just cache the payload.
+      // Skip an immediate write-back and just cache the snapshot.
       if (!didHydrateOnceRef.current) {
         didHydrateOnceRef.current = true;
-        lastSavedPublicSnapshotRef.current = publicSnapshot;
-        lastSavedPrivateSnapshotRef.current = privateSnapshot;
+        lastSavedSnapshotRef.current = snapshot;
         return;
       }
 
       // Avoid redundant writes when the payload did not change.
-      if (
-        publicSnapshot === lastSavedPublicSnapshotRef.current &&
-        privateSnapshot === lastSavedPrivateSnapshotRef.current
-      ) {
-        return;
-      }
+      if (snapshot === lastSavedSnapshotRef.current) return;
 
-      Promise.all([
-        setDoc(docRef, publicData, { merge: true }),
-        setDoc(privateDocRef, privateData, { merge: true }),
-      ])
+      setDoc(docRef, data, { merge: true })
         .then(() => {
-          lastSavedPublicSnapshotRef.current = publicSnapshot;
-          lastSavedPrivateSnapshotRef.current = privateSnapshot;
+          lastSavedSnapshotRef.current = snapshot;
           writeBootstrapState(user.uid, state);
         })
         .catch((err) => {
@@ -1092,25 +1028,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     const { settings, customization, ...rest } = patch;
-    const publicPatch: Record<string, unknown> = {};
+    const statePatch: Record<string, unknown> = { ...rest as Record<string, unknown> };
+    if (settings) statePatch.settings = nextState.settings;
+    if (customization) statePatch.customization = nextState.customization;
 
-    for (const [field, value] of Object.entries(rest as Record<string, unknown>)) {
-      if (SENSITIVE_FIELD_SET.has(field)) continue;
-      publicPatch[field] = value;
-    }
-
-    if (settings) publicPatch.settings = nextState.settings;
-    if (customization) publicPatch.customization = nextState.customization;
-
-    const sanitizedPublicPatch = sanitizeForFirestore(publicPatch) as Record<string, unknown> | undefined;
-    if (!sanitizedPublicPatch || Object.keys(sanitizedPublicPatch).length === 0) {
+    const sanitizedPatch = sanitizeForFirestore(statePatch) as Record<string, unknown> | undefined;
+    if (!sanitizedPatch || Object.keys(sanitizedPatch).length === 0) {
       return;
     }
 
     try {
-      await setDoc(doc(db, 'users', user.uid), sanitizedPublicPatch, { merge: true });
-      const { publicSnapshot } = splitPersistencePayload(nextState);
-      lastSavedPublicSnapshotRef.current = publicSnapshot;
+      await setDoc(doc(db, 'users', user.uid), sanitizedPatch, { merge: true });
+      const { snapshot } = serializeState(nextState);
+      lastSavedSnapshotRef.current = snapshot;
       writeBootstrapState(user.uid, nextState);
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);

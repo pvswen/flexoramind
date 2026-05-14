@@ -17,6 +17,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
+import { loadExercises } from './data/exercisesLoader';
 
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
@@ -92,6 +93,18 @@ const IDLE_PREFETCHERS = [
   loadXPPage,
   loadRefeicoes,
 ];
+
+// Lazy-initialize the exercise catalog during idle time.
+// This keeps the 821 KB exercises.json out of the initial bundle.
+function prefetchExerciseCatalog() {
+  loadExercises()
+    .then((exercises) =>
+      import('./services/exerciseCatalog').then(({ initExerciseCatalog }) =>
+        initExerciseCatalog(exercises)
+      )
+    )
+    .catch(() => undefined);
+}
 
 type ConfettiLauncher = (options?: any) => unknown;
 let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
@@ -408,7 +421,6 @@ function AppContent() {
     () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android',
     [],
   );
-  const isAndroidPassosMode = isAndroidNative && activeTab === 'passos';
   const dispatchSystemNotification = useCallback((payload: {
     key: string;
     title: string;
@@ -541,6 +553,12 @@ function AppContent() {
       cancelers.push(cancelIdle);
     });
 
+    // Pre-load exercises.json during idle time (821 KB, out of main bundle).
+    const cancelExerciseLoad = runWhenIdle(() => {
+      if (!cancelled) prefetchExerciseCatalog();
+    });
+    cancelers.push(cancelExerciseLoad);
+
     return () => {
       cancelled = true;
       cancelers.forEach((cancel) => cancel());
@@ -564,14 +582,6 @@ function AppContent() {
     };
   }, [animationsDisabled, isLiteAnimations, isMobileViewport, resolvedAnimationMode]);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('android-passos-map-mode', isAndroidPassosMode);
-
-    return () => {
-      root.classList.remove('android-passos-map-mode');
-    };
-  }, [isAndroidPassosMode]);
 
   // Daily reminder engine
   useEffect(() => {
