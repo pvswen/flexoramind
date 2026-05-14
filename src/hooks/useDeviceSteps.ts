@@ -1,5 +1,17 @@
 import React from 'react';
 
+// ─── Mobile detection (DeviceMotion-capable browsers) ───────────────────────
+// True on Android & iOS mobile web; false on desktops
+export function isMobileWebDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  // Capacitor native is handled separately — here we target mobile browsers
+  const ua = navigator.userAgent || '';
+  const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  // DeviceMotionEvent support is the gate — all modern mobile browsers support it
+  const hasMotion = 'DeviceMotionEvent' in window;
+  return isMobileUA && hasMotion;
+}
+
 // ─── Pedometer constants ────────────────────────────────────────────────────
 const LOW_PASS_ALPHA = 0.9;
 const SMOOTH_ALPHA = 0.45;
@@ -25,6 +37,7 @@ export type UseDeviceStepsApi = {
   isTracking: boolean;
   steps: number;
   statusText: string;
+  isMobileWeb: boolean;
   startTracking: () => Promise<boolean>;
   stopTracking: (msg?: string) => void;
   resetSteps: () => void;
@@ -118,22 +131,31 @@ export function useDeviceSteps(): UseDeviceStepsApi {
 
   const startTracking = React.useCallback(async (): Promise<boolean> => {
     if (!('DeviceMotionEvent' in window)) {
-      setStatusText('Sensor indisponivel neste aparelho');
+      setStatusText('Sensor de movimento não disponível neste dispositivo');
       return false;
     }
     const DM = DeviceMotionEvent as typeof DeviceMotionEvent & {
       requestPermission?: () => Promise<'granted' | 'denied'>;
     };
+    // iOS 13+ requires explicit user-gesture permission request
     if (typeof DM.requestPermission === 'function') {
-      const res = await DM.requestPermission().catch(() => 'denied' as const);
-      if (res !== 'granted') { setStatusText('Permissao de movimento negada'); return false; }
+      let res: string;
+      try {
+        res = await DM.requestPermission();
+      } catch {
+        res = 'denied';
+      }
+      if (res !== 'granted') {
+        setStatusText('Permissão de sensor negada. Toque em Iniciar novamente e permita o acesso.');
+        return false;
+      }
     }
     gravityRef.current = 9.81; smoothRef.current = 0; noiseRef.current = 0.2;
     awaitValleyRef.current = false; peakAtRef.current = 0;
     strideStreakRef.current = 0; lastStepAtRef.current = 0;
     window.addEventListener('devicemotion', handleMotion as EventListener, { passive: true });
     setIsTracking(true);
-    setStatusText('Iniciando calibragem...');
+    setStatusText('Iniciando calibragem…');
     return true;
   }, [handleMotion]);
 
@@ -159,5 +181,7 @@ export function useDeviceSteps(): UseDeviceStepsApi {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [stopTracking]);
 
-  return { isTracking, steps, statusText, startTracking, stopTracking, resetSteps };
+  const isMobileWeb = React.useMemo(() => isMobileWebDevice(), []);
+
+  return { isTracking, steps, statusText, isMobileWeb, startTracking, stopTracking, resetSteps };
 }

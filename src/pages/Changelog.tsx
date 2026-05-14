@@ -41,6 +41,49 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.51.0',
+    date: '14 May 2026',
+    summary: 'Modernizacao da interface Desktop (Edge-to-Edge), novo Criador de Temas e sensores de passos web.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Novo Criador de Temas Premium',
+        description: 'Interface refeita do zero com design edge-to-edge no desktop. Layout em duas colunas, seletor de cores em modal centralizado, sem scrolls longos e com novas animacoes suaves.',
+        scope: 'src/components/CriadorTemas.tsx',
+      },
+      {
+        type: 'feat',
+        title: 'Integracao de Sensores Nativos na Web',
+        description: 'Rastreio de passos agora compativel via web mobile usando sensores de movimento reais (DeviceMotionEvent). Desktop exibe aviso de exclusividade mobile.',
+        scope: 'src/pages/Treinos/Passos.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Layout Edge-to-Edge no Desktop',
+        description: 'As paginas principais (Dashboard, Configs, Sobre, Onboarding) agora se expandem em resolucoes grandes, utilizando grids responsivos fluidos no lugar de larguras restritas.',
+        scope: 'Global',
+      },
+      {
+        type: 'ui',
+        title: 'Interface de Configuracoes Limpa',
+        description: 'Removidas as descricoes secundarias dos botoes de acao na conta, deixando apenas o titulo para um visual direto e minimalista.',
+        scope: 'src/pages/Config.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Onboarding Responsivo',
+        description: 'Telas de apresentacao e login foram ajustadas para modelo centralizado no desktop, preservando totalmente a interface mobile.',
+        scope: 'src/pages/Onboarding.tsx',
+      },
+      {
+        type: 'ui',
+        title: 'Diario Visualmente Rico',
+        description: 'Praticas e entradas do Diario agora sao renderizadas com visual premium na Agenda Geral, exibindo icones tematicos.',
+        scope: 'src/pages/Calendario/index.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.50.0',
     date: '15 Apr 2026',
     summary: 'Dataset local de exercícios (1324 itens) eliminando dependência de API externa e permitindo uso offline total.',

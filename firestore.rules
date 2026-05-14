@@ -2,45 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ===============================================================
-    // Assumed Data Model
+    // Data Model (consolidated — single document per user)
     // ===============================================================
     // Collection: users
     // Document ID: {userId}
+    // All fields (public + previously-private) are now in this document.
     // Fields:
-    //   - name: string
-    //   - email: string
-    //   - role: string ('student', 'gym_admin')
-    //   - dob: string
-    //   - height: number
-    //   - weight: number
-    //   - gender: string ('male', 'female', 'other')
-    //   - startDate: string
-    //   - xp: number
-    //   - days: map
-    //   - diary: map
-    //   - shopping: map
-    //   - challenges: map
-    //   - workouts: map
-    //   - guiaPage: number
-    //   - settings: map
-    //   - photoURL: string (optional)
-    //   - tutorialCompleted: boolean (optional)
-    //   - lastLoginDate: string (optional)
-    //   - weightGoal: number (optional)
-    //   - weightHistory: list (optional)
-    //   - reminders: list (optional)
-    //   - evolutionPhase: number (optional)
-    //   - experienceLevel: string (optional, 'beginner', 'intermediate', 'advanced')
-    //   - dailyCheckins: map (optional)
-    //   - customWorkouts: map (optional)
-    // Collection: workout_plans
-    // Document ID: {planId}
-    // Fields:
-    //   - studentId: string
-    //   - adminId: string
-    //   - title: string
-    //   - exercises: list
-    //   - createdAt: string
+    //   - name, email, role, xp, days, diary, shopping, challenges,
+    //     workouts, guiaPage, settings, photoURL, tutorialCompleted,
+    //     lastLoginDate, evolutionPhase, experienceLevel, dailyCheckins,
+    //     customWorkouts, reminders, supplementLogs, customMeals,
+    //     hiddenSuggestions, workoutSessions, diary, diary, diary, diary
+    //   - dob, height, weight, gender, startDate (health data, now in root doc)
+    //   - weightGoal, hydrationGoal, weightHistory, healthHistory
     // ===============================================================
 
     // Helper Functions
@@ -56,8 +30,8 @@ service cloud.firestore {
       return request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
-    function isValidPublicProfile(data) {
-      // Basic fields for UX and gamification
+    function isValidUserDocument(data) {
+      // Core required fields (same as before for public profile)
       return data.keys().hasAll(['name', 'email', 'role', 'xp', 'days', 'diary', 'shopping', 'challenges', 'workouts', 'guiaPage', 'settings']) &&
              data.name is string && data.name.size() <= 100 &&
              data.email is string && data.email.size() <= 100 &&
@@ -67,14 +41,12 @@ service cloud.firestore {
              data.days is map &&
              data.diary is map &&
              data.settings is map &&
+             // Optional public fields
              (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000000)) &&
              (!('isDeveloper' in data) || data.isDeveloper is bool) &&
-             (!('calendarMigrationDone' in data) || data.calendarMigrationDone is bool);
-    }
-
-    function isValidPrivateData(data) {
-      // Sensitive health and personal data
-      return (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
+             (!('calendarMigrationDone' in data) || data.calendarMigrationDone is bool) &&
+             // Previously-private health fields (now in root doc, all optional)
+             (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
              (!('height' in data) || (data.height is number && data.height >= 0)) &&
              (!('weight' in data) || (data.weight is number && data.weight >= 0)) &&
              (!('gender' in data) || (data.gender in ['male', 'female', 'other'])) &&
@@ -87,14 +59,16 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isOwner(userId);
-      // Create/Update require email verification (unless it's the very first creation where we might need to send the email)
-      allow create: if isOwner(userId) && isValidPublicProfile(request.resource.data);
-      allow update: if isOwner(userId) && isEmailVerified() && isValidPublicProfile(request.resource.data);
+      allow create: if isOwner(userId) && isValidUserDocument(request.resource.data);
+      allow update: if isOwner(userId) && isEmailVerified() && isValidUserDocument(request.resource.data);
       allow delete: if isOwner(userId);
 
+      // NOTE: /private/data subcollection was removed in app-mobile optimization.
+      // Existing data in this subcollection can still be read by the owner
+      // during the migration window, but new writes are not allowed.
       match /private/data {
         allow read: if isOwner(userId);
-        allow write: if isOwner(userId) && isEmailVerified() && isValidPrivateData(request.resource.data);
+        allow write: if false; // Deprecated — app no longer writes here
       }
     }
   }

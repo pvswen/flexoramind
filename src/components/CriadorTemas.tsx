@@ -1,696 +1,447 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect, startTransition, useDeferredValue } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, startTransition } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  X, Upload, Wand2, FlaskConical, AlertTriangle, CheckCircle2,
-  Loader2, Trash2, Sun, Moon, Palette, Image as ImageIcon,
-} from 'lucide-react';
-import { cn } from '../lib/utils';
+import { X, Wand2, Loader2, Sun, Moon, Palette, ChevronRight } from 'lucide-react';
+import { cn, glassCardClass } from '../lib/utils';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
-import { uploadThemeBackground, deleteThemeBackground } from '../services/themeStorage';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 type Mode = 'create' | 'edit';
-type Tab = 'light' | 'dark' | 'background';
+type Tab  = 'light' | 'dark';
+type FormState = Omit<CustomTheme, 'id' | 'createdAt' | 'bgImageUrl'>;
 
-interface Props {
-  editingTheme?: CustomTheme | null;
-  onClose: () => void;
-}
-
-type FormState = Omit<CustomTheme, 'id' | 'createdAt'>;
-
-// ─── Utilities ────────────────────────────────────────────────────────────────
-
-function generateThemeId() {
+function genId() {
   return `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Clamp a hex color so the native color picker never breaks */
-function sanitizeHex(v: string): string {
-  if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v;
-  return '#000000';
-}
-
-const BLANK_FORM: FormState = {
+const BLANK: FormState = {
   name: '',
   primaryLight: '#2563EB', secondaryLight: '#0F766E', accentLight: '#F59E0B',
-  bgLight: '#F5F7FB',      cardLight: '#FFFFFF',      textLight: '#142033',
+  bgLight:      '#F5F7FB', cardLight:      '#FFFFFF', textLight:   '#142033',
   primaryDark:  '#7DB3FF', secondaryDark:  '#57C7BC', accentDark:  '#F4C56E',
-  bgDark:  '#0E1522',      cardDark:  '#131C2B',      textDark:  '#EDF4FF',
-  bgImageUrl: '',
+  bgDark:       '#0E1522', cardDark:       '#131C2B', textDark:    '#EDF4FF',
 };
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+const PALETTE = [
+  '#000000','#1E293B','#334155','#475569','#94A3B8','#FFFFFF',
+  '#1d4ed8','#2563EB','#3B82F6','#60A5FA','#93C5FD','#BFDBFE',
+  '#0F766E','#0d9488','#14B8A6','#2DD4BF','#5eead4','#99F6E4',
+  '#d97706','#F59E0B','#fbbf24','#E11D48','#f43f5e','#7C3AED',
+  '#0E1522','#131C2B','#1e2d3d','#F5F7FB','#EDF4FF','#e2e8f0',
+];
 
-/**
- * ColorRow — fully decoupled from parent for smooth 60fps drag on weak mobile.
- *
- * Strategy:
- *  - `localColor` / `localHex`: update immediately (own state → own re-render only)
- *  - RAF debounce: batches rapid picker events; parent `onChange` fires at most once per frame
- *  - Text input: propagates only on a valid, complete 6-digit hex (no debounce needed)
- *  - No `useEffect` sync: avoids the extra render cycle that caused jitter
- */
-const ColorRow = React.memo(function ColorRow({
-  label, colorKey, value, onChange,
-}: {
-  label: string;
-  colorKey: string;
-  value: string;
-  onChange: (key: string, v: string) => void;
+// ─── Color Picker Modal ──────────────────────────────────────────────────────
+function ColorPicker({ label, value, onChange, onClose }: {
+  label: string; value: string;
+  onChange: (v: string) => void; onClose: () => void;
 }) {
-  // Local visual state — drives the swatch and text field independently of parent
-  const [localColor, setLocalColor] = useState(() => sanitizeHex(value));
-  const [localHex, setLocalHex]     = useState(value);
+  const [hex, setHex] = useState(value);
 
-  // Single RAF handle per row (cancelled on new event or unmount)
-  const rafRef = useRef<ReturnType<typeof requestAnimationFrame> | null>(null);
+  const commit = useCallback((v: string) => {
+    setHex(v);
+    if (/^#[0-9A-Fa-f]{6}$/.test(v)) onChange(v);
+  }, [onChange]);
 
-  // Schedule a parent update — at most one per animation frame
-  const schedulePropagate = useCallback((newColor: string) => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = null;
-      onChange(colorKey, newColor);
-    });
-  }, [colorKey, onChange]);
-
-  // Cancel pending RAF on unmount to prevent state updates on unmounted components
-  useEffect(() => () => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-  }, []);
-
-  // Color picker: fast path — update local state immediately, parent via RAF
-  const handleColorPicker = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = e.target.value;
-    setLocalColor(v);
-    setLocalHex(v);
-    schedulePropagate(v);
-  }, [schedulePropagate]);
-
-  // Text input: only propagate when the user has typed a complete, valid hex
-  const handleTextInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = e.target.value;
-    setLocalHex(v);
-    if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
-      setLocalColor(v);
-      schedulePropagate(v);
-    }
-  }, [schedulePropagate]);
-
-  return (
-    <div className="flex items-center gap-3 py-2.5 border-b border-white/[0.06] last:border-0">
-      {/* Swatch — clicking opens the native color picker */}
-      <label
-        className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.25)] transition-transform active:scale-95"
-        style={{ backgroundColor: localColor }}
-      >
-        <input
-          type="color"
-          value={localColor}
-          onChange={handleColorPicker}
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        />
-      </label>
-
-      <span className="w-20 shrink-0 text-[11px] font-bold text-white/50">{label}</span>
-
-      <input
-        type="text"
-        value={localHex}
-        maxLength={7}
-        onChange={handleTextInput}
-        placeholder="#000000"
-        className="flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[12px] font-mono text-white outline-none placeholder:text-white/20 focus:border-white/25 focus:bg-white/[0.10] transition-colors"
-      />
-    </div>
-  );
-});
-
-/** Rich app-like preview panel */
-const ThemePreview = React.memo(function ThemePreview({
-  colors,
-  bgImageUrl,
-  name,
-}: {
-  colors: { primary: string; secondary: string; accent: string; bg: string; card: string; text: string };
-  bgImageUrl: string;
-  name: string;
-}) {
-  return (
-    <div
-      className="relative h-full w-full overflow-hidden rounded-[28px] transition-colors duration-200"
-      style={{ backgroundColor: colors.bg, backgroundImage: bgImageUrl ? `url(${bgImageUrl})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[400] flex items-center justify-center p-4 sm:p-6"
+      style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(12px)' }}
+      onClick={onClose}
     >
-      {/* Overlay when bg image */}
-      {bgImageUrl && <div className="absolute inset-0 bg-black/25" />}
-
-      <div className="relative flex h-full flex-col p-4 gap-3">
-        {/* Topbar mock */}
-        <div
-          className="theme-preview-blur flex items-center justify-between rounded-2xl px-4 py-2.5"
-          style={{ backgroundColor: `${colors.card}e0` }}
-        >
-          <div className="flex flex-col gap-1">
-            <div className="h-1.5 w-20 rounded-full" style={{ backgroundColor: `${colors.text}40` }} />
-            <div className="h-1 w-12 rounded-full" style={{ backgroundColor: `${colors.text}22` }} />
-          </div>
-          <div className="h-7 w-7 rounded-full" style={{ backgroundColor: colors.primary }} />
-        </div>
-
-        {/* Main card */}
-        <div
-          className="theme-preview-blur flex-1 rounded-2xl p-4"
-          style={{ backgroundColor: `${colors.card}d8` }}
-        >
-          <div className="h-2 w-3/4 rounded-full mb-2" style={{ backgroundColor: `${colors.text}30` }} />
-          <div className="h-1.5 w-1/2 rounded-full mb-4" style={{ backgroundColor: `${colors.text}18` }} />
-          {/* Progress bar */}
-          <div className="h-2.5 w-full rounded-full mb-1" style={{ backgroundColor: `${colors.text}10` }}>
-            <div className="h-full w-3/5 rounded-full" style={{ background: `linear-gradient(90deg, ${colors.primary}, ${colors.accent})` }} />
-          </div>
-          <div className="h-1 w-16 rounded-full mb-4" style={{ backgroundColor: `${colors.text}18` }} />
-          {/* Button */}
-          <div className="flex gap-2 mt-auto">
-            <div className="flex-1 rounded-xl py-2.5 flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})` }}>
-              <div className="h-1.5 w-12 rounded-full bg-white/70" />
-            </div>
-            <div className="w-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${colors.accent}30` }}>
-              <div className="h-2 w-2 rounded-full" style={{ backgroundColor: colors.accent }} />
+      <motion.div
+        initial={{ y: 30, scale: 0.95, opacity: 0 }}
+        animate={{ y: 0, scale: 1, opacity: 1 }}
+        exit={{ y: 20, scale: 0.95, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="w-full max-w-sm rounded-[32px] bg-white dark:bg-[#131C2B] p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <motion.div
+              key={value}
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              className="h-10 w-10 rounded-2xl border border-black/10 dark:border-white/10 shadow-inner"
+              style={{ backgroundColor: value }}
+            />
+            <div>
+              <span className="block text-[15px] font-black text-dk dark:text-white leading-tight">{label}</span>
+              <span className="block text-[11px] font-medium text-gr dark:text-white/50 mt-0.5">Escolha uma cor</span>
             </div>
           </div>
+          <button
+            type="button" onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/5 dark:bg-white/8 text-dk/50 dark:text-white/50 transition-all hover:bg-black/10 dark:hover:bg-white/15 active:scale-90"
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        {/* Bottom tabs mock */}
-        <div
-          className="theme-preview-blur flex items-center justify-around rounded-2xl px-2 py-2"
-          style={{ backgroundColor: `${colors.card}e0` }}
+        {/* Hex input */}
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3">
+          <span className="text-[11px] font-black text-gr dark:text-white/40 uppercase tracking-widest">HEX</span>
+          <input
+            type="text" value={hex} maxLength={7} placeholder="#000000"
+            onChange={(e) => commit(e.target.value)}
+            className="flex-1 bg-transparent text-[15px] font-mono text-dk dark:text-white outline-none"
+          />
+        </div>
+
+        {/* Palette grid */}
+        <div className="mb-8 grid grid-cols-6 gap-2 sm:gap-2.5">
+          {PALETTE.map((color, i) => {
+            const active = color.toLowerCase() === value.toLowerCase();
+            return (
+              <motion.button
+                key={color}
+                type="button"
+                onClick={() => commit(color)}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.015, type: 'spring', stiffness: 400, damping: 22 }}
+                whileTap={{ scale: 0.8 }}
+                className={cn(
+                  'aspect-square rounded-xl border-2 transition-[border-color,box-shadow,transform] duration-200 hover:scale-110 hover:shadow-lg',
+                  active
+                    ? 'border-gd ring-2 ring-gd ring-offset-2 ring-offset-white dark:ring-offset-[#131C2B] z-10'
+                    : 'border-transparent shadow-sm',
+                )}
+                style={{ backgroundColor: color }}
+              />
+            );
+          })}
+        </div>
+
+        {/* Confirm */}
+        <button
+          type="button" onClick={onClose}
+          className="w-full rounded-[20px] py-4 text-[14px] font-black text-white transition-all active:scale-[0.98] shadow-[0_12px_24px_rgba(37,99,235,0.25)] hover:shadow-[0_16px_32px_rgba(37,99,235,0.35)]"
+          style={{ background: 'linear-gradient(135deg,#2563EB,#1d4ed8)' }}
         >
-          {[colors.primary, `${colors.text}30`, `${colors.text}30`, `${colors.text}30`].map((c, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <div className="h-3.5 w-3.5 rounded-md" style={{ backgroundColor: c }} />
-              <div className="h-1 w-6 rounded-full" style={{ backgroundColor: i === 0 ? colors.primary : `${colors.text}20` }} />
-            </div>
-          ))}
-        </div>
-
-        {/* Theme name watermark */}
-        {name && (
-          <div className="absolute bottom-16 right-4">
-            <span
-              className="text-[9px] font-black uppercase tracking-widest opacity-40"
-              style={{ color: colors.text }}
-            >
-              {name}
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
+          Confirmar Cor
+        </button>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
-});
+}
+
+// ─── Color Row ─────────────────────────────────────────────────────────────
+function ColorRow({ label, colorKey, value, onTap, index }: {
+  label: string; colorKey: string; value: string;
+  onTap: (key: string, label: string) => void;
+  index: number;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onTap(colorKey, label)}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05, duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+      whileTap={{ scale: 0.98, backgroundColor: 'rgba(0,0,0,0.03)' }}
+      className="flex w-full items-center gap-4 rounded-[20px] border border-black/5 dark:border-white/5 bg-white/50 dark:bg-white/[0.02] px-4 py-3.5 transition-all hover:bg-white dark:hover:bg-white/[0.04] hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_8px_16px_rgba(0,0,0,0.16)]"
+    >
+      <div
+        className="h-10 w-10 shrink-0 rounded-[14px] border border-black/10 dark:border-white/10 shadow-sm"
+        style={{ backgroundColor: value }}
+      />
+      <div className="flex-1 text-left">
+        <p className="text-[14px] font-black text-dk dark:text-white leading-tight">{label}</p>
+        <p className="mt-0.5 text-[11px] font-mono text-gr dark:text-white/50 uppercase tracking-wider">
+          {value}
+        </p>
+      </div>
+      <ChevronRight size={16} className="shrink-0 text-gr/50 dark:text-white/20" />
+    </motion.button>
+  );
+}
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-
-export default function CriadorTemas({ editingTheme, onClose }: Props) {
-  const { state, updateCustomization, persistPublicState, user } = useAppContext();
+export default function CriadorTemas({
+  editingTheme, onClose,
+}: {
+  editingTheme?: CustomTheme | null;
+  onClose: () => void;
+}) {
+  const { state, updateCustomization, persistPublicState } = useAppContext();
   const mode: Mode = editingTheme ? 'edit' : 'create';
 
   const [form, setForm] = useState<FormState>(() =>
     editingTheme
       ? {
-          name: editingTheme.name,
-          primaryLight: editingTheme.primaryLight,   secondaryLight: editingTheme.secondaryLight,   accentLight: editingTheme.accentLight,
-          bgLight:      editingTheme.bgLight,         cardLight:      editingTheme.cardLight,         textLight:   editingTheme.textLight,
-          primaryDark:  editingTheme.primaryDark,     secondaryDark:  editingTheme.secondaryDark,     accentDark:  editingTheme.accentDark,
-          bgDark:       editingTheme.bgDark,           cardDark:       editingTheme.cardDark,           textDark:    editingTheme.textDark,
-          bgImageUrl:   editingTheme.bgImageUrl || '',
+          name:           editingTheme.name,
+          primaryLight:   editingTheme.primaryLight,   secondaryLight: editingTheme.secondaryLight,   accentLight:  editingTheme.accentLight,
+          bgLight:        editingTheme.bgLight,         cardLight:      editingTheme.cardLight,         textLight:    editingTheme.textLight,
+          primaryDark:    editingTheme.primaryDark,     secondaryDark:  editingTheme.secondaryDark,     accentDark:   editingTheme.accentDark,
+          bgDark:         editingTheme.bgDark,           cardDark:       editingTheme.cardDark,           textDark:     editingTheme.textDark,
         }
-      : { ...BLANK_FORM },
+      : { ...BLANK },
   );
 
-  // Stable setter — wrapped in startTransition so preview updates are
-  // treated as non-urgent and won't block picker input responsiveness
-  const setField = useCallback((key: string, value: string) => {
-    startTransition(() => {
-      setForm((prev) => ({ ...prev, [key]: value }));
-    });
+  const set = useCallback((k: string, v: string) => {
+    startTransition(() => setForm((p) => ({ ...p, [k]: v })));
   }, []);
 
-  const [activeTab, setActiveTab] = useState<Tab>('light');
-  const [previewMode, setPreviewMode] = useState<'light' | 'dark'>('light');
-
-  const previewColors = useMemo(() => (
-    previewMode === 'light'
-      ? { primary: form.primaryLight, secondary: form.secondaryLight, accent: form.accentLight, bg: form.bgLight, card: form.cardLight, text: form.textLight }
-      : { primary: form.primaryDark,  secondary: form.secondaryDark,  accent: form.accentDark,  bg: form.bgDark,  card: form.cardDark,  text: form.textDark }
-  ), [form, previewMode]);
-
-  // ── Image upload state (must be declared BEFORE useDeferredValue) ──────────
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle');
-  const [uploadError, setUploadError] = useState('');
-  const [previewDataUrl, setPreviewDataUrl] = useState<string>(editingTheme?.bgImageUrl || '');
-
-  // useDeferredValue: the preview panel updates at low priority.
-  // While the user is actively dragging the picker, React renders
-  // picker interactions first and defers the heavier preview repaint.
-  const deferredPreviewColors = useDeferredValue(previewColors);
-  const deferredBgUrl         = useDeferredValue(previewDataUrl);
-
-  const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadError('');
-    setUploadStatus('uploading');
-
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Selecione uma imagem (JPG, PNG, WebP).');
-      setUploadStatus('error');
-      return;
-    }
-    if (file.size > 3 * 1024 * 1024) {
-      setUploadError('A imagem deve ter no máximo 3 MB.');
-      setUploadStatus('error');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (ev) => setPreviewDataUrl(ev.target?.result as string);
-    reader.readAsDataURL(file);
-
-    if (!user?.uid) {
-      setUploadError('Faça login para usar imagens de fundo.');
-      setUploadStatus('error');
-      return;
-    }
-
-    const tmpId = editingTheme?.id || `tmp_${Date.now()}`;
-    try {
-      const { url } = await uploadThemeBackground(user.uid, tmpId, file);
-      setField('bgImageUrl', url);
-      setUploadStatus('done');
-    } catch (err: any) {
-      const msgs: Record<string, string> = {
-        FILE_TOO_LARGE: 'Imagem muito grande (máx. 3 MB).',
-        INVALID_TYPE: 'Tipo de arquivo inválido.',
-        COMPRESSION_FAILED: 'Compressão falhou. Tente outra imagem.',
-        UPLOAD_FAILED: 'Falha no envio. Tente novamente.',
-      };
-      setUploadError(msgs[err?.code ?? ''] || 'Erro ao enviar imagem.');
-      setUploadStatus('error');
-    }
-  }, [user?.uid, editingTheme?.id, setField]);
-
-  const removeImage = useCallback(async () => {
-    if (user?.uid && editingTheme?.id) {
-      deleteThemeBackground(user.uid, editingTheme.id).catch(() => {});
-    }
-    setPreviewDataUrl('');
-    setField('bgImageUrl', '');
-    setUploadStatus('idle');
-    setUploadError('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  }, [user?.uid, editingTheme?.id, setField]);
-
-  // ── Save ──────────────────────────────────────────────────────────────────
+  const [tab, setTab] = useState<Tab>('light');
+  const [picker, setPicker] = useState<{ key: string; label: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
+  const [err, setErr] = useState('');
+
+  const lightRows = useMemo(() => [
+    { key: 'primaryLight',   label: 'Principal'  },
+    { key: 'secondaryLight', label: 'Secundário' },
+    { key: 'accentLight',    label: 'Destaque'   },
+    { key: 'bgLight',        label: 'Fundo'      },
+    { key: 'cardLight',      label: 'Card'       },
+    { key: 'textLight',      label: 'Texto'      },
+  ], []);
+
+  const darkRows = useMemo(() => [
+    { key: 'primaryDark',    label: 'Principal'  },
+    { key: 'secondaryDark',  label: 'Secundário' },
+    { key: 'accentDark',     label: 'Destaque'   },
+    { key: 'bgDark',         label: 'Fundo'      },
+    { key: 'cardDark',       label: 'Card'       },
+    { key: 'textDark',       label: 'Texto'      },
+  ], []);
 
   const handleSave = useCallback(async () => {
-    if (!form.name.trim()) { setSaveError('Dê um nome ao seu tema.'); return; }
-    setSaveError('');
+    if (!form.name.trim()) { setErr('Dê um nome ao seu tema para continuar.'); return; }
+    setErr('');
     setSaving(true);
-
     const now = new Date().toISOString();
-    const id = editingTheme?.id || generateThemeId();
-    const newTheme: CustomTheme = { id, createdAt: editingTheme?.createdAt || now, ...form, name: form.name.trim() };
-
-    const existing = state.customization?.customThemes || [];
-    const updated = editingTheme
-      ? existing.map((t) => (t.id === id ? newTheme : t))
-      : [...existing, newTheme];
-
+    const id  = editingTheme?.id ?? genId();
+    const newTheme: CustomTheme = { id, createdAt: editingTheme?.createdAt ?? now, ...form, name: form.name.trim() };
+    const existing = state.customization?.customThemes ?? [];
+    const updated  = editingTheme ? existing.map((t) => (t.id === id ? newTheme : t)) : [...existing, newTheme];
     updateCustomization({ customThemes: updated });
-    try {
-      await persistPublicState({ customization: { customThemes: updated } });
-    } catch { /* best-effort */ }
+    try { await persistPublicState({ customization: { customThemes: updated } }); } catch { /* best-effort */ }
     setSaving(false);
     onClose();
   }, [form, editingTheme, state.customization?.customThemes, updateCustomization, persistPublicState, onClose]);
 
-  // Close on Escape
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { if (picker) setPicker(null); else onClose(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [onClose, picker]);
 
-  // ── Color row definitions ─────────────────────────────────────────────────
-  const lightFields = useMemo(() => [
-    { key: 'primaryLight',   label: 'Principal',   value: form.primaryLight   },
-    { key: 'secondaryLight', label: 'Secundário',  value: form.secondaryLight },
-    { key: 'accentLight',    label: 'Destaque',    value: form.accentLight    },
-    { key: 'bgLight',        label: 'Fundo',       value: form.bgLight        },
-    { key: 'cardLight',      label: 'Card',        value: form.cardLight      },
-    { key: 'textLight',      label: 'Texto',       value: form.textLight      },
-  ], [form.primaryLight, form.secondaryLight, form.accentLight, form.bgLight, form.cardLight, form.textLight]);
+  const p = tab === 'light'
+    ? { a: form.primaryLight, b: form.secondaryLight, c: form.accentLight }
+    : { a: form.primaryDark,  b: form.secondaryDark,  c: form.accentDark  };
 
-  const darkFields = useMemo(() => [
-    { key: 'primaryDark',    label: 'Principal',   value: form.primaryDark    },
-    { key: 'secondaryDark',  label: 'Secundário',  value: form.secondaryDark  },
-    { key: 'accentDark',     label: 'Destaque',    value: form.accentDark     },
-    { key: 'bgDark',         label: 'Fundo',       value: form.bgDark         },
-    { key: 'cardDark',       label: 'Card',        value: form.cardDark       },
-    { key: 'textDark',       label: 'Texto',       value: form.textDark       },
-  ], [form.primaryDark, form.secondaryDark, form.accentDark, form.bgDark, form.cardDark, form.textDark]);
-
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <motion.div
-      key="criador-fullscreen"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden"
-      style={{
-        background: 'linear-gradient(145deg, #0A0F1E 0%, #0D1528 40%, #0A1019 100%)',
-      }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[60] flex flex-col md:p-6 lg:p-8 overflow-hidden bg-[#F4F6FB] dark:bg-[#0B1120] md:bg-black/30 md:dark:bg-black/60 md:backdrop-blur-xl"
     >
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-        {/* Left: title */}
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-2xl"
-            style={{ background: 'linear-gradient(135deg, #2563EB, #0F766E)' }}
+      <div className="flex flex-col h-full w-full md:max-w-5xl md:mx-auto md:bg-[#F4F6FB] md:dark:bg-[#0B1120] md:rounded-[40px] md:shadow-2xl md:overflow-hidden md:border md:border-white/10">
+        
+        {/* ── Header ─────────────────────────────────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative flex shrink-0 items-center gap-4 bg-white/80 dark:bg-[#0F1929]/80 backdrop-blur-md px-6 py-5 border-b border-black/5 dark:border-white/[0.06] z-10"
+        >
+          <motion.div
+            initial={{ scale: 0.5, rotate: -30, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 20 }}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] shadow-lg shadow-blue-500/20"
+            style={{ background: 'linear-gradient(135deg,#2563EB,#0F766E)' }}
           >
-            <Palette size={16} className="text-white" />
-          </div>
-          <div>
-            <p className="text-[9px] font-black uppercase tracking-[0.22em]" style={{ color: '#7DB3FF' }}>
-              {mode === 'edit' ? 'Editando Tema' : 'Novo Tema'}
+            <Palette size={22} className="text-white" />
+          </motion.div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gd leading-none mb-1.5">
+              {mode === 'edit' ? 'Editando Tema' : 'Studio de Temas'}
             </p>
-            <h1 className="text-base font-black text-white leading-tight">Criador de Temas</h1>
-          </div>
-        </div>
-
-        {/* Center: theme name input */}
-        <div className="hidden sm:flex flex-1 max-w-64 mx-6 flex-col">
-          <input
-            type="text"
-            value={form.name}
-            maxLength={32}
-            placeholder="Nome do tema…"
-            onChange={(e) => setField('name', e.target.value)}
-            className="w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-2 text-sm font-bold text-white outline-none placeholder:text-white/25 focus:border-white/25 focus:bg-white/[0.10] transition-colors text-center"
-          />
-          {saveError && <p className="mt-1 text-center text-[10px] font-semibold text-red-400">{saveError}</p>}
-        </div>
-
-        {/* Right: preview toggle + save + close */}
-        <div className="flex items-center gap-2">
-          {/* Preview mode toggle */}
-          <div className="hidden sm:flex items-center rounded-2xl border border-white/10 bg-white/[0.05] p-1">
-            {(['light', 'dark'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setPreviewMode(m)}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all',
-                  previewMode === m
-                    ? 'bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'text-white/40 hover:text-white/70',
-                )}
-              >
-                {m === 'light' ? <Sun size={12} /> : <Moon size={12} />}
-                {m === 'light' ? 'Claro' : 'Escuro'}
-              </button>
-            ))}
-          </div>
-
-          {/* Save */}
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || uploadStatus === 'uploading'}
-            className={cn(
-              'flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[13px] font-black transition-all',
-              saving || uploadStatus === 'uploading'
-                ? 'bg-white/10 text-white/40 cursor-not-allowed'
-                : 'text-white shadow-[0_8px_24px_rgba(37,99,235,0.35)] hover:shadow-[0_10px_30px_rgba(37,99,235,0.50)] active:scale-[0.96]',
-            )}
-            style={saving || uploadStatus === 'uploading' ? {} : { background: 'linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%)' }}
-          >
-            {saving ? (
-              <><Loader2 size={14} className="animate-spin" /> Salvando</>
-            ) : (
-              <><Wand2 size={14} /> {mode === 'edit' ? 'Salvar' : 'Criar'}</>
-            )}
-          </button>
-
-          {/* Close */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-white/50 transition-colors hover:bg-white/[0.10] hover:text-white"
-          >
-            <X size={15} />
-          </button>
-        </div>
-      </div>
-
-      {/* ── Body: 2-column layout ──────────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
-
-        {/* Left panel — controls */}
-        <div className="flex w-full flex-col overflow-hidden sm:w-[380px] lg:w-[420px] shrink-0 border-r border-white/[0.05]">
-
-          {/* Mobile: name input */}
-          <div className="sm:hidden p-4 pb-0">
             <input
               type="text"
               value={form.name}
               maxLength={32}
-              placeholder="Nome do tema…"
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-2.5 text-sm font-bold text-white outline-none placeholder:text-white/25 focus:border-white/25 focus:bg-white/[0.10] transition-colors"
+              placeholder="Dê um nome ao seu tema…"
+              onChange={(e) => { set('name', e.target.value); setErr(''); }}
+              className="w-full truncate bg-transparent text-[22px] font-black leading-tight text-dk dark:text-white outline-none placeholder:text-gr/40 dark:placeholder:text-white/20 transition-colors focus:text-gd"
             />
-            {saveError && <p className="mt-1.5 text-[11px] font-semibold text-red-400">{saveError}</p>}
           </div>
 
-          {/* Tabs */}
-          <div className="flex shrink-0 items-center gap-1 px-4 pt-4 pb-3">
-            {([
-              { key: 'light',      label: 'Modo Claro',  icon: <Sun size={12} /> },
-              { key: 'dark',       label: 'Modo Escuro', icon: <Moon size={12} /> },
-              { key: 'background', label: 'Fundo',       icon: <ImageIcon size={12} /> },
-            ] as { key: Tab; label: string; icon: React.ReactNode }[]).map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setActiveTab(t.key)}
-                className={cn(
-                  'flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-2 text-[11px] font-black transition-all',
-                  activeTab === t.key
-                    ? 'bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]'
-                    : 'text-white/35 hover:text-white/60 hover:bg-white/[0.04]',
-                )}
-              >
-                {t.icon}
-                <span className="hidden sm:inline">{t.label}</span>
-              </button>
-            ))}
-          </div>
+          <motion.button
+            type="button" onClick={onClose}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9, rotate: 90 }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/5 dark:bg-white/5 text-dk/50 dark:text-white/50 hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+          >
+            <X size={18} />
+          </motion.button>
+        </motion.div>
 
-          {/* Scrollable color list */}
-          <div className="flex-1 overflow-y-auto px-4 pb-6 scrollbar-thin">
-            <AnimatePresence mode="wait">
-              {activeTab === 'light' && (
-                <motion.div
-                  key="tab-light"
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 8 }}
-                  transition={{ duration: 0.14 }}
-                  className="rounded-[20px] border border-white/[0.07] bg-white/[0.03] px-4 py-1 overflow-hidden"
-                >
-                  {lightFields.map((f) => (
-                    <ColorRow key={f.key} label={f.label} colorKey={f.key} value={f.value} onChange={setField} />
-                  ))}
-                </motion.div>
-              )}
+        {/* ── Animated accent bar ────────────────────────────────────────────── */}
+        <motion.div
+          className="shrink-0 h-[4px] w-full z-10"
+          style={{ background: `linear-gradient(90deg, ${p.a}, ${p.b}, ${p.c})` }}
+          animate={{ background: `linear-gradient(90deg, ${p.a}, ${p.b}, ${p.c})` }}
+          transition={{ duration: 0.6, ease: 'easeInOut' }}
+        />
 
-              {activeTab === 'dark' && (
-                <motion.div
-                  key="tab-dark"
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 8 }}
-                  transition={{ duration: 0.14 }}
-                  className="rounded-[20px] border border-white/[0.07] bg-white/[0.03] px-4 py-1 overflow-hidden"
-                >
-                  {darkFields.map((f) => (
-                    <ColorRow key={f.key} label={f.label} colorKey={f.key} value={f.value} onChange={setField} />
-                  ))}
-                </motion.div>
-              )}
+        {/* ── Error ─────────────────────────────────────────────────────────── */}
+        <AnimatePresence>
+          {err && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="shrink-0 overflow-hidden bg-red-50 dark:bg-red-900/20"
+            >
+              <p className="px-6 py-3 text-[13px] font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/50">!</span>
+                {err}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-              {activeTab === 'background' && (
-                <motion.div
-                  key="tab-bg"
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 8 }}
-                  transition={{ duration: 0.14 }}
-                  className="space-y-3"
-                >
-                  {/* Beta badge */}
-                  <div className="flex items-center gap-2 rounded-2xl border border-amber-400/20 bg-amber-400/[0.07] px-4 py-3">
-                    <FlaskConical size={14} className="shrink-0 text-amber-400" />
-                    <div>
-                      <p className="text-[11px] font-black text-amber-400">Funcionalidade Beta</p>
-                      <p className="text-[10px] text-amber-400/70 leading-relaxed">
-                        A inserção de imagens de fundo está em fase experimental e pode apresentar instabilidades.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Upload / preview */}
-                  <div className="rounded-[20px] border border-white/[0.07] bg-white/[0.03] p-4">
-                    {previewDataUrl ? (
-                      <div className="relative overflow-hidden rounded-[16px]">
-                        <img
-                          src={previewDataUrl}
-                          alt="Pré-visualização"
-                          className="h-44 w-full object-cover"
-                          loading="lazy"
-                        />
-                        <button
-                          type="button"
-                          onClick={removeImage}
-                          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black/90"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                        {uploadStatus === 'uploading' && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                            <Loader2 size={24} className="animate-spin text-white" />
-                          </div>
-                        )}
-                        {uploadStatus === 'done' && (
-                          <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-                            <CheckCircle2 size={11} />
-                            Sincronizada
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadStatus === 'uploading'}
-                        className="flex h-36 w-full flex-col items-center justify-center gap-3 rounded-[16px] border-2 border-dashed border-white/10 transition-all hover:border-white/20 hover:bg-white/[0.03]"
-                      >
-                        {uploadStatus === 'uploading' ? (
-                          <Loader2 size={22} className="animate-spin text-white/50" />
-                        ) : (
-                          <Upload size={20} className="text-white/30" />
-                        )}
-                        <span className="text-[12px] font-semibold text-white/30">
-                          {uploadStatus === 'uploading' ? 'Enviando…' : 'Clique para selecionar (máx. 3 MB)'}
-                        </span>
-                      </button>
-                    )}
-
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleFileChange}
-                    />
-
-                    {uploadError && (
-                      <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] font-semibold text-red-400">
-                        <AlertTriangle size={13} />
-                        {uploadError}
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Mobile: save + preview toggle */}
-          <div className="sm:hidden flex items-center gap-2 border-t border-white/[0.05] p-4">
-            <div className="flex items-center rounded-2xl border border-white/10 bg-white/[0.05] p-1">
-              {(['light', 'dark'] as const).map((m) => (
+        {/* ── Desktop Grid / Mobile Tabs ──────────────────────────────────────── */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-32 md:pb-6 relative z-0">
+          
+          {/* Mobile Tabs */}
+          <div className="md:hidden flex justify-center mb-6">
+            <div className="flex items-center gap-1.5 rounded-[20px] border border-black/5 dark:border-white/10 bg-white dark:bg-white/5 p-1.5 shadow-sm">
+              {([
+                { key: 'light', label: 'Modo Claro',  icon: <Sun  size={14} /> },
+                { key: 'dark',  label: 'Modo Escuro', icon: <Moon size={14} /> },
+              ] as { key: Tab; label: string; icon: React.ReactNode }[]).map((t) => (
                 <button
-                  key={m}
+                  key={t.key}
                   type="button"
-                  onClick={() => setPreviewMode(m)}
+                  onClick={() => setTab(t.key)}
                   className={cn(
-                    'flex items-center justify-center rounded-xl px-2.5 py-1.5 text-[10px] font-bold transition-all',
-                    previewMode === m ? 'bg-white/15 text-white' : 'text-white/40',
+                    'flex items-center gap-2 rounded-[16px] px-5 py-2.5 text-[12px] font-black transition-all duration-300',
+                    tab === t.key
+                      ? 'bg-gd text-white shadow-md'
+                      : 'text-gr dark:text-white/50 hover:text-dk dark:hover:text-white',
                   )}
                 >
-                  {m === 'light' ? <Sun size={12} /> : <Moon size={12} />}
+                  {t.icon}{t.label}
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving || uploadStatus === 'uploading'}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl py-2.5 text-[13px] font-black text-white transition-all active:scale-[0.97]"
-              style={{ background: 'linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%)' }}
-            >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
-              {saving ? 'Salvando…' : mode === 'edit' ? 'Salvar' : 'Criar Tema'}
-            </button>
           </div>
-        </div>
 
-        {/* Right panel — live preview (desktop only) */}
-        <div className="hidden sm:flex flex-1 flex-col p-6 gap-4 overflow-hidden">
-          {/* Preview header */}
-          <div className="flex items-center justify-between shrink-0">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/30">Preview ao Vivo</p>
-            <div className="flex gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+          <div className="md:grid md:grid-cols-2 md:gap-8 h-full">
+            {/* Light Mode Column */}
+            <div className={cn("space-y-3", tab !== 'light' && "hidden md:block")}>
+              <div className="hidden md:flex items-center gap-2 mb-6 px-2">
+                <div className="h-8 w-8 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center shadow-inner">
+                  <Sun size={16} />
+                </div>
+                <h3 className="text-lg font-black text-dk dark:text-white">Modo Claro</h3>
+              </div>
+              {lightRows.map((r, i) => (
+                <ColorRow
+                  key={r.key}
+                  label={r.label}
+                  colorKey={r.key}
+                  value={form[r.key as keyof FormState]}
+                  onTap={(k, l) => setPicker({ key: k, label: l })}
+                  index={i}
+                />
+              ))}
+            </div>
+
+            {/* Dark Mode Column */}
+            <div className={cn("space-y-3", tab !== 'dark' && "hidden md:block")}>
+              <div className="hidden md:flex items-center gap-2 mb-6 px-2">
+                <div className="h-8 w-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center shadow-inner">
+                  <Moon size={16} />
+                </div>
+                <h3 className="text-lg font-black text-dk dark:text-white">Modo Escuro</h3>
+              </div>
+              {darkRows.map((r, i) => (
+                <ColorRow
+                  key={r.key}
+                  label={r.label}
+                  colorKey={r.key}
+                  value={form[r.key as keyof FormState]}
+                  onTap={(k, l) => setPicker({ key: k, label: l })}
+                  index={i}
+                />
+              ))}
             </div>
           </div>
-
-          {/* Preview frame */}
-          <div
-            className="flex-1 overflow-hidden rounded-[32px] border border-white/[0.07] shadow-[0_0_80px_rgba(0,0,0,0.6)]"
-            style={{ maxHeight: 'calc(100vh - 120px)' }}
-          >
-            <ThemePreview
-              colors={deferredPreviewColors}
-              bgImageUrl={deferredBgUrl}
-              name={form.name}
-            />
-          </div>
-
-          {/* Color swatches bar */}
-          <div className="flex shrink-0 items-center gap-2 rounded-[18px] border border-white/[0.06] bg-white/[0.03] px-4 py-2.5">
-            <span className="text-[10px] font-bold text-white/30 mr-1">Paleta</span>
-            {[deferredPreviewColors.primary, deferredPreviewColors.secondary, deferredPreviewColors.accent, deferredPreviewColors.bg, deferredPreviewColors.card, deferredPreviewColors.text].map((c, i) => (
-              <div key={i} className="h-5 w-5 rounded-full border border-white/10 shadow-sm" style={{ backgroundColor: c }} title={c} />
-            ))}
-          </div>
         </div>
+
+        {/* ── Save button ───────────────────────────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+          className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 bg-linear-to-t from-[#F4F6FB] via-[#F4F6FB]/90 to-transparent dark:from-[#0B1120] dark:via-[#0B1120]/90 md:relative md:bg-transparent md:border-t md:border-black/5 md:dark:border-white/5 md:bg-white/50 md:dark:bg-[#0F1929]/50"
+        >
+          <motion.button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex w-full md:w-auto md:ml-auto md:min-w-[240px] items-center justify-center gap-3 rounded-[24px] py-4 md:py-3.5 px-8 text-[16px] font-black text-white shadow-[0_12px_28px_rgba(37,99,235,0.25)] transition-all hover:shadow-[0_16px_36px_rgba(37,99,235,0.35)] disabled:opacity-60"
+            style={{ background: 'linear-gradient(135deg,#2563EB,#1d4ed8)' }}
+          >
+            <AnimatePresence mode="wait">
+              {saving ? (
+                <motion.span
+                  key="loading"
+                  initial={{ opacity: 0, rotate: -90 }}
+                  animate={{ opacity: 1, rotate: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  <Loader2 size={20} className="animate-spin" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="icon"
+                  initial={{ opacity: 0, rotate: 20 }}
+                  animate={{ opacity: 1, rotate: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  <Wand2 size={20} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+            {saving ? 'Salvando…' : mode === 'edit' ? 'Salvar Alterações' : 'Criar Tema'}
+          </motion.button>
+        </motion.div>
       </div>
+
+      {/* ── Color Picker ─────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {picker && (
+          <ColorPicker
+            key="picker"
+            label={picker.label}
+            value={form[picker.key as keyof FormState]}
+            onChange={(v) => set(picker.key, v)}
+            onClose={() => setPicker(null)}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

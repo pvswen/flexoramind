@@ -418,7 +418,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="mx-auto w-full max-w-[1100px] flex flex-col gap-6 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+      className="w-full flex flex-col gap-6 pb-[calc(7rem+env(safe-area-inset-bottom))]"
     >
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-[32px]">
@@ -551,7 +551,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           </div>
 
           {/* Grid of cards */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {section.items.map(item => (
               <FeatureCard
                 key={item.id}
@@ -645,7 +645,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             Acesse qualquer módulo agora
           </h2>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
           {[
             { tab: 'treinos' as TabId, label: 'Treinos', Icon: Dumbbell, color: '#2EC4B6' },
             { tab: 'refeicoes' as TabId, label: 'Nutrição', Icon: Utensils, color: '#f59e0b' },

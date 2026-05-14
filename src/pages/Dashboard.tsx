@@ -178,7 +178,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
   };
 
   return (
-    <div className="animate-fade-up w-full max-w-7xl mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
+    <div className="animate-fade-up w-full max-w-7xl lg:max-w-none mx-auto flex flex-col gap-6 md:gap-8 pb-32 md:pb-12 pt-2 md:pt-4">
 
       {/* Weekly Review Modal */}
       <AnimatePresence>
@@ -760,7 +760,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
 
       <motion.div
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
-        className="w-full text-center mt-4 border-t border-black/5 dark:border-white/5 pt-8 max-w-lg mx-auto"
+        className="w-full text-center mt-4 border-t border-black/5 dark:border-white/5 pt-8 max-w-lg lg:max-w-3xl mx-auto"
       >
         <Sparkles size={16} className={`${accent.text} mx-auto mb-2 opacity-30`} />
         <p className="font-serif text-[13px] italic text-gr flex-1 dark:text-white/40 leading-relaxed font-medium px-4">

@@ -477,7 +477,60 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     {de.tags?.length > 0 && <span className="text-[10px] text-gr font-bold px-2 py-1 bg-black/5 dark:bg-white/5 rounded-full">{de.tags.length} gratidões</span>}
                                                                     {de.wc > 0 && <span className="text-[10px] text-gd font-black ml-auto">{de.wc} palavras</span>}
                                                                 </div>
-                                                                <p className="text-sm text-dk dark:text-white/90 leading-relaxed whitespace-pre-wrap bg-black/3 dark:bg-white/3 rounded-2xl p-3 border border-black/5 dark:border-white/5">{de.text}</p>
+                                                                <div className="bg-black/3 dark:bg-white/3 rounded-2xl p-4 border border-black/5 dark:border-white/5 flex flex-col gap-1.5">
+                                                                    {de.text.split('\n').map((line: string, idx: number) => {
+                                                                        const trimmed = line.trim();
+                                                                        if (!trimmed) return <div key={idx} className="h-2" />; // preserve empty lines
+
+                                                                        const m1 = trimmed.match(/^\[(.*?):\s*(.*?)(?:\s*\((.*?)\))?\]$/);
+                                                                        if (m1) {
+                                                                            const category = m1[1];
+                                                                            const name = m1[2];
+                                                                            const detail = m1[3] || '';
+                                                                            const catLower = category.toLowerCase();
+                                                                            const nameLower = name.toLowerCase();
+
+                                                                            let IconComp = Dumbbell;
+                                                                            let iconColor = 'text-gd';
+                                                                            let iconBg = 'bg-gd/10';
+
+                                                                            if (catLower.includes('prática') || nameLower.includes('respira')) {
+                                                                                IconComp = Wind;
+                                                                                iconColor = 'text-sky-500 dark:text-sky-400';
+                                                                                iconBg = 'bg-sky-500/10 dark:bg-sky-400/10';
+                                                                            } else if (catLower.includes('mente') || catLower.includes('medita')) {
+                                                                                IconComp = Moon;
+                                                                                iconColor = 'text-indigo-500 dark:text-indigo-400';
+                                                                                iconBg = 'bg-indigo-500/10 dark:bg-indigo-400/10';
+                                                                            } else if (nameLower.includes('cardio') || nameLower.includes('corrida') || nameLower.includes('caminhada')) {
+                                                                                IconComp = Activity;
+                                                                                iconColor = 'text-orange-500 dark:text-orange-400';
+                                                                                iconBg = 'bg-orange-500/10 dark:bg-orange-400/10';
+                                                                            }
+
+                                                                            return (
+                                                                                <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-[#0d1117] border border-black/5 dark:border-white/5 transition-all shadow-sm mt-1 mb-2">
+                                                                                    <div className="flex items-center gap-3 min-w-0">
+                                                                                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm", iconBg, iconColor)}>
+                                                                                            <IconComp size={18} />
+                                                                                        </div>
+                                                                                        <div className="min-w-0">
+                                                                                            <p className={cn("text-[9px] font-black uppercase tracking-wider mb-0.5", iconColor)}>{category}</p>
+                                                                                            <p className="text-sm font-bold text-dk dark:text-white truncate">{name}</p>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    {detail && (
+                                                                                        <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-[10px] font-bold text-gr rounded-lg whitespace-nowrap ml-3">
+                                                                                            {detail}
+                                                                                        </div>
+                                                                                    )}
+                                                                                </div>
+                                                                            );
+                                                                        }
+
+                                                                        return <p key={idx} className="text-[14px] text-dk dark:text-white/90 leading-relaxed">{line}</p>;
+                                                                    })}
+                                                                </div>
                                                             </div>
                                                         );
                                                         if (selectedDay === currentDay) return (
@@ -560,12 +613,59 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     </div>
                                                                     <span className="text-xs font-black text-gd">{wk.length} ex.</span>
                                                                 </div>
-                                                                {wk.slice(0, 4).map((ex: any, idx: number) => (
-                                                                    <div key={idx} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5">
-                                                                        <div className="w-1.5 h-1.5 rounded-full bg-gd shrink-0" />
-                                                                        <span className="text-xs text-dk dark:text-white font-medium truncate">{ex.name || ex}</span>
-                                                                    </div>
-                                                                ))}
+                                                                {wk.slice(0, 4).map((ex: any, idx: number) => {
+                                                                    const rawStr = ex.name || ex;
+                                                                    let category = '';
+                                                                    let name = rawStr;
+                                                                    let detail = '';
+                                                                    
+                                                                    const m1 = rawStr.match(/^\[(.*?):\s*(.*?)(?:\s*\((.*?)\))?\]$/);
+                                                                    if (m1) { category = m1[1]; name = m1[2]; detail = m1[3] || ''; }
+                                                                    else {
+                                                                        const m2 = rawStr.match(/^(.*?)(?:\s*\((.*?)\))?$/);
+                                                                        if (m2) { name = m2[1]; detail = m2[2] || ''; }
+                                                                    }
+                                                                    
+                                                                    const catLower = category.toLowerCase();
+                                                                    const nameLower = name.toLowerCase();
+                                                                    
+                                                                    let IconComp = Dumbbell;
+                                                                    let iconColor = 'text-gd';
+                                                                    let iconBg = 'bg-gd/10';
+                                                                    
+                                                                    if (catLower.includes('prática') || nameLower.includes('respira')) {
+                                                                        IconComp = Wind;
+                                                                        iconColor = 'text-sky-500 dark:text-sky-400';
+                                                                        iconBg = 'bg-sky-500/10 dark:bg-sky-400/10';
+                                                                    } else if (catLower.includes('mente') || catLower.includes('medita')) {
+                                                                        IconComp = Moon;
+                                                                        iconColor = 'text-indigo-500 dark:text-indigo-400';
+                                                                        iconBg = 'bg-indigo-500/10 dark:bg-indigo-400/10';
+                                                                    } else if (nameLower.includes('cardio') || nameLower.includes('corrida') || nameLower.includes('caminhada')) {
+                                                                        IconComp = Activity;
+                                                                        iconColor = 'text-orange-500 dark:text-orange-400';
+                                                                        iconBg = 'bg-orange-500/10 dark:bg-orange-400/10';
+                                                                    }
+
+                                                                    return (
+                                                                        <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5 transition-all hover:bg-black/5 dark:hover:bg-white/5">
+                                                                            <div className="flex items-center gap-3 min-w-0">
+                                                                                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm", iconBg, iconColor)}>
+                                                                                    <IconComp size={18} />
+                                                                                </div>
+                                                                                <div className="min-w-0">
+                                                                                    {category && <p className={cn("text-[9px] font-black uppercase tracking-wider mb-0.5", iconColor)}>{category}</p>}
+                                                                                    <p className="text-sm font-bold text-dk dark:text-white truncate">{name}</p>
+                                                                                </div>
+                                                                            </div>
+                                                                            {detail && (
+                                                                                <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-[10px] font-bold text-gr rounded-lg whitespace-nowrap ml-3">
+                                                                                    {detail}
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    );
+                                                                })}
                                                                 {wk.length > 4 && <p className="text-[10px] text-gr text-center">+{wk.length - 4} mais</p>}
                                                             </div>
                                                         );

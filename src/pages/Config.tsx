@@ -268,9 +268,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           <p className={cn('text-[13.5px] font-semibold leading-tight', danger ? 'text-red-500' : 'text-dk dark:text-white')}>
             {label}
           </p>
-          {description && (
-            <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5 leading-snug">{description}</p>
-          )}
         </div>
         {children}
       </div>
@@ -548,9 +545,11 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </div>
         </PagePanel>
 
-        {/* ── 2. Navegação (mobile only) ──────────────────────────────── */}
-        {/* Navigation Settings */}
-        <div className="min-[1180px]:hidden">
+        {/* ── Desktop Grid Wrapper ────────────────────────────────────────── */}
+        <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start space-y-6 lg:space-y-0">
+          <div className="space-y-6">
+            {/* Navigation Settings */}
+            <div className="min-[1180px]:hidden">
           <SectionLabel label="Navegação" />
           <Card>
             {/* Bottom Navbar */}
@@ -714,7 +713,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-indigo-500/10"
               iconColor="text-indigo-500"
               label="Tema"
-              description="Visual padrão do app"
             >
               <div className="flex flex-col items-end gap-1.5">
                 <p className="text-right text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
@@ -744,7 +742,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-gd/10"
               iconColor="text-gd"
               label="Personalizar Temas"
-              description="Cores, estilos e visuais do app"
             >
               <button
                 type="button"
@@ -759,7 +756,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-amber-500/10"
               iconColor="text-amber-500"
               label="Animações"
-              description="Transições e efeitos visuais"
             >
               <Toggle value={!!state.settings.allAnimations} onToggle={() => applySettingsPatch({ allAnimations: !state.settings.allAnimations })} />
             </Row>
@@ -831,7 +827,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-blue-500/10"
               iconColor="text-blue-500"
               label="Lembrete diário"
-              description="Notificação para registrar tarefas do dia"
             >
               <Toggle value={!!state.settings.notifications} onToggle={() => requestAndToggleNotif('notifications')} />
             </Row>
@@ -840,7 +835,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-cyan-500/10"
               iconColor="text-cyan-500"
               label="Lembrete de Hidratação"
-              description="Alertas periódicos para beber água"
             >
               <Toggle value={!!state.settings.hydrationReminders} onToggle={() => requestAndToggleNotif('hydrationReminders')} />
             </Row>
@@ -849,7 +843,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-indigo-500/10"
               iconColor="text-indigo-500"
               label="Haptics"
-              description="Feedback tátil global do app"
             >
               <Toggle
                 value={state.settings.hapticsEnabled ?? false}
@@ -870,7 +863,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 iconBg="bg-indigo-500/10"
                 iconColor="text-indigo-500"
                 label="Intensidade tátil"
-                description="Escolha entre resposta leve ou forte"
               >
                 <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
                   {(['light', 'strong'] as const).map((v) => {
@@ -926,7 +918,9 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             </Row>
           </Card>
         </div>
+        </div>
 
+        <div className="space-y-6">
         {/* ── 4. Segurança ────────────────────────────────────────────────── */}
         <div>
           <SectionLabel label="Segurança" />
@@ -936,7 +930,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-emerald-500/10"
               iconColor="text-emerald-500"
               label="Alterar senha"
-              description="Toque para definir uma nova senha"
               onPress={() => setShowPasswordSheet(true)}
             >
               <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
@@ -953,7 +946,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-violet-500/10"
               iconColor="text-violet-500"
               label="Ajuda e Privacidade"
-              description="Perguntas frequentes e política de dados"
               onPress={() => setActiveTab('ajuda')}
             >
               <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
@@ -980,7 +972,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13.5px] font-semibold text-dk dark:text-white leading-tight">Sair da conta</p>
-                  <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5">Encerrar sessão neste dispositivo</p>
                 </div>
                 <ChevronRight size={15} className="text-gr/30 dark:text-white/20 shrink-0" />
               </div>
@@ -998,7 +989,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13.5px] font-semibold text-dk dark:text-white leading-tight">Apagar histórico de dados</p>
-                  <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5">Remove treinos, refeições e métricas</p>
                 </div>
                 <ChevronRight size={15} className="text-amber-300 dark:text-amber-500/40 shrink-0" />
               </div>
@@ -1016,7 +1006,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13.5px] font-semibold text-dk dark:text-white leading-tight">Desativar conta temporariamente</p>
-                  <p className="text-[11.5px] text-gr dark:text-white/40 mt-0.5">Fica inativa por 30 dias, pode reativar ao fazer login</p>
                 </div>
                 <ChevronRight size={15} className="text-orange-300 dark:text-orange-500/40 shrink-0" />
               </div>
@@ -1034,12 +1023,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13.5px] font-bold text-red-600 dark:text-red-400 leading-tight">Excluir conta</p>
-                  <p className="text-[11.5px] text-red-400/70 dark:text-red-400/50 mt-0.5">Ação irreversível — todos os dados serão apagados</p>
                 </div>
                 <ChevronRight size={15} className="text-red-300 dark:text-red-500/40 shrink-0" />
               </div>
             </button>
           </Card>
+        </div>
         </div>
 
         {/* App version footnote */}

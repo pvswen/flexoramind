@@ -798,14 +798,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
       {/* ── WELCOME MODE — full-screen imersivo ─────────────────────────────── */}
       {mode === 'welcome' && (
-        <div className="relative z-10 flex min-h-[100dvh] flex-col">
+        <div className="relative z-10 flex min-h-[100dvh] flex-col md:flex-row md:items-center md:justify-center md:max-w-7xl md:mx-auto md:px-12 lg:px-24">
           {/* Brand */}
-          <div className="px-7 pt-14 pb-2">
+          <div className="px-7 pt-14 pb-2 md:absolute md:top-0 md:left-0 md:px-12 lg:px-24 md:pt-16">
             <BrandLockup />
           </div>
 
           {/* Slide central */}
-          <div className="flex flex-1 flex-col items-center justify-center px-8 pb-6">
+          <div className="flex flex-1 flex-col items-center justify-center px-8 pb-6 md:flex-1 md:items-start md:pr-12 lg:pr-24">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentSlide}
@@ -813,16 +813,16 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.4 }}
-                className="flex flex-col items-center gap-7 text-center"
+                className="flex flex-col items-center md:items-start gap-7 text-center md:text-left w-full max-w-2xl"
               >
-                <div className={cn('flex size-24 items-center justify-center rounded-3xl bg-linear-to-br shadow-2xl shadow-black/50', WELCOME_SLIDES[currentSlide].color)}>
-                  {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 40, className: 'text-white' })}
+                <div className={cn('flex size-24 md:size-32 items-center justify-center rounded-3xl md:rounded-[32px] bg-linear-to-br shadow-2xl shadow-black/50', WELCOME_SLIDES[currentSlide].color)}>
+                  {React.createElement(WELCOME_SLIDES[currentSlide].icon, { size: 48, className: 'text-white' })}
                 </div>
-                <div className="space-y-3">
-                  <h1 className="text-[28px] font-black leading-tight tracking-tight text-white sm:text-4xl">
+                <div className="space-y-4 md:space-y-6">
+                  <h1 className="text-[28px] md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
                     {WELCOME_SLIDES[currentSlide].title}
                   </h1>
-                  <p className="max-w-xs text-base leading-relaxed text-blue-100/65">
+                  <p className="max-w-xs md:max-w-md lg:max-w-lg text-base md:text-lg leading-relaxed text-blue-100/65">
                     {WELCOME_SLIDES[currentSlide].subtitle}
                   </p>
                 </div>
@@ -830,36 +830,36 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             </AnimatePresence>
 
             {/* Dots */}
-            <div className="mt-10 flex justify-center gap-2">
+            <div className="mt-10 md:mt-12 flex justify-center md:justify-start gap-2">
               {WELCOME_SLIDES.map((slide, index) => (
                 <button
                   key={slide.title}
                   onClick={() => { setCurrentSlide(index); setIsPaused(true); }}
                   className={cn(
-                    'h-2 rounded-full transition-all duration-300',
+                    'h-2 md:h-2.5 rounded-full transition-all duration-300',
                     currentSlide === index
-                      ? 'w-7 bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.55)]'
-                      : 'w-2 bg-white/25 hover:bg-white/50'
+                      ? 'w-7 md:w-10 bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.55)]'
+                      : 'w-2 md:w-2.5 bg-white/25 hover:bg-white/50'
                   )}
                 />
               ))}
             </div>
           </div>
 
-          {/* CTAs ancorados no rodapé */}
-          <div className="px-6 pb-12 pt-2">
-            <div className="space-y-3 rounded-3xl border border-white/10 bg-black/35 p-5 backdrop-blur-xl">
+          {/* CTAs ancorados no rodapé / painel direito */}
+          <div className="px-6 pb-12 pt-2 md:w-full md:max-w-[420px] md:p-0 md:shrink-0 md:relative md:z-20">
+            <div className="space-y-3 md:space-y-4 rounded-3xl md:rounded-[32px] border border-white/10 bg-black/35 md:bg-[#050a1a]/80 p-5 md:p-8 backdrop-blur-xl shadow-2xl md:shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
               <motion.button
                 onClick={() => { clearMessages(); setMode('choice'); }}
                 animate={{ background: BTN_GRADIENTS[currentSlide] }}
                 transition={{ duration: 1.2, ease: 'easeInOut' }}
-                className="w-full rounded-2xl px-4 py-4 text-[15px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.01] hover:opacity-90 active:scale-[0.98]"
+                className="w-full rounded-2xl md:rounded-[20px] px-4 py-4 md:py-5 text-[15px] md:text-[16px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
               >
                 Começar agora
               </motion.button>
               <button
                 onClick={() => { clearMessages(); setMode('login'); }}
-                className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-4 text-[15px] font-bold backdrop-blur-sm')}
+                className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl md:rounded-[20px] py-4 md:py-5 text-[15px] md:text-[16px] font-bold backdrop-blur-sm')}
               >
                 Já tenho uma conta
               </button>
@@ -870,13 +870,13 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
       {/* ── AUTH / SIGNUP MODES — bottom sheet ──────────────────────────────── */}
       {mode !== 'welcome' && (
-        <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-end">
+        <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-end md:justify-center md:py-12">
           <motion.div
             key={mode}
             initial={{ y: 56, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[480px] max-h-[93dvh] overflow-y-auto rounded-t-[32px] border border-white/10 bg-[#050a1a]/90 px-6 pb-12 pt-7 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:px-9"
+            className="w-full max-w-[480px] max-h-[93dvh] overflow-y-auto rounded-t-[32px] md:rounded-[32px] md:max-h-[85vh] border border-white/10 bg-[#050a1a]/90 px-6 pb-12 pt-7 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:px-9"
           >
             {/* Handle visual */}
             <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />

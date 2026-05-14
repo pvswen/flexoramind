@@ -10,6 +10,10 @@ coverage/
 firebase-applet-config.json
 public/downloads/*.apk
 
+# Firebase service account key (NEVER commit this)
+serviceAccountKey.json
+*firebase-adminsdk*.json
+
 # Android signing secrets
 android/keystore.properties
 android/*.jks

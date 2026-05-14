@@ -1,10 +1,14 @@
 import React from 'react';
-import { Capacitor } from '@capacitor/core';
 import {
   BarChart3,
   Flame,
   Footprints,
   Lightbulb,
+  Monitor,
+  Play,
+  RefreshCw,
+  Smartphone,
+  Square,
   Target,
   Trophy,
 } from 'lucide-react';
@@ -81,7 +85,7 @@ function getWeekData(dailyCheckins?: Record<string, { steps?: number }>) {
 export const Passos = React.memo(() => {
   const { state } = useAppContext();
   const stepTracking = useDeviceSteps();
-  const isAndroidNative = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  const { isMobileWeb, isTracking, statusText, startTracking, stopTracking, resetSteps } = stepTracking;
 
   const todayKey = React.useMemo(() => getTodayKey(), []);
   const savedTodaySteps = state.dailyCheckins?.[todayKey]?.steps || 0;
@@ -206,8 +210,51 @@ export const Passos = React.memo(() => {
 
               {/* Status text */}
               <p className="text-sm font-semibold text-gr">
-                {isAndroidNative ? stepTracking.statusText : 'Abra o app Android para rastrear passos automaticamente.'}
+                {statusText}
               </p>
+
+              {/* Controls — mobile web only */}
+              {isMobileWeb && (
+                <div className="flex w-full items-center gap-2">
+                  {!isTracking ? (
+                    <button
+                      type="button"
+                      onClick={() => startTracking()}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.97]"
+                    >
+                      <Play size={15} />
+                      Iniciar rastreio
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => stopTracking()}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-500 py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.97]"
+                    >
+                      <Square size={15} />
+                      Parar rastreio
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => resetSteps()}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/8 bg-black/4 text-gr transition-all active:scale-90 dark:border-white/8 dark:bg-white/4 dark:text-white/60"
+                    title="Zerar passos"
+                  >
+                    <RefreshCw size={14} />
+                  </button>
+                </div>
+              )}
+
+              {/* Desktop notice */}
+              {!isMobileWeb && (
+                <div className="flex w-full items-center gap-3 rounded-2xl border border-black/8 bg-black/4 px-4 py-3 dark:border-white/8 dark:bg-white/[0.04]">
+                  <Monitor size={16} className="shrink-0 text-gr dark:text-white/40" />
+                  <p className="text-left text-xs font-semibold leading-relaxed text-gr dark:text-white/50">
+                    O rastreio de passos usa o acelerômetro e só funciona em smartphones Android ou iPhone. No desktop os passos não são contabilizados.
+                  </p>
+                </div>
+              )}
             </div>
           </section>
 
