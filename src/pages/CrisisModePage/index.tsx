@@ -1,655 +1,913 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Phone, Heart, Wind, AlertCircle, Shield, MessageCircle, CheckCircle2, Activity, Eye, Ear, Hand, Flower2, Coffee, Sparkles, Star, Plus, FileText, X, IceCream2 } from 'lucide-react';
-import { cn, glassCardClass } from '../../lib/utils';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  Coffee,
+  Copy,
+  Ear,
+  Eye,
+  Flower2,
+  Hand,
+  Heart,
+  MessageCircle,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  TimerReset,
+  Users,
+  Wind,
+  X,
+} from 'lucide-react';
 import { CardGlow } from '../../components/CardGlow';
-import { useAppContext } from '../../context/AppContext';
+import { cn, glassCardClass } from '../../lib/utils';
 
-const A = {
-  text: 'text-red-500',
-  bg: 'bg-red-500',
-  bgLt: 'bg-red-500/10',
-  border: 'border-red-500/30',
-  grad: 'from-red-500 to-orange-500',
-};
+type CrisisSection = 'agora' | 'aterramento' | 'respiracao' | 'amparo';
+type GroundingTechniqueId = 'sentidos' | 'corpo' | 'frio';
 
-const EMERGENCY_CONTACTS = [
-  { name: 'CVV - Centro de Valorização da Vida', number: '188', desc: 'Apoio emocional gratuito 24h', icon: Phone },
-  { name: 'SAMU - Emergência Médica', number: '192', desc: 'Atendimento de urgência', icon: AlertCircle },
-  { name: 'Polícia Militar', number: '190', desc: 'Emergências policiais', icon: Shield },
-  { name: 'Bombeiros', number: '193', desc: 'Emergências e resgates', icon: Shield },
+interface EmergencyContact {
+  name: string;
+  number: string;
+  description: string;
+  icon: React.ElementType;
+  primary?: boolean;
+}
+
+interface SafetyStep {
+  id: string;
+  title: string;
+  description: string;
+}
+
+interface GroundingStep {
+  id: string;
+  count: string;
+  title: string;
+  description: string;
+  icon: React.ElementType;
+}
+
+interface GroundingTechnique {
+  id: GroundingTechniqueId;
+  name: string;
+  description: string;
+  steps: GroundingStep[];
+}
+
+interface BreathingPhase {
+  label: string;
+  seconds: number;
+  scale: number;
+}
+
+interface BreathingExercise {
+  id: string;
+  name: string;
+  description: string;
+  phases: BreathingPhase[];
+}
+
+const EMERGENCY_CONTACTS: EmergencyContact[] = [
+  {
+    name: 'CVV - Centro de Valorização da Vida',
+    number: '188',
+    description: 'Apoio emocional gratuito, sigiloso e disponível 24 horas.',
+    icon: Heart,
+    primary: true,
+  },
+  {
+    name: 'SAMU',
+    number: '192',
+    description: 'Atendimento de urgência médica.',
+    icon: AlertTriangle,
+  },
+  {
+    name: 'Polícia Militar',
+    number: '190',
+    description: 'Emergências, risco imediato ou violência.',
+    icon: ShieldCheck,
+  },
+  {
+    name: 'Bombeiros',
+    number: '193',
+    description: 'Resgate e emergências com perigo físico.',
+    icon: ShieldCheck,
+  },
 ];
 
-const GROUNDING_TECHNIQUES = {
-  '5-4-3-2-1': [
-    { n: 5, icon: Eye, label: 'Vejo', desc: '5 coisas que você consegue ver agora' },
-    { n: 4, icon: Hand, label: 'Sinto', desc: '4 texturas que pode tocar' },
-    { n: 3, icon: Ear, label: 'Ouço', desc: '3 sons ao seu redor' },
-    { n: 2, icon: Flower2, label: 'Sinto cheiro', desc: '2 aromas que percebe' },
-    { n: 1, icon: Coffee, label: 'Sinto gosto', desc: '1 gosto na boca ou beba água' },
-  ],
-  ice: [
-    { n: 1, icon: IceCream2, label: 'Gelo na mão', desc: 'Segure um cubo de gelo. Foque na sensação fria.' },
-  ],
-  muscle: [
-    { n: 1, icon: Hand, label: 'Relaxar mãos', desc: 'Aperte os punhos por 5s, solte lentamente.' },
-    { n: 2, icon: Hand, label: 'Relaxar ombros', desc: 'Leve os ombros até as orelhas, solte.' },
-    { n: 3, icon: Hand, label: 'Relaxar pés', desc: 'Flexione os pés para cima, segure, solte.' },
-  ],
-};
+const SAFETY_STEPS: SafetyStep[] = [
+  {
+    id: 'space',
+    title: 'Vá para um lugar mais seguro',
+    description: 'Sente-se, deixe a porta aberta se puder e fique longe do que possa te machucar.',
+  },
+  {
+    id: 'person',
+    title: 'Chame alguém agora',
+    description: 'Avise uma pessoa de confiança, mesmo que seja com uma frase curta.',
+  },
+  {
+    id: 'call',
+    title: 'Ligue para apoio',
+    description: 'Se o risco estiver alto, ligue 188 ou acione uma emergência local.',
+  },
+];
 
-const BREATHING_TECHNIQUES = [
+const GROUNDING_TECHNIQUES: GroundingTechnique[] = [
+  {
+    id: 'sentidos',
+    name: '5-4-3-2-1',
+    description: 'Use os sentidos para trazer a atenção de volta para o presente.',
+    steps: [
+      {
+        id: 'see',
+        count: '5',
+        title: 'Coisas que você vê',
+        description: 'Nomeie cinco objetos ao seu redor, sem pressa.',
+        icon: Eye,
+      },
+      {
+        id: 'touch',
+        count: '4',
+        title: 'Texturas que você sente',
+        description: 'Toque quatro superfícies e descreva a temperatura ou o relevo.',
+        icon: Hand,
+      },
+      {
+        id: 'hear',
+        count: '3',
+        title: 'Sons que você escuta',
+        description: 'Perceba três sons, perto ou longe.',
+        icon: Ear,
+      },
+      {
+        id: 'smell',
+        count: '2',
+        title: 'Cheiros que você nota',
+        description: 'Respire com calma e identifique dois aromas.',
+        icon: Flower2,
+      },
+      {
+        id: 'taste',
+        count: '1',
+        title: 'Um gosto ou um gole de água',
+        description: 'Perceba um sabor ou beba água lentamente.',
+        icon: Coffee,
+      },
+    ],
+  },
+  {
+    id: 'corpo',
+    name: 'Corpo presente',
+    description: 'Solte a tensão em pequenas partes para reduzir a urgência.',
+    steps: [
+      {
+        id: 'hands',
+        count: '1',
+        title: 'Mãos',
+        description: 'Feche os punhos por cinco segundos e solte devagar.',
+        icon: Hand,
+      },
+      {
+        id: 'shoulders',
+        count: '2',
+        title: 'Ombros',
+        description: 'Eleve os ombros, segure um instante e deixe cair.',
+        icon: Users,
+      },
+      {
+        id: 'feet',
+        count: '3',
+        title: 'Pés no chão',
+        description: 'Pressione os pés contra o chão e note o apoio.',
+        icon: ShieldCheck,
+      },
+    ],
+  },
+  {
+    id: 'frio',
+    name: 'Choque frio seguro',
+    description: 'Use uma sensação fria e segura para interromper a espiral mental.',
+    steps: [
+      {
+        id: 'water',
+        count: '1',
+        title: 'Água fria',
+        description: 'Lave as mãos ou o rosto com água fria por alguns segundos.',
+        icon: Sparkles,
+      },
+      {
+        id: 'object',
+        count: '2',
+        title: 'Objeto frio',
+        description: 'Segure algo frio envolvido em pano e observe a sensação.',
+        icon: Hand,
+      },
+      {
+        id: 'breath',
+        count: '3',
+        title: 'Respiração lenta',
+        description: 'Depois do frio, faça três expirações longas.',
+        icon: Wind,
+      },
+    ],
+  },
+];
+
+const BREATHING_EXERCISES: BreathingExercise[] = [
+  {
+    id: 'coerente',
+    name: 'Respiração 5-5',
+    description: 'Inspire por 5 segundos e expire por 5 segundos.',
+    phases: [
+      { label: 'Inspire', seconds: 5, scale: 1.24 },
+      { label: 'Expire', seconds: 5, scale: 0.86 },
+    ],
+  },
   {
     id: 'box',
-    title: 'Box 4x4',
-    sub: 'Inspire 4s • Segure 4s • Expire 4s • Segure 4s',
+    name: 'Box 4-4-4-4',
+    description: 'Inspire, segure, expire e segure pelo mesmo tempo.',
     phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure', dur: 4, scale: 1 },
-      { name: 'Expire', dur: 4, scale: 0 },
-      { name: 'Segure', dur: 4, scale: 0 },
+      { label: 'Inspire', seconds: 4, scale: 1.2 },
+      { label: 'Segure', seconds: 4, scale: 1.2 },
+      { label: 'Expire', seconds: 4, scale: 0.86 },
+      { label: 'Segure', seconds: 4, scale: 0.86 },
     ],
   },
   {
-    id: '478',
-    title: '4-7-8',
-    sub: 'Inspire 4s • Segure 7s • Expire 8s',
+    id: 'longa',
+    name: 'Expiração longa',
+    description: 'Inspire curto e expire mais lentamente para sinalizar segurança.',
     phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure', dur: 7, scale: 1 },
-      { name: 'Expire', dur: 8, scale: 0 },
-    ],
-  },
-  {
-    id: 'calm',
-    title: 'Calma 6x6',
-    sub: 'Inspire 6s • Expire 6s',
-    phases: [
-      { name: 'Inspire', dur: 6, scale: 1 },
-      { name: 'Expire', dur: 6, scale: 0 },
+      { label: 'Inspire', seconds: 4, scale: 1.18 },
+      { label: 'Expire', seconds: 7, scale: 0.82 },
     ],
   },
 ];
 
-const CALMING_TECHNIQUES = [
-  {
-    id: 'box',
-    title: 'Respiração Box',
-    sub: '4s inspire / 4s segure / 4s expire / 4s segure',
-    phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure', dur: 4, scale: 1 },
-      { name: 'Expire', dur: 4, scale: 0 },
-      { name: 'Segure', dur: 4, scale: 0 },
-    ],
-  },
+const AFFIRMATIONS = [
+  'Eu não preciso resolver a vida inteira agora. Só preciso atravessar este minuto.',
+  'Esta sensação é intensa, mas ela passa. Eu posso esperar a onda baixar.',
+  'Pedir ajuda é uma forma de força.',
+  'Eu mereço cuidado mesmo quando a minha mente diz o contrário.',
+  'Meu próximo passo pode ser pequeno e ainda assim ser suficiente.',
 ];
 
-const DEFAULT_AFFIRMATIONS = [
-  'Esta dor é temporária. Eu sou permanente.',
-  'Já passei por momentos difíceis antes e sobrevivi.',
-  'Não estou sozinho. Existem pessoas que querem me ajudar.',
-  'Meus sentimentos são válidos.',
-  'Posso pedir ajuda. Isso é força.',
-  'Um passo de cada vez.',
-  'Estou seguro neste momento.',
-  'Posso lidar com isto.',
+const SUPPORT_MESSAGE =
+  'Oi. Eu não estou bem e preciso de companhia agora. Você pode ficar comigo por mensagem ou ligação pelos próximos minutos?';
+
+const sectionTabs: Array<{ id: CrisisSection; label: string; short: string; icon: React.ElementType }> = [
+  { id: 'agora', label: 'Ajuda agora', short: 'Agora', icon: Phone },
+  { id: 'aterramento', label: 'Aterramento', short: 'Ancorar', icon: Hand },
+  { id: 'respiracao', label: 'Respiração', short: 'Respirar', icon: Wind },
+  { id: 'amparo', label: 'Amparo', short: 'Amparo', icon: Heart },
 ];
 
-export const CrisisModePage = React.memo(() => {
-  const { awardXP } = useAppContext();
-  
-  const [activeTab, setActiveTab] = useState<'emergency' | 'grounding' | 'breathing' | 'affirmations'>('emergency');
-  const [activeGroundingTech, setActiveGroundingTech] = useState<'5-4-3-2-1' | 'ice' | 'muscle'>('5-4-3-2-1');
-  const [checkedGrounding, setCheckedGrounding] = useState<number[]>([]);
-  const [customAffirmations, setCustomAffirmations] = useState<string[]>([]);
-  const [favAffirmations, setFavAffirmations] = useState<number[]>([]);
-  const [showAddAffirmation, setShowAddAffirmation] = useState(false);
-  const [newAffirmation, setNewAffirmation] = useState('');
-  const allAffirmations = [...DEFAULT_AFFIRMATIONS, ...customAffirmations];
-  const [currentAffirmation, setCurrentAffirmation] = useState(allAffirmations[0]);
-  const [currentAffirmationIdx, setCurrentAffirmationIdx] = useState(0);
-  const [safetySteps, setSafetySteps] = useState({
-    step1: false,
-    step2: false,
-    step3: false,
+function CrisisCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn(glassCardClass, 'p-4 sm:p-5 lg:p-6', className)}>
+      <CardGlow />
+      <div className="relative z-10">{children}</div>
+    </section>
+  );
+}
+
+function SectionTitle({
+  icon: Icon,
+  label,
+  title,
+  description,
+}: {
+  icon: React.ElementType;
+  label: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-red-500/10 text-red-500">
+        <Icon size={20} />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-red-500">{label}</p>
+        <h2 className="mt-0.5 text-xl font-black leading-tight text-dk dark:text-white sm:text-2xl">
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
+            {description}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export const CrisisModePage = React.memo(function CrisisModePage() {
+  const [activeSection, setActiveSection] = useState<CrisisSection>('agora');
+  const [checkedSafetySteps, setCheckedSafetySteps] = useState<string[]>([]);
+  const [activeGroundingId, setActiveGroundingId] = useState<GroundingTechniqueId>('sentidos');
+  const [checkedGroundingSteps, setCheckedGroundingSteps] = useState<Record<GroundingTechniqueId, string[]>>({
+    sentidos: [],
+    corpo: [],
+    frio: [],
   });
-  const [breathingTech, setBreathingTech] = useState(0);
-  const currentBreathingTech = BREATHING_TECHNIQUES[breathingTech];
-  
+  const [activeBreathingId, setActiveBreathingId] = useState(BREATHING_EXERCISES[0].id);
   const [isBreathing, setIsBreathing] = useState(false);
-  const breathRef = useRef({ phaseIdx: 0, elapsed: 0 });
-  const [breathDisplay, setBreathDisplay] = useState({ phaseIdx: 0, elapsed: 0 });
-  const [breathCount, setBreathCount] = useState(0);
+  const [breathState, setBreathState] = useState({ phaseIndex: 0, elapsed: 0, cycles: 0 });
+  const [affirmationIndex, setAffirmationIndex] = useState(0);
+  const [copiedSupportMessage, setCopiedSupportMessage] = useState(false);
+
+  const activeGrounding = useMemo(
+    () => GROUNDING_TECHNIQUES.find((technique) => technique.id === activeGroundingId) ?? GROUNDING_TECHNIQUES[0],
+    [activeGroundingId],
+  );
+
+  const activeBreathing = useMemo(
+    () => BREATHING_EXERCISES.find((exercise) => exercise.id === activeBreathingId) ?? BREATHING_EXERCISES[0],
+    [activeBreathingId],
+  );
+
+  const currentPhase = activeBreathing.phases[breathState.phaseIndex] ?? activeBreathing.phases[0];
+  const remainingSeconds = Math.max(1, currentPhase.seconds - breathState.elapsed);
+  const phaseProgress = Math.min(1, breathState.elapsed / currentPhase.seconds);
+  const safetyProgress = checkedSafetySteps.length / SAFETY_STEPS.length;
+  const activeGroundingChecked = checkedGroundingSteps[activeGroundingId] ?? [];
+  const groundingProgress = activeGroundingChecked.length / activeGrounding.steps.length;
 
   useEffect(() => {
-    if (!isBreathing) {
-      breathRef.current = { phaseIdx: 0, elapsed: 0 };
-      setBreathDisplay({ phaseIdx: 0, elapsed: 0 });
-      return;
-    }
-    
-    const tech = BREATHING_TECHNIQUES[breathingTech];
-    const iv = setInterval(() => {
-      const { phaseIdx, elapsed } = breathRef.current;
-      const phase = tech.phases[phaseIdx % tech.phases.length];
-      const next = elapsed + 1;
-      
-      if (next >= phase.dur) {
-        const nextPhaseIdx = (phaseIdx + 1) % tech.phases.length;
-        breathRef.current = { phaseIdx: nextPhaseIdx, elapsed: 0 };
-        if (nextPhaseIdx === 0) setBreathCount(c => c + 1);
-      } else {
-        breathRef.current = { phaseIdx, elapsed: next };
-      }
-      setBreathDisplay({ ...breathRef.current });
+    if (!isBreathing) return;
+
+    const timer = window.setInterval(() => {
+      setBreathState((previous) => {
+        const phase = activeBreathing.phases[previous.phaseIndex] ?? activeBreathing.phases[0];
+        const nextElapsed = previous.elapsed + 1;
+
+        if (nextElapsed < phase.seconds) {
+          return { ...previous, elapsed: nextElapsed };
+        }
+
+        const nextPhaseIndex = (previous.phaseIndex + 1) % activeBreathing.phases.length;
+        return {
+          phaseIndex: nextPhaseIndex,
+          elapsed: 0,
+          cycles: nextPhaseIndex === 0 ? previous.cycles + 1 : previous.cycles,
+        };
+      });
     }, 1000);
-    
-    return () => clearInterval(iv);
-  }, [isBreathing, breathingTech]);
 
-  const currentTech = currentBreathingTech;
-  const currentPhase = currentTech.phases[breathDisplay.phaseIdx % currentTech.phases.length];
-  const breathScale = currentPhase?.scale ?? 0;
+    return () => window.clearInterval(timer);
+  }, [activeBreathing, isBreathing]);
 
-  const handleGroundingCheck = (n: number) => {
-    if (!checkedGrounding.includes(n)) {
-      setCheckedGrounding([...checkedGrounding, n]);
-      awardXP(3, 'Técnica de aterramento', 'mental');
+  useEffect(() => {
+    setIsBreathing(false);
+    setBreathState({ phaseIndex: 0, elapsed: 0, cycles: 0 });
+  }, [activeBreathingId]);
+
+  useEffect(() => {
+    if (!copiedSupportMessage) return;
+    const timer = window.setTimeout(() => setCopiedSupportMessage(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copiedSupportMessage]);
+
+  const toggleSafetyStep = useCallback((stepId: string) => {
+    setCheckedSafetySteps((current) =>
+      current.includes(stepId)
+        ? current.filter((id) => id !== stepId)
+        : [...current, stepId],
+    );
+  }, []);
+
+  const toggleGroundingStep = useCallback((stepId: string) => {
+    setCheckedGroundingSteps((current) => {
+      const selected = current[activeGroundingId] ?? [];
+      return {
+        ...current,
+        [activeGroundingId]: selected.includes(stepId)
+          ? selected.filter((id) => id !== stepId)
+          : [...selected, stepId],
+      };
+    });
+  }, [activeGroundingId]);
+
+  const resetBreathing = useCallback(() => {
+    setIsBreathing(false);
+    setBreathState({ phaseIndex: 0, elapsed: 0, cycles: 0 });
+  }, []);
+
+  const copySupportMessage = useCallback(async () => {
+    try {
+      await navigator.clipboard?.writeText(SUPPORT_MESSAGE);
+      setCopiedSupportMessage(true);
+    } catch {
+      setCopiedSupportMessage(false);
     }
-  };
+  }, []);
 
-  const nextAffirmation = () => {
-    const nextIdx = (currentAffirmationIdx + 1) % allAffirmations.length;
-    setCurrentAffirmationIdx(nextIdx);
-    setCurrentAffirmation(allAffirmations[nextIdx]);
-  };
-
-  const toggleFav = () => {
-    const idx = currentAffirmationIdx;
-    if (favAffirmations.includes(idx)) {
-      setFavAffirmations(favAffirmations.filter(i => i !== idx));
-    } else {
-      setFavAffirmations([...favAffirmations, idx]);
-    }
-  };
-
-  const addCustomAffirmation = () => {
-    if (newAffirmation.trim()) {
-      setCustomAffirmations([...customAffirmations, newAffirmation.trim()]);
-      setNewAffirmation('');
-      setShowAddAffirmation(false);
-    }
-  };
-
-  const currentGrounding = GROUNDING_TECHNIQUES[activeGroundingTech];
+  const nextAffirmation = useCallback(() => {
+    setAffirmationIndex((current) => (current + 1) % AFFIRMATIONS.length);
+  }, []);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
-      className="space-y-3 pb-28 pt-4 md:pt-6 overflow-x-hidden px-3 sm:px-4 will-change-transform"
+      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+      className="mx-auto flex w-full max-w-6xl flex-col gap-4 pb-28 pt-3 sm:gap-5 md:pt-6"
     >
-      {/* Header Simplificado - Sem título Modo Crise */}
-      <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5 bg-red-500/5 border-red-500/20')}>
-        <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${A.grad}`} />
-        <CardGlow />
-        <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl ${A.bgLt} ${A.text} flex items-center justify-center shrink-0`}>
-            <AlertCircle size={20} className="sm:w-6 sm:h-6" />
+      <section className="relative overflow-hidden rounded-[32px] border border-red-500/18 bg-linear-to-br from-red-500/14 via-orange-500/8 to-transparent p-5 shadow-[0_24px_56px_rgba(239,68,68,0.16)] dark:border-red-400/18 dark:from-red-500/18 dark:via-orange-500/10">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-8 h-48 w-48 rounded-full bg-orange-500/14 blur-3xl" />
+        <div className="relative z-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-600 dark:text-red-300">
+              <AlertTriangle size={12} />
+              Apoio imediato
+            </div>
+            <h1 className="max-w-2xl text-3xl font-black leading-[0.95] tracking-tight text-dk dark:text-white sm:text-4xl">
+              Você não precisa atravessar esta crise sozinho.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/62 sm:text-base">
+              Se existe risco de você se machucar ou machucar alguém, ligue para um serviço de emergência agora.
+              Esta tela serve para reduzir a urgência até a ajuda chegar.
+            </p>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm sm:text-base text-gr dark:text-white/70 leading-relaxed">
-              Você não está sozinho. Estes recursos estão disponíveis para ajudar você a passar por este momento.
-            </p>
-            <p className={`text-sm sm:text-base font-semibold ${A.text} mt-1`}>
-              Sua vida tem valor. A dor é temporária.
-            </p>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <a
+              href="tel:188"
+              className="flex min-h-[64px] items-center justify-center gap-3 rounded-[24px] bg-linear-to-r from-red-600 to-orange-500 px-5 py-4 text-center text-base font-black text-white shadow-[0_18px_36px_rgba(239,68,68,0.26)] transition-transform active:scale-[0.98]"
+            >
+              <Phone size={20} />
+              Ligar 188 - CVV
+            </a>
+            <a
+              href="tel:192"
+              className="flex min-h-[64px] items-center justify-center gap-3 rounded-[24px] border border-red-500/18 bg-white/70 px-5 py-4 text-center text-sm font-black text-red-600 shadow-[0_14px_32px_rgba(15,23,42,0.08)] transition-transform active:scale-[0.98] dark:bg-white/[0.06] dark:text-red-300"
+            >
+              <ShieldCheck size={19} />
+              Emergência médica
+            </a>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Tabs - Mobile First */}
-      <div className="relative flex items-center gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl sm:rounded-2xl border border-black/5 dark:border-white/5">
-        {[
-          { id: 'emergency', label: 'Emergência', shortLabel: '188', icon: Phone },
-          { id: 'grounding', label: 'Aterramento', shortLabel: '5-4-3', icon: Activity },
-          { id: 'breathing', label: 'Respirar', shortLabel: 'Resp.', icon: Wind },
-          { id: 'affirmations', label: 'Afirmações', shortLabel: 'Afirm.', icon: Sparkles },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id as any)}
-            className={cn(
-              'relative flex flex-1 items-center justify-center gap-1 sm:gap-2 py-3 sm:py-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all min-h-[48px]',
-              activeTab === t.id 
-                ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' 
-                : 'text-gr dark:text-white/40 hover:text-dk dark:hover:text-white'
-            )}
-            aria-label={t.label}
-          >
-            <t.icon size={16} className="sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.label}</span>
-            <span className="sm:hidden">{t.shortLabel}</span>
-          </button>
-        ))}
-      </div>
+      <nav className="grid grid-cols-4 gap-1 rounded-[24px] border border-black/6 bg-black/[0.03] p-1 dark:border-white/8 dark:bg-white/[0.04]">
+        {sectionTabs.map((tab) => {
+          const Icon = tab.icon;
+          const selected = activeSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveSection(tab.id)}
+              className={cn(
+                'flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] px-1.5 py-2 text-[10.5px] font-black transition-all sm:flex-row sm:text-xs',
+                selected
+                  ? 'bg-red-500 text-white shadow-[0_14px_30px_rgba(239,68,68,0.22)]'
+                  : 'text-gr hover:bg-white/55 hover:text-dk dark:text-white/45 dark:hover:bg-white/[0.06] dark:hover:text-white',
+              )}
+              aria-pressed={selected}
+            >
+              <Icon size={18} />
+              <span className="hidden truncate sm:inline">{tab.label}</span>
+              <span className="truncate sm:hidden">{tab.short}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <AnimatePresence mode="wait" initial={false}>
-        {/* TAB: EMERGÊNCIA */}
-        {activeTab === 'emergency' && (
-          <motion.div 
-            key="emergency" 
-            initial={{ opacity: 0, y: 8 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: -8 }} 
-            transition={{ duration: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-            className="space-y-3 will-change-transform"
+        {activeSection === 'agora' ? (
+          <motion.div
+            key="agora"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.12 }}
+            className="grid gap-4 lg:grid-cols-[1fr_0.9fr]"
           >
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5 bg-red-500/5 border-red-500/20')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad}`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Phone size={13} /> Ligar Agora
-                </div>
-                
-                {/* Botão CVV Destaque */}
-                <a
-                  href="tel:188"
-                  className={`flex items-center justify-center gap-2 w-full py-4 rounded-xl sm:rounded-2xl font-black text-white bg-linear-to-r ${A.grad} shadow-lg shadow-red-500/20 hover:opacity-90 active:scale-[0.98] transition-all min-h-[56px] mb-3`}
-                >
-                  <Phone size={20} />
-                  <span className="text-lg">Ligar 188 - CVV</span>
-                </a>
-                
-                <p className="text-xs text-gr dark:text-white/60 mb-3">
-                  Atendimento gratuito e sigiloso 24 horas
-                </p>
-                
-                <div className="space-y-2">
-                  {EMERGENCY_CONTACTS.slice(1).map((contact) => (
+            <CrisisCard className="border-red-500/18">
+              <SectionTitle
+                icon={Phone}
+                label="Contatos"
+                title="Ligue para alguém agora"
+                description="Toque em um número abaixo. Você não precisa explicar tudo para merecer ajuda."
+              />
+
+              <div className="grid gap-2">
+                {EMERGENCY_CONTACTS.map((contact) => {
+                  const Icon = contact.icon;
+                  return (
                     <a
                       key={contact.number}
                       href={`tel:${contact.number}`}
-                      className="flex items-center gap-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/10 transition-all min-h-[56px]"
-                    >
-                      <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${A.bgLt} ${A.text} flex items-center justify-center shrink-0`}>
-                        <contact.icon size={18} className="sm:w-5 sm:h-5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-dk dark:text-white truncate">{contact.name}</p>
-                        <p className="text-[10px] sm:text-xs text-gr dark:text-white/60">{contact.desc}</p>
-                      </div>
-                      <div className={`text-lg sm:text-xl font-black ${A.text}`}>{contact.number}</div>
-                    </a>
-                  ))}
-                </div>
-                
-                {/* Plano de Segurança */}
-                <div className="mt-4 p-3 rounded-xl border border-red-500/20 bg-red-500/5">
-                  <p className={`text-xs font-bold ${A.text} mb-2 flex items-center gap-1`}>
-                    <FileText size={12} /> Plano de Segurança
-                  </p>
-                  <div className="space-y-2">
-                    <label className="flex items-start gap-2 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={safetySteps.step1}
-                        onChange={(e) => setSafetySteps({...safetySteps, step1: e.target.checked})}
-                        className="mt-0.5 w-4 h-4 accent-red-500"
-                      />
-                      <span className="text-xs text-gr dark:text-white/70">Me afastei de objetos perigosos</span>
-                    </label>
-                    <label className="flex items-start gap-2 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={safetySteps.step2}
-                        onChange={(e) => setSafetySteps({...safetySteps, step2: e.target.checked})}
-                        className="mt-0.5 w-4 h-4 accent-red-500"
-                      />
-                      <span className="text-xs text-gr dark:text-white/70">Entrei em lugar seguro</span>
-                    </label>
-                    <label className="flex items-start gap-2 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={safetySteps.step3}
-                        onChange={(e) => setSafetySteps({...safetySteps, step3: e.target.checked})}
-                        className="mt-0.5 w-4 h-4 accent-red-500"
-                      />
-                      <span className="text-xs text-gr dark:text-white/70">Liguei ou vou ligar para alguém</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Heart size={13} /> Você Não Está Sozinho
-                </div>
-                <div className="space-y-2.5 text-sm text-gr dark:text-white/70">
-                  <p>
-                    <strong className="text-dk dark:text-white">A crise é temporária.</strong> Muitas pessoas que pensaram em desistir hoje vivem vidas plenas.
-                  </p>
-                  <p>
-                    <strong className="text-dk dark:text-white">Pedir ajuda é coragem.</strong> Ligar para o 188 pode ser o primeiro passo.
-                  </p>
-                  <p>
-                    <strong className="text-dk dark:text-white">Você importa.</strong> Mesmo que agora não consiga ver, existem pessoas que se importam.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* TAB: ATERRAMENTO */}
-        {activeTab === 'grounding' && (
-          <motion.div key="grounding" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Activity size={13} /> Ancorar no Presente
-                </div>
-                
-                {/* Seletor de Técnica */}
-                <div className="flex gap-1 mb-3">
-                  {[
-                    { id: '5-4-3-2-1', label: '5-4-3-2-1' },
-                    { id: 'ice', label: 'Gelo' },
-                    { id: 'muscle', label: 'Músculos' },
-                  ].map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => { setActiveGroundingTech(t.id as any); setCheckedGrounding([]); }}
                       className={cn(
-                        'flex-1 py-2 rounded-lg text-[10px] sm:text-xs font-bold transition-all',
-                        activeGroundingTech === t.id
-                          ? 'bg-red-500 text-white'
-                          : 'bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-dk dark:hover:text-white'
+                        'flex min-h-[68px] items-center gap-3 rounded-[24px] border p-3 text-left transition-all active:scale-[0.99]',
+                        contact.primary
+                          ? 'border-red-500/25 bg-red-500/10 shadow-[0_16px_32px_rgba(239,68,68,0.12)]'
+                          : 'border-black/6 bg-black/[0.03] hover:border-red-500/18 hover:bg-red-500/[0.06] dark:border-white/8 dark:bg-white/[0.04]',
                       )}
                     >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-                
-                <p className="text-xs text-gr dark:text-white/60 mb-3">
-                  {activeGroundingTech === '5-4-3-2-1' && 'Use seus sentidos para voltar ao agora.'}
-                  {activeGroundingTech === 'ice' && 'O frio intenso ajuda a interromper pensamentos.'}
-                  {activeGroundingTech === 'muscle' && 'Relaxar o corpo relaxa a mente.'}
-                </p>
-                
-                <div className="space-y-2">
-                  {currentGrounding.map(({ n, icon: Ic, label, desc }, idx) => {
-                    const uniqueId = activeGroundingTech === '5-4-3-2-1' ? n : idx + 100;
-                    const done = checkedGrounding.includes(uniqueId);
-                    return (
-                      <button
-                        key={uniqueId}
-                        onClick={() => handleGroundingCheck(uniqueId)}
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-red-500/10 text-red-500">
+                        <Icon size={19} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-black text-dk dark:text-white">
+                          {contact.name}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-gr dark:text-white/55">
+                          {contact.description}
+                        </span>
+                      </span>
+                      <span className="text-xl font-black text-red-500">{contact.number}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </CrisisCard>
+
+            <CrisisCard>
+              <SectionTitle
+                icon={CheckCircle2}
+                label="Plano curto"
+                title="Próximos 10 minutos"
+                description="Marque cada passo quando ele estiver feito. Pequeno, concreto e agora."
+              />
+
+              <div className="mb-4 h-2 overflow-hidden rounded-full bg-black/6 dark:bg-white/8">
+                <motion.div
+                  animate={{ width: `${safetyProgress * 100}%` }}
+                  transition={{ duration: 0.2 }}
+                  className="h-full rounded-full bg-linear-to-r from-red-500 to-orange-500"
+                />
+              </div>
+
+              <div className="space-y-2">
+                {SAFETY_STEPS.map((step) => {
+                  const checked = checkedSafetySteps.includes(step.id);
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => toggleSafetyStep(step.id)}
+                      className={cn(
+                        'flex w-full items-start gap-3 rounded-[22px] border p-3 text-left transition-all',
+                        checked
+                          ? 'border-emerald-500/22 bg-emerald-500/10'
+                          : 'border-black/6 bg-black/[0.03] hover:border-red-500/18 dark:border-white/8 dark:bg-white/[0.04]',
+                      )}
+                    >
+                      <span
                         className={cn(
-                          'w-full flex items-center gap-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all min-h-[56px]',
-                          done ? `${A.bgLt} ${A.border}` : 'bg-black/3 dark:bg-white/3 border-white/10 hover:border-red-500/20'
+                          'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border',
+                          checked
+                            ? 'border-emerald-500 bg-emerald-500 text-white'
+                            : 'border-red-500/22 text-red-500',
                         )}
                       >
-                        <div className={cn(
-                          'w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 font-black text-sm sm:text-base',
-                          done ? `${A.bg} text-white` : `${A.bgLt} ${A.text}`
-                        )}>
-                          {done ? <CheckCircle2 size={16} className="sm:w-5 sm:h-5" /> : (activeGroundingTech === '5-4-3-2-1' ? n : idx + 1)}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className={cn('text-sm font-bold flex items-center gap-1.5', done ? A.text : 'text-dk dark:text-white/85')}>
-                            <Ic size={14} /> {label}
-                          </div>
-                          <p className="text-[10px] sm:text-xs text-gr dark:text-white/55 leading-relaxed">{desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                
-                {checkedGrounding.length === currentGrounding.length && checkedGrounding.length > 0 && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 6 }} 
-                    animate={{ opacity: 1, y: 0 }} 
-                    transition={{ duration: 0.1 }}
-                    className="mt-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-green-500/10 border border-green-500/20 will-change-transform"
-                  >
-                    <p className="text-sm text-center text-green-600 dark:text-green-400 font-bold">
-                      <CheckCircle2 size={16} className="inline mr-2" />
-                      Excelente! Você completou a técnica.
-                    </p>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* TAB: RESPIRAÇÃO */}
-        {activeTab === 'breathing' && (
-          <motion.div key="breathing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Wind size={13} /> Respirar
-                </div>
-                
-                {/* Seletor de Técnica */}
-                <div className="flex gap-1 mb-3 overflow-x-auto">
-                  {BREATHING_TECHNIQUES.map((t, idx) => (
-                    <button
-                      key={t.id}
-                      onClick={() => { setBreathingTech(idx); setIsBreathing(false); setBreathCount(0); }}
-                      className={cn(
-                        'flex-shrink-0 px-3 py-2 rounded-lg text-[10px] sm:text-xs font-bold transition-all',
-                        breathingTech === idx
-                          ? 'bg-red-500 text-white'
-                          : 'bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-dk dark:hover:text-white'
-                      )}
-                    >
-                      {t.title}
-                    </button>
-                  ))}
-                </div>
-                
-                <p className="text-xs text-gr dark:text-white/60 mb-4">
-                  {currentTech.sub}
-                </p>
-                
-                <div className="flex flex-col items-center gap-4 sm:gap-6 py-4 sm:py-6">
-                  <div className="relative w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
-                    <div className={`absolute inset-0 rounded-full border-4 ${A.border} opacity-30`} />
-                    <motion.div
-                      animate={{ scale: isBreathing ? (breathScale ? 1.5 : 1.0) : 1.0 }}
-                      transition={{ duration: currentPhase?.dur ?? 4, ease: 'easeInOut' }}
-                      className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-linear-to-br ${A.grad} opacity-60 blur-sm`}
-                    />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                      {isBreathing && (
-                        <motion.span
-                          key={breathDisplay.phaseIdx}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className={`text-sm font-black ${A.text}`}
-                        >
-                          {currentPhase?.name}
-                        </motion.span>
-                      )}
-                      <span className="text-xl sm:text-2xl font-black tabular-nums text-dk dark:text-white">
-                        {breathCount}
+                        {checked ? <CheckCircle2 size={16} /> : <ChevronRight size={15} />}
                       </span>
-                      <span className="text-xs text-gr dark:text-white/50">ciclos</span>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => setIsBreathing(!isBreathing)}
-                    className={cn(
-                      'w-full sm:w-auto px-6 sm:px-8 py-4 rounded-xl sm:rounded-2xl font-black text-white shadow-lg transition-all active:scale-[0.98] min-h-[52px] text-sm sm:text-base',
-                      isBreathing ? 'bg-orange-500 hover:bg-orange-600' : `bg-linear-to-r ${A.grad} hover:opacity-90`
-                    )}
-                  >
-                    {isBreathing ? 'Pausar' : 'Iniciar Respiração'}
-                  </button>
-                  
-                  {breathCount > 0 && (
-                    <p className="text-xs text-gr dark:text-white/50">
-                      {breathCount} {breathCount === 1 ? 'ciclo completo' : 'ciclos completos'}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* TAB: AFIRMAÇÕES */}
-        {activeTab === 'affirmations' && (
-          <motion.div key="affirmations" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-3">
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Sparkles size={13} /> Fortalecer
-                </div>
-                
-                {/* Favoritos Badge */}
-                {favAffirmations.length > 0 && (
-                  <p className="text-xs text-gr dark:text-white/60 mb-2">
-                    {favAffirmations.length} favorita{favAffirmations.length > 1 ? 's' : ''} guardada{favAffirmations.length > 1 ? 's' : ''}
-                  </p>
-                )}
-                
-                <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-red-500/5 border border-red-500/20 min-h-[120px] sm:min-h-[140px] flex items-center justify-center relative">
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={currentAffirmation}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      className="text-center font-serif text-base sm:text-lg italic text-dk dark:text-white/90 leading-relaxed"
-                    >
-                      "{currentAffirmation}"
-                    </motion.p>
-                  </AnimatePresence>
-                  
-                  {/* Botão Favoritar */}
-                  <button
-                    onClick={toggleFav}
-                    className={cn(
-                      'absolute top-2 right-2 p-2 rounded-lg transition-all',
-                      favAffirmations.includes(currentAffirmationIdx)
-                        ? 'text-yellow-500 bg-yellow-500/10'
-                        : 'text-gr dark:text-white/40 hover:text-yellow-500'
-                    )}
-                    aria-label="Favoritar"
-                  >
-                    <Star size={18} fill={favAffirmations.includes(currentAffirmationIdx) ? 'currentColor' : 'none'} />
-                  </button>
-                </div>
-
-                <div className="flex gap-2 mt-3">
-                  <button
-                    onClick={nextAffirmation}
-                    className={`flex-1 py-4 rounded-xl sm:rounded-2xl font-black text-white bg-linear-to-r ${A.grad} shadow-lg hover:opacity-90 active:scale-[0.98] transition-all min-h-[52px] text-sm sm:text-base`}
-                  >
-                    Próxima
-                  </button>
-                  <button
-                    onClick={() => setShowAddAffirmation(true)}
-                    className="px-4 py-4 rounded-xl sm:rounded-2xl font-black text-gr dark:text-white/70 bg-black/5 dark:bg-white/5 border border-white/10 hover:border-red-500/30 transition-all min-h-[52px]"
-                    aria-label="Adicionar afirmação"
-                  >
-                    <Plus size={20} />
-                  </button>
-                </div>
-                
-                {/* Adicionar Afirmação Modal */}
-                {showAddAffirmation && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-3 p-3 rounded-xl border border-red-500/20 bg-red-500/5"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className={`text-xs font-bold ${A.text}`}>Sua afirmação</span>
-                      <button onClick={() => setShowAddAffirmation(false)} className="p-1 text-gr dark:text-white/60" aria-label="Fechar">
-                        <X size={14} />
-                      </button>
-                    </div>
-                    <input
-                      type="text"
-                      value={newAffirmation}
-                      onChange={(e) => setNewAffirmation(e.target.value)}
-                      placeholder="Escreva algo que te fortaleça..."
-                      className="w-full px-3 py-2 rounded-lg bg-black/5 dark:bg-white/5 border border-white/10 text-sm text-dk dark:text-white placeholder:text-gr dark:placeholder:text-white/40 focus:outline-none focus:border-red-500/30 mb-2"
-                      maxLength={100}
-                    />
-                    <button
-                      onClick={addCustomAffirmation}
-                      disabled={!newAffirmation.trim()}
-                      className="w-full py-2 rounded-lg bg-red-500 text-white text-sm font-bold disabled:opacity-50"
-                    >
-                      Adicionar
+                      <span>
+                        <span className="block text-sm font-black text-dk dark:text-white">{step.title}</span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-gr dark:text-white/55">
+                          {step.description}
+                        </span>
+                      </span>
                     </button>
-                  </motion.div>
-                )}
+                  );
+                })}
               </div>
-            </div>
 
-            <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-              <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-40`} />
-              <CardGlow />
-              <div className="relative z-10">
-                <div className={`text-[10px] font-bold tracking-[2px] uppercase mb-3 flex items-center gap-2 ${A.text}`}>
-                  <Heart size={13} /> Lembrar
+              {checkedSafetySteps.length === SAFETY_STEPS.length ? (
+                <div className="mt-4 rounded-[22px] border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm font-bold text-emerald-600 dark:text-emerald-300">
+                  Você criou uma margem de segurança. Continue perto de ajuda.
                 </div>
-                <ul className="space-y-2.5 text-sm text-gr dark:text-white/70">
-                  <li className="flex gap-2">
-                    <span className={A.text}>•</span>
-                    <span>Crises passam. <strong className="text-dk dark:text-white">Você já superou momentos difíceis antes.</strong></span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className={A.text}>•</span>
-                    <span>Sua mente pode estar mentindo. <strong className="text-dk dark:text-white">A dor distorce a realidade.</strong></span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className={A.text}>•</span>
-                    <span>Não precisa acreditar agora. <strong className="text-dk dark:text-white">Apenas sobreviva mais um dia.</strong></span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className={A.text}>•</span>
-                    <span>Liga para 188. <strong className="text-dk dark:text-white">Não enfrente isso sozinho.</strong></span>
-                  </li>
-                </ul>
-                
-                {/* Botão Preciso de Ajuda Agora */}
+              ) : null}
+            </CrisisCard>
+          </motion.div>
+        ) : null}
+
+        {activeSection === 'aterramento' ? (
+          <motion.div
+            key="aterramento"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.12 }}
+            className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]"
+          >
+            <CrisisCard>
+              <SectionTitle
+                icon={Hand}
+                label="Escolha uma técnica"
+                title="Traga o corpo para o presente"
+                description="A meta não é se sentir perfeito. É diminuir a urgência um pouco."
+              />
+
+              <div className="grid gap-2">
+                {GROUNDING_TECHNIQUES.map((technique) => {
+                  const selected = activeGroundingId === technique.id;
+                  return (
+                    <button
+                      key={technique.id}
+                      type="button"
+                      onClick={() => setActiveGroundingId(technique.id)}
+                      className={cn(
+                        'rounded-[22px] border p-3 text-left transition-all',
+                        selected
+                          ? 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-300'
+                          : 'border-black/6 bg-black/[0.03] text-dk hover:border-red-500/18 dark:border-white/8 dark:bg-white/[0.04] dark:text-white',
+                      )}
+                    >
+                      <span className="block text-sm font-black">{technique.name}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-gr dark:text-white/55">
+                        {technique.description}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CrisisCard>
+
+            <CrisisCard className="border-red-500/14">
+              <SectionTitle
+                icon={ShieldCheck}
+                label={activeGrounding.name}
+                title="Siga um passo por vez"
+                description={activeGrounding.description}
+              />
+
+              <div className="mb-4 flex items-center gap-3">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/6 dark:bg-white/8">
+                  <motion.div
+                    animate={{ width: `${groundingProgress * 100}%` }}
+                    transition={{ duration: 0.2 }}
+                    className="h-full rounded-full bg-linear-to-r from-red-500 to-orange-500"
+                  />
+                </div>
+                <span className="text-xs font-black text-red-500">
+                  {activeGroundingChecked.length}/{activeGrounding.steps.length}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {activeGrounding.steps.map((step) => {
+                  const checked = activeGroundingChecked.includes(step.id);
+                  const Icon = step.icon;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => toggleGroundingStep(step.id)}
+                      className={cn(
+                        'flex w-full items-center gap-3 rounded-[24px] border p-3 text-left transition-all active:scale-[0.99]',
+                        checked
+                          ? 'border-emerald-500/22 bg-emerald-500/10'
+                          : 'border-black/6 bg-black/[0.03] hover:border-red-500/18 dark:border-white/8 dark:bg-white/[0.04]',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] text-sm font-black',
+                          checked ? 'bg-emerald-500 text-white' : 'bg-red-500/10 text-red-500',
+                        )}
+                      >
+                        {checked ? <CheckCircle2 size={18} /> : step.count}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2 text-sm font-black text-dk dark:text-white">
+                          <Icon size={16} className={checked ? 'text-emerald-500' : 'text-red-500'} />
+                          {step.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-gr dark:text-white/55">
+                          {step.description}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CrisisCard>
+          </motion.div>
+        ) : null}
+
+        {activeSection === 'respiracao' ? (
+          <motion.div
+            key="respiracao"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.12 }}
+            className="grid gap-4 lg:grid-cols-[0.86fr_1.14fr]"
+          >
+            <CrisisCard>
+              <SectionTitle
+                icon={Wind}
+                label="Ritmo"
+                title="Respiração guiada"
+                description="Escolha um padrão simples. Se prender o ar piorar a sensação, use expiração longa."
+              />
+
+              <div className="grid gap-2">
+                {BREATHING_EXERCISES.map((exercise) => {
+                  const selected = activeBreathingId === exercise.id;
+                  return (
+                    <button
+                      key={exercise.id}
+                      type="button"
+                      onClick={() => setActiveBreathingId(exercise.id)}
+                      className={cn(
+                        'rounded-[22px] border p-3 text-left transition-all',
+                        selected
+                          ? 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-300'
+                          : 'border-black/6 bg-black/[0.03] text-dk hover:border-red-500/18 dark:border-white/8 dark:bg-white/[0.04] dark:text-white',
+                      )}
+                    >
+                      <span className="block text-sm font-black">{exercise.name}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-gr dark:text-white/55">
+                        {exercise.description}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CrisisCard>
+
+            <CrisisCard className="flex min-h-[430px] flex-col">
+              <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+                <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
+                  <div className="absolute inset-0 rounded-full border border-red-500/16" />
+                  <div className="absolute inset-6 rounded-full border border-orange-500/12" />
+                  <motion.div
+                    animate={{ scale: isBreathing ? currentPhase.scale : 1 }}
+                    transition={{ duration: Math.max(0.2, currentPhase.seconds - breathState.elapsed), ease: 'easeInOut' }}
+                    className="h-28 w-28 rounded-full bg-linear-to-br from-red-500 to-orange-400 opacity-70 shadow-[0_22px_60px_rgba(239,68,68,0.28)] blur-[1px] sm:h-32 sm:w-32"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-8">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">
+                      {activeBreathing.name}
+                    </p>
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={currentPhase.label}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -5 }}
+                        className="mt-2 text-3xl font-black text-dk dark:text-white"
+                      >
+                        {isBreathing ? currentPhase.label : 'Pronto'}
+                      </motion.p>
+                    </AnimatePresence>
+                    <p className="mt-1 text-2xl font-black tabular-nums text-red-500">
+                      {isBreathing ? remainingSeconds : breathState.cycles}
+                    </p>
+                    <p className="text-xs font-bold text-gr dark:text-white/50">
+                      {isBreathing ? 'segundos' : 'ciclos concluídos'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-black/6 dark:bg-white/8">
+                  <motion.div
+                    animate={{ width: `${phaseProgress * 100}%` }}
+                    transition={{ duration: 0.15 }}
+                    className="h-full rounded-full bg-linear-to-r from-red-500 to-orange-500"
+                  />
+                </div>
+
+                <div className="flex w-full max-w-sm gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsBreathing((current) => !current)}
+                    className="flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-[22px] bg-linear-to-r from-red-600 to-orange-500 px-4 py-3 text-sm font-black text-white shadow-[0_16px_32px_rgba(239,68,68,0.22)] transition-transform active:scale-[0.98]"
+                  >
+                    <Wind size={18} />
+                    {isBreathing ? 'Pausar' : 'Iniciar'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetBreathing}
+                    className="flex min-h-[54px] w-14 items-center justify-center rounded-[22px] border border-black/6 bg-black/[0.04] text-gr transition-colors hover:text-dk dark:border-white/8 dark:bg-white/[0.05] dark:text-white/55 dark:hover:text-white"
+                    aria-label="Reiniciar respiração"
+                  >
+                    <RotateCcw size={18} />
+                  </button>
+                </div>
+              </div>
+            </CrisisCard>
+          </motion.div>
+        ) : null}
+
+        {activeSection === 'amparo' ? (
+          <motion.div
+            key="amparo"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.12 }}
+            className="grid gap-4 lg:grid-cols-[1fr_0.9fr]"
+          >
+            <CrisisCard>
+              <SectionTitle
+                icon={Sparkles}
+                label="Frase de apoio"
+                title="Uma verdade pequena para repetir"
+                description="Leia em voz baixa. Troque a frase quando precisar."
+              />
+
+              <div className="flex min-h-[190px] items-center justify-center rounded-[28px] border border-red-500/16 bg-red-500/[0.06] p-5 text-center">
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={AFFIRMATIONS[affirmationIndex]}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.14 }}
+                    className="max-w-xl font-serif text-lg font-bold italic leading-relaxed text-dk dark:text-white sm:text-xl"
+                  >
+                    “{AFFIRMATIONS[affirmationIndex]}”
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="button"
+                onClick={nextAffirmation}
+                className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[22px] bg-red-500 px-4 py-3 text-sm font-black text-white transition-transform active:scale-[0.98]"
+              >
+                <TimerReset size={18} />
+                Mostrar outra frase
+              </button>
+            </CrisisCard>
+
+            <CrisisCard>
+              <SectionTitle
+                icon={MessageCircle}
+                label="Pedir companhia"
+                title="Mensagem pronta"
+                description="Use esta mensagem se estiver difícil explicar o que está acontecendo."
+              />
+
+              <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 text-sm leading-relaxed text-dk dark:border-white/8 dark:bg-white/[0.04] dark:text-white/78">
+                {SUPPORT_MESSAGE}
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={copySupportMessage}
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[22px] border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-black text-red-600 transition-transform active:scale-[0.98] dark:text-red-300"
+                >
+                  {copiedSupportMessage ? <CheckCircle2 size={18} /> : <Copy size={18} />}
+                  {copiedSupportMessage ? 'Copiado' : 'Copiar'}
+                </button>
                 <a
                   href="tel:188"
-                  className={`flex items-center justify-center gap-2 w-full mt-4 py-3 rounded-xl font-bold text-white bg-red-600 hover:bg-red-700 transition-all`}
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[22px] bg-linear-to-r from-red-600 to-orange-500 px-4 py-3 text-sm font-black text-white transition-transform active:scale-[0.98]"
                 >
-                  <Phone size={16} />
-                  Preciso de ajuda agora
+                  <Phone size={18} />
+                  Ligar 188
                 </a>
               </div>
-            </div>
+
+              <div className="mt-4 rounded-[24px] border border-red-500/16 bg-red-500/[0.06] p-4">
+                <div className="mb-2 flex items-center gap-2 text-sm font-black text-red-600 dark:text-red-300">
+                  <Heart size={17} />
+                  Lembrete
+                </div>
+                <p className="text-sm leading-relaxed text-gr dark:text-white/58">
+                  Você não precisa acreditar que tudo vai ficar bem agora. Apenas permaneça acompanhado e adie qualquer decisão definitiva.
+                </p>
+              </div>
+            </CrisisCard>
           </motion.div>
-        )}
+        ) : null}
       </AnimatePresence>
+
+      <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 text-xs leading-relaxed text-gr dark:border-white/8 dark:bg-white/[0.04] dark:text-white/45">
+        <button
+          type="button"
+          onClick={() => setActiveSection('agora')}
+          className="mb-2 inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-red-600 dark:text-red-300"
+        >
+          <X size={12} />
+          Se o risco aumentar
+        </button>
+        <p>
+          Ligue para 188, 192 ou procure uma pessoa próxima imediatamente. O app é um apoio complementar e não substitui atendimento profissional ou emergência.
+        </p>
+      </div>
     </motion.div>
   );
 });

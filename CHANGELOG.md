@@ -5,6 +5,17 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.51.6] - 2026-05-14 - desempenho mobile e modo crise
+
+### Novo
+- Refeita do zero a página Modo Crise, com ajuda imediata, plano de segurança, aterramento, respiração guiada e mensagem pronta para pedir apoio.
+- Adicionados perfis de desempenho nas Configurações: Auto, Visual, Leve e Fluido.
+
+### Melhorias
+- O perfil Auto agora prioriza animações leves em dispositivos móveis e respeita preferência de movimento reduzido.
+- O gesto/botão de voltar mobile agora fecha busca e menu antes de navegar para outra tela.
+- Reduzidos custos de transição, blur, sombras e animações decorativas no modo leve.
+
 ## [0.51.5] - 2026-05-14 - cards e navegacao mobile
 
 ### Correcoes

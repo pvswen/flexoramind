@@ -180,9 +180,20 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   })();
   const activeThemeId = state.customization?.themeId || 'default';
   const currentAnimationProfile =
-    state.settings.animationProfile === 'lite' || state.settings.animationProfile === 'off'
-      ? state.settings.animationProfile
-      : 'full';
+    state.settings.allAnimations === false
+      ? 'off'
+      : state.settings.animationProfile === 'auto' ||
+          state.settings.animationProfile === 'full' ||
+          state.settings.animationProfile === 'lite' ||
+          state.settings.animationProfile === 'off'
+        ? state.settings.animationProfile
+        : 'auto';
+  const performanceProfiles = [
+    { value: 'auto', label: 'Auto', description: 'Ajusta sozinho para mobile, bateria e acessibilidade.' },
+    { value: 'full', label: 'Visual', description: 'Mantém animações e efeitos completos.' },
+    { value: 'lite', label: 'Leve', description: 'Reduz blur, sombras e movimento para navegação rápida.' },
+    { value: 'off', label: 'Fluido', description: 'Prioriza resposta imediata, sem animações decorativas.' },
+  ] as const;
   const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
   const syncThemePreference = React.useCallback((theme: AppSettings['theme']) => {
     const themeModes = {
@@ -213,6 +224,25 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     updateCustomization,
     updateSettings,
   ]);
+
+  const applyPerformanceProfile = React.useCallback((profile: AppSettings['animationProfile']) => {
+    if (profile === 'off') {
+      applySettingsPatch({ allAnimations: false, animationProfile: 'off' });
+      applyCustomizationPatch({ glassBlur: 'none', showThemeBackground: false });
+      return;
+    }
+
+    applySettingsPatch({ allAnimations: true, animationProfile: profile });
+
+    if (profile === 'lite') {
+      applyCustomizationPatch({ glassBlur: 'none', showThemeBackground: false });
+      return;
+    }
+
+    if (profile === 'full') {
+      applyCustomizationPatch({ glassBlur: 'soft' });
+    }
+  }, [applyCustomizationPatch, applySettingsPatch]);
 
   // ── Micro-components ───────────────────────────────────────────────────────
   const Toggle = ({ value, onToggle, disabled }: { value: boolean; onToggle: () => void; disabled?: boolean }) => (
@@ -757,34 +787,44 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconColor="text-amber-500"
               label="Animações"
             >
-              <Toggle value={!!state.settings.allAnimations} onToggle={() => applySettingsPatch({ allAnimations: !state.settings.allAnimations })} />
+              <Toggle
+                value={!!state.settings.allAnimations}
+                onToggle={() => {
+                  const nextEnabled = !state.settings.allAnimations;
+                  applySettingsPatch({
+                    allAnimations: nextEnabled,
+                    animationProfile: nextEnabled && state.settings.animationProfile === 'off'
+                      ? 'auto'
+                      : state.settings.animationProfile,
+                  });
+                }}
+              />
             </Row>
-            {state.settings.allAnimations && (
-              <Row
-                icon={Activity}
-                iconBg="bg-rose-500/10"
-                iconColor="text-rose-500"
-                label="Performance"
-              >
-                <div className="flex items-center gap-0.5 bg-cr dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-xl p-1">
-                  {(['full', 'lite', 'off'] as const).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      onClick={() => { triggerHaptic('light'); applySettingsPatch({ animationProfile: v }); }}
-                      className={cn(
-                        'px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200 ease-out active:scale-[0.96]',
-                        currentAnimationProfile === v
-                          ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
-                          : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
-                      )}
-                    >
-                      {v === 'full' ? 'Completo' : v === 'lite' ? 'Leve' : 'Off'}
-                    </button>
-                  ))}
-                </div>
-              </Row>
-            )}
+            <Row
+              icon={Activity}
+              iconBg="bg-rose-500/10"
+              iconColor="text-rose-500"
+              label="Perfil de desempenho"
+            >
+              <div className="flex max-w-[58vw] flex-wrap justify-end gap-1 rounded-xl border border-black/5 bg-cr p-1 dark:border-white/10 dark:bg-white/5 sm:max-w-none">
+                {performanceProfiles.map((profile) => (
+                  <button
+                    key={profile.value}
+                    type="button"
+                    onClick={() => { triggerHaptic('light'); applyPerformanceProfile(profile.value); }}
+                    title={profile.description}
+                    className={cn(
+                      'rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-all duration-150 ease-out active:scale-[0.96]',
+                      currentAnimationProfile === profile.value
+                        ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
+                        : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',
+                    )}
+                  >
+                    {profile.label}
+                  </button>
+                ))}
+              </div>
+            </Row>
           </Card>
         </div>
 

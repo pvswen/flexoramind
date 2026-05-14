@@ -1,5 +1,5 @@
 import { Menu, X, Search, ArrowLeft } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
@@ -50,6 +50,17 @@ export const Topbar = memo(function Topbar({
     [state.customization?.activeBadge],
   );
   const mobileProfileTitle = activeBadge?.name || 'Membro FlexoraMind';
+
+  useEffect(() => {
+    const handleAppBackRequest = (event: Event) => {
+      if (!isMobileSearchOpen) return;
+      event.preventDefault();
+      setIsMobileSearchOpen(false);
+    };
+
+    window.addEventListener('app-back-request', handleAppBackRequest);
+    return () => window.removeEventListener('app-back-request', handleAppBackRequest);
+  }, [isMobileSearchOpen]);
 
   const today = new Date();
   const formattedDate = today.toLocaleDateString('pt-BR', {

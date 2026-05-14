@@ -95,6 +95,17 @@ export const Sidebar = React.memo(({
     };
   }, [isMobileMenuOpen]);
 
+  useEffect(() => {
+    const handleAppBackRequest = (event: Event) => {
+      if (!isMobileMenuOpen) return;
+      event.preventDefault();
+      setIsMobileMenuOpen(false);
+    };
+
+    window.addEventListener('app-back-request', handleAppBackRequest);
+    return () => window.removeEventListener('app-back-request', handleAppBackRequest);
+  }, [isMobileMenuOpen]);
+
   const renderNavItem = React.useCallback((item: any, groupColor: string = 'gd') => {
     const isActive = activeTab === item.id;
     const isPhys = groupColor === 'phys';

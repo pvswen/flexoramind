@@ -140,6 +140,9 @@
 
   /* Physical section color — teal base, varies per theme */
   --color-phys: #0D9488;
+  --motion-fast: 150ms;
+  --motion-page: 160ms;
+  --motion-panel: 200ms;
 }
 
 .theme-mental {
@@ -1873,9 +1876,32 @@
   transition-duration: 0.12s !important;
 }
 
+.perf-mobile .duration-700,
+.perf-mobile .duration-500,
+.perf-mobile .duration-300 {
+  transition-duration: var(--motion-panel, 160ms) !important;
+}
+
+.perf-mobile .duration-250,
+.perf-mobile .duration-200,
+.perf-mobile .duration-150 {
+  transition-duration: var(--motion-fast, 120ms) !important;
+}
+
 .perf-lite .transition-all {
   transition-property: opacity, color, background-color, border-color, box-shadow, transform !important;
-  transition-duration: 0.12s !important;
+  transition-duration: var(--motion-fast, 90ms) !important;
+}
+
+.perf-lite .glass,
+.perf-lite .theme-surface-card,
+.perf-lite .theme-frosted-surface {
+  box-shadow: var(--glass-card-shadow, 0 10px 24px rgba(15, 23, 42, 0.08)) !important;
+}
+
+.perf-lite .theme-chrome-surface,
+.perf-lite .theme-nav-dock {
+  box-shadow: var(--glass-chrome-shadow, 0 8px 22px rgba(15, 23, 42, 0.08)) !important;
 }
 
 .perf-lite .backdrop-blur-2xl,
@@ -1883,13 +1909,13 @@
 .perf-lite .backdrop-blur-lg,
 .perf-lite .backdrop-blur-md,
 .perf-lite .backdrop-blur-sm {
-  -webkit-backdrop-filter: blur(8px) !important;
-  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
 }
 
 .perf-lite .animate-fade-up,
 .perf-lite .animate-fade-down {
-  animation-duration: 0.2s !important;
+  animation-duration: var(--motion-panel, 120ms) !important;
 }
 
 .perf-lite #bg-layer,
@@ -1905,6 +1931,23 @@
 .perf-lite .menu-overlay-surface {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+.perf-lite .animate-float,
+.perf-lite .animate-float-delay,
+.perf-lite .animate-float-delay2,
+.perf-lite .animate-blob,
+.perf-lite .animate-blob-delay,
+.perf-lite .animate-blob-delay2,
+.perf-lite .animate-gradient-x,
+.perf-lite .bg-animated-gradient {
+  animation: none !important;
+}
+
+.perf-reduced-motion .animate-spin,
+.perf-reduced-motion .animate-pulse,
+.perf-reduced-motion .animate-spin-slow {
+  animation: none !important;
 }
 
 /* ============================================================

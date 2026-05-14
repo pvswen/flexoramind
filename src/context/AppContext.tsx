@@ -272,7 +272,7 @@ const defaultState: AppState = {
     notificationVibration: 'light',
     hapticsEnabled: false,
     allAnimations: true,
-    animationProfile: 'full',
+    animationProfile: 'auto',
     stepTrackingBackgroundMode: 'pause',
     quickAccess: ['treinos', 'refeicoes', 'mental'],
     bottomNav: ['saude', 'treinos'],
@@ -317,8 +317,8 @@ type BootstrapCachePayload = {
 };
 
 function normalizeAnimationProfile(profile: AppSettings['animationProfile'] | undefined): AppSettings['animationProfile'] {
-  if (profile === 'lite' || profile === 'off') return profile;
-  return 'full';
+  if (profile === 'auto' || profile === 'full' || profile === 'lite' || profile === 'off') return profile;
+  return 'auto';
 }
 
 function buildHydratedState(data: Partial<AppState>): AppState {

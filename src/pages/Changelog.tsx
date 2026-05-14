@@ -41,6 +41,31 @@ interface ReleaseNote {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.51.6',
+    date: '14 May 2026',
+    summary: 'Modo Crise refeito e nova camada de desempenho para navegação mobile mais fluida.',
+    changes: [
+      {
+        type: 'ui',
+        title: 'Modo Crise reconstruído',
+        description: 'A tela foi refeita com ajuda imediata, plano de segurança, técnicas de aterramento, respiração guiada e mensagem pronta para pedir apoio.',
+        scope: 'src/pages/CrisisModePage/index.tsx',
+      },
+      {
+        type: 'perf',
+        title: 'Perfis de desempenho no app',
+        description: 'Configurações agora oferece os perfis Auto, Visual, Leve e Fluido para ajustar animações, blur e efeitos conforme o dispositivo.',
+        scope: 'src/pages/Config.tsx, src/App.tsx, src/index.css',
+      },
+      {
+        type: 'fix',
+        title: 'Voltar mobile mais previsível',
+        description: 'O gesto ou botão de voltar agora fecha busca e menu mobile antes de navegar para outra tela, preservando o usuário dentro do app.',
+        scope: 'src/components/Topbar.tsx, src/components/Sidebar.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.51.5',
     date: '14 May 2026',
     summary: 'Correcoes na profundidade dos cards e no comportamento de voltar em dispositivos moveis.',

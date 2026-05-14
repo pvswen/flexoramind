@@ -138,6 +138,12 @@ type DailyReminderEngineModule = typeof import('./services/notifications/dailyRe
 let dailyReminderEnginePromise: Promise<DailyReminderEngineModule> | null = null;
 type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
 type ResolvedAnimationMode = 'full' | 'lite' | 'off';
+type DevicePerformanceHints = {
+  saveData: boolean;
+  slowConnection: boolean;
+  lowMemory: boolean;
+  lowCpu: boolean;
+};
 
 function loadDailyReminderEngine() {
   if (!dailyReminderEnginePromise) {
@@ -175,16 +181,51 @@ function shouldPrefetchRoutes() {
   return true;
 }
 
+function getDevicePerformanceHints(): DevicePerformanceHints {
+  if (typeof navigator === 'undefined') {
+    return { saveData: false, slowConnection: false, lowMemory: false, lowCpu: false };
+  }
+
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+
+  return {
+    saveData: !!nav.connection?.saveData,
+    slowConnection: nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g',
+    lowMemory: typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 3,
+    lowCpu: typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4,
+  };
+}
+
 function resolveAdaptiveAnimationMode({
   allAnimations,
   animationProfile,
+  isMobileViewport,
+  prefersReducedMotion,
+  performanceHints,
 }: {
   allAnimations: boolean;
   animationProfile?: AnimationProfile;
+  isMobileViewport: boolean;
+  prefersReducedMotion: boolean;
+  performanceHints: DevicePerformanceHints;
 }): ResolvedAnimationMode {
   if (!allAnimations) return 'off';
+  if (prefersReducedMotion) return 'off';
   if (animationProfile === 'off') return 'off';
   if (animationProfile === 'lite') return 'lite';
+  if (animationProfile === 'full') return 'full';
+  if (
+    isMobileViewport ||
+    performanceHints.saveData ||
+    performanceHints.slowConnection ||
+    performanceHints.lowMemory ||
+    performanceHints.lowCpu
+  ) {
+    return 'lite';
+  }
   return 'full';
 }
 
@@ -354,9 +395,11 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const tabHistoryRef = useRef<string[]>([]);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [showLoadingOverlay, setShowLoadingOverlay] = useState(false);
   
   const activeTabRef = useRef(activeTab);
+  const performanceHints = useMemo(() => getDevicePerformanceHints(), []);
   const deliveredNotificationKeysRef = useRef<Record<string, number>>({});
   const reminderStateRef = useRef({
     reminders: (state.reminders || []) as NonNullable<typeof state.reminders>,
@@ -367,6 +410,16 @@ function AppContent() {
   useEffect(() => {
     activeTabRef.current = activeTab;
   }, [activeTab]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(media.matches);
+    updatePreference();
+    media.addEventListener('change', updatePreference);
+    return () => media.removeEventListener('change', updatePreference);
+  }, []);
 
   useEffect(() => {
     const vv = (window as Window & { visualViewport?: VisualViewport }).visualViewport;
@@ -456,8 +509,17 @@ function AppContent() {
       resolveAdaptiveAnimationMode({
         allAnimations: state.settings.allAnimations !== false,
         animationProfile: state.settings.animationProfile,
+        isMobileViewport,
+        prefersReducedMotion,
+        performanceHints,
       }),
-    [state.settings.allAnimations, state.settings.animationProfile],
+    [
+      isMobileViewport,
+      performanceHints,
+      prefersReducedMotion,
+      state.settings.allAnimations,
+      state.settings.animationProfile,
+    ],
   );
   const isLiteAnimations = resolvedAnimationMode === 'lite';
   const animationsDisabled = resolvedAnimationMode === 'off';
@@ -656,15 +718,36 @@ function AppContent() {
     root.classList.toggle('no-animations', animationsDisabled);
     root.classList.toggle('perf-lite', isLiteAnimations);
     root.classList.toggle('perf-mobile', isMobileViewport);
+    root.classList.toggle('perf-reduced-motion', prefersReducedMotion);
     root.setAttribute('data-motion-mode', resolvedAnimationMode);
+    root.setAttribute('data-animation-profile', state.settings.animationProfile || 'auto');
+
+    const motionFast = animationsDisabled ? '0ms' : isLiteAnimations ? '90ms' : '150ms';
+    const motionPage = animationsDisabled ? '0ms' : isLiteAnimations ? '100ms' : '160ms';
+    const motionPanel = animationsDisabled ? '0ms' : isLiteAnimations ? '120ms' : '200ms';
+    root.style.setProperty('--motion-fast', motionFast);
+    root.style.setProperty('--motion-page', motionPage);
+    root.style.setProperty('--motion-panel', motionPanel);
 
     return () => {
       root.classList.remove('no-animations');
       root.classList.remove('perf-lite');
       root.classList.remove('perf-mobile');
+      root.classList.remove('perf-reduced-motion');
       root.removeAttribute('data-motion-mode');
+      root.removeAttribute('data-animation-profile');
+      root.style.removeProperty('--motion-fast');
+      root.style.removeProperty('--motion-page');
+      root.style.removeProperty('--motion-panel');
     };
-  }, [animationsDisabled, isLiteAnimations, isMobileViewport, resolvedAnimationMode]);
+  }, [
+    animationsDisabled,
+    isLiteAnimations,
+    isMobileViewport,
+    prefersReducedMotion,
+    resolvedAnimationMode,
+    state.settings.animationProfile,
+  ]);
 
 
   // Daily reminder engine

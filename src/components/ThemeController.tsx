@@ -146,7 +146,12 @@ export const ThemeController = () => {
   const bgOpacity = state.customization?.bgOpacity;
   const glassBlur = state.customization?.glassBlur || 'soft';
   const rawAnimationProfile = state.settings?.animationProfile;
-  const animationProfile = rawAnimationProfile === 'lite' || rawAnimationProfile === 'off' ? rawAnimationProfile : 'full';
+  const animationProfile =
+    rawAnimationProfile === 'auto' ||
+    rawAnimationProfile === 'lite' ||
+    rawAnimationProfile === 'off'
+      ? rawAnimationProfile
+      : 'full';
   const allAnimationsEnabled = state.settings?.allAnimations !== false;
 
   // Stable key to skip no-op DOM work.
@@ -194,7 +199,12 @@ export const ThemeController = () => {
     const hasBg = showBg && !!bgImage;
     const bgValue = hasBg ? `url("${bgImage}")` : 'none';
 
+    const isAutoMobile =
+      animationProfile === 'auto' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 1179px)').matches;
     const isLiteMotion =
+      isAutoMobile ||
       animationProfile === 'lite' ||
       root.classList.contains('perf-lite') ||
       root.classList.contains('no-animations');
@@ -335,9 +345,10 @@ export const ThemeController = () => {
         styleEl.textContent = `:root{${rules}}`;
       }
 
+      const effectiveGlassBlur = isLiteMotion && glassBlur === 'strong' ? 'soft' : glassBlur;
       const glassDepthVars = resolveGlassDepthVars({
         appearance,
-        glassBlur,
+        glassBlur: effectiveGlassBlur,
         isDefault,
       });
       root.style.setProperty('--glass-blur', glassDepthVars.cardBlur);
@@ -358,9 +369,9 @@ export const ThemeController = () => {
         root.style.removeProperty('--bg-opacity');
       }
 
-      if (glassBlur === 'none') {
+      if (effectiveGlassBlur === 'none') {
         root.setAttribute('data-glass-blur', 'none');
-      } else if (glassBlur === 'strong') {
+      } else if (effectiveGlassBlur === 'strong') {
         root.setAttribute('data-glass-blur', 'strong');
       } else {
         root.removeAttribute('data-glass-blur');
