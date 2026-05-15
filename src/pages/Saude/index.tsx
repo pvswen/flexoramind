@@ -3,6 +3,7 @@ import { useAppContext, HealthMetrics, SupplementLog } from '../../context/AppCo
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { useSoundContext } from '../../context/SoundContext';
+import { useBilling } from '../../billing/BillingContext';
 import { cn } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { PageHero } from '../../components/PageHero';
@@ -25,6 +26,7 @@ export const Saude = React.memo(({
   setActiveTab: (tab: string) => void;
 }) => {
   const { playSound } = useSoundContext();
+  const { entitlements, openUpgrade } = useBilling();
   const {
     state,
     addHealthMetrics,
@@ -63,6 +65,10 @@ export const Saude = React.memo(({
     },
     [playSound, setActiveSubTab]
   );
+  const openAgendaHistory = useCallback((section: 'saude' | 'suplementos' = 'saude') => {
+    setActiveSubTab(section === 'suplementos' ? 'saude-historico' : 'saude-historico');
+    setGlobalActiveTab('calendario');
+  }, [setActiveSubTab, setGlobalActiveTab]);
 
   const handleToggleHydration = async (checked: boolean) => {
     if (checked) {
@@ -75,7 +81,6 @@ export const Saude = React.memo(({
   // --- Metric modal state ---
   const [showMetricModal, setShowMetricModal] = useState(false);
   const [editingMetric, setEditingMetric] = useState<HealthMetrics | null>(null);
-  const [expandedMetric, setExpandedMetric] = useState<string | null>(null);
   const [metricForm, setMetricForm] = useState({
     weight: state.weight || 0,
     height: state.height || 0,
@@ -184,6 +189,11 @@ export const Saude = React.memo(({
   };
 
   const handleAddSupplement = () => {
+    if (!editingSupplement && dailyLogs.length >= entitlements.maxSupplementProtocols) {
+      openUpgrade('supplement_protocols', 'saude');
+      return;
+    }
+
     if (editingSupplement) {
       const updatedSupp: SupplementLog = {
         ...editingSupplement,
@@ -214,22 +224,7 @@ export const Saude = React.memo(({
     setSuppForm({ name: '', dosage: '', time: '08:00', frequency: 'Diário', type: 'Cápsula', notes: '' });
   };
 
-  const weightChartData = useMemo(() => {
-    if (!state.healthHistory || state.healthHistory.length === 0) {
-      return [
-        { date: 'Início', weight: state.weight },
-        { date: 'Hoje', weight: state.weight },
-      ];
-    }
-    return state.healthHistory.map((m: HealthMetrics) => ({
-      date: new Date(m.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-      weight: m.weight,
-      bmi: m.bmi,
-    }));
-  }, [state.healthHistory, state.weight]);
-
   const dailyLogs = useMemo(() => state.supplementLogs?.[today] || [], [state.supplementLogs, today]);
-  const reversedHealthHistory = useMemo(() => state.healthHistory?.slice().reverse() || [], [state.healthHistory]);
 
   const supplementWeekSummary = useMemo(() => {
     return [...Array(7)].map((_, i) => {
@@ -258,6 +253,15 @@ export const Saude = React.memo(({
   const hydrationGoal = state.hydrationGoal || state.weight * 0.035;
   const hydrationToday = (todayCheckin as any).hydration || 0;
   const supplementsTakenToday = dailyLogs.filter((log: SupplementLog) => log.taken).length;
+  const canAddSupplementProtocol = dailyLogs.length < entitlements.maxSupplementProtocols;
+  const requestAddSupplement = useCallback(() => {
+    if (!canAddSupplementProtocol) {
+      openUpgrade('supplement_protocols', 'saude');
+      return;
+    }
+    setEditingSupplement(null);
+    setShowSuppModal(true);
+  }, [canAddSupplementProtocol, openUpgrade]);
 
   const supplementRecommendations = useMemo(() => {
     const recs = [
@@ -348,7 +352,6 @@ export const Saude = React.memo(({
             state={state}
             todayCheckin={todayCheckin}
             today={today}
-            weightChartData={weightChartData}
             playSound={playSound}
             updateHydration={updateHydration}
             resetHydration={resetHydration}
@@ -359,24 +362,19 @@ export const Saude = React.memo(({
             setWeightGoalForm={setWeightGoalForm}
             setShowWeightGoalModal={setShowWeightGoalModal}
             latestMetrics={latestMetrics}
+            onOpenAgendaHistory={() => openAgendaHistory('saude')}
           />
         )}
 
         {activeTab === 'metrics' && (
           <SaudeMetricas
             key="metrics"
-            reversedHealthHistory={reversedHealthHistory}
-            expandedMetric={expandedMetric}
-            setExpandedMetric={setExpandedMetric}
-            showMetricModal={showMetricModal}
             setShowMetricModal={setShowMetricModal}
-            editingMetric={editingMetric}
             setEditingMetric={setEditingMetric}
             metricForm={metricForm}
             setMetricForm={setMetricForm}
-            handleSaveMetrics={handleSaveMetrics}
             playSound={playSound}
-            state={state}
+            onOpenAgendaHistory={() => openAgendaHistory('saude')}
           />
         )}
 
@@ -385,8 +383,6 @@ export const Saude = React.memo(({
             key="supplements"
             dailyLogs={dailyLogs}
             supplementRecommendations={supplementRecommendations}
-            supplementWeekSummary={supplementWeekSummary}
-            weeklyAdherence={weeklyAdherence}
             showSuppModal={showSuppModal}
             setShowSuppModal={setShowSuppModal}
             editingSupplement={editingSupplement}
@@ -394,6 +390,8 @@ export const Saude = React.memo(({
             suppForm={suppForm}
             setSuppForm={setSuppForm}
             handleAddSupplement={handleAddSupplement}
+            canAddSupplementProtocol={canAddSupplementProtocol}
+            onAddSupplementRequest={requestAddSupplement}
             toggleSupplement={toggleSupplement}
             deleteSupplement={deleteSupplement}
             today={today}
@@ -401,6 +399,7 @@ export const Saude = React.memo(({
             showDeleteConfirm={showDeleteConfirm}
             setShowDeleteConfirm={setShowDeleteConfirm}
             saveMessage={saveMessage}
+            onOpenAgendaHistory={() => openAgendaHistory('suplementos')}
           />
         )}
       </AnimatePresence>

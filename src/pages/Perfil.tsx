@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock
+  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock, Crown
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
@@ -13,6 +13,8 @@ import { pageTransition } from '../lib/motion';
 import { PageHero } from '../components/PageHero';
 import { MISSIONS } from '../constants';
 import { BADGES, type MissionBadgeId } from '../data/core/badges';
+import { BillingSettingsSection } from '../billing/BillingSettingsSection';
+import { useBilling } from '../billing/BillingContext';
 
 const CROP_MAX_SIZE = 280;
 const CROP_MIN_SIZE = 220;
@@ -340,6 +342,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentBadgeId = state.customization?.activeBadge || '';
+  const { isPro, openCheckout, loading: billingLoading } = useBilling();
+  const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
   // Keep form state in sync with AppContext (handles Firestore updates from other devices)
   useEffect(() => {
@@ -952,6 +956,65 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
             </>
           )}
         </div>
+      </div>
+
+      <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
+        <div className="border-b border-black/5 px-5 py-5 dark:border-white/5 sm:px-6">
+          <SectionHeader
+            icon={Crown}
+            label={isPro ? 'Premium ativo' : 'FlexoraMind Premium'}
+            iconColor="text-amber-500"
+            iconBg="bg-amber-500/10"
+          />
+
+          {isPro ? (
+            <p className="text-xs leading-relaxed text-gr dark:text-white/55">
+              Sua assinatura esta ativa. Gerencie pagamento, periodo e status abaixo.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-black text-dk dark:text-white">Desbloqueie os recursos Pro</h2>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
+                  O plano gratuito continua funcionando. O Premium amplia os limites das areas que ja existem no app.
+                </p>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[
+                  'Temas premium e mais temas personalizados.',
+                  'Mais treinos personalizados.',
+                  'Mais refeicoes personalizadas por dia.',
+                  'Templates premium de compartilhamento e remocao da marca quando disponivel.',
+                ].map((feature) => (
+                  <div
+                    key={feature}
+                    className="flex items-start gap-2 rounded-2xl border border-black/5 bg-black/[0.025] px-3 py-3 text-xs font-bold leading-relaxed text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/60"
+                  >
+                    <Check size={15} className="mt-0.5 shrink-0 text-emerald-500" />
+                    <span>{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={isStartingCheckout || billingLoading}
+                onClick={async () => {
+                  setIsStartingCheckout(true);
+                  await openCheckout();
+                  setIsStartingCheckout(false);
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gd px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              >
+                <Crown size={17} />
+                {isStartingCheckout ? 'Abrindo checkout...' : 'Assinar Premium'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {isPro ? <BillingSettingsSection /> : null}
       </div>
 
       {/* Badges */}

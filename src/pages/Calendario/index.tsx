@@ -4,13 +4,14 @@ import { MOOD_DATA, MOOD_EMOJIS, MODULES, TOTAL_TASKS } from '../../constants';
 import { WORKOUTS } from '../Treinos';
 import { CheckinGrid } from '../../components/CheckinGrid';
 import { useSoundContext } from '../../context/SoundContext';
+import { useBilling } from '../../billing/BillingContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition, panelTransition, softOut } from '../../lib/motion';
 import { openSystemNotificationSettings } from '../../utils/notificationSettings';
 import { CardGlow } from '../../components/CardGlow';
 import { PageHero } from '../../components/PageHero';
 import React, { useState, useEffect } from 'react';
-import { Book, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill } from 'lucide-react';
+import { Book, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 
@@ -18,6 +19,7 @@ import { motion, AnimatePresence } from 'motion/react';
 export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSubTab }: { initialSubTab: string | null, setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
     const { state, saveDiary, deleteDiary, awardXP, updateSettings, addReminder, toggleReminder, deleteReminder, saveCheckin } = useAppContext();
     const { playSound } = useSoundContext();
+    const { entitlements, openUpgrade } = useBilling();
     const startDate = React.useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
 
     const today = React.useMemo(() => new Date(), []);
@@ -75,6 +77,15 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const [saveMessage, setSaveMessage] = useState<string | null>(null);
     const [calTab, setCalTab] = useState<'calendario' | 'treinos' | 'lembretes' | 'resumo'>('calendario');
     const [dayCardTab, setDayCardTab] = useState<'diario' | 'saude' | 'treino'>('diario');
+    const customReminderCount = state.reminders?.length || 0;
+    const canAddCustomReminder = customReminderCount < entitlements.maxAdvancedReminders;
+    const openAddReminder = React.useCallback(() => {
+        if (!canAddCustomReminder) {
+            openUpgrade('advanced_reminders', 'calendario');
+            return;
+        }
+        setShowAddReminder(true);
+    }, [canAddCustomReminder, openUpgrade]);
 
     useEffect(() => {
         if (saveMessage) {
@@ -92,13 +103,34 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     }, []);
 
     useEffect(() => {
-        if (initialSubTab === 'treinos-personalizados') {
+        if (!initialSubTab) return;
+
+        if (initialSubTab === 'treinos-personalizados' || initialSubTab === 'treinos-historico') {
+            setCalTab('treinos');
             const element = document.getElementById('treinos-personalizados-card');
             if (element) {
                 element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                // Clear subtab after scrolling to avoid re-scrolling
-                setTimeout(() => setActiveSubTab(null), 1000);
             }
+            setTimeout(() => setActiveSubTab(null), 1000);
+            return;
+        }
+
+        if (initialSubTab === 'diario-historico' || initialSubTab === 'xp-historico') {
+            setCalTab('resumo');
+            setTimeout(() => setActiveSubTab(null), 300);
+            return;
+        }
+
+        if (
+            initialSubTab === 'saude-historico' ||
+            initialSubTab === 'mental-historico' ||
+            initialSubTab === 'sono-historico' ||
+            initialSubTab === 'passos-historico'
+        ) {
+            setCalTab('calendario');
+            setSelectedDay(currentDay);
+            setDayCardTab('saude');
+            setTimeout(() => setActiveSubTab(null), 300);
         }
     }, [initialSubTab, setActiveSubTab]);
 
@@ -597,6 +629,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     {[
                                                                         { icon: <Scale size={14} />, label: 'Peso', value: selCheckin.weight ? `${selCheckin.weight} kg` : '—', color: 'text-gd' },
                                                                         { icon: <Droplets size={14} />, label: 'Hidratação', value: selCheckin.hydration ? `${selCheckin.hydration} ml` : '—', color: 'text-blue-400' },
+                                                                        { icon: <Heart size={14} />, label: 'Humor', value: selCheckin.mood ? `${selCheckin.mood}/5` : '—', color: 'text-pink-400' },
+                                                                        { icon: <Activity size={14} />, label: 'Energia', value: selCheckin.energy ? `${selCheckin.energy}/5` : '—', color: 'text-gm' },
+                                                                        { icon: <Footprints size={14} />, label: 'Passos', value: selCheckin.steps ? selCheckin.steps.toLocaleString('pt-BR') : '—', color: 'text-emerald-400' },
                                                                     ].map((m, i) => (
                                                                         <div key={i} className="p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5">
                                                                             <div className={cn('flex items-center gap-1.5 mb-1', m.color)}>{m.icon}<span className="text-[9px] font-black uppercase tracking-wider">{m.label}</span></div>
@@ -747,11 +782,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         </div>
                                     </div>
                                     <button
-                                        onClick={() => { playSound('UI'); setShowAddReminder(true); }}
+                                        onClick={() => { playSound('UI'); openAddReminder(); }}
                                         aria-label="Adicionar lembrete"
-                                        className="w-9 h-9 bg-gd text-white rounded-xl hover:bg-gm transition-all flex items-center justify-center shadow-md shadow-gd/20"
+                                        className={cn(
+                                            "w-9 h-9 rounded-xl transition-all flex items-center justify-center shadow-md",
+                                            canAddCustomReminder ? "bg-gd text-white hover:bg-gm shadow-gd/20" : "bg-black/5 dark:bg-white/5 text-gr shadow-none"
+                                        )}
                                     >
-                                        <Plus size={18} />
+                                        {canAddCustomReminder ? <Plus size={18} /> : <Lock size={17} />}
                                     </button>
                                 </div>
 
@@ -880,7 +918,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 <Bell size={18} className="text-gr/30" />
                                                 <p className="text-xs text-gr">Nenhum lembrete personalizado.</p>
                                                 <button
-                                                    onClick={() => { playSound('UI'); setShowAddReminder(true); }}
+                                                    onClick={() => { playSound('UI'); openAddReminder(); }}
                                                     className="text-[11px] font-black text-gd hover:opacity-70 transition-opacity"
                                                 >
                                                     + Adicionar
@@ -951,8 +989,21 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     ))}
                                                 </div>
                                             </div>
+                                            {!canAddCustomReminder && (
+                                                <div className="flex items-center gap-2 rounded-xl border border-gd/20 bg-gd/8 px-3 py-2 text-[10px] font-bold text-gd">
+                                                    <Lock size={12} className="shrink-0" />
+                                                    Limite gratuito de lembretes personalizados atingido.
+                                                </div>
+                                            )}
                                             <div className="flex gap-2 pt-1">
-                                                <button onClick={() => { playSound('SUCCESS'); addReminder(newReminder); setShowAddReminder(false); setSaveMessage('Lembrete salvo!'); }}
+                                                <button onClick={() => {
+                                                    if (!canAddCustomReminder) {
+                                                        playSound('UI');
+                                                        openUpgrade('advanced_reminders', 'calendario');
+                                                        return;
+                                                    }
+                                                    playSound('SUCCESS'); addReminder(newReminder); setShowAddReminder(false); setSaveMessage('Lembrete salvo!');
+                                                }}
                                                     className="flex-1 bg-gd text-white font-bold py-3 rounded-xl text-xs shadow-md hover:bg-gm transition-all">
                                                     Salvar
                                                 </button>

@@ -9,7 +9,7 @@ const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __APP_UPDATE_CHANNEL__: JSON.stringify(process.env.VITE_MOBILE_UPDATE_CHANNEL || 'beta'),
+    __APP_UPDATE_CHANNEL__: JSON.stringify(process.env.VITE_MOBILE_UPDATE_CHANNEL || 'stable'),
   },
   plugins: [react(), tailwindcss()],
   resolve: {

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { panelTransition, pageTransition } from '../lib/motion';
 import { appHeroEyebrowClass, cn, glassCardClass } from '../lib/utils';
+import { SupportSections } from '../components/SupportSections';
 
 interface AjudaProps {
   onBack: () => void;
@@ -162,6 +163,9 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
                 </p>
               </div>
             </div>
+          </div>
+          <div className="mt-5">
+            <SupportSections initialSection="bugs" hideOtherSections />
           </div>
         </section>
 

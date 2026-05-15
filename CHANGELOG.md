@@ -5,6 +5,20 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.54.0] - 2026-05-15 - premium, gateway e agenda centralizada
+
+### Novo
+- Camada Premium pronta para conectar o gateway de pagamento: checkout, portal de cobranca, webhook e documento `users/{uid}/billing/current`.
+- Adicionada validacao pos-pagamento via Cloud Function `refreshBillingStatus`, sincronizando a assinatura pelo backend quando o usuario retorna do checkout.
+- Perfil Pedro Vinicius configurado com Premium vitalicio.
+- Meu Perfil agora mostra beneficios Premium para usuarios Free e configuracoes de pagamento para usuarios Pro.
+
+### Melhorias
+- Bloqueios Premium aplicados em temas, treinos, refeicoes, lembretes, suplementos, templates de compartilhamento e remocao da marca.
+- Historicos de Diario, Mente, Sono, Saude, Suplementos, Metricas, XP, Passos e Treinos foram centralizados na Agenda Geral.
+- Mente, Diario, Meditacao, Balanco de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instaveis.
+- `.env.example` agora indica as credenciais/params que faltam para ligar o gateway real.
+
 ## [0.52.0] - 2026-05-14 - páginas premium e exercícios locais
 
 ### Novo

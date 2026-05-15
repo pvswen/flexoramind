@@ -14,6 +14,7 @@ import {
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
+import { BillingSettingsSection } from '../billing/BillingSettingsSection';
 import { triggerHaptic } from '../utils/haptic';
 import { PagePanel, PageSectionLabel } from '../components/PageScaffold';
 import { SegmentedControl, SettingsRow as Row, SettingsToggle as Toggle } from '../components/SettingsControls';
@@ -956,6 +957,13 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             >
               <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
             </Row>
+          </Card>
+        </div>
+
+        <div>
+          <SectionLabel label="Plano e assinatura" />
+          <Card>
+            <BillingSettingsSection />
           </Card>
         </div>
 

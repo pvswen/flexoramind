@@ -1,155 +1,147 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Activity, BookOpen, Brain, CheckCircle2, Pause, Play, Sparkles, Square, Wind } from 'lucide-react';
-import { cn, glassCardClass } from '../../lib/utils';
-import { pageTransition } from '../../lib/motion';
+import { Brain, CheckCircle2, Clock, Pause, Play, RotateCcw, Sparkles, Square, Wind } from 'lucide-react';
 import { CardGlow } from '../../components/CardGlow';
 import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
+import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition } from '../../lib/motion';
 
-const A = {
-  text: 'text-gd',
-  bg: 'bg-gd',
-  bgLt: 'bg-gd/10',
-  border: 'border-gd/30',
-  grad: 'from-gd to-gm',
-};
-
-const SL = ({ icon: Icon, label }: { icon: React.ElementType; label: string }) => (
-  <div className={`text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 ${A.text}`}>
-    <Icon size={13} /> ✦ {label}
-  </div>
-);
-
-const BREATH_TECHS = [
-  {
-    id: 'coerencia',
-    label: 'Coerência',
-    sub: '5s inspire / 5s expire',
-    phases: [
-      { name: 'Inspire', dur: 5, scale: 1 },
-      { name: 'Expire', dur: 5, scale: 0 },
-    ],
-  },
-  {
-    id: 'box',
-    label: 'Box 4-4-4-4',
-    sub: '4s cada fase',
-    phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure', dur: 4, scale: 1 },
-      { name: 'Expire', dur: 4, scale: 0 },
-      { name: 'Segure', dur: 4, scale: 0 },
-    ],
-  },
-  {
-    id: '478',
-    label: '4-7-8',
-    sub: 'Relaxamento profundo',
-    phases: [
-      { name: 'Inspire', dur: 4, scale: 1 },
-      { name: 'Segure', dur: 7, scale: 1 },
-      { name: 'Expire', dur: 8, scale: 0 },
-    ],
-  },
+const SESSIONS = [
+  { id: 'pause', title: 'Pausa curta', seconds: 60, helper: 'para desacelerar agora' },
+  { id: 'focus', title: 'Retomar foco', seconds: 180, helper: 'respiracao com atencao' },
+  { id: 'rest', title: 'Descanso guiado', seconds: 300, helper: 'pausa mais longa' },
 ];
 
-const QUICK_SESSIONS = [
-  {
-    id: 'ansiedade',
-    title: 'Acalmar ansiedade',
-    time: 120,
-    desc: 'Respiração + foco no corpo para reduzir aceleração mental.',
-    icon: Wind,
-  },
-  {
-    id: 'foco',
-    title: 'Voltar ao foco',
-    time: 180,
-    desc: 'Pausa guiada para limpar ruído e retomar produtividade.',
-    icon: Brain,
-  },
-  {
-    id: 'pausa',
-    title: 'Pausa restauradora',
-    time: 300,
-    desc: 'Respire, relaxe e recupere energia em alguns minutos.',
-    icon: Activity,
-  },
+const BREATHING = [
+  { id: 'calm', title: 'Calma 4-6', inhale: 4, exhale: 6 },
+  { id: 'equal', title: 'Equilibrada 5-5', inhale: 5, exhale: 5 },
+  { id: 'quick', title: 'Leve 3-5', inhale: 3, exhale: 5 },
 ];
 
-export const MeditacaoPage = React.memo(() => {
+function getJourneyDay(startDate: string) {
+  const start = new Date(`${startDate}T00:00:00`);
+  const today = new Date();
+  if (Number.isNaN(start.getTime())) return 1;
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.max(1, Math.floor((currentDay.getTime() - startDay.getTime()) / 86400000) + 1);
+}
+
+function formatTime(seconds: number) {
+  const safe = Math.max(0, seconds);
+  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+}
+
+function countWords(value: string) {
+  return value.trim() ? value.trim().split(/\s+/).length : 0;
+}
+
+function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
+        <Icon size={18} />
+      </div>
+      <div>
+        <h2 className="text-base font-black text-dk dark:text-white">{title}</h2>
+        {helper ? <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">{helper}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+export const MeditacaoPage = React.memo(function MeditacaoPage() {
   const { state, saveDiary, awardXP } = useAppContext();
   const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
+  const [selectedSessionId, setSelectedSessionId] = useState(SESSIONS[0].id);
+  const [selectedBreathingId, setSelectedBreathingId] = useState(BREATHING[0].id);
+  const [activeDuration, setActiveDuration] = useState(SESSIONS[0].seconds);
+  const [saved, setSaved] = useState(false);
+  const previousRunning = useRef(false);
+  const recordedForRun = useRef(false);
 
-  const today = new Date();
-  const startDate = useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
-  const currentDay = useMemo(() => {
-    const s = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
-    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    return Math.floor((t.getTime() - s.getTime()) / 86400000) + 1;
-  }, [today, startDate]);
+  const selectedSession = SESSIONS.find((session) => session.id === selectedSessionId) || SESSIONS[0];
+  const selectedBreathing = BREATHING.find((item) => item.id === selectedBreathingId) || BREATHING[0];
+  const dayKey = String(getJourneyDay(state.startDate));
+  const elapsed = Math.max(0, activeDuration - selfCareTimer.time);
+  const progress = activeDuration > 0 ? Math.min(100, (elapsed / activeDuration) * 100) : 0;
 
-  const [breathTechIdx, setBreathTechIdx] = useState(0);
-  const [selectedQuickSessionId, setSelectedQuickSessionId] = useState<string | null>(null);
-  const breathRef = useRef({ phaseIdx: 0, elapsed: 0 });
-  const [breathDisplay, setBreathDisplay] = useState({ phaseIdx: 0, elapsed: 0 });
+  const currentBreathCue = useMemo(() => {
+    if (!selfCareTimer.running) return 'Preparar';
+    const cycle = selectedBreathing.inhale + selectedBreathing.exhale;
+    const step = elapsed % cycle;
+    return step < selectedBreathing.inhale ? 'Inspire' : 'Expire';
+  }, [elapsed, selectedBreathing, selfCareTimer.running]);
+
+  const recordPractice = (completed: boolean) => {
+    if (recordedForRun.current) return;
+    const practiced = completed ? activeDuration : elapsed;
+    if (practiced < 20) return;
+
+    const currentEntry = state.diary[dayKey] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
+    const marker = `[Meditacao: ${selectedSession.title} - ${formatTime(practiced)}${completed ? ' concluida' : ''}]`;
+    const nextText = currentEntry.text ? `${currentEntry.text}\n\n${marker}` : marker;
+    saveDiary(dayKey, {
+      ...currentEntry,
+      text: nextText,
+      wc: countWords(nextText),
+      ts: Date.now(),
+    });
+    awardXP(completed ? 15 : 8, completed ? 'Meditacao concluida' : 'Meditacao registrada', 'mental');
+    recordedForRun.current = true;
+    setSaved(true);
+  };
 
   useEffect(() => {
-    if (!selfCareTimer.running) {
-      breathRef.current = { phaseIdx: 0, elapsed: 0 };
-      setBreathDisplay({ phaseIdx: 0, elapsed: 0 });
+    if (previousRunning.current && !selfCareTimer.running && selfCareTimer.time === 0) {
+      recordPractice(true);
+    }
+    previousRunning.current = selfCareTimer.running;
+  }, [selfCareTimer.running, selfCareTimer.time]);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
+
+  const prepareSession = (sessionId: string) => {
+    const session = SESSIONS.find((item) => item.id === sessionId) || SESSIONS[0];
+    setSelectedSessionId(session.id);
+    setActiveDuration(session.seconds);
+    recordedForRun.current = false;
+    setSaved(false);
+    updateSelfCareTimer({ running: false, time: session.seconds });
+  };
+
+  const toggleTimer = () => {
+    if (selfCareTimer.running) {
+      updateSelfCareTimer({ running: false });
       return;
     }
 
-    const iv = setInterval(() => {
-      const tech = BREATH_TECHS[breathTechIdx];
-      const { phaseIdx, elapsed } = breathRef.current;
-      const phase = tech.phases[phaseIdx];
-      const next = elapsed + 1;
-
-      if (next >= phase.dur) {
-        breathRef.current = { phaseIdx: (phaseIdx + 1) % tech.phases.length, elapsed: 0 };
-      } else {
-        breathRef.current = { phaseIdx, elapsed: next };
-      }
-
-      setBreathDisplay({ ...breathRef.current });
-    }, 1000);
-
-    return () => clearInterval(iv);
-  }, [selfCareTimer.running, breathTechIdx]);
-
-  const currentTech = BREATH_TECHS[breathTechIdx];
-  const currentPhase = currentTech.phases[breathDisplay.phaseIdx];
-  const breathScale = currentPhase?.scale ?? 0;
-
-  const handleStopPractice = () => {
-    const time = selfCareTimer.time;
-    updateSelfCareTimer({ running: false, time: 0 });
-
-    if (time > 0) {
-      const ex = state.diary[String(currentDay)] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
-      const sourceLabel = selectedQuickSessionId
-        ? QUICK_SESSIONS.find((s) => s.id === selectedQuickSessionId)?.title || 'Sessão guiada'
-        : `Respiração ${currentTech.label}`;
-      saveDiary(currentDay, {
-        ...ex,
-        text: ex.text ? `${ex.text}\n\n[Prática: ${sourceLabel} (${time}s)]` : `[Prática: ${sourceLabel} (${time}s)]`,
-        ts: Date.now(),
-      });
-      awardXP(15, 'Prática de meditação', 'mental');
+    const time = selfCareTimer.time > 0 ? selfCareTimer.time : selectedSession.seconds;
+    if (selfCareTimer.time <= 0) {
+      setActiveDuration(selectedSession.seconds);
+      recordedForRun.current = false;
     }
-
-    setSelectedQuickSessionId(null);
+    setSaved(false);
+    updateSelfCareTimer({ running: true, time });
   };
-  const selectedQuickSession = selectedQuickSessionId
-    ? QUICK_SESSIONS.find((session) => session.id === selectedQuickSessionId)
-    : null;
-  const timerLabel = selfCareTimer.time > 0
-    ? `${Math.floor(selfCareTimer.time / 60)}:${String(selfCareTimer.time % 60).padStart(2, '0')}`
-    : '0:00';
+
+  const stopTimer = () => {
+    recordPractice(false);
+    updateSelfCareTimer({ running: false, time: 0 });
+  };
+
+  const resetTimer = () => {
+    recordedForRun.current = false;
+    setSaved(false);
+    updateSelfCareTimer({ running: false, time: selectedSession.seconds });
+    setActiveDuration(selectedSession.seconds);
+  };
 
   return (
     <motion.div
@@ -160,178 +152,123 @@ export const MeditacaoPage = React.memo(() => {
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <PageHero
-        eyebrow="Meditação"
-        title="Pausa guiada"
-        description="Use sessões rápidas e respiração ritmada para regular o corpo antes de seguir para a próxima tarefa."
+        eyebrow="Meditacao"
+        title="Respiracao guiada"
+        description="Escolha uma duracao, acompanhe o ritmo e registre a pratica quando terminar."
         icon={Sparkles}
         metrics={[
-          { icon: Play, label: 'Timer', value: timerLabel, helper: selfCareTimer.running ? 'em andamento' : 'pronto para iniciar' },
-          { icon: Wind, label: 'Técnica', value: currentTech.label, helper: currentTech.sub },
-          { icon: Activity, label: 'Fase', value: currentPhase?.name || 'Preparar', helper: selectedQuickSession?.title || 'Ritual livre' },
-          { icon: Brain, label: 'Jornada', value: `Dia ${currentDay}`, helper: 'registro mental' },
+          { icon: Clock, label: 'Tempo', value: formatTime(selfCareTimer.time || selectedSession.seconds), helper: selfCareTimer.running ? 'em andamento' : selectedSession.title },
+          { icon: Wind, label: 'Ritmo', value: selectedBreathing.title, helper: `${selectedBreathing.inhale}s / ${selectedBreathing.exhale}s` },
+          { icon: Brain, label: 'Cue', value: currentBreathCue, helper: 'proximo passo' },
+          { icon: CheckCircle2, label: 'Registro', value: saved ? 'Salvo' : 'Pendente', helper: `dia ${dayKey}` },
         ]}
       />
 
-      <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
-        <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
         <CardGlow />
         <div className="relative z-10">
-          <SL icon={Sparkles} label="Meditação e Respiração" />
-          <p className="text-xs text-gr dark:text-white/60">
-            Faça pausas guiadas para regular o sistema nervoso, recuperar foco e reduzir sobrecarga ao longo do dia.
-          </p>
-        </div>
-      </div>
-
-      <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-        <CardGlow />
-        <div className="relative z-10">
-          <SL icon={BookOpen} label="Sessões Rápidas" />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {QUICK_SESSIONS.map((session) => {
-              const isSelected = selectedQuickSessionId === session.id;
-              return (
-                <button
-                  key={session.id}
-                  onClick={() => {
-                    setSelectedQuickSessionId(session.id);
-                    updateSelfCareTimer({ running: false, time: session.time });
-                  }}
-                  className={cn(
-                    'rounded-2xl border p-3 text-left transition-all',
-                    isSelected
-                      ? 'border-gd/35 bg-gd/10 shadow-sm'
-                      : 'border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2 hover:border-gd/25'
-                  )}
-                >
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <session.icon size={14} className={A.text} />
-                    <p className="text-[11px] font-black text-dk dark:text-white">{session.title}</p>
-                  </div>
-                  <p className="text-[10px] text-gr dark:text-white/55 leading-relaxed">{session.desc}</p>
-                  <p className="mt-2 text-[10px] font-black text-gd">{session.time / 60} min</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-60`} />
-        <CardGlow />
-        <div className="relative z-10">
-          <SL icon={Wind} label="Ritual de Respiração" />
-
-          <div className="flex flex-wrap gap-2 mb-5">
-            {BREATH_TECHS.map((tech, i) => (
+          <SectionTitle icon={Clock} title="Duracao" helper="Selecione uma sessao simples antes de iniciar." />
+          <div className="grid gap-2 sm:grid-cols-3">
+            {SESSIONS.map((session) => (
               <button
-                key={tech.id}
-                onClick={() => {
-                  setBreathTechIdx(i);
-                  setSelectedQuickSessionId(null);
-                  updateSelfCareTimer({ running: false, time: 0 });
-                }}
+                key={session.id}
+                type="button"
+                onClick={() => prepareSession(session.id)}
                 className={cn(
-                  'flex-1 min-w-[85px] px-3 py-2 rounded-xl text-[11px] font-black border transition-all',
-                  breathTechIdx === i
-                    ? 'bg-gd text-white border-gd shadow-md shadow-gd/20'
-                    : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60 hover:border-gd/30'
+                  'rounded-2xl border p-4 text-left transition-all',
+                  selectedSessionId === session.id
+                    ? 'border-gd bg-gd/10 shadow-sm'
+                    : 'border-black/5 bg-black/[0.025] hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03]',
                 )}
               >
-                <div>{tech.label}</div>
-                <div className="text-[9px] font-medium opacity-70">{tech.sub}</div>
+                <p className="text-sm font-black text-dk dark:text-white">{session.title}</p>
+                <p className="mt-1 text-xs text-gr dark:text-white/55">{session.helper}</p>
+                <p className="mt-3 text-xs font-black text-gd">{formatTime(session.seconds)}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <CardGlow />
+        <div className="relative z-10">
+          <SectionTitle icon={Wind} title="Ritmo de respiracao" helper="Use apenas como guia visual. Pule qualquer pausa que desconforte." />
+          <div className="mb-5 grid gap-2 sm:grid-cols-3">
+            {BREATHING.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedBreathingId(item.id)}
+                className={cn(
+                  'rounded-2xl border px-3 py-2.5 text-center text-xs font-black transition-all',
+                  selectedBreathingId === item.id
+                    ? 'border-gd bg-gd text-white'
+                    : 'border-black/5 bg-black/[0.025] text-gr hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55',
+                )}
+              >
+                {item.title}
               </button>
             ))}
           </div>
 
-          <div className="flex flex-col items-center gap-5 py-2">
-            <div className="relative w-44 h-44 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-gd/10" />
+          <div className="flex flex-col items-center gap-5">
+            <div className="relative flex h-56 w-56 items-center justify-center">
               <motion.div
-                animate={{ scale: selfCareTimer.running ? (breathScale ? 1.6 : 1.0) : 1.0 }}
-                transition={{ duration: currentPhase?.dur ?? 5, ease: 'easeInOut' }}
-                className="w-24 h-24 rounded-full bg-linear-to-br from-gd to-gm opacity-70 blur-sm"
+                className="absolute inset-4 rounded-full border-4 border-gd/15"
+                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.18 : 0.92 }}
+                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
               />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                <span className="text-2xl font-black tabular-nums text-dk dark:text-white">
-                  {Math.floor(selfCareTimer.time / 60)}:{String(selfCareTimer.time % 60).padStart(2, '0')}
-                </span>
-                {selfCareTimer.running && (
-                  <span className={`text-[11px] font-black ${A.text}`}>
-                    {currentPhase?.name}
-                  </span>
-                )}
+              <motion.div
+                className="h-28 w-28 rounded-full bg-linear-to-br from-gd to-gm opacity-75 blur-sm"
+                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.2 : 0.86 }}
+                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <p className="text-4xl font-black tabular-nums text-dk dark:text-white">{formatTime(selfCareTimer.time)}</p>
+                <p className="mt-1 text-sm font-black text-gd">{currentBreathCue}</p>
+                <p className="mt-1 text-[10px] font-bold text-gr dark:text-white/45">{Math.round(progress)}% concluido</p>
               </div>
             </div>
 
-            <div className="flex gap-2">
-              {[60, 180, 300].map((s) => (
-                <button
-                  key={s}
-                  onClick={() => {
-                    setSelectedQuickSessionId(null);
-                    updateSelfCareTimer({ running: false, time: s });
-                  }}
-                  className={cn(
-                    'px-4 py-2 rounded-xl text-[11px] font-black border transition-all',
-                    selfCareTimer.time === s && !selfCareTimer.running
-                      ? 'bg-gd text-white border-gd shadow-sm'
-                      : 'bg-black/3 dark:bg-white/3 border-white/10 text-gr dark:text-white/60'
-                  )}
-                >
-                  {s / 60} min
-                </button>
-              ))}
+            <div className="w-full max-w-md overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+              <div className="h-2 rounded-full bg-linear-to-r from-gd to-gm transition-all" style={{ width: `${progress}%` }} />
             </div>
 
-            <div className="flex gap-3 w-full">
+            <div className="flex w-full gap-2">
               <button
-                onClick={() => {
-                  if (!selfCareTimer.running && selfCareTimer.time === 0) updateSelfCareTimer({ running: true, time: 60 });
-                  else updateSelfCareTimer({ running: !selfCareTimer.running });
-                }}
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gd text-white rounded-2xl font-black shadow-lg shadow-gd/25 hover:opacity-90 transition-all active:scale-[0.98]"
+                type="button"
+                onClick={toggleTimer}
+                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 active:scale-[0.98]"
               >
                 {selfCareTimer.running ? <Pause size={18} /> : <Play size={18} />}
-                {selfCareTimer.running ? 'Pausar' : selfCareTimer.time === 0 ? 'Iniciar' : 'Retomar'}
+                {selfCareTimer.running ? 'Pausar' : selfCareTimer.time > 0 ? 'Continuar' : 'Iniciar'}
               </button>
-              {(selfCareTimer.time > 0 || selfCareTimer.running) && (
-                <button
-                  onClick={handleStopPractice}
-                  aria-label="Parar prática"
-                  className="px-5 py-3.5 bg-red-500/90 text-white rounded-2xl font-black shadow-sm hover:opacity-90 transition-all"
-                >
-                  <Square size={18} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={stopTimer}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-500 text-white transition hover:opacity-90"
+                aria-label="Parar e registrar"
+              >
+                <Square size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={resetTimer}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-black/8 bg-black/[0.04] text-gr transition hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55"
+                aria-label="Reiniciar"
+              >
+                <RotateCcw size={18} />
+              </button>
             </div>
-            <p className="text-[10px] text-gr dark:text-white/40 text-center">
-              {selfCareTimer.running
-                ? `${currentPhase?.name} — ciclo ${breathDisplay.phaseIdx + 1} de ${currentTech.phases.length}`
-                : 'Inspire quando o círculo expandir, expire quando contrair.'}
-            </p>
-          </div>
-        </div>
-      </div>
 
-      <div className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className={`absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r ${A.grad} opacity-50`} />
-        <CardGlow />
-        <div className="relative z-10 flex items-start gap-3">
-          <div className={`w-10 h-10 rounded-xl ${A.bgLt} ${A.text} flex items-center justify-center shrink-0`}>
-            <CheckCircle2 size={16} />
-          </div>
-          <div>
-            <p className="text-sm font-black text-dk dark:text-white mb-1">Evolução desta etapa</p>
-            <p className="text-xs text-gr dark:text-white/60 leading-relaxed">
-              Esta primeira versão já separa meditação como página dedicada. Próximos incrementos: biblioteca por objetivo,
-              favoritos e trilhas guiadas.
+            <p className="text-center text-xs leading-relaxed text-gr dark:text-white/55">
+              {saved ? 'Pratica registrada no Diario.' : 'Ao finalizar pelo timer ou pelo botao parar, praticas acima de 20s sao registradas no Diario.'}
             </p>
           </div>
         </div>
-      </div>
+      </section>
     </motion.div>
   );
 });

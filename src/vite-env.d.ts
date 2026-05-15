@@ -14,6 +14,9 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string;
   readonly VITE_FIREBASE_DATABASE_ID?: string;
+  readonly VITE_STRIPE_PUBLISHABLE_KEY?: string;
+  readonly VITE_STRIPE_PRICE_PRO_MONTHLY?: string;
+  readonly VITE_STRIPE_PRICE_PRO_YEARLY?: string;
 }
 
 interface ImportMeta {

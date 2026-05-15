@@ -3,15 +3,17 @@ import { LEVELS, THEMES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
+import { useBilling } from '../billing/BillingContext';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
-import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon } from 'lucide-react';
+import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon, Lock } from 'lucide-react';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type CardFormat = 'story' | 'square';
 type CardMode = 'dark' | 'light';
 
 const THEME_KEYS = Object.keys(THEMES) as (keyof typeof THEMES)[];
+const FREE_SHARE_THEME_IDS = new Set(['default', 'zen', 'vidro', 'frutiger-aero']);
 
 const QUICK_MESSAGES = [
   'A disciplina me trouxe até aqui. O foco me levará adiante! 🚀',
@@ -54,10 +56,297 @@ function solidHex(color: string): string {
   return color;
 }
 
+const CANVAS_FONT = '"Inter", "DM Sans", system-ui, sans-serif';
+
+function setCanvasFont(ctx: CanvasRenderingContext2D, weight: number | string, size: number) {
+  ctx.font = `${weight} ${size}px ${CANVAS_FONT}`;
+}
+
+function setCanvasTracking(ctx: CanvasRenderingContext2D, value: string) {
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = value;
+}
+
+function drawRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string | CanvasGradient,
+  stroke?: string,
+  lineWidth = 1,
+) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+}
+
+function drawElevatedRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string | CanvasGradient,
+  stroke?: string,
+  lineWidth = 1,
+  shadowColor = 'rgba(15,23,42,0.18)',
+  shadowBlur = 24,
+) {
+  ctx.save();
+  ctx.shadowColor = shadowColor;
+  ctx.shadowBlur = shadowBlur;
+  ctx.shadowOffsetY = Math.max(6, shadowBlur * 0.35);
+  drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth);
+  ctx.restore();
+}
+
+function trimToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+
+  let trimmed = text;
+  while (trimmed.length > 1 && ctx.measureText(`${trimmed}...`).width > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+
+  return `${trimmed.trimEnd()}...`;
+}
+
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines: number,
+  align: CanvasTextAlign = 'left',
+) {
+  const previousAlign = ctx.textAlign;
+  ctx.textAlign = align;
+
+  const drawX = align === 'center' ? x + maxWidth / 2 : align === 'right' ? x + maxWidth : x;
+  const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+
+  words.forEach((word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+  if (line) lines.push(line);
+
+  const visibleLines = lines.slice(0, maxLines);
+  if (lines.length > maxLines && visibleLines.length) {
+    visibleLines[visibleLines.length - 1] = trimToWidth(ctx, visibleLines[visibleLines.length - 1], maxWidth);
+  }
+
+  visibleLines.forEach((visibleLine, index) => {
+    ctx.fillText(visibleLine, drawX, y + index * lineHeight);
+  });
+
+  ctx.textAlign = previousAlign;
+  return y + visibleLines.length * lineHeight;
+}
+
+function drawCoverImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement, W: number, H: number, alpha: number) {
+  const scale = Math.max(W / img.width, H / img.height);
+  const iw = img.width * scale;
+  const ih = img.height * scale;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  ctx.restore();
+}
+
+function drawDiagonalBand(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  angle: number,
+  fill: string | CanvasGradient,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = fill;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+function drawProgressRing(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  pct: number,
+  primary: string,
+  secondary: string,
+  track: string,
+  width: number,
+) {
+  const progress = Math.max(0, Math.min(100, pct)) / 100;
+
+  ctx.lineCap = 'round';
+  ctx.lineWidth = width;
+  ctx.strokeStyle = track;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  ring.addColorStop(0, primary);
+  ring.addColorStop(1, secondary);
+  ctx.strokeStyle = ring;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
+function drawMetricTile(
+  ctx: CanvasRenderingContext2D,
+  item: { value: string; label: string },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  colors: { accent: string; text: string; muted: string; surface: string; border: string },
+) {
+  const fill = ctx.createLinearGradient(x, y, x + w, y + h);
+  fill.addColorStop(0, colors.surface);
+  fill.addColorStop(1, hexToRgba(colors.accent, 0.08));
+
+  drawElevatedRoundRect(ctx, x, y, w, h, 28, fill, colors.border, 1.1, 'rgba(0,0,0,0.12)', 16);
+  drawRoundRect(ctx, x + 20, y + 22, 5, h - 44, 3, colors.accent);
+
+  ctx.textAlign = 'left';
+  setCanvasTracking(ctx, '3px');
+  setCanvasFont(ctx, 800, 18);
+  ctx.fillStyle = colors.muted;
+  ctx.fillText(item.label, x + 44, y + 46);
+  setCanvasTracking(ctx, '0px');
+
+  let size = 56;
+  do {
+    setCanvasFont(ctx, 900, size);
+    size -= 2;
+  } while (ctx.measureText(item.value).width > w - 66 && size > 32);
+
+  ctx.fillStyle = colors.text;
+  ctx.fillText(item.value, x + 44, y + h - 32);
+}
+
+function drawSoftCircle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+  alpha: number,
+) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, hexToRgba(color, alpha));
+  glow.addColorStop(1, hexToRgba(color, 0));
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawAppLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  const r = size / 2;
+  const cx = x + r;
+  const cy = y + r;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.18)';
+  ctx.shadowBlur = size * 0.16;
+  ctx.shadowOffsetY = size * 0.07;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+
+  const left = ctx.createLinearGradient(x, y, cx, y + size);
+  left.addColorStop(0, '#45E6D6');
+  left.addColorStop(0.54, '#2EC4B6');
+  left.addColorStop(1, '#1A9E92');
+  ctx.fillStyle = left;
+  ctx.fillRect(x, y, r, size);
+
+  const right = ctx.createLinearGradient(cx, y, x + size, y + size);
+  right.addColorStop(0, '#5BA0FF');
+  right.addColorStop(0.54, '#3A86FF');
+  right.addColorStop(1, '#2A6ED9');
+  ctx.fillStyle = right;
+  ctx.fillRect(cx, y, r, size);
+
+  const shade = ctx.createRadialGradient(cx, y + r * 0.3, r * 0.2, cx, cy, r);
+  shade.addColorStop(0.7, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.2)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(x, y, size, size);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  ctx.lineWidth = Math.max(1.2, size * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(cx, y + size * 0.08);
+  ctx.lineTo(cx, y + size * 0.92);
+  ctx.stroke();
+
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#ffffff';
+
+  const barY = cy;
+  const barX = x + size * 0.15;
+  const barW = size * 0.31;
+  const barH = size * 0.04;
+  drawRoundRect(ctx, barX, barY - barH / 2, barW, barH, barH / 2, '#ffffff');
+  drawRoundRect(ctx, x + size * 0.12, y + size * 0.34, size * 0.055, size * 0.32, size * 0.014, '#ffffff');
+  drawRoundRect(ctx, x + size * 0.43, y + size * 0.34, size * 0.055, size * 0.32, size * 0.014, '#ffffff');
+  drawRoundRect(ctx, x + size * 0.08, y + size * 0.39, size * 0.038, size * 0.22, size * 0.01, '#ffffff');
+  drawRoundRect(ctx, x + size * 0.49, y + size * 0.39, size * 0.038, size * 0.22, size * 0.01, '#ffffff');
+
+  ctx.beginPath();
+  ctx.moveTo(x + size * 0.72, y + size * 0.68);
+  ctx.bezierCurveTo(x + size * 0.87, y + size * 0.62, x + size * 0.9, y + size * 0.49, x + size * 0.82, y + size * 0.36);
+  ctx.bezierCurveTo(x + size * 0.76, y + size * 0.26, x + size * 0.62, y + size * 0.3, x + size * 0.58, y + size * 0.42);
+  ctx.bezierCurveTo(x + size * 0.53, y + size * 0.56, x + size * 0.62, y + size * 0.65, x + size * 0.72, y + size * 0.68);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(58,134,255,0.18)';
+  ctx.lineWidth = Math.max(1, size * 0.014);
+  ctx.beginPath();
+  ctx.moveTo(x + size * 0.72, y + size * 0.66);
+  ctx.lineTo(x + size * 0.72, y + size * 0.36);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 // ── Component ───────────────────────────────────────────────────────────────
 export function Compartilhar() {
   const { state } = useAppContext();
   const { playSound } = useSoundContext();
+  const { entitlements, openUpgrade } = useBilling();
+  const canRemoveWatermark = entitlements.removeShareWatermark;
   const [msg, setMsg] = useState('Estou transformando minha vida! 🌱');
   const activeThemeId = state.customization?.themeId || 'default';
   const [selectedTheme, setSelectedTheme] = useState<keyof typeof THEMES>(
@@ -65,6 +354,7 @@ export function Compartilhar() {
   );
   const [format, setFormat] = useState<CardFormat>('story');
   const [cardMode, setCardMode] = useState<CardMode>('dark');
+  const [removeBranding, setRemoveBranding] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
 
@@ -87,6 +377,18 @@ export function Compartilhar() {
 
   // ── Load theme bg image ──────────────────────────────────────────────
   useEffect(() => {
+    if (!entitlements.premiumShareTemplates && !FREE_SHARE_THEME_IDS.has(selectedTheme as string)) {
+      setSelectedTheme('default');
+    }
+  }, [entitlements.premiumShareTemplates, selectedTheme]);
+
+  useEffect(() => {
+    if (!canRemoveWatermark && removeBranding) {
+      setRemoveBranding(false);
+    }
+  }, [canRemoveWatermark, removeBranding]);
+
+  useEffect(() => {
     const theme = THEMES[selectedTheme] as any;
     const imgSrc = cardMode === 'dark'
       ? (theme.bgImageDark || theme.bgImage)
@@ -105,266 +407,297 @@ export function Compartilhar() {
 
   // ── Render canvas ────────────────────────────────────────────────────
   const renderCard = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    const isStory = format === 'story';
-    const W = 1080;
-    const H = isStory ? 1920 : 1080;
-    canvas.width = W; canvas.height = H;
+      const isStory = format === 'story';
+      const W = 1080;
+      const H = isStory ? 1920 : 1080;
+      canvas.width = W;
+      canvas.height = H;
 
-    const theme = THEMES[selectedTheme];
-    const colors = cardMode === 'dark' ? theme.dark : theme.light;
-    const ac = colors.primary;
-    const ac2 = colors.secondary;
-    const tx = colors.text;
-    const bg = solidHex(colors.bg);
-    const cardBg = solidHex(colors.card);
-    const sub = hexToRgba(tx, 0.55);
-    const bd = hexToRgba(ac, 0.12);
+      const theme = THEMES[selectedTheme];
+      const colors = cardMode === 'dark' ? theme.dark : theme.light;
+      const ac = colors.primary;
+      const ac2 = colors.secondary;
+      const accent = colors.accent;
+      const tx = colors.text;
+      const bg = solidHex(colors.bg);
+      const cardBg = solidHex(colors.card);
+      const muted = hexToRgba(tx, cardMode === 'dark' ? 0.64 : 0.58);
+      const quiet = hexToRgba(tx, cardMode === 'dark' ? 0.32 : 0.26);
+      const surface = hexToRgba(cardBg, cardMode === 'dark' ? 0.72 : 0.92);
+      const surfaceSoft = hexToRgba(cardBg, cardMode === 'dark' ? 0.46 : 0.68);
+      const border = hexToRgba(ac, cardMode === 'dark' ? 0.26 : 0.18);
+      const track = hexToRgba(ac, cardMode === 'dark' ? 0.2 : 0.12);
+      const panelShadow = cardMode === 'dark' ? 'rgba(0,0,0,0.28)' : 'rgba(20,31,50,0.14)';
+      const fineBorder = hexToRgba(tx, cardMode === 'dark' ? 0.1 : 0.12);
+      const panelFill = (x: number, y: number, w: number, h: number, alphaBoost = 0) => {
+        const fill = ctx.createLinearGradient(x, y, x + w, y + h);
+        fill.addColorStop(0, hexToRgba(cardBg, cardMode === 'dark' ? 0.86 + alphaBoost : 0.96));
+        fill.addColorStop(0.52, hexToRgba(cardBg, cardMode === 'dark' ? 0.72 + alphaBoost : 0.9));
+        fill.addColorStop(1, hexToRgba(bg, cardMode === 'dark' ? 0.54 + alphaBoost : 0.72));
+        return fill;
+      };
 
-    // ── Background gradient
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, bg); g.addColorStop(1, cardBg);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const bgGradient = ctx.createLinearGradient(0, 0, W, H);
+      bgGradient.addColorStop(0, bg);
+      bgGradient.addColorStop(0.58, hexToRgba(cardBg, cardMode === 'dark' ? 0.95 : 0.98));
+      bgGradient.addColorStop(1, bg);
+      ctx.fillStyle = bgGradient;
+      ctx.fillRect(0, 0, W, H);
 
-    // ── Background image
-    if (bgImgRef.current) {
-      ctx.globalAlpha = 0.2;
-      const img = bgImgRef.current;
-      const scale = Math.max(W / img.width, H / img.height);
-      const iw = img.width * scale, ih = img.height * scale;
-      ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-      ctx.globalAlpha = 1;
-    }
+      if (bgImgRef.current) drawCoverImage(ctx, bgImgRef.current, W, H, cardMode === 'dark' ? 0.1 : 0.07);
 
-    // ── Soft glow circles
-    ctx.fillStyle = bd;
-    ctx.beginPath(); ctx.arc(W * 0.85, H * 0.08, 350, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(W * 0.15, H * 0.92, 280, 0, Math.PI * 2); ctx.fill();
+      drawSoftCircle(ctx, W * 0.08, H * 0.13, isStory ? 520 : 360, ac, cardMode === 'dark' ? 0.13 : 0.08);
+      drawSoftCircle(ctx, W * 0.92, H * 0.7, isStory ? 620 : 420, ac2, cardMode === 'dark' ? 0.12 : 0.08);
+      drawSoftCircle(ctx, W * 0.68, H * 0.24, isStory ? 400 : 260, accent, cardMode === 'dark' ? 0.08 : 0.06);
 
-    // ── Secondary accent glow
-    ctx.fillStyle = hexToRgba(ac2, 0.06);
-    ctx.beginPath(); ctx.arc(W * 0.25, H * 0.18, 180, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(W * 0.75, H * 0.82, 220, 0, Math.PI * 2); ctx.fill();
+      const bandA = ctx.createLinearGradient(0, 0, W, 0);
+      bandA.addColorStop(0, hexToRgba(ac, 0));
+      bandA.addColorStop(0.42, hexToRgba(ac, cardMode === 'dark' ? 0.16 : 0.1));
+      bandA.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.18 : 0.12));
+      drawDiagonalBand(ctx, W * 0.72, H * 0.14, W * 1.2, isStory ? 190 : 148, -0.22, bandA);
 
-    // ── Subtle grid
-    ctx.strokeStyle = hexToRgba(ac, 0.03);
-    ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      const bandB = ctx.createLinearGradient(0, 0, W, 0);
+      bandB.addColorStop(0, hexToRgba(accent, cardMode === 'dark' ? 0.14 : 0.1));
+      bandB.addColorStop(1, hexToRgba(ac2, 0));
+      drawDiagonalBand(ctx, W * 0.22, H * 0.86, W * 1.04, isStory ? 180 : 130, -0.22, bandB);
 
-    ctx.textAlign = 'center';
+      const vignette = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, H * 0.72);
+      vignette.addColorStop(0, 'rgba(255,255,255,0)');
+      vignette.addColorStop(1, cardMode === 'dark' ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.38)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, W, H);
 
-    if (isStory) {
-      // ════════════════════════════════════════════════════════════════
-      // STORY FORMAT (1080×1920)
-      // ════════════════════════════════════════════════════════════════
+      ctx.strokeStyle = hexToRgba(tx, cardMode === 'dark' ? 0.018 : 0.026);
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 96) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 96) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
 
-      // ── Header badge
-      ctx.font = '700 28px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = ac;
-      ctx.letterSpacing = '12px';
-      ctx.fillText('FLEXORAMIND', W / 2, 120);
-      ctx.letterSpacing = '0px';
-
-      // ── Accent line
-      const lineGrd = ctx.createLinearGradient(W / 2 - 30, 0, W / 2 + 30, 0);
-      lineGrd.addColorStop(0, ac); lineGrd.addColorStop(1, ac2);
-      ctx.fillStyle = lineGrd;
-      ctx.fillRect(W / 2 - 30, 145, 60, 3);
-
-      // ── Day pill
-      const pillText = `DIA ${stats.currentDay} DE ${stats.daysInMonth}`;
-      ctx.font = '800 32px "DM Sans", system-ui, sans-serif';
-      const pillW = ctx.measureText(pillText).width + 60;
-      const pillH = 64, pillX = W / 2 - pillW / 2, pillY = 180;
-      ctx.fillStyle = hexToRgba(ac, 0.1);
-      ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 32); ctx.fill();
-      ctx.strokeStyle = hexToRgba(ac, 0.18);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 32); ctx.stroke();
-      ctx.fillStyle = ac;
-      ctx.fillText(pillText, W / 2, pillY + 43);
-
-      // ── Main progress ring
-      const cx = W / 2, cy = 620, r = 260;
-      ctx.strokeStyle = hexToRgba(ac, 0.07);
-      ctx.lineWidth = 36; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      const ringGrd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      ringGrd.addColorStop(0, ac); ringGrd.addColorStop(1, ac2);
-      ctx.strokeStyle = ringGrd;
-      ctx.lineWidth = 36; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * stats.overallPct / 100)); ctx.stroke();
-      // Percent
-      ctx.font = '900 180px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = tx;
-      ctx.fillText(`${stats.overallPct}%`, cx, cy + 55);
-      ctx.font = '600 36px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = sub;
-      ctx.letterSpacing = '6px';
-      ctx.fillText('CONCLUÍDO', cx, cy + 120);
-      ctx.letterSpacing = '0px';
-
-      // ── Stats row
-      const statItems = [
-        { v: `${stats.streak}`, l: 'STREAK' },
-        { v: `${state.xp}`, l: 'XP' },
-        { v: `${stats.lIdx + 1}`, l: 'NÍVEL' },
-        { v: `${stats.workoutCount}`, l: 'TREINOS' },
+      const metrics = [
+        { value: `${stats.streak}d`, label: 'SEQUÊNCIA' },
+        { value: `${state.xp}`, label: 'XP TOTAL' },
+        { value: `${stats.lIdx + 1}`, label: 'NÍVEL' },
+        { value: `${stats.workoutCount}`, label: 'TREINOS' },
       ];
-      const statCardW = 210, statCardH = 150, statGap = 24;
-      const totalStatsW = statItems.length * statCardW + (statItems.length - 1) * statGap;
-      const statStartX = W / 2 - totalStatsW / 2;
-      const statY = 1020;
 
-      statItems.forEach((s, i) => {
-        const sx = statStartX + i * (statCardW + statGap);
-        ctx.fillStyle = hexToRgba(ac, 0.06);
-        ctx.beginPath(); ctx.roundRect(sx, statY, statCardW, statCardH, 24); ctx.fill();
-        ctx.strokeStyle = hexToRgba(ac, 0.1);
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(sx, statY, statCardW, statCardH, 24); ctx.stroke();
-        ctx.font = '800 52px "DM Sans", system-ui, sans-serif';
+      const drawHeader = (margin: number, y: number, compact = false) => {
+        const logoSize = compact ? 70 : 76;
+        const headerW = compact ? 408 : 454;
+        const headerH = compact ? 84 : 92;
+        const headerFill = ctx.createLinearGradient(margin, y, margin + headerW, y + headerH);
+        headerFill.addColorStop(0, hexToRgba(cardBg, cardMode === 'dark' ? 0.62 : 0.72));
+        headerFill.addColorStop(1, hexToRgba(bg, cardMode === 'dark' ? 0.36 : 0.62));
+        drawElevatedRoundRect(ctx, margin, y, headerW, headerH, headerH / 2, headerFill, fineBorder, 1.1, panelShadow, 18);
+        drawAppLogo(ctx, margin + 10, y + (headerH - logoSize) / 2, logoSize);
+        ctx.textAlign = 'left';
+        setCanvasTracking(ctx, '0px');
+        setCanvasFont(ctx, 900, compact ? 27 : 30);
         ctx.fillStyle = tx;
-        ctx.fillText(s.v, sx + statCardW / 2, statY + 72);
-        ctx.font = '700 18px "DM Sans", system-ui, sans-serif';
-        ctx.fillStyle = sub;
-        ctx.letterSpacing = '3px';
-        ctx.fillText(s.l, sx + statCardW / 2, statY + 115);
-        ctx.letterSpacing = '0px';
-      });
+        ctx.fillText('FlexoraMind', margin + logoSize + 28, y + (compact ? 39 : 43));
+        setCanvasFont(ctx, 800, compact ? 15 : 16);
+        setCanvasTracking(ctx, '2px');
+        ctx.fillStyle = muted;
+        ctx.fillText('JORNADA PESSOAL', margin + logoSize + 30, y + (compact ? 64 : 70));
+        setCanvasTracking(ctx, '0px');
+      };
 
-      // ── Level badge
-      ctx.font = '700 40px "DM Sans", system-ui, sans-serif';
-      const lvText = stats.lv.name.toUpperCase();
-      const lvW = ctx.measureText(lvText).width + 48;
-      ctx.fillStyle = hexToRgba(ac, 0.06);
-      ctx.beginPath(); ctx.roundRect(W / 2 - lvW / 2, 1220, lvW, 56, 28); ctx.fill();
-      ctx.fillStyle = ac;
-      ctx.font = '800 28px "DM Sans", system-ui, sans-serif';
-      ctx.letterSpacing = '4px';
-      ctx.fillText(lvText, W / 2, 1256);
-      ctx.letterSpacing = '0px';
+      const drawProgressBar = (x: number, y: number, w: number, h: number) => {
+        drawRoundRect(ctx, x, y, w, h, h / 2, track);
+        const fillW = Math.max(h, (w * Math.max(0, Math.min(100, stats.overallPct))) / 100);
+        const fill = ctx.createLinearGradient(x, y, x + w, y);
+        fill.addColorStop(0, ac);
+        fill.addColorStop(1, ac2);
+        drawRoundRect(ctx, x, y, fillW, h, h / 2, fill);
+      };
 
-      // ── Message
-      ctx.font = '500 44px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = hexToRgba(tx, 0.8);
-      const words = (`"${msg}"`).split(' ');
-      let line = '', y = 1400;
-      words.forEach(w => {
-        const test = line + w + ' ';
-        if (ctx.measureText(test).width > W - 160) {
-          ctx.fillText(line.trim(), W / 2, y);
-          line = w + ' '; y += 64;
-        } else line = test;
-      });
-      if (line.trim()) ctx.fillText(line.trim(), W / 2, y);
+      const tileColors = { accent: ac, text: tx, muted, surface: surfaceSoft, border };
+      ctx.textBaseline = 'alphabetic';
 
-      // ── Footer
-      ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = hexToRgba(ac, 0.4);
-      ctx.letterSpacing = '6px';
-      ctx.fillText('FLEXORAMIND.APP', W / 2, H - 80);
-      ctx.letterSpacing = '0px';
+      if (isStory) {
+        const m = 72;
+        const contentW = W - m * 2;
+        drawHeader(m, 76);
 
-    } else {
-      // ════════════════════════════════════════════════════════════════
-      // SQUARE FORMAT (1080×1080)
-      // ════════════════════════════════════════════════════════════════
-
-      const cx = 340, cy = 400, r = 180;
-      ctx.font = '700 24px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = ac;
-      ctx.letterSpacing = '10px';
-      ctx.fillText('FLEXORAMIND', cx, 100);
-      ctx.letterSpacing = '0px';
-
-      const lineGrd = ctx.createLinearGradient(cx - 25, 0, cx + 25, 0);
-      lineGrd.addColorStop(0, ac); lineGrd.addColorStop(1, ac2);
-      ctx.fillStyle = lineGrd;
-      ctx.fillRect(cx - 25, 118, 50, 2);
-
-      ctx.font = '800 26px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = ac;
-      ctx.fillText(`DIA ${stats.currentDay}/${stats.daysInMonth}`, cx, 165);
-
-      ctx.strokeStyle = hexToRgba(ac, 0.07);
-      ctx.lineWidth = 28; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      const ringGrd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      ringGrd.addColorStop(0, ac); ringGrd.addColorStop(1, ac2);
-      ctx.strokeStyle = ringGrd;
-      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * stats.overallPct / 100)); ctx.stroke();
-
-      ctx.font = '900 120px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = tx;
-      ctx.fillText(`${stats.overallPct}%`, cx, cy + 35);
-      ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = sub;
-      ctx.letterSpacing = '4px';
-      ctx.fillText('CONCLUÍDO', cx, cy + 80);
-      ctx.letterSpacing = '0px';
-
-      ctx.font = '800 24px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = ac;
-      ctx.letterSpacing = '3px';
-      ctx.fillText(stats.lv.name.toUpperCase(), cx, 650);
-      ctx.letterSpacing = '0px';
-
-      // ── Right: stats + message
-      const rightX = 790;
-      const statItemsSq = [
-        { v: `${stats.streak}`, l: 'STREAK' },
-        { v: `${state.xp}`, l: 'XP' },
-        { v: `${stats.lIdx + 1}`, l: 'NÍVEL' },
-        { v: `${stats.workoutCount}`, l: 'TREINOS' },
-      ];
-      const sqCardW = 180, sqCardH = 120, sqGap = 20, cols = 2;
-      statItemsSq.forEach((s, i) => {
-        const col = i % cols, row = Math.floor(i / cols);
-        const sx = rightX - cols * (sqCardW + sqGap) / 2 + col * (sqCardW + sqGap);
-        const sy = 100 + row * (sqCardH + sqGap);
-        ctx.fillStyle = hexToRgba(ac, 0.06);
-        ctx.beginPath(); ctx.roundRect(sx, sy, sqCardW, sqCardH, 20); ctx.fill();
-        ctx.strokeStyle = hexToRgba(ac, 0.1);
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(sx, sy, sqCardW, sqCardH, 20); ctx.stroke();
-        ctx.font = '800 40px "DM Sans", system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        setCanvasFont(ctx, 900, 72);
         ctx.fillStyle = tx;
-        ctx.fillText(s.v, sx + sqCardW / 2, sy + 55);
-        ctx.font = '700 14px "DM Sans", system-ui, sans-serif';
-        ctx.fillStyle = sub;
-        ctx.letterSpacing = '3px';
-        ctx.fillText(s.l, sx + sqCardW / 2, sy + 90);
-        ctx.letterSpacing = '0px';
-      });
+        drawWrappedText(ctx, 'Evolução em foco', m, 230, contentW, 78, 2, 'left');
 
-      ctx.font = '500 34px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = hexToRgba(tx, 0.8);
-      ctx.textAlign = 'center';
-      const wordsQ = (`"${msg}"`).split(' ');
-      let lineQ = '', yQ = 440;
-      wordsQ.forEach(w => {
-        const test = lineQ + w + ' ';
-        if (ctx.measureText(test).width > 380) {
-          ctx.fillText(lineQ.trim(), rightX, yQ);
-          lineQ = w + ' '; yQ += 50;
-        } else lineQ = test;
-      });
-      if (lineQ.trim()) ctx.fillText(lineQ.trim(), rightX, yQ);
+        setCanvasFont(ctx, 600, 30);
+        ctx.fillStyle = muted;
+        drawWrappedText(ctx, 'Um retrato simples da sua constância, pronto para compartilhar.', m, 384, contentW, 38, 2, 'left');
 
-      ctx.font = '700 20px "DM Sans", system-ui, sans-serif';
-      ctx.fillStyle = hexToRgba(ac, 0.35);
-      ctx.letterSpacing = '6px';
-      ctx.textAlign = 'center';
-      ctx.fillText('FLEXORAMIND.APP', W / 2, H - 60);
-      ctx.letterSpacing = '0px';
-    }
-  }, [msg, selectedTheme, cardMode, format, state, stats]);
+        const panelY = 450;
+        drawElevatedRoundRect(ctx, m, panelY, contentW, 560, 46, panelFill(m, panelY, contentW, 560), fineBorder, 1.1, panelShadow, 30);
+
+        setCanvasTracking(ctx, '4px');
+        setCanvasFont(ctx, 900, 21);
+        ctx.fillStyle = ac;
+        ctx.fillText('PROGRESSO DO CICLO', m + 48, panelY + 70);
+        setCanvasTracking(ctx, '0px');
+
+        setCanvasFont(ctx, 900, 166);
+        ctx.fillStyle = tx;
+        ctx.fillText(`${stats.overallPct}%`, m + 48, panelY + 252);
+
+        setCanvasFont(ctx, 700, 31);
+        ctx.fillStyle = muted;
+        ctx.fillText(`${stats.overallCompleted} dias concluídos`, m + 52, panelY + 312);
+
+        drawProgressRing(ctx, m + contentW - 210, panelY + 242, 142, stats.overallPct, ac, ac2, track, 28);
+        setCanvasFont(ctx, 900, 42);
+        ctx.fillStyle = tx;
+        ctx.textAlign = 'center';
+        ctx.fillText(`${stats.overallPct}%`, m + contentW - 210, panelY + 256);
+        setCanvasFont(ctx, 700, 18);
+        ctx.fillStyle = quiet;
+        setCanvasTracking(ctx, '3px');
+        ctx.fillText('TOTAL', m + contentW - 210, panelY + 292);
+        setCanvasTracking(ctx, '0px');
+
+        drawProgressBar(m + 48, panelY + 382, contentW - 96, 18);
+
+        const levelFill = ctx.createLinearGradient(m + 48, panelY + 430, m + contentW - 48, panelY + 500);
+        levelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
+        levelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
+        drawRoundRect(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, levelFill, border, 1.1);
+        ctx.textAlign = 'left';
+        setCanvasFont(ctx, 800, 28);
+        ctx.fillStyle = ac;
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + 80, panelY + 475);
+        setCanvasFont(ctx, 700, 28);
+        ctx.fillStyle = tx;
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, contentW - 330), m + 214, panelY + 475);
+
+        const tileY = 1060;
+        const tileGap = 24;
+        const tileW = (contentW - tileGap) / 2;
+        metrics.forEach((item, index) => {
+          const col = index % 2;
+          const row = Math.floor(index / 2);
+          drawMetricTile(ctx, item, m + col * (tileW + tileGap), tileY + row * 162, tileW, 138, tileColors);
+        });
+
+        const quoteY = 1416;
+        drawElevatedRoundRect(ctx, m, quoteY, contentW, 300, 42, panelFill(m, quoteY, contentW, 300), fineBorder, 1.1, panelShadow, 24);
+        setCanvasFont(ctx, 900, 94);
+        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.12 : 0.09);
+        ctx.fillText('“', m + contentW - 112, quoteY + 112);
+        setCanvasTracking(ctx, '4px');
+        setCanvasFont(ctx, 900, 19);
+        ctx.fillStyle = ac;
+        ctx.textAlign = 'left';
+        ctx.fillText('MENSAGEM DO DIA', m + 48, quoteY + 66);
+        setCanvasTracking(ctx, '0px');
+        setCanvasFont(ctx, 700, 40);
+        ctx.fillStyle = tx;
+        drawWrappedText(ctx, `"${msg}"`, m + 48, quoteY + 132, contentW - 96, 52, 3, 'left');
+
+        if (!removeBranding || !canRemoveWatermark) {
+          drawElevatedRoundRect(ctx, m, H - 166, contentW, 86, 30, panelFill(m, H - 166, contentW, 86, -0.08), fineBorder, 1, panelShadow, 14);
+          drawAppLogo(ctx, m + 20, H - 154, 62);
+          ctx.textAlign = 'left';
+          setCanvasFont(ctx, 900, 24);
+          ctx.fillStyle = tx;
+          ctx.fillText('FlexoraMind', m + 96, H - 124);
+          setCanvasFont(ctx, 700, 17);
+          ctx.fillStyle = muted;
+          ctx.fillText('progresso, corpo e mente', m + 96, H - 101);
+          ctx.textAlign = 'right';
+          setCanvasTracking(ctx, '4px');
+          setCanvasFont(ctx, 900, 20);
+          ctx.fillStyle = ac;
+          ctx.fillText('FLEXORAMIND.APP', W - m - 36, H - 114);
+          setCanvasTracking(ctx, '0px');
+        }
+      } else {
+        const m = 64;
+        const contentW = W - m * 2;
+        drawHeader(m, 58, true);
+
+        const panelY = 152;
+        drawElevatedRoundRect(ctx, m, panelY, contentW, 500, 44, panelFill(m, panelY, contentW, 500), fineBorder, 1.1, panelShadow, 26);
+
+        ctx.textAlign = 'left';
+        setCanvasTracking(ctx, '4px');
+        setCanvasFont(ctx, 900, 20);
+        ctx.fillStyle = ac;
+        ctx.fillText('PROGRESSO DO CICLO', m + 44, panelY + 66);
+        setCanvasTracking(ctx, '0px');
+
+        setCanvasFont(ctx, 900, 136);
+        ctx.fillStyle = tx;
+        ctx.fillText(`${stats.overallPct}%`, m + 44, panelY + 216);
+
+        setCanvasFont(ctx, 700, 29);
+        ctx.fillStyle = muted;
+        ctx.fillText(`${stats.overallCompleted} dias concluídos`, m + 50, panelY + 272);
+
+        drawProgressBar(m + 48, panelY + 332, 420, 18);
+
+        const squareLevelFill = ctx.createLinearGradient(m + 48, panelY + 382, m + 468, panelY + 444);
+        squareLevelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
+        squareLevelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
+        drawRoundRect(ctx, m + 48, panelY + 382, 420, 62, 24, squareLevelFill, border, 1.1);
+        setCanvasFont(ctx, 800, 24);
+        ctx.fillStyle = ac;
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + 76, panelY + 422);
+        setCanvasFont(ctx, 700, 24);
+        ctx.fillStyle = tx;
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, 220), m + 190, panelY + 422);
+
+        drawProgressRing(ctx, m + contentW - 206, panelY + 250, 138, stats.overallPct, ac, ac2, track, 27);
+        ctx.textAlign = 'center';
+        setCanvasFont(ctx, 900, 44);
+        ctx.fillStyle = tx;
+        ctx.fillText(`${stats.overallPct}%`, m + contentW - 206, panelY + 264);
+        setCanvasFont(ctx, 700, 17);
+        ctx.fillStyle = quiet;
+        setCanvasTracking(ctx, '3px');
+        ctx.fillText('TOTAL', m + contentW - 206, panelY + 302);
+        setCanvasTracking(ctx, '0px');
+
+        const tileGap = 16;
+        const tileW = (contentW - tileGap * 3) / 4;
+        metrics.forEach((item, index) => {
+          drawMetricTile(ctx, item, m + index * (tileW + tileGap), 690, tileW, 126, tileColors);
+        });
+
+        drawElevatedRoundRect(ctx, m, 850, contentW, 148, 34, panelFill(m, 850, contentW, 148), fineBorder, 1.1, panelShadow, 18);
+        ctx.textAlign = 'left';
+        setCanvasFont(ctx, 900, 56);
+        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.1 : 0.08);
+        ctx.fillText('“', m + contentW - 78, 904);
+        setCanvasFont(ctx, 700, 31);
+        ctx.fillStyle = tx;
+        drawWrappedText(ctx, `"${msg}"`, m + 42, 912, contentW - 84, 42, 2, 'left');
+
+        if (!removeBranding || !canRemoveWatermark) {
+          drawAppLogo(ctx, W / 2 - 102, 1010, 44);
+          ctx.textAlign = 'left';
+          setCanvasTracking(ctx, '5px');
+          setCanvasFont(ctx, 900, 20);
+          ctx.fillStyle = ac;
+          ctx.fillText('FLEXORAMIND.APP', W / 2 - 44, 1040);
+          setCanvasTracking(ctx, '0px');
+        }
+      }
+
+  }, [msg, selectedTheme, cardMode, format, state, stats, removeBranding, canRemoveWatermark]);
 
   useEffect(() => {
     document.fonts.ready.then(() => renderCard());
@@ -412,7 +745,7 @@ export function Compartilhar() {
       />
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-        {/* ── Preview Panel ───────────────────────────────────────────── */}
+        {/* ── Image Panel ─────────────────────────────────────────────── */}
         <div className="col-span-1 lg:col-span-5 flex flex-col items-center order-1 lg:order-none">
           <div className="w-full max-w-[380px] relative">
             <div className="absolute inset-0 bg-gd/8 blur-[50px] rounded-full scale-90" />
@@ -420,7 +753,7 @@ export function Compartilhar() {
               {/* Top bar */}
               <div className="flex items-center justify-between mb-3 px-1">
                 <span className="text-[9px] font-black tracking-[3px] uppercase text-gr flex items-center gap-1.5">
-                  <Sparkles size={11} className="text-gd" /> Preview
+                  <Sparkles size={11} className="text-gd" /> Imagem
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -529,15 +862,25 @@ export function Compartilhar() {
                 const t = THEMES[id];
                 const colors = cardMode === 'dark' ? t.dark : t.light;
                 const isActive = selectedTheme === id;
+                const isPremiumTemplate = !FREE_SHARE_THEME_IDS.has(id as string);
+                const lockedTemplate = isPremiumTemplate && !entitlements.premiumShareTemplates;
                 return (
                   <button
                     key={id}
-                    onClick={() => { playSound('UI'); setSelectedTheme(id); }}
+                    onClick={() => {
+                      playSound('UI');
+                      if (lockedTemplate) {
+                        openUpgrade('premium_share_templates', 'compartilhar');
+                        return;
+                      }
+                      setSelectedTheme(id);
+                    }}
                     className={cn(
                       "group relative flex flex-col items-center gap-2 p-2.5 rounded-2xl border-2 transition-all duration-200 active:scale-95",
                       isActive
                         ? "border-gd bg-gd/8 shadow-md"
-                        : "border-transparent hover:border-gl/30 bg-black/2 dark:bg-white/3"
+                        : "border-transparent hover:border-gl/30 bg-black/2 dark:bg-white/3",
+                      lockedTemplate && "opacity-65"
                     )}
                   >
                     <div
@@ -560,6 +903,13 @@ export function Compartilhar() {
                           </div>
                         </div>
                       )}
+                      {lockedTemplate && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+                          <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-lg">
+                            <Lock size={11} className="text-gd" strokeWidth={3} />
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <span className={cn(
                       "text-[8px] font-black uppercase tracking-wider transition-colors truncate w-full text-center",
@@ -573,7 +923,35 @@ export function Compartilhar() {
             </div>
           </div>
 
-          {/* Stats preview */}
+          <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4")}>
+            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+              <Lock size={13} className="text-gd" /> Marca do app
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                playSound('UI');
+                if (!canRemoveWatermark) {
+                  openUpgrade('remove_share_watermark', 'compartilhar');
+                  return;
+                }
+                setRemoveBranding(value => !value);
+              }}
+              className={cn(
+                "w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all",
+                removeBranding && canRemoveWatermark
+                  ? "border-gd/40 bg-gd/10 text-gd"
+                  : "border-gl/15 bg-black/3 dark:bg-white/4 text-gr dark:text-white/65"
+              )}
+            >
+              <span className="text-xs font-black">
+                {removeBranding && canRemoveWatermark ? 'Marca removida nos cards' : 'Manter marca FlexoraMind'}
+              </span>
+              {!canRemoveWatermark ? <Lock size={15} /> : <Check size={15} />}
+            </button>
+          </div>
+
+          {/* Stats shown on card */}
           <div className={cn(glassCardClass, "p-5 md:p-7 bg-linear-to-r from-gd/6 to-transparent")}>
             <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2 mb-4">
               <Flame size={13} className="text-gd" /> Estatísticas no cartão

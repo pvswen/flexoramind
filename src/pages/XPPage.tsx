@@ -10,9 +10,9 @@ import {
   CheckCircle2,
   Heart,
   Book,
+  CalendarDays,
   Droplets,
   TrendingUp,
-  Moon,
   Sparkles,
   Star,
   ChevronRight,
@@ -21,7 +21,6 @@ import {
   Shield,
 } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 type MissionItem = {
   id: string;
@@ -41,7 +40,13 @@ const itemVariants = {
   show: { y: 0, opacity: 1, transition: { duration: 0.28 } },
 };
 
-export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string) => void }) => {
+export const XPPage = React.memo(({
+  setActiveTab,
+  setActiveSubTab,
+}: {
+  setActiveTab: (id: string) => void;
+  setActiveSubTab: (id: string | null) => void;
+}) => {
   const { state, awardStreakShield } = useAppContext();
   const shields = Math.min(3, state.streakShields ?? 0);
 
@@ -101,23 +106,10 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
     [state.days]
   );
 
-  const chartData = useMemo(() => {
-    return Array.from({ length: 7 }).map((_, i) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - (6 - i));
-      const key = date.toISOString().split('T')[0];
-      const checkin = state.dailyCheckins?.[key] || {};
-      const label = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
-      return {
-        day: label.charAt(0).toUpperCase() + label.slice(1),
-        humor: Number((checkin as { mood?: number }).mood || 0),
-        sono: Number((checkin as { sleepHours?: number }).sleepHours || 0),
-      };
-    });
-  }, [state.dailyCheckins, today]);
-
-  const hasMood = chartData.some((day) => day.humor > 0);
-  const hasSleep = chartData.some((day) => day.sono > 0);
+  const openAgendaHistory = () => {
+    setActiveSubTab('xp-historico');
+    setActiveTab('calendario');
+  };
 
   const missionProgress = (mission: MissionItem): number => {
     if (mission.id === 'w1') return (Object.values(state.days) as DayData[]).filter((day) => day.completed).length;
@@ -499,110 +491,26 @@ export const XPPage = React.memo(({ setActiveTab }: { setActiveTab: (id: string)
       <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
         <CardGlow />
         <div className="relative z-10">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
               <div className="rounded-xl border border-[#3A86FF]/35 bg-[#3A86FF]/12 p-2 text-[#3A86FF]">
-                <TrendingUp size={16} />
+                <CalendarDays size={16} />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Histórico semanal</h3>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
-                  Últimos 7 dias de dados
+                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Historico na Agenda Geral</h3>
+                <p className="mt-1 max-w-[58ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
+                  Dados semanais, check-ins, sono, humor e dias concluídos ficam reunidos na Agenda.
                 </p>
               </div>
             </div>
             <button
-              onClick={() => setActiveTab('mental')}
-              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-gd hover:opacity-70 transition-opacity"
+              type="button"
+              onClick={openAgendaHistory}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-3 text-sm font-black text-white shadow-lg shadow-gd/20 transition hover:opacity-90"
             >
-              Ver mais
-              <ChevronRight size={12} />
+              Abrir Agenda
+              <ChevronRight size={16} />
             </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/4 p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Heart size={13} className="text-gd" />
-                <span className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/55">
-                  Humor da semana (1-5)
-                </span>
-              </div>
-              {hasMood ? (
-                <ResponsiveContainer width="100%" height={130}>
-                  <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -28, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="humorGradXP" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--theme-gd)" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="var(--theme-gd)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 9, fill: 'var(--color-gr)' }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 5]} tick={{ fontSize: 9, fill: 'var(--color-gr)' }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: 'var(--color-cd)',
-                        border: '1px solid var(--theme-gl)',
-                        borderRadius: 12,
-                        fontSize: 11,
-                      }}
-                      labelStyle={{ color: 'var(--color-dk)' }}
-                    />
-                    <Area type="monotone" dataKey="humor" stroke="var(--theme-gd)" strokeWidth={2} fill="url(#humorGradXP)" dot={{ r: 3, fill: 'var(--theme-gd)' }} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex h-[130px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5">
-                  <Heart size={20} className="text-gr/40" />
-                  <p className="max-w-[24ch] text-center text-[11px] font-medium text-gr/60">
-                    Registre seu humor no Diário para visualizar o gráfico.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/4 p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Moon size={13} className="text-gm" />
-                <span className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/55">
-                  Sono da semana (horas)
-                </span>
-              </div>
-              {hasSleep ? (
-                <ResponsiveContainer width="100%" height={130}>
-                  <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -28, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="sonoGradXP" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--theme-gm)" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="var(--theme-gm)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 9, fill: 'var(--color-gr)' }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 12]} tick={{ fontSize: 9, fill: 'var(--color-gr)' }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: 'var(--color-cd)',
-                        border: '1px solid var(--theme-gl)',
-                        borderRadius: 12,
-                        fontSize: 11,
-                      }}
-                      labelStyle={{ color: 'var(--color-dk)' }}
-                      formatter={(value: number) => [`${value}h`, 'Sono']}
-                    />
-                    <Area type="monotone" dataKey="sono" stroke="var(--theme-gm)" strokeWidth={2} fill="url(#sonoGradXP)" dot={{ r: 3, fill: 'var(--theme-gm)' }} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex h-[130px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5">
-                  <Moon size={20} className="text-gr/40" />
-                  <p className="max-w-[24ch] text-center text-[11px] font-medium text-gr/60">
-                    Registre seu sono na Agenda para visualizar o gráfico.
-                  </p>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </motion.section>

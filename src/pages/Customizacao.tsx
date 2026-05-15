@@ -11,6 +11,7 @@ import type { CustomTheme, CustomizationState } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { THEMES } from '../constants';
 import CriadorTemas from '../components/CriadorTemas';
+import { useBilling } from '../billing/BillingContext';
 
 type ThemeAppearance = 'light' | 'dark';
 type ThemeGroupKey = 'essential' | 'signature';
@@ -288,6 +289,7 @@ const ThemeAppIcon = React.memo<{
 export default function Customizacao() {
  const { state, updateCustomization, persistPublicState, user } = useAppContext();
  const { playSound } = useSoundContext();
+ const { entitlements, openUpgrade } = useBilling();
  const currentThemeId = state.customization?.themeId || 'default';
  const [isChangingTheme, setIsChangingTheme] = useState(false);
 
@@ -317,9 +319,13 @@ export default function Customizacao() {
  }, [updateCustomization, persistCustomizationPatch]);
 
  const openCriador = useCallback((theme?: CustomTheme) => {
+ if (!theme && customThemes.length >= entitlements.maxCustomThemes) {
+ openUpgrade('custom_themes', 'customizacao');
+ return;
+ }
  setEditingCustomTheme(theme ?? null);
  setCriadorOpen(true);
- }, []);
+ }, [customThemes.length, entitlements.maxCustomThemes, openUpgrade]);
 
  const closeCriador = useCallback(() => {
  setCriadorOpen(false);
@@ -394,13 +400,17 @@ export default function Customizacao() {
  }, [themes, themeFilter]);
 
  const selectTheme = useCallback((selectedThemeId: string) => {
+ if ((THEME_INFO[selectedThemeId]?.group || 'signature') === 'signature' && !entitlements.premiumThemes) {
+ openUpgrade('premium_themes', 'customizacao');
+ return;
+ }
  playSound('UI');
  setIsChangingTheme(true);
  setTimeout(() => {
  syncCustomization({ themeId: selectedThemeId as any });
  setTimeout(() => setIsChangingTheme(false), 200);
  }, 150);
- }, [playSound, syncCustomization]);
+ }, [entitlements.premiumThemes, openUpgrade, playSound, syncCustomization]);
 
  const handleThemeCardKeyDown = useCallback((
  event: React.KeyboardEvent,
@@ -631,7 +641,7 @@ export default function Customizacao() {
  <h2 className="text-lg font-black tracking-tight text-dk dark:text-white">Meus Temas</h2>
  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/8 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-amber-600 dark:border-amber-400/30 dark:text-amber-400">
  <Crown size={9} />
- Função Paga em Breve
+ Pro
  </span>
  </div>
  <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">

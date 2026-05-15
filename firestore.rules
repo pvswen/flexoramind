@@ -1,37 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ===============================================================
-    // Data Model (consolidated — single document per user)
-    // ===============================================================
-    // Collection: users
-    // Document ID: {userId}
-    // All fields (public + previously-private) are now in this document.
-    // Fields:
-    //   - name, email, role, xp, days, diary, shopping, challenges,
-    //     workouts, guiaPage, settings, photoURL, tutorialCompleted,
-    //     lastLoginDate, evolutionPhase, experienceLevel, dailyCheckins,
-    //     customWorkouts, reminders, supplementLogs, customMeals,
-    //     hiddenSuggestions, workoutSessions, diary, diary, diary, diary
-    //   - dob, height, weight, gender, startDate (health data, now in root doc)
-    //   - weightGoal, hydrationGoal, weightHistory, healthHistory
-    // ===============================================================
+    // Data model: one main user document at users/{uid}.
+    // Billing lives in users/{uid}/billing/current and is written only by backend/Admin SDK.
 
-    // Helper Functions
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
     function isEmailVerified() {
-      return request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com';
+      return request.auth.token.email_verified == true ||
+             request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function serverOwnedUserFields() {
+      return [
+        'isDeveloper',
+        'isPro',
+        'plan',
+        'subscription',
+        'stripeCustomerId',
+        'stripeSubscriptionId',
+        'entitlements'
+      ];
+    }
+
+    function hasNoServerOwnedUserFields(data) {
+      return !data.keys().hasAny(serverOwnedUserFields());
+    }
+
+    function preservesServerOwnedUserFields() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedUserFields());
     }
 
     function isValidUserDocument(data) {
-      // Core required fields (same as before for public profile)
       return data.keys().hasAll(['name', 'email', 'role', 'xp', 'days', 'diary', 'shopping', 'challenges', 'workouts', 'guiaPage', 'settings']) &&
              data.name is string && data.name.size() <= 100 &&
              data.email is string && data.email.size() <= 100 &&
@@ -41,11 +47,9 @@ service cloud.firestore {
              data.days is map &&
              data.diary is map &&
              data.settings is map &&
-             // Optional public fields
              (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000000)) &&
              (!('isDeveloper' in data) || data.isDeveloper is bool) &&
              (!('calendarMigrationDone' in data) || data.calendarMigrationDone is bool) &&
-             // Previously-private health fields (now in root doc, all optional)
              (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
              (!('height' in data) || (data.height is number && data.height >= 0)) &&
              (!('weight' in data) || (data.weight is number && data.weight >= 0)) &&
@@ -57,19 +61,64 @@ service cloud.firestore {
              (!('healthHistory' in data) || data.healthHistory is list);
     }
 
+    function isValidSupportTicket(data) {
+      return data.keys().hasOnly([
+               'userId',
+               'email',
+               'name',
+               'type',
+               'message',
+               'status',
+               'source',
+               'appVersion',
+               'userAgent',
+               'locationHref',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             data.userId == request.auth.uid &&
+             data.type in ['bug', 'suggestion', 'support'] &&
+             data.message is string &&
+             data.message.size() >= 8 &&
+             data.message.size() <= 4000 &&
+             data.status == 'open' &&
+             data.source == 'web' &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120)) &&
+             (!('name' in data) || data.name == null || (data.name is string && data.name.size() <= 100)) &&
+             (!('appVersion' in data) || data.appVersion == null || (data.appVersion is string && data.appVersion.size() <= 40)) &&
+             (!('userAgent' in data) || data.userAgent == null || (data.userAgent is string && data.userAgent.size() <= 500)) &&
+             (!('locationHref' in data) || data.locationHref == null || (data.locationHref is string && data.locationHref.size() <= 500)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidUserDocument(request.resource.data);
-      allow update: if isOwner(userId) && isEmailVerified() && isValidUserDocument(request.resource.data);
+      allow create: if isOwner(userId) &&
+                    isValidUserDocument(request.resource.data) &&
+                    hasNoServerOwnedUserFields(request.resource.data);
+      allow update: if isOwner(userId) &&
+                    isEmailVerified() &&
+                    isValidUserDocument(request.resource.data) &&
+                    preservesServerOwnedUserFields();
       allow delete: if isOwner(userId);
 
-      // NOTE: /private/data subcollection was removed in app-mobile optimization.
-      // Existing data in this subcollection can still be read by the owner
-      // during the migration window, but new writes are not allowed.
+      match /billing/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      // Deprecated migration window: the optimized app no longer writes here.
       match /private/data {
         allow read: if isOwner(userId);
-        allow write: if false; // Deprecated — app no longer writes here
+        allow write: if false;
       }
+    }
+
+    match /supportTickets/{ticketId} {
+      allow create: if isAuthenticated() && isValidSupportTicket(request.resource.data);
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
     }
   }
 }

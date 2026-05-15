@@ -4,6 +4,8 @@ import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
 import { TimerProvider } from './context/TimerContext';
+import { BillingProvider } from './billing/BillingContext';
+import { UpgradeModal } from './billing/UpgradeModal';
 import { ThemeController } from './components/ThemeController';
 import { cn, glassCardClass } from './lib/utils';
 import { softSpring } from './lib/motion';
@@ -23,6 +25,7 @@ import { isNotificationGranted, requestNotificationPermissionIfDefault } from '.
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
 const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage }));
+const loadDesafios = () => import('./pages/Desafios').then(m => ({ default: m.Desafios }));
 const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
 const loadPassos = () => import('./pages/Passos').then(m => ({ default: m.Passos }));
 const loadMentalPage = () => import('./pages/MentalPage').then(m => ({ default: m.MentalPage }));
@@ -46,6 +49,7 @@ const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m =>
 const Dashboard = lazy(loadDashboard);
 const Checklist = lazy(loadChecklist);
 const XPPage = lazy(loadXPPage);
+const Desafios = lazy(loadDesafios);
 const Saude = lazy(loadSaude);
 const Passos = lazy(loadPassos);
 const MentalPage = lazy(loadMentalPage);
@@ -69,6 +73,7 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   dashboard: loadDashboard,
   checklist: loadChecklist,
   xp: loadXPPage,
+  desafios: loadDesafios,
   saude: loadSaude,
   mental: loadMentalPage,
   diario: loadDiarioPage,
@@ -109,6 +114,7 @@ const DESKTOP_LAYOUT_TABS = new Set([
   'sono',
   'crise',
   'xp',
+  'desafios',
   'perfil',
   'config',
   'customizacao',
@@ -373,6 +379,7 @@ const PTITLES: Record<string, string> = {
   dashboard: 'Início',
   checklist: 'Rotina',
   xp: 'Progresso (XP)',
+  desafios: 'Desafios',
   saude: 'Saúde',
   mental: 'Mente',
   diario: 'Diário de Humor',
@@ -1039,14 +1046,15 @@ function AppContent() {
                   <Suspense fallback={<PageRouteFallback />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
-                    {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'desafios' && <Desafios />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
-                    {activeTab === 'passos' && <Passos />}
-                    {activeTab === 'mental' && <MentalPage />}
-                    {activeTab === 'diario' && <DiarioPage />}
+                    {activeTab === 'passos' && <Passos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'mental' && <MentalPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'diario' && <DiarioPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'meditacao' && <MeditacaoPage />}
                     {activeTab === 'crise' && <CrisisModePage />}
-                    {activeTab === 'sono' && <SleepTrackerPage />}
+                    {activeTab === 'sono' && <SleepTrackerPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}
                     {activeTab === 'calendario' && <Calendario initialSubTab={activeSubTab} setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
@@ -1076,9 +1084,12 @@ export default function App() {
     <ErrorBoundary>
       <AppProvider>
         <SoundProvider>
-          <TimerProvider>
-            <AppContent />
-          </TimerProvider>
+          <BillingProvider>
+            <TimerProvider>
+              <AppContent />
+              <UpgradeModal />
+            </TimerProvider>
+          </BillingProvider>
         </SoundProvider>
       </AppProvider>
     </ErrorBoundary>

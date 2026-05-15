@@ -3,28 +3,52 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Shield, Bug, MessageSquare, HelpCircle, Mail, ChevronRight, ExternalLink, Send, CheckCircle2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { panelTransition } from '../lib/motion';
+import { useAppContext } from '../context/AppContext';
+import { submitSupportTicket } from '../services/supportTickets';
 
 type Section = 'privacy' | 'bugs' | 'faq' | null;
 
 export function SupportSections({ initialSection, hideOtherSections = false }: { initialSection?: Section, hideOtherSections?: boolean }) {
+  const { user, state } = useAppContext();
   const [activeSection, setActiveSection] = useState<Section>(initialSection || null);
   const [feedbackType, setFeedbackType] = useState<'bug' | 'suggestion'>('bug');
   const [feedbackText, setFeedbackText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleSubmitFeedback = (e: React.FormEvent) => {
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackText.trim()) return;
-    
+
+    if (!user?.uid) {
+      setSubmitError('Faça login para enviar uma solicitação ao suporte.');
+      return;
+    }
+
     setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
+    setSubmitError(null);
+    setSubmitted(false);
+
+    try {
+      await submitSupportTicket({
+        userId: user.uid,
+        email: user.email,
+        name: state.name,
+        type: feedbackType,
+        message: feedbackText,
+        appVersion: __APP_VERSION__,
+        userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
+        locationHref: typeof window !== 'undefined' ? window.location.href : undefined,
+      });
       setIsSubmitting(false);
       setSubmitted(true);
       setFeedbackText('');
       setTimeout(() => setSubmitted(false), 3000);
-    }, 1500);
+    } catch (error) {
+      setIsSubmitting(false);
+      setSubmitError(error instanceof Error ? error.message : 'Não foi possível enviar agora.');
+    }
   };
 
   const sections = [
@@ -132,6 +156,11 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                           placeholder={feedbackType === 'bug' ? "Descreva o problema que você encontrou..." : "Qual funcionalidade você gostaria de ver no app?"}
                           className="w-full h-32 p-4 bg-cr border border-gl/10 rounded-xl outline-none focus:border-gd transition-all text-sm font-medium resize-none"
                         />
+                        {submitError && (
+                          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-500">
+                            {submitError}
+                          </p>
+                        )}
                         <button
                           type="submit"
                           disabled={isSubmitting || !feedbackText.trim()}

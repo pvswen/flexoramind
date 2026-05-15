@@ -10,21 +10,12 @@ import {
   Droplets,
   Plus,
   RotateCcw,
-  History,
-  CheckCircle2,
+  CalendarDays,
+  ArrowRight,
   Bell,
   AlertCircle,
   Info,
 } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts';
 
 interface BMIInfo {
   label: string;
@@ -39,7 +30,6 @@ interface SaudeCheckinProps {
   state: any;
   todayCheckin: any;
   today: string;
-  weightChartData: { date: string; weight: number; bmi?: number }[];
   playSound: (s: string) => void;
   updateHydration: (date: string, amount: number) => void;
   resetHydration: (date: string) => void;
@@ -50,6 +40,7 @@ interface SaudeCheckinProps {
   setWeightGoalForm: (form: any) => void;
   setShowWeightGoalModal: (v: boolean) => void;
   latestMetrics: any;
+  onOpenAgendaHistory: () => void;
 }
 
 export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
@@ -59,7 +50,6 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
   state,
   todayCheckin,
   today,
-  weightChartData,
   playSound,
   updateHydration,
   resetHydration,
@@ -68,6 +58,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
   setWeightGoalForm,
   setShowWeightGoalModal,
   latestMetrics,
+  onOpenAgendaHistory,
 }) => {
   return (
     <motion.div
@@ -199,36 +190,21 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
 
         {/* History & Reminders */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gl/10 relative z-10">
-          <div>
-            <h4 className="text-xs font-bold text-gr uppercase mb-3 flex items-center gap-2">
-              <History size={14} /> Histórico (7 dias)
+          <div className="rounded-2xl border border-gd/20 bg-gd/8 p-4">
+            <h4 className="text-xs font-bold text-gr uppercase mb-2 flex items-center gap-2">
+              <CalendarDays size={14} /> Historico na Agenda Geral
             </h4>
-            <div className="space-y-2">
-              {Array.from({ length: 7 }).map((_, i) => {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const dateStr = d.toISOString().split('T')[0];
-                const checkin = state.dailyCheckins?.[dateStr];
-                const hyd = checkin?.hydration || 0;
-                const goal = state.hydrationGoal || state.weight * 0.035;
-                const met = hyd >= goal;
-                return (
-                  <div key={dateStr} className="flex items-center justify-between p-2 rounded-lg bg-cr text-sm">
-                    <span className="text-gr">
-                      {d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' })}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-dk">{hyd.toFixed(2)}L</span>
-                      {met ? (
-                        <CheckCircle2 size={16} className="text-gd" />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border-2 border-gr/30" />
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-xs text-gr leading-relaxed">
+              Hidratação, peso, sono, humor e energia ficam centralizados na Agenda.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenAgendaHistory}
+              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gd px-4 py-2 text-xs font-black text-white shadow-md shadow-gd/20"
+            >
+              Abrir Agenda
+              <ArrowRight size={14} />
+            </button>
           </div>
 
           <div>
@@ -253,39 +229,6 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
               </p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Weight Chart */}
-      <div className={cn(glassCardClass, 'p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-gd/10')}>
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="font-serif text-lg font-bold text-dk flex items-center gap-2">
-            <TrendingUp size={20} className="text-gd" />
-            Evolução de Peso
-          </h3>
-          <div className="flex items-center gap-1 text-[10px] text-gr">
-            <div className="w-2 h-2 rounded-full bg-gd" /> Peso
-          </div>
-        </div>
-        <div className="h-[240px] w-full min-h-[300px] block">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={weightChartData}>
-              <defs>
-                <linearGradient id="colorWeightGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--theme-gd)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="var(--theme-gd)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-              <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#6b7280' }} />
-              <YAxis hide domain={['dataMin - 5', 'dataMax + 5']} />
-              <Tooltip
-                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}
-                labelStyle={{ fontWeight: 'bold', color: '#1a2010' }}
-              />
-              <Area type="monotone" dataKey="weight" stroke="var(--theme-gd)" strokeWidth={3} fillOpacity={1} fill="url(#colorWeightGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
         </div>
       </div>
 

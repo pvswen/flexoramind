@@ -13,6 +13,7 @@ import { PageHero } from '../components/PageHero';
 import { useAppContext, CustomMeal } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
+import { useBilling } from '../billing/BillingContext';
 
 // ── Accent tokens ──────────────────────────────────────────────
 const accent = {
@@ -742,6 +743,7 @@ const DayTotalsBar = React.memo(function DayTotalsBar({ dayIndex }: { dayIndex: 
 // ══════════════════════════════════════════════════════════════
 export const Refeicoes = React.memo(() => {
   const { playSound } = useSoundContext();
+  const { entitlements, openUpgrade } = useBilling();
 
   const getInitialDay = React.useCallback(() => {
     // JS Sunday=0 → Mon=0 idx in MEAL_PLAN
@@ -767,6 +769,15 @@ export const Refeicoes = React.memo(() => {
     return [...suggestions, ...customOnes];
   }, [selectedDay, state.customMeals, state.hiddenSuggestions, dayName]);
   const customMealsForDay = state.customMeals?.[dayName] || [];
+  const openAddMealForm = React.useCallback(() => {
+    playSound('UI');
+    setEditingMeal(null);
+    if (customMealsForDay.length >= entitlements.maxCustomMealsPerDay) {
+      openUpgrade('custom_meals', 'refeicoes');
+      return;
+    }
+    setShowAddForm(true);
+  }, [customMealsForDay.length, entitlements.maxCustomMealsPerDay, openUpgrade, playSound]);
   const visibleKcal = currentMeals.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
   const shoppingSummary = useMemo(() => {
     const allIngredients = Array.from(new Set([
@@ -877,7 +888,7 @@ export const Refeicoes = React.memo(() => {
                 </button>
               )}
               <button
-                onClick={() => { playSound('UI'); setShowAddForm(true); }}
+                onClick={openAddMealForm}
                 className="flex items-center gap-2 whitespace-nowrap px-4 py-2 bg-gd/15 border border-gd/30 text-gd rounded-xl text-[11px] font-bold hover:bg-gd/25 transition-all shrink-0"
               >
                 <Plus size={14} /> Adicionar Refeição

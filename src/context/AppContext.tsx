@@ -52,7 +52,7 @@ export interface CustomTheme {
   bgDark: string;
   cardDark: string;
   textDark: string;
-  /** Firebase Storage download URL for the optional background image (BETA) */
+  /** Firebase Storage download URL for the optional background image */
   bgImageUrl?: string;
   createdAt: string;
 }

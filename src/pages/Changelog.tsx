@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   Calendar,
+  CreditCard,
   Dumbbell,
   Filter,
   Layout,
@@ -19,7 +20,7 @@ interface ChangelogProps {
   onBack: () => void;
 }
 
-type ChangeType = 'interface' | 'treinos' | 'privacidade' | 'desempenho' | 'correcao';
+type ChangeType = 'interface' | 'treinos' | 'privacidade' | 'desempenho' | 'premium' | 'correcao';
 type FilterType = 'todos' | ChangeType;
 
 type ChangeItem = {
@@ -36,6 +37,43 @@ type ReleaseNote = {
 };
 
 const RELEASES: ReleaseNote[] = [
+  {
+    version: 'v0.54.0',
+    date: '15 de maio de 2026',
+    summary: 'Premium pronto para gateway, historicos centralizados na Agenda e paginas de bem-estar reconstruidas.',
+    changes: [
+      {
+        type: 'premium',
+        title: 'Assinatura pronta para conectar o gateway',
+        description: 'A camada Premium ja possui checkout, portal de cobranca, webhook, leitura protegida no Firestore e sincronizacao pos-pagamento para validar a assinatura pelo backend.',
+      },
+      {
+        type: 'premium',
+        title: 'Bloqueios Premium aplicados',
+        description: 'Temas, treinos, refeicoes, lembretes, suplementos, templates de compartilhamento e remocao da marca respeitam os limites do plano Free e liberam no Pro.',
+      },
+      {
+        type: 'premium',
+        title: 'Premium vitalicio configurado',
+        description: 'O perfil Pedro Vinicius recebe acesso Premium vitalicio sem cobranca e sem portal de pagamento.',
+      },
+      {
+        type: 'interface',
+        title: 'Historicos centralizados na Agenda Geral',
+        description: 'Diario, Mente, Sono, Saude, Suplementos, Metricas, XP, Passos e Treinos direcionam para o historico correspondente na Agenda Geral.',
+      },
+      {
+        type: 'interface',
+        title: 'Paginas de bem-estar refeitas',
+        description: 'Mente, Diario, Meditacao, Balanco de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instaveis.',
+      },
+      {
+        type: 'interface',
+        title: 'Perfil com area Premium',
+        description: 'Meu Perfil agora exibe beneficios do Premium para usuarios Free e configuracoes de pagamento para usuarios com acesso Pro.',
+      },
+    ],
+  },
   {
     version: 'v0.53.0',
     date: '14 de maio de 2026',
@@ -189,6 +227,7 @@ const FILTERS: { key: FilterType; label: string }[] = [
   { key: 'treinos', label: 'Treinos' },
   { key: 'privacidade', label: 'Privacidade' },
   { key: 'desempenho', label: 'Desempenho' },
+  { key: 'premium', label: 'Premium' },
   { key: 'correcao', label: 'Correções' },
 ];
 
@@ -197,6 +236,7 @@ const TYPE_META: Record<ChangeType, { label: string; icon: React.ComponentType<{
   treinos: { label: 'Treinos', icon: Dumbbell, className: 'bg-gd/10 text-gd' },
   privacidade: { label: 'Privacidade', icon: ShieldCheck, className: 'bg-emerald-500/10 text-emerald-500' },
   desempenho: { label: 'Desempenho', icon: Zap, className: 'bg-amber-500/10 text-amber-500' },
+  premium: { label: 'Premium', icon: CreditCard, className: 'bg-violet-500/10 text-violet-500' },
   correcao: { label: 'Correção', icon: Wrench, className: 'bg-rose-500/10 text-rose-500' },
 };
 

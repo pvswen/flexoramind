@@ -24,6 +24,7 @@ import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseI
 import { useExerciseTranslation } from '../../hooks/useExerciseTranslation';
 import { getExerciseContentPtBr } from '../../data/exerciseContentPtBr';
 import { loadExercises } from '../../data/exercisesLoader';
+import { useBilling } from '../../billing/BillingContext';
 import {
   type ExerciseCatalogPresentation,
   type CatalogExercise as ExerciseDbCatalogExercise,
@@ -451,8 +452,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const { state, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge, toggleFavoriteExercise } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
   const { playSound } = useSoundContext();
+  const { entitlements, openUpgrade } = useBilling();
   const [workoutType, setWorkoutType] = useState<'casa' | 'academia'>('casa');
   const favoriteExerciseIds = useMemo(() => new Set(state.favoriteExercises || []), [state.favoriteExercises]);
+  const customWorkoutTotal = useMemo(
+    () => Object.values(state.customWorkouts || {}).reduce((total, workouts) => total + (workouts?.length || 0), 0),
+    [state.customWorkouts],
+  );
 
   const toggleFavorite = React.useCallback((exerciseId: string) => {
     triggerHaptic('light');
@@ -492,6 +498,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const hasExerciseCatalogFilters = exerciseCatalogBodyFilter !== 'all' || exerciseCatalogEquipmentFilter !== 'all';
 
   const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
+  const openCustomWorkoutModal = React.useCallback(() => {
+    playSound('UI');
+    if (customWorkoutTotal >= entitlements.maxCustomWorkouts) {
+      openUpgrade('custom_workouts', 'treinos');
+      return;
+    }
+    setShowCustomModal(true);
+  }, [customWorkoutTotal, entitlements.maxCustomWorkouts, openUpgrade, playSound]);
 
   // Workout Tracker State
   const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
@@ -972,6 +986,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const handleAddCustomWorkout = React.useCallback(() => {
     setCustomWorkoutError(null);
+    if (customWorkoutTotal >= entitlements.maxCustomWorkouts) {
+      openUpgrade('custom_workouts', 'treinos');
+      return;
+    }
     if (!customTitle.trim()) {
       setCustomWorkoutError('Dê um título à sua série antes de salvar.');
       return;
@@ -1011,7 +1029,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     setExerciseCatalogEquipmentFilter('all');
     setActiveCustomExerciseIndex(0);
     setActiveWorkout(newWorkout.id);
-  }, [customTitle, customExercises, customDays, addCustomWorkout, workoutType, playSound]);
+  }, [customTitle, customExercises, customDays, addCustomWorkout, workoutType, playSound, customWorkoutTotal, entitlements.maxCustomWorkouts, openUpgrade]);
 
   return (
     <motion.div
@@ -1073,9 +1091,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             },
             {
               icon: CheckCircle2,
-              label: 'Historico',
+              label: 'Agenda',
               value: totalWorkoutsCompleted,
-              helper: 'dias com treino',
+              helper: 'treinos registrados',
             },
             {
               icon: Clock,
@@ -1278,7 +1296,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             </button>
 
             <button
-              onClick={() => { playSound('UI'); setActiveSubTab('treinos-personalizados'); setActiveTab('calendario'); }}
+              onClick={() => { playSound('UI'); setActiveSubTab('treinos-historico'); setActiveTab('calendario'); }}
               className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border flex items-center justify-between overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-300 text-left bg-dk dark:bg-white/5 border-white/10 dark:border-white/10"
             >
               {/* Accent wash */}
@@ -1294,7 +1312,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Meus Treinos</h3>
                 <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
                   <Activity size={10} className="text-gd" />
-                  Histórico e agenda de sessões
+                  Histórico centralizado na Agenda
                 </p>
               </div>
               <div className="relative z-10 flex flex-col items-center gap-1.5">
@@ -1408,7 +1426,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   {/* Add custom series button — sits next to Avançado */}
                   <button
                     aria-label="Criar série personalizada"
-                    onClick={() => { playSound('UI'); setShowCustomModal(true); }}
+                    onClick={openCustomWorkoutModal}
                     className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl border border-dashed border-gd/40 bg-gd/5 hover:bg-gd/10 hover:border-gd/60 transition-all group"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gd transition-transform duration-300 group-hover:scale-[1.04]">
@@ -2609,6 +2627,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 onClick={() => {
                   playSound('UI');
                   setShowWorkoutSuccess(false);
+                  setActiveSubTab('treinos-historico');
                   setActiveTab('calendario');
                 }}
                 className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl font-black text-sm shadow-lg shadow-sky-500/20 transition-all"

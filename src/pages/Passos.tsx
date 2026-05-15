@@ -1,6 +1,8 @@
 import React from 'react';
 import {
+  ArrowRight,
   BarChart3,
+  CalendarDays,
   Flame,
   Footprints,
   Lightbulb,
@@ -10,15 +12,6 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import { useAppContext } from '../context/AppContext';
 import { useDeviceSteps } from '../hooks/useDeviceSteps';
 import { cn, glassCardClass } from '../lib/utils';
@@ -81,7 +74,13 @@ function getWeekData(dailyCheckins?: Record<string, { steps?: number }>) {
   return data;
 }
 
-export const Passos = React.memo(() => {
+export const Passos = React.memo(({
+  setActiveTab,
+  setActiveSubTab,
+}: {
+  setActiveTab: (tab: string) => void;
+  setActiveSubTab: (tab: string | null) => void;
+}) => {
   const { state } = useAppContext();
   const stepTracking = useDeviceSteps();
   const { isMobileWeb, isTracking, statusText, startTracking, stopTracking, resetSteps } = stepTracking;
@@ -151,6 +150,10 @@ export const Passos = React.memo(() => {
       }),
     [recommendedTarget, todaySteps],
   );
+  const openAgendaHistory = () => {
+    setActiveSubTab('passos-historico');
+    setActiveTab('calendario');
+  };
 
   const tips = React.useMemo(() => {
     const paceTip =
@@ -362,39 +365,24 @@ export const Passos = React.memo(() => {
           {/* ── Chart + Challenges ── */}
           <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
             <div className={cn(glassCardClass, 'p-5 md:p-6')}>
-              <div className="mb-5 flex items-start justify-between gap-3">
+              <div className="flex h-full flex-col justify-between gap-5">
                 <div>
-                  <h3 className="flex items-center gap-2 font-serif text-lg font-black text-dk">
-                    <BarChart3 size={17} className="text-gd" />
-                    Evolução semanal
-                  </h3>
-                  <p className="mt-1 text-sm text-gr">Últimos 7 dias</p>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
+                    <CalendarDays size={18} />
+                  </div>
+                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Historico na Agenda Geral</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gr">
+                    Passos registrados ficam junto dos check-ins de saude na Agenda Geral.
+                  </p>
                 </div>
-                <span className="rounded-full bg-black/5 px-3 py-1 text-xs font-black uppercase tracking-widest text-gr dark:bg-white/5">
-                  {weeklyTotal.toLocaleString('pt-BR')}
-                </span>
-              </div>
-              <div className="h-[220px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={weekData}>
-                    <defs>
-                      <linearGradient id="passosGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--theme-gd)" stopOpacity={0.34} />
-                        <stop offset="95%" stopColor="var(--theme-gd)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--passos-chart-grid)" />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--passos-chart-tick)' }} />
-                    <YAxis hide domain={[0, (dataMax: number) => Math.max(dataMax + 1200, DAILY_GOAL)]} />
-                    <Tooltip
-                      cursor={{ stroke: 'var(--passos-chart-grid)' }}
-                      contentStyle={{ borderRadius: '14px', border: '1px solid var(--passos-chart-tooltip-border)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', background: 'var(--passos-chart-tooltip-bg)' }}
-                      labelStyle={{ fontWeight: 'bold', color: 'var(--passos-chart-tooltip-label)' }}
-                      formatter={(value: number) => [`${value.toLocaleString('pt-BR')} passos`, 'Passos']}
-                    />
-                    <Area type="monotone" dataKey="steps" stroke="var(--theme-gd)" strokeWidth={2.5} fillOpacity={1} fill="url(#passosGradient)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <button
+                  type="button"
+                  onClick={openAgendaHistory}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-3 text-sm font-black text-white shadow-lg shadow-gd/20 transition hover:opacity-90"
+                >
+                  Abrir Agenda
+                  <ArrowRight size={16} />
+                </button>
               </div>
             </div>
 
