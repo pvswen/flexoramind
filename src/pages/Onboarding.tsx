@@ -165,9 +165,9 @@ const getAuthErrorMessage = (err: unknown, isMobile = false) => {
   if (code === 'native/google-token-missing') return 'Falha ao obter credencial Google.';
   if (code === 'auth/popup-blocked') return 'Popup de login bloqueado.';
   if (code === 'auth/cancelled-popup-request') return 'Tentativa de login interrompida. Tente novamente.';
-  if (code === 'auth/operation-not-supported-in-this-environment') return 'Seu navegador nao suporta popup de login.';
-  if (code === 'auth/unauthorized-domain') return 'Este dominio nao esta autorizado no Firebase Auth.';
-  if (code === 'auth/operation-not-allowed') return 'Login com Google nao esta habilitado no Firebase Auth.';
+  if (code === 'auth/operation-not-supported-in-this-environment') return 'Seu navegador não suporta popup de login.';
+  if (code === 'auth/unauthorized-domain') return 'Este domínio não está autorizado no Firebase Auth.';
+  if (code === 'auth/operation-not-allowed') return 'Login com Google não está habilitado no Firebase Auth.';
   return 'Algo deu errado. Tente novamente.';
 };
 const isGoogleUserCancelledError = (err: unknown) => {

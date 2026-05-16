@@ -168,7 +168,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
         <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
         <CardGlow />
         <div className="relative z-10">
-          <SectionTitle icon={Clock} title="Duracao" helper="Selecione uma sessao simples antes de iniciar." />
+          <SectionTitle icon={Clock} title="Duração" helper="Selecione uma sessão simples antes de iniciar." />
           <div className="grid gap-2 sm:grid-cols-3">
             {SESSIONS.map((session) => (
               <button

@@ -15,19 +15,19 @@ const EMERGENCY_CONTACTS = [
 const SAFETY_STEPS = [
   'Afaste objetos que possam te machucar.',
   'Sente-se em um lugar mais seguro e iluminado.',
-  'Avise uma pessoa de confianca que voce precisa de companhia.',
+  'Avise uma pessoa de confiança que você precisa de companhia.',
   'Se houver risco imediato, ligue para 192, 190 ou 193.',
 ];
 
 const GROUNDING_STEPS = [
-  'Olhe ao redor e diga onde voce esta.',
+  'Olhe ao redor e diga onde você está.',
   'Pressione os pes no chao por dez segundos.',
-  'Nomeie cinco coisas que voce ve.',
+  'Nomeie cinco coisas que você vê.',
   'Respire soltando o ar mais devagar do que puxou.',
 ];
 
 const SUPPORT_MESSAGE =
-  'Oi. Eu nao estou bem e preciso de companhia agora. Voce pode ficar comigo por mensagem ou ligacao pelos proximos minutos?';
+  'Oi. Eu não estou bem e preciso de companhia agora. Você pode ficar comigo por mensagem ou ligação pelos próximos minutos?';
 
 function SectionTitle({ icon: Icon, label, title, helper }: { icon: React.ElementType; label: string; title: string; helper?: string }) {
   return (
@@ -116,7 +116,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
               Primeiro, seguranca. Depois, um passo pequeno.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/60">
-              Se houver risco de voce se machucar, machucar alguem ou perder o controle, ligue para emergencia agora. Esta tela e apoio complementar.
+              Se houver risco de você se machucar, machucar alguém ou perder o controle, ligue para emergência agora. Esta tela é apoio complementar.
             </p>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -241,7 +241,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
             icon={Wind}
             label="Respiracao"
             title="4 segundos para entrar, 6 para sair"
-            helper="Pare se qualquer fase aumentar desconforto. O objetivo e reduzir urgencia, nao performar."
+            helper="Pare se qualquer fase aumentar desconforto. O objetivo é reduzir urgência, não performar."
           />
           <div className="flex flex-col items-center gap-5">
             <div className="relative flex h-56 w-56 items-center justify-center">
@@ -316,7 +316,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
       </CrisisCard>
 
       <div className="rounded-2xl border border-red-500/18 bg-red-500/8 p-4 text-xs leading-relaxed text-red-700 dark:text-red-200">
-        O app nao substitui atendimento profissional, CVV ou emergencia. Se o risco aumentar, ligue 192, 190 ou 193 imediatamente.
+        O app não substitui atendimento profissional, CVV ou emergência. Se o risco aumentar, ligue 192, 190 ou 193 imediatamente.
       </div>
     </motion.div>
   );

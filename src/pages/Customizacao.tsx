@@ -377,7 +377,7 @@ export default function Customizacao() {
  const hasActiveBackground = !!activeBackground;
  const activeThemeName = activeCustomTheme?.name || activeThemeBase.name;
  const activeThemeSummary = activeCustomTheme
- ? 'Paleta personalizada criada por voce.'
+ ? 'Paleta personalizada criada por você.'
  : THEME_INFO[currentThemeId]?.summary;
  const backgroundEnabled = state.customization?.showThemeBackground === true;
  const currentBackgroundOpacity = Math.round(Math.min(1, Math.max(0, state.customization?.bgOpacity ?? 0.18)) * 100);

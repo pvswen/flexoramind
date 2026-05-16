@@ -15,6 +15,8 @@ import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { BillingSettingsSection } from '../billing/BillingSettingsSection';
+import { PlanComparison } from '../billing/PlanComparison';
+import { ProReportsPanel } from '../billing/ProReportsPanel';
 import { triggerHaptic } from '../utils/haptic';
 import { PagePanel, PageSectionLabel } from '../components/PageScaffold';
 import { SegmentedControl, SettingsRow as Row, SettingsToggle as Toggle } from '../components/SettingsControls';
@@ -964,6 +966,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           <SectionLabel label="Plano e assinatura" />
           <Card>
             <BillingSettingsSection />
+            <div className="border-t border-black/5 p-4 dark:border-white/5">
+              <PlanComparison compact={false} showCta={false} />
+            </div>
+            <div className="border-t border-black/5 p-4 dark:border-white/5">
+              <ProReportsPanel />
+            </div>
           </Card>
         </div>
 

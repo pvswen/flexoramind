@@ -27,11 +27,13 @@ import { loadExercises } from '../../data/exercisesLoader';
 import { useBilling } from '../../billing/BillingContext';
 import {
   type ExerciseCatalogPresentation,
+  type ExerciseCatalogStats,
   type CatalogExercise as ExerciseDbCatalogExercise,
   getExerciseCatalogPresentation,
   getExerciseById,
   getAllExercises,
   getCreatedExerciseLibrary,
+  getExerciseCatalogStats,
   initExerciseCatalog,
   matchesExerciseCatalogSearch,
 } from '../../services/exerciseCatalog';
@@ -413,9 +415,9 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
       ref={rowRef}
       onClick={onSelect}
       aria-label={presentation.displayName}
-      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 72px' }}
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 132px' }}
       className={cn(
-        'flex w-full items-center gap-3 rounded-[20px] border px-3 py-3 text-left transition-all',
+        'flex w-full items-start gap-3 rounded-[20px] border px-3 py-3 text-left transition-all',
         isSelected
           ? 'border-gd/45 bg-gd/10 shadow-[0_16px_32px_rgba(37,99,235,0.12)]'
           : 'border-black/6 bg-white/70 hover:border-gd/22 hover:bg-gd/[0.05] dark:border-white/8 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
@@ -438,9 +440,23 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
         <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/45">
           Região: {presentation.bodyPartLabel} • Foco: {presentation.targetLabel}
         </p>
+        <p className="mt-1 line-clamp-2 text-[11px] font-medium text-gr dark:text-white/55">
+          {presentation.description}
+        </p>
         <p className="mt-1 truncate text-[11px] font-medium text-gr dark:text-white/55">
           Equipamento: {presentation.equipmentLabel}
         </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+            {presentation.instructions.length} passos
+          </span>
+          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
+            {presentation.environment === 'academia' ? 'Academia' : 'Casa'}
+          </span>
+          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
+            Imagem FreeDB
+          </span>
+        </div>
       </div>
     </button>
   );
@@ -486,6 +502,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [customTitle, setCustomTitle] = useState('');
   const [customExercises, setCustomExercises] = useState<CustomExerciseDraft[]>([createEmptyCustomExercise()]);
   const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseDbCatalogExercise[]>([]);
+  const [exerciseCatalogStats, setExerciseCatalogStats] = useState<ExerciseCatalogStats | null>(null);
   const [isExerciseCatalogLoading, setIsExerciseCatalogLoading] = useState(false);
   const [exerciseCatalogError, setExerciseCatalogError] = useState<string | null>(null);
   const [exerciseCatalogLoadedCount, setExerciseCatalogLoadedCount] = useState(0);
@@ -886,12 +903,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           initExerciseCatalog(loadedExercises);
         }
 
-        const createdExercises = getCreatedExerciseLibrary(workoutType);
+        const createdExercises = getCreatedExerciseLibrary();
+        const createdExerciseStats = getExerciseCatalogStats();
 
         if (isCancelled) return;
 
         setExerciseCatalog(createdExercises);
         setExerciseCatalogLoadedCount(createdExercises.length);
+        setExerciseCatalogStats(createdExerciseStats);
 
         if (!createdExercises.length && !isCancelled) {
           setExerciseCatalogError('Não foi possível carregar a biblioteca criada para este tipo de treino.');
@@ -955,10 +974,17 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     });
   }, [deferredExerciseCatalogSearch, exerciseCatalogBodyFilter, exerciseCatalogEntries, exerciseCatalogEquipmentFilter]);
 
+  const selectedCatalogEntry = useMemo(() => {
+    const selectedExerciseDbId = customExercises[activeCustomExerciseIndex]?.exerciseDbId;
+    if (!selectedExerciseDbId) return null;
+
+    return exerciseCatalogEntries.find(({ exercise }) => exercise.id === selectedExerciseDbId) || null;
+  }, [activeCustomExerciseIndex, customExercises, exerciseCatalogEntries]);
+
   const catalogVirtualizer = useVirtualizer({
     count: filteredExerciseCatalog.length,
     getScrollElement: () => catalogListRef.current,
-    estimateSize: () => 80,
+    estimateSize: () => 132,
     overscan: 4,
   });
 
@@ -2239,7 +2265,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         <div>
                           <p className="text-sm font-black uppercase tracking-[0.18em] text-dk dark:text-white">Biblioteca de Exercícios</p>
                           <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
-                            Use apenas exercícios criados para {workoutType === 'academia' ? 'academia' : 'casa'} e toque em um item para preencher o exercício {activeCustomExerciseIndex + 1}.
+                            Use exercícios de casa e academia e toque em um item para preencher o exercício {activeCustomExerciseIndex + 1}.
                           </p>
                         </div>
                         <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
@@ -2248,6 +2274,24 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             : `${exerciseCatalogLoadedCount} exercício${exerciseCatalogLoadedCount === 1 ? '' : 's'}`}
                         </div>
                       </div>
+
+                      {exerciseCatalogStats && (
+                        <div className="mt-4 grid grid-cols-3 gap-2">
+                          {[
+                            { label: 'Total', value: exerciseCatalogStats.total },
+                            { label: 'Casa', value: exerciseCatalogStats.casa },
+                            { label: 'Academia', value: exerciseCatalogStats.academia },
+                          ].map((stat) => (
+                            <div
+                              key={stat.label}
+                              className="rounded-[16px] border border-black/6 bg-white/65 px-3 py-2 dark:border-white/8 dark:bg-white/[0.04]"
+                            >
+                              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">{stat.label}</p>
+                              <p className="mt-0.5 text-lg font-black text-dk dark:text-white">{stat.value}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
                       <div className="mt-4">
                         <input
@@ -2302,6 +2346,33 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           })}
                         </div>
                       </div>
+
+                      {selectedCatalogEntry && (
+                        <div className="mt-4 rounded-[20px] border border-gd/18 bg-gd/[0.06] px-4 py-3">
+                          <div className="flex items-start gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gd/10 text-gd">
+                              <ListChecks size={17} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-black uppercase tracking-[0.16em] text-gd">Passo a passo selecionado</p>
+                              <p className="mt-1 text-sm font-black text-dk dark:text-white">{selectedCatalogEntry.presentation.displayName}</p>
+                              <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/50">
+                                Fonte: {selectedCatalogEntry.presentation.sourceName} • {selectedCatalogEntry.presentation.sourceInstructionCount} instruções originais • imagem FreeDB
+                              </p>
+                              <ol className="mt-3 space-y-2">
+                                {selectedCatalogEntry.presentation.instructions.map((step, index) => (
+                                  <li key={`${selectedCatalogEntry.exercise.id}-step-${index}`} className="flex gap-2 text-xs font-medium text-gr dark:text-white/60">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-gd dark:bg-white/10">
+                                      {index + 1}
+                                    </span>
+                                    <span>{step}</span>
+                                  </li>
+                                ))}
+                              </ol>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       <div
                         ref={catalogListRef}

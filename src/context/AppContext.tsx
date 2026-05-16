@@ -897,7 +897,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             settings: { ...prev.settings, ...(cachedBootstrap.settings || {}) },
             customization: { ...prev.customization, ...(cachedBootstrap.customization || {}) } as CustomizationState,
           }));
-          showUserError('Nao foi possivel sincronizar com a nuvem agora. Exibindo os ultimos dados salvos neste dispositivo.');
+          showUserError('Não foi possível sincronizar com a nuvem agora. Exibindo os últimos dados salvos neste dispositivo.');
         } else {
           showUserError(getFriendlyFirestoreErrorMessage(error, OperationType.GET, `users/${user.uid}`));
         }
@@ -1206,7 +1206,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     if (user) {
       const publicDocRef = doc(db, 'users', user.uid);
-      const privateDocRef = doc(db, 'users', user.uid, 'private', 'data');
       
       await updateDoc(publicDocRef, {
         days: {},
@@ -1218,15 +1217,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         challenges: {},
         customWorkouts: { casa: [], academia: [] },
         workoutHistory: [],
-      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
-
-      await updateDoc(privateDocRef, {
         weight: 0,
         weightGoal: 0,
         hydrationGoal: 2000,
         weightHistory: [],
         healthHistory: [],
-      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}/private/data`));
+      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
     }
   }, [user]);
 
@@ -1649,7 +1645,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         const uid = user.uid;
         // Delete Firestore documents first
-        await deleteDoc(doc(db, 'users', uid, 'private', 'data'));
         await deleteDoc(doc(db, 'users', uid));
         // Delete Firebase Auth user
         await user.delete();

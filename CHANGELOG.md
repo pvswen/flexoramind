@@ -5,16 +5,31 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.54.2] - 2026-05-16 - diário na agenda
+
+### Melhorias
+- Histórico de Diário na Agenda recebeu cartões com ícones, contadores, humor, energia e gratidão separada para uma leitura mais premium.
+
+### Correções
+- Corrigido o campo de Registro do dia para não carregar o bloco de gratidão/histórico dentro da área principal de escrita.
+- O título do Registro do dia agora mostra a data atual em dia e mês, como "16 de maio", em vez do número relativo da jornada.
+
+## [0.54.1] - 2026-05-16 - correção da biblioteca de exercícios
+
+### Correções
+- Corrigido o carregamento da Biblioteca de Exercícios para exibir o catálogo completo validado, com exercícios de casa e academia no mesmo seletor.
+- Corrigida a busca e a filtragem da biblioteca para reconhecer termos em PT-BR, como "Supino", "Peito" e "Barra", usando a tradução local para a nomenclatura original da base.
+
 ## [0.54.0] - 2026-05-15 - premium, gateway e agenda centralizada
 
 ### Novo
-- Camada Premium pronta para conectar o gateway de pagamento: checkout, portal de cobranca, webhook e documento `users/{uid}/billing/current`.
+- Camada Premium pronta para conectar o gateway de pagamento: checkout, portal de cobrança, webhook e documento `users/{uid}/billing/current`.
 - Adicionada validacao pos-pagamento via Cloud Function `refreshBillingStatus`, sincronizando a assinatura pelo backend quando o usuario retorna do checkout.
-- Perfil Pedro Vinicius configurado com Premium vitalicio.
+- Acesso Premium manual movido para custom claim ou documento server-owned, sem depender de nome editável.
 - Meu Perfil agora mostra beneficios Premium para usuarios Free e configuracoes de pagamento para usuarios Pro.
 
 ### Melhorias
-- Bloqueios Premium aplicados em temas, treinos, refeicoes, lembretes, suplementos, templates de compartilhamento e remocao da marca.
+- Bloqueios Premium aplicados em temas, treinos, refeições, lembretes, suplementos, templates de compartilhamento e remoção da marca.
 - Historicos de Diario, Mente, Sono, Saude, Suplementos, Metricas, XP, Passos e Treinos foram centralizados na Agenda Geral.
 - Mente, Diario, Meditacao, Balanco de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instaveis.
 - `.env.example` agora indica as credenciais/params que faltam para ligar o gateway real.
@@ -92,7 +107,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 ### Aparencia
 - Ajustada a escala interna das paginas principais em desktop, com largura maxima mais controlada para evitar cards e grids grandes demais em telas largas.
 - Compactado o calendario da Agenda Geral no desktop: os dias deixam de esticar como quadrados gigantes e passam a ter altura controlada.
-- A mudanca continua restrita a telas desktop; mobile/tablet nao recebem alteracao de layout.
+- A mudança continua restrita a telas desktop; mobile/tablet não recebem alteração de layout.
 
 ## [0.51.2] - 2026-05-14 - desktop appearance
 

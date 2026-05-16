@@ -45,17 +45,17 @@ const RELEASES: ReleaseNote[] = [
       {
         type: 'premium',
         title: 'Assinatura pronta para conectar o gateway',
-        description: 'A camada Premium ja possui checkout, portal de cobranca, webhook, leitura protegida no Firestore e sincronizacao pos-pagamento para validar a assinatura pelo backend.',
+        description: 'A camada Premium já possui checkout, portal de cobrança, webhook, leitura protegida no Firestore e sincronização pós-pagamento para validar a assinatura pelo backend.',
       },
       {
         type: 'premium',
         title: 'Bloqueios Premium aplicados',
-        description: 'Temas, treinos, refeicoes, lembretes, suplementos, templates de compartilhamento e remocao da marca respeitam os limites do plano Free e liberam no Pro.',
+        description: 'Temas, treinos, refeições, lembretes, suplementos, templates de compartilhamento e remoção da marca respeitam os limites do plano Free e liberam no Pro.',
       },
       {
         type: 'premium',
-        title: 'Premium vitalicio configurado',
-        description: 'O perfil Pedro Vinicius recebe acesso Premium vitalicio sem cobranca e sem portal de pagamento.',
+        title: 'Premium manual via backend',
+        description: 'Acesso manual agora deve vir de custom claim ou documento server-owned, sem depender do nome editável do perfil.',
       },
       {
         type: 'interface',

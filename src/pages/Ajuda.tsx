@@ -61,6 +61,21 @@ const PRIVACY_ITEMS = [
     title: 'Controle do usuário',
     text: 'Você pode atualizar informações, desativar conta e solicitar remoção conforme a política de privacidade.',
   },
+  {
+    icon: Database,
+    title: 'Exportação e retenção',
+    text: 'Relatórios Pro podem ser exportados em CSV/JSON. Após cancelamento, seus registros continuam preservados dentro da conta até exclusão solicitada.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Consentimento',
+    text: 'Notificações, localização e permissões do dispositivo são opcionais e podem ser alteradas nas configurações do app ou do sistema.',
+  },
+  {
+    icon: HelpCircle,
+    title: 'Aviso de saúde',
+    text: 'O FlexoraMind não substitui atendimento médico, psicológico, nutricional ou emergencial. Em risco imediato, procure emergência local.',
+  },
 ];
 
 export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
@@ -195,7 +210,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
           <div className="mt-5 flex flex-col gap-3 rounded-[20px] border border-black/6 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Atualizado em</p>
-              <p className="mt-1 text-sm font-black text-dk dark:text-white">14 de maio de 2026</p>
+              <p className="mt-1 text-sm font-black text-dk dark:text-white">16 de maio de 2026</p>
             </div>
             <span className="inline-flex w-fit items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-500">
               Protegido

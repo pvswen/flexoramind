@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, Crown, Loader2, Sparkles, X } from 'lucide-react';
+import { Crown, Loader2, Sparkles, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { panelTransition } from '../lib/motion';
 import { getFeatureDefinition } from '../features/registry';
 import { useBilling } from './BillingContext';
+import { PlanComparison } from './PlanComparison';
 
 export function UpgradeModal() {
   const { upgradeRequest, closeUpgrade, openCheckout, error } = useBilling();
@@ -32,7 +33,7 @@ export function UpgradeModal() {
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={panelTransition}
             onClick={(event) => event.stopPropagation()}
-            className="relative w-full max-w-md overflow-hidden rounded-[30px] border border-white/12 bg-white p-6 text-dk shadow-2xl dark:bg-zinc-950 dark:text-white"
+            className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[30px] border border-white/12 bg-white p-6 text-dk shadow-2xl dark:bg-zinc-950 dark:text-white"
           >
             <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
             <button
@@ -55,18 +56,7 @@ export function UpgradeModal() {
               <h2 className="text-2xl font-black tracking-tight">{definition.upsellTitle}</h2>
               <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/58">{definition.upsellBody}</p>
 
-              <div className="mt-5 space-y-2 rounded-2xl border border-black/6 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.04]">
-                {[
-                  'Personalização e criações sem limites definidos para o Pro.',
-                  'Assinatura controlada pelo backend, sem depender do estado local.',
-                  'Modo Crise e recursos básicos continuam gratuitos.',
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-xs font-semibold leading-relaxed text-gr dark:text-white/60">
-                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
+              <PlanComparison compact showCta={false} className="mt-5" />
 
               {error && (
                 <p className="mt-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs font-bold text-red-500">

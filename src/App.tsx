@@ -340,7 +340,7 @@ function LevelUpModal() {
             <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">Subiu de Nivel!</div>
             <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
             <p className="text-sm text-gr dark:text-white/60 mt-2">
-              Parabens! Voce evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
+              Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
               <strong className="text-gm">{levelUpData.to}</strong>.
             </p>
           </div>
@@ -814,8 +814,8 @@ function AppContent() {
 
         dispatchSystemNotification({
           key: `inactivity:${new Date().toISOString().slice(0, 10)}:${Math.floor(Date.now() / (15 * 60 * 1000))}`,
-          title: 'Ei, nao desista!',
-          body: 'Voce esta inativo ha algum tempo. Volte para continuar sua jornada no FlexoraMind!',
+          title: 'Ei, não desista!',
+          body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no FlexoraMind!',
           icon: '/logo.svg',
         });
       }, 15 * 60 * 1000);
@@ -869,7 +869,7 @@ function AppContent() {
         dispatchSystemNotification({
           key: `comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`,
           title: 'Sentimos sua falta!',
-          body: `Voce nao treina ha ${diffDays} dias. Vamos retomar o foco hoje?`,
+          body: `Você não treina há ${diffDays} dias. Vamos retomar o foco hoje?`,
           icon: '/logo.svg',
         });
         sessionStorage.setItem(sessionKey, '1');

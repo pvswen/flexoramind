@@ -5,7 +5,8 @@ import { useAppContext, DayData } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
 import { MISSIONS } from '../constants';
 import { PwaInstallButton } from '../components/PwaInstallPrompt';
-import { Dumbbell, Utensils, Moon, Brain, Book, Wind, Share2, Palette, CheckSquare, Zap, Star, Heart, Footprints, Calendar } from 'lucide-react';
+import { PlanComparison } from '../billing/PlanComparison';
+import { Dumbbell, Utensils, Moon, Brain, Book, Wind, Share2, Palette, CheckSquare, Zap, Star, Heart, Footprints, Calendar, Crown, ShieldCheck } from 'lucide-react';
 
 // ─── Inline SVG Icons ─────────────────────────────────────────────────────────
 
@@ -139,6 +140,7 @@ type FeatureItem = {
   Icon: React.FC<{ className?: string }>;
   accent: string;
   chips: string[];
+  plan: 'free' | 'pro' | 'both';
 };
 
 type FeatureSection = {
@@ -169,6 +171,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Dumbbell,
         accent: 'text-[#2EC4B6] bg-[#2EC4B6]/10 border-[#2EC4B6]/20',
         chips: ['Casa & Academia', 'Timer integrado', 'Séries customizadas', 'Histórico'],
+        plan: 'both',
       },
       {
         id: 'refeicoes', tab: 'refeicoes',
@@ -177,6 +180,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Utensils,
         accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
         chips: ['Plano alimentar', 'Macros', 'Jejum', 'Lista de compras'],
+        plan: 'both',
       },
       {
         id: 'saude', tab: 'saude',
@@ -185,6 +189,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Heart,
         accent: 'text-rose-500 bg-rose-500/10 border-rose-500/20',
         chips: ['Registro', 'Peso e IMC', 'Hidratação', 'Suplementos'],
+        plan: 'both',
       },
       {
         id: 'passos', tab: 'passos',
@@ -193,6 +198,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Footprints,
         accent: 'text-violet-500 bg-violet-500/10 border-violet-500/20',
         chips: ['Sensor nativo', 'GPS ao vivo', 'Desafios', 'Gráfico semanal'],
+        plan: 'free',
       },
     ],
   },
@@ -211,6 +217,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: CheckSquare,
         accent: 'text-[#3A86FF] bg-[#3A86FF]/10 border-[#3A86FF]/20',
         chips: ['Módulos diários', 'Pomodoro', 'XP por tarefa', 'Sequência'],
+        plan: 'free',
       },
       {
         id: 'mental', tab: 'mental',
@@ -219,6 +226,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Brain,
         accent: 'text-[#7C63E8] bg-[#7C63E8]/10 border-[#7C63E8]/20',
         chips: ['Desapego', 'Scan corporal', 'Respiração', 'Reflexão'],
+        plan: 'free',
       },
       {
         id: 'diario', tab: 'diario',
@@ -227,6 +235,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Book,
         accent: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
         chips: ['Humor & energia', 'Tags', 'XP mental', 'Revisão semanal'],
+        plan: 'free',
       },
       {
         id: 'meditacao', tab: 'meditacao',
@@ -235,6 +244,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Wind,
         accent: 'text-sky-500 bg-sky-500/10 border-sky-500/20',
         chips: ['Foco', 'Anti-ansiedade', 'Respiração', 'Sono'],
+        plan: 'free',
       },
       {
         id: 'sono', tab: 'sono',
@@ -243,6 +253,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Moon,
         accent: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
         chips: ['Horas & qualidade', 'Score', 'Saldo semanal', 'Protocolo'],
+        plan: 'both',
       },
       {
         id: 'calendario', tab: 'calendario',
@@ -251,6 +262,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: Calendar,
         accent: 'text-teal-500 bg-teal-500/10 border-teal-500/20',
         chips: ['Calendário', 'Lembretes', 'Histórico', 'Resumo semanal'],
+        plan: 'both',
       },
     ],
   },
@@ -269,6 +281,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: IcoTrophy,
         accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
         chips: ['Níveis & XP', 'Missões', 'Badges', 'Roadmap'],
+        plan: 'free',
       },
       {
         id: 'compartilhar', tab: 'compartilhar',
@@ -277,6 +290,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: IcoShare,
         accent: 'text-pink-500 bg-pink-500/10 border-pink-500/20',
         chips: ['Story 9:16', 'Feed 1:1', 'Temas', 'Download HD'],
+        plan: 'both',
       },
       {
         id: 'customizacao', tab: 'customizacao',
@@ -285,6 +299,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: IcoPalette,
         accent: 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/20',
         chips: ['20+ temas', 'Glass blur', 'Gradientes', 'Bg exclusivos'],
+        plan: 'both',
       },
       {
         id: 'perfil', tab: 'perfil',
@@ -293,6 +308,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: IcoUser,
         accent: 'text-rose-400 bg-rose-400/10 border-rose-400/20',
         chips: ['Foto & dados', '11 badges', 'Metas pessoais', 'Preferências'],
+        plan: 'free',
       },
       {
         id: 'config', tab: 'config',
@@ -301,6 +317,7 @@ const SECTIONS: FeatureSection[] = [
         Icon: IcoShield,
         accent: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
         chips: ['Notificações', 'Web', 'Privacidade', 'Conta'],
+        plan: 'free',
       },
     ],
   },
@@ -314,6 +331,20 @@ const FLOW = [
   { num: '03', tab: 'treinos' as TabId, label: 'Treinos', desc: 'Faça sua sessão com timer e registre no histórico.', Icon: IcoDumbbell, color: '#7C63E8' },
   { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe XP mental.', Icon: IcoBook, color: '#f59e0b' },
   { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seu XP, missões concluídas e badges desbloqueados.', Icon: IcoTrophy, color: '#ec4899' },
+];
+
+const FREE_HIGHLIGHTS = [
+  'Modo Crise, apoio imediato e respiração básica sempre gratuitos.',
+  'Rotina diária, check-ins, diário, sono, XP, badges e passos.',
+  'Treinos base, refeições base e calendário simples para manter consistência.',
+  'Limites iniciais para criar temas, treinos, refeições, lembretes e suplementos.',
+];
+
+const PRO_HIGHLIGHTS = [
+  'Temas premium, templates avançados e cards sem marca do app.',
+  'Criações sem limite definido para temas, treinos, refeições, lembretes e protocolos.',
+  'Histórico expandido com relatórios de sono, humor, saúde, passos e treino.',
+  'Exportações CSV/JSON para acompanhar progresso fora do app.',
 ];
 
 // ─── MissionProgress helper ───────────────────────────────────────────────────
@@ -340,6 +371,9 @@ function StatPill({ label, value, Icon }: { label: string; value: string | numbe
 }
 
 function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void }) {
+  const planLabel = item.plan === 'free' ? 'Free' : item.plan === 'pro' ? 'Pro' : 'Free + Pro';
+  const PlanIcon = item.plan === 'free' ? ShieldCheck : Crown;
+
   return (
     <motion.button
       type="button"
@@ -361,7 +395,20 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
           <item.Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-black text-dk dark:text-white leading-tight mb-1">{item.label}</h3>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h3 className="text-[15px] font-black text-dk dark:text-white leading-tight">{item.label}</h3>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em]',
+                item.plan === 'free'
+                  ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                  : 'border-gd/25 bg-gd/10 text-gd',
+              )}
+            >
+              <PlanIcon size={10} />
+              {planLabel}
+            </span>
+          </div>
           <p className="text-[12px] leading-relaxed text-gr dark:text-white/55">{item.desc}</p>
         </div>
         <IcoArrow className="w-4 h-4 shrink-0 text-gr dark:text-white/30 mt-0.5 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
@@ -478,6 +525,68 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               Ver progresso <IcoTrophy className="w-3.5 h-3.5" />
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* ── FREE / PRO ───────────────────────────────────────────────────── */}
+      <section className="space-y-4">
+        <div className="px-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-gd">
+            <Crown size={12} />
+            Planos
+          </div>
+          <h2 className="mt-2 font-serif text-[1.45rem] font-black tracking-tight text-dk dark:text-white leading-tight">
+            O essencial fica no Free. O Pro aprofunda sua evolução.
+          </h2>
+          <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-gr dark:text-white/55">
+            FlexoraMind foi pensado para ser útil sem assinatura: segurança emocional, rotina, registros e progresso continuam acessíveis. O Pro libera escala, personalização, histórico expandido e relatórios.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className={cn(glassCardClass, 'rounded-[28px] p-5')}>
+            <div className="mb-4 flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
+                <ShieldCheck size={20} />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-300">FlexoraMind Free</p>
+                <h3 className="mt-1 text-lg font-black text-dk dark:text-white">Comece sem barreira</h3>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {FREE_HIGHLIGHTS.map((item) => (
+                <div key={item} className="flex items-start gap-2 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.06] px-3 py-2.5 text-xs font-bold leading-relaxed text-gr dark:text-white/58">
+                  <ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-500" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={cn(glassCardClass, 'rounded-[28px] p-5')}>
+            <div className="mb-4 flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gd text-white shadow-lg shadow-gd/20">
+                <Crown size={20} />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">FlexoraMind Pro</p>
+                <h3 className="mt-1 text-lg font-black text-dk dark:text-white">Evolua com profundidade</h3>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {PRO_HIGHLIGHTS.map((item) => (
+                <div key={item} className="flex items-start gap-2 rounded-2xl border border-gd/20 bg-gd/[0.07] px-3 py-2.5 text-xs font-bold leading-relaxed text-gr dark:text-white/58">
+                  <Crown size={15} className="mt-0.5 shrink-0 text-gd" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-[28px]">
+          <PlanComparison showCta={false} />
         </div>
       </section>
 

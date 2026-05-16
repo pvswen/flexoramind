@@ -23,16 +23,24 @@ export function initExerciseCatalog(exercises: Exercise[]): void {
 
 export type ExerciseCatalogPresentation = {
   displayName: string;
+  sourceName: string;
   bodyPartLabel: string;
   targetLabel: string;
   equipmentLabel: string;
   categoryLabel: string;
   description: string;
   instructions: string[];
+  sourceInstructionCount: number;
   aliases: string[];
   image: string;
   environment: CreatedExerciseEnvironment;
   searchIndex: string;
+};
+
+export type ExerciseCatalogStats = {
+  total: number;
+  academia: number;
+  casa: number;
 };
 
 const exerciseCatalogPresentationCache = new Map<string, ExerciseCatalogPresentation>();
@@ -304,11 +312,6 @@ const buildExerciseCatalogDescription = (
   return `Trabalha ${focusTarget}${areaLabel}${equipmentLabelText}.`;
 };
 
-const CREATED_EXERCISE_LIMITS: Record<CreatedExerciseEnvironment, number> = {
-  academia: 500,
-  casa: 300,
-};
-
 const HOME_EQUIPMENT = new Set([
   'band',
   'body weight',
@@ -319,6 +322,19 @@ const HOME_EQUIPMENT = new Set([
 
 const getCreatedExerciseEnvironment = (exercise: CatalogExercise): CreatedExerciseEnvironment => (
   HOME_EQUIPMENT.has(normalizeExerciseKey(exercise.equipment)) ? 'casa' : 'academia'
+);
+
+const hasValidExerciseCatalogSource = (exercise: CatalogExercise): boolean => (
+  Boolean(
+    exercise.id?.trim()
+      && exercise.name?.trim()
+      && exercise.bodyPart?.trim()
+      && exercise.equipment?.trim()
+      && exercise.target?.trim()
+      && exercise.gifUrl?.trim()
+      && Array.isArray(exercise.instructions)
+      && exercise.instructions.filter((instruction) => instruction?.trim()).length >= 2,
+  )
 );
 
 const getExerciseActionLabel = (exercise: CatalogExercise): string => {
@@ -420,21 +436,27 @@ const buildCreatedExerciseAliases = ({
 ]);
 
 export const matchesExerciseCatalogSearch = (searchIndex: string, query: string): boolean => {
-  const normalizedQuery = normalizeExerciseKey(query);
-  if (!normalizedQuery) {
+  const queryVariants = dedupeSearchTerms([
+    query,
+    localTranslatePtQueryToEn(query) || undefined,
+  ]);
+
+  if (!queryVariants.length) {
     return true;
   }
 
-  const meaningfulTokens = normalizedQuery
-    .split(' ')
-    .filter(Boolean)
-    .filter((token) => !CATALOG_SEARCH_STOP_WORDS.has(token));
+  return queryVariants.some((queryVariant) => {
+    const meaningfulTokens = normalizeExerciseKey(queryVariant)
+      .split(' ')
+      .filter(Boolean)
+      .filter((token) => !CATALOG_SEARCH_STOP_WORDS.has(token));
 
-  if (!meaningfulTokens.length) {
-    return true;
-  }
+    if (!meaningfulTokens.length) {
+      return true;
+    }
 
-  return meaningfulTokens.every((token) => searchIndex.includes(token));
+    return meaningfulTokens.every((token) => searchIndex.includes(token));
+  });
 };
 
 export const getExerciseCatalogPresentation = (
@@ -481,12 +503,14 @@ export const getExerciseCatalogPresentation = (
 
   const presentation: ExerciseCatalogPresentation = {
     displayName,
+    sourceName: exercise.name,
     bodyPartLabel,
     targetLabel,
     equipmentLabel,
     categoryLabel,
     description,
     instructions,
+    sourceInstructionCount: exercise.instructions.filter((instruction) => instruction?.trim()).length,
     aliases,
     image: localizedContent?.image || exercise.gifUrl,
     environment,
@@ -618,11 +642,11 @@ const buildCreatedExerciseLibrary = (): Record<CreatedExerciseEnvironment, Catal
   };
 
   for (const exercise of _exercises) {
-    const environment = getCreatedExerciseEnvironment(exercise);
-    if (library[environment].length >= CREATED_EXERCISE_LIMITS[environment]) {
+    if (!hasValidExerciseCatalogSource(exercise)) {
       continue;
     }
 
+    const environment = getCreatedExerciseEnvironment(exercise);
     library[environment].push(exercise);
   }
 
@@ -644,6 +668,19 @@ export const getCreatedExerciseLibrary = (
     ...createdExerciseLibraryCache.academia,
     ...createdExerciseLibraryCache.casa,
   ];
+};
+
+export const getExerciseCatalogStats = (): ExerciseCatalogStats => {
+  if (!createdExerciseLibraryCache) {
+    createdExerciseLibraryCache = buildCreatedExerciseLibrary();
+  }
+
+  const library = createdExerciseLibraryCache;
+  return {
+    academia: library.academia.length,
+    casa: library.casa.length,
+    total: library.academia.length + library.casa.length,
+  };
 };
 
 export const getExercisePage = (offset: number, limit: number = 10): CatalogExercise[] => {

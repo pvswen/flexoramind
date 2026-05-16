@@ -23,10 +23,22 @@ service cloud.firestore {
         'isPro',
         'plan',
         'subscription',
+        'provider',
+        'customerId',
+        'subscriptionId',
+        'providerSubscriptionStatus',
         'stripeCustomerId',
         'stripeSubscriptionId',
         'entitlements'
       ];
+    }
+
+    function boundedMap(data, field, maxKeys) {
+      return !(field in data) || (data[field] is map && data[field].keys().size() <= maxKeys);
+    }
+
+    function boundedList(data, field, maxItems) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxItems);
     }
 
     function hasNoServerOwnedUserFields(data) {
@@ -57,8 +69,19 @@ service cloud.firestore {
              (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 30)) &&
              (!('weightGoal' in data) || data.weightGoal is number) &&
              (!('hydrationGoal' in data) || data.hydrationGoal is number) &&
-             (!('weightHistory' in data) || data.weightHistory is list) &&
-             (!('healthHistory' in data) || data.healthHistory is list);
+             boundedMap(data, 'days', 370) &&
+             boundedMap(data, 'diary', 370) &&
+             boundedMap(data, 'shopping', 500) &&
+             boundedMap(data, 'challenges', 500) &&
+             boundedMap(data, 'workouts', 370) &&
+             boundedMap(data, 'dailyCheckins', 370) &&
+             boundedMap(data, 'supplementLogs', 370) &&
+             boundedMap(data, 'customMeals', 370) &&
+             boundedList(data, 'reminders', 80) &&
+             boundedList(data, 'weightHistory', 370) &&
+             boundedList(data, 'healthHistory', 370) &&
+             boundedList(data, 'workoutHistory', 200) &&
+             boundedList(data, 'favoriteExercises', 500);
     }
 
     function isValidSupportTicket(data) {
@@ -108,6 +131,11 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      match /admin/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
       // Deprecated migration window: the optimized app no longer writes here.
       match /private/data {
         allow read: if isOwner(userId);
@@ -119,6 +147,10 @@ service cloud.firestore {
       allow create: if isAuthenticated() && isValidSupportTicket(request.resource.data);
       allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
       allow update, delete: if false;
+    }
+
+    match /billingEvents/{eventId} {
+      allow read, write: if false;
     }
   }
 }

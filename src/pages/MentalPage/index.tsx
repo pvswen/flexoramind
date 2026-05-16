@@ -16,7 +16,7 @@ const MOODS = [
 ];
 
 const GROUNDING_STEPS = [
-  'Nomeie 5 coisas que voce ve.',
+  'Nomeie 5 coisas que você vê.',
   'Toque 4 texturas ao seu redor.',
   'Perceba 3 sons diferentes.',
   'Identifique 2 cheiros ou respire devagar.',
@@ -25,7 +25,7 @@ const GROUNDING_STEPS = [
 
 const CHECKIN_NOTES = [
   'Uma pequena pausa tambem conta.',
-  'Observe o que voce sente antes de tentar resolver tudo.',
+  'Observe o que você sente antes de tentar resolver tudo.',
   'O registro ajuda a enxergar padroes com o tempo.',
 ];
 

@@ -79,7 +79,7 @@ export const FEATURE_REGISTRY: Record<FeatureId, FeatureDefinition> = {
     entitlement: 'maxAdvancedReminders',
     freeLimit: FREE_ENTITLEMENTS.maxAdvancedReminders,
     upsellTitle: 'Crie mais lembretes personalizados',
-    upsellBody: 'O Free mantem ate 2 lembretes personalizados. No Pro, voce pode criar quantos precisar.',
+    upsellBody: 'O Free mantém até 2 lembretes personalizados. No Pro, você pode criar quantos precisar.',
   },
   supplement_protocols: {
     id: 'supplement_protocols',
@@ -90,7 +90,7 @@ export const FEATURE_REGISTRY: Record<FeatureId, FeatureDefinition> = {
     entitlement: 'maxSupplementProtocols',
     freeLimit: FREE_ENTITLEMENTS.maxSupplementProtocols,
     upsellTitle: 'Crie mais protocolos de suplementos',
-    upsellBody: 'O Free permite 1 suplemento no plano do dia. No Pro, voce acompanha protocolos completos sem esse limite.',
+    upsellBody: 'O Free permite 1 suplemento no plano do dia. No Pro, você acompanha protocolos completos sem esse limite.',
   },
   premium_share_templates: {
     id: 'premium_share_templates',

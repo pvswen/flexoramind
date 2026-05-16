@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { getIdTokenResult } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { app, db, doc, onSnapshot } from '../firebase';
 import { useAppContext } from '../context/AppContext';
@@ -36,17 +37,6 @@ type BillingFunctionResponse = {
   url?: string;
 };
 
-const LIFETIME_PREMIUM_NAMES = ['pedro vinicius'];
-
-function normalizePremiumName(value?: string) {
-  return (value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-}
-
 function getReturnUrls() {
   if (typeof window === 'undefined') {
     return {
@@ -82,8 +72,9 @@ async function callBillingActionFunction(name: string, payload: Record<string, u
 }
 
 export function BillingProvider({ children }: { children: React.ReactNode }) {
-  const { user, state } = useAppContext();
+  const { user } = useAppContext();
   const [snapshot, setSnapshot] = useState<BillingSnapshot>(DEFAULT_BILLING_SNAPSHOT);
+  const [claimSnapshot, setClaimSnapshot] = useState<BillingSnapshot | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [upgradeRequest, setUpgradeRequest] = useState<UpgradeRequest>(null);
@@ -91,6 +82,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user?.uid) {
       setSnapshot(DEFAULT_BILLING_SNAPSHOT);
+      setClaimSnapshot(null);
       setLoading(false);
       setError(null);
       return undefined;
@@ -112,6 +104,40 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       },
     );
   }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid) {
+      setClaimSnapshot(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    getIdTokenResult(user)
+      .then((token) => {
+        if (cancelled) return;
+        const claims = token.claims as Record<string, unknown>;
+        const hasManualPro =
+          claims.flexoramindPro === true ||
+          claims.isPro === true ||
+          claims.billingPlan === 'pro' ||
+          claims.plan === 'pro';
+
+        setClaimSnapshot(hasManualPro ? {
+          plan: 'pro',
+          status: 'lifetime',
+          provider: 'manual',
+          source: 'custom_claim',
+          updatedAt: token.issuedAtTime,
+        } : null);
+      })
+      .catch(() => {
+        if (!cancelled) setClaimSnapshot(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user?.uid || typeof window === 'undefined') return;
@@ -138,28 +164,17 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user?.uid]);
 
-  const hasLifetimePremium = useMemo(
-    () => LIFETIME_PREMIUM_NAMES.includes(normalizePremiumName(state.name)),
-    [state.name],
-  );
-
   const effectiveSnapshot = useMemo<BillingSnapshot>(() => {
-    if (!hasLifetimePremium) return snapshot;
-    return {
-      ...snapshot,
-      plan: 'pro',
-      status: 'lifetime',
-      currentPeriodEnd: undefined,
-      cancelAtPeriodEnd: false,
-    };
-  }, [hasLifetimePremium, snapshot]);
+    if (claimSnapshot && hasActiveProAccess(claimSnapshot)) return claimSnapshot;
+    return snapshot;
+  }, [claimSnapshot, snapshot]);
 
   const entitlements = useMemo(() => getEntitlementsForBilling(effectiveSnapshot), [effectiveSnapshot]);
   const isPro = useMemo(() => hasActiveProAccess(effectiveSnapshot), [effectiveSnapshot]);
 
   const openCheckout = useCallback(async (priceId?: string) => {
-    if (hasLifetimePremium) {
-      setError('Premium vitalicio ja esta ativo para este perfil.');
+    if (effectiveSnapshot.status === 'lifetime') {
+      setError('Premium vitalício já está ativo para este perfil.');
       return;
     }
 
@@ -186,11 +201,11 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o checkout.');
     }
-  }, [hasLifetimePremium, user?.uid]);
+  }, [effectiveSnapshot.status, user?.uid]);
 
   const openBillingPortal = useCallback(async () => {
-    if (hasLifetimePremium) {
-      setError('Premium vitalicio ativo. Nao ha cobranca para gerenciar neste perfil.');
+    if (effectiveSnapshot.status === 'lifetime') {
+      setError('Premium vitalício ativo. Não há cobrança para gerenciar neste perfil.');
       return;
     }
 
@@ -207,7 +222,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o portal de cobrança.');
     }
-  }, [hasLifetimePremium, user?.uid]);
+  }, [effectiveSnapshot.status, user?.uid]);
 
   const openUpgrade = useCallback((feature: FeatureId, source?: string) => {
     setError(null);

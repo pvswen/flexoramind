@@ -7,6 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "audit:exercises": "node scripts/auditExerciseContent.mjs",
+    "audit:exercise-catalog": "node scripts/auditExerciseCatalog.cjs",
     "preview": "vite preview",
     "build:exercises": "node scripts/buildExerciseData.js",
     "exercise-images:sync": "node scripts/fetchExerciseDbImages.js",
@@ -18,7 +19,9 @@
     "android:run:cap": "npm run build && npx cap run android",
     "android:apk:debug": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug",
     "android:apk:release": "npm run build && npx cap sync android && cd android && gradlew.bat assembleRelease",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "fix:mojibake": "node scripts/fixMojibake.cjs",
+    "check:mojibake": "node scripts/checkMojibake.cjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.2.0",
@@ -61,10 +64,15 @@
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase-admin": "^13.9.0",
+    "postcss": "^8.5.14",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "^0.9.10",
+    "@tootallnate/once": "^3.0.1"
   }
 }

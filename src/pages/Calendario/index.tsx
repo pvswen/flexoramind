@@ -11,8 +11,9 @@ import { openSystemNotificationSettings } from '../../utils/notificationSettings
 import { CardGlow } from '../../components/CardGlow';
 import { PageHero } from '../../components/PageHero';
 import React, { useState, useEffect } from 'react';
-import { Book, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints } from 'lucide-react';
+import { Book, BookOpen, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints, NotebookPen, Quote, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { countDiaryWords, splitDiaryText } from '../../lib/diary';
 
 
 
@@ -198,11 +199,18 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
     const historyEntries = React.useMemo(() => (Object.entries(state.diary) as [string, any][]), [state.diary]);
 
-    const filteredEntries = React.useMemo(() => historyEntries
+    const filteredEntries = React.useMemo(() => [...historyEntries]
         .sort((a, b) => Number(b[0]) - Number(a[0]))
         .filter(([day, entry]) => {
             const de = entry as DiaryEntry;
-            return !search || de.text.toLowerCase().includes(search.toLowerCase()) || de.tags.some(t => t.toLowerCase().includes(search.toLowerCase()));
+            const parsed = splitDiaryText(de.text);
+            const searchable = [
+                parsed.body,
+                parsed.gratitude,
+                ...parsed.activityLines,
+                ...(de.tags || []),
+            ].join(' ').toLowerCase();
+            return !search || searchable.includes(search.toLowerCase());
         }), [historyEntries, search]);
 
     const completedDays = React.useMemo(() => (Object.values(state.days) as DayData[]).filter(d => d.completed).length, [state.days]);
@@ -539,7 +547,13 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     {(() => {
                                                         const dk2 = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const de = state.diary[dk2];
-                                                        if (de) return (
+                                                        if (de) {
+                                                            const parsedDiary = splitDiaryText(de.text);
+                                                            const diaryBody = [
+                                                                parsedDiary.body,
+                                                                ...parsedDiary.activityLines,
+                                                            ].filter(Boolean).join('\n\n');
+                                                            return (
                                                             <div className="space-y-3">
                                                                 <div className="flex items-center gap-2">
                                                                     {de.mood > 0 && <div className="flex items-center gap-1.5 px-2.5 py-1 bg-black/5 dark:bg-white/5 rounded-full">{moodIcon(de.mood)}<span className="text-[10px] font-bold text-gr">{['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}</span></div>}
@@ -547,7 +561,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     {de.wc > 0 && <span className="text-[10px] text-gd font-black ml-auto">{de.wc} palavras</span>}
                                                                 </div>
                                                                 <div className="bg-black/3 dark:bg-white/3 rounded-2xl p-4 border border-black/5 dark:border-white/5 flex flex-col gap-1.5">
-                                                                    {de.text.split('\n').map((line: string, idx: number) => {
+                                                                    {diaryBody.split('\n').map((line: string, idx: number) => {
                                                                         const trimmed = line.trim();
                                                                         if (!trimmed) return <div key={idx} className="h-2" />; // preserve empty lines
 
@@ -599,9 +613,16 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                                                                         return <p key={idx} className="text-[14px] text-dk dark:text-white/90 leading-relaxed">{line}</p>;
                                                                     })}
+                                                                    {parsedDiary.gratitude && (
+                                                                        <div className="mt-2 flex items-center gap-2 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs font-semibold text-amber-700 dark:text-amber-200">
+                                                                            <Heart size={14} />
+                                                                            <span>{parsedDiary.gratitude}</span>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         );
+                                                        }
                                                         if (selectedDay === currentDay) return (
                                                             <div className="flex flex-col items-center gap-3 py-6 rounded-2xl border border-dashed border-gd/20 bg-gd/3">
                                                                 <Book size={20} className="text-gd/50" />
@@ -1123,57 +1144,103 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         </div>
 
                         {/* Diary history */}
-                        <div className={cn(glassCardClass, "p-5")}>
+                        <div className={cn(glassCardClass, "relative overflow-hidden p-5")}>
                             <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
-                                <div className="flex items-center gap-2 mb-4">
-                                    <Book size={14} className="text-gd" />
-                                    <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico de Diário</span>
+                                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd shadow-sm shadow-gd/10">
+                                            <BookOpen size={18} />
+                                        </div>
+                                        <div>
+                                            <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico de Diário</span>
+                                            <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">Registros recentes com humor, energia e gratidões separadas.</p>
+                                        </div>
+                                    </div>
+                                    <div className="inline-flex items-center gap-2 self-start rounded-full border border-gd/15 bg-gd/[0.08] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gd sm:self-auto">
+                                        <NotebookPen size={12} />
+                                        {filteredEntries.length} registro{filteredEntries.length === 1 ? '' : 's'}
+                                    </div>
                                 </div>
                                 <div className="relative mb-3">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gr/60" size={13} />
                                     <input
-                                        className="w-full pl-8 pr-4 py-2.5 rounded-xl text-xs text-dk dark:text-white bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/8 focus:border-gd outline-none transition-all"
+                                        className="w-full rounded-2xl border border-black/5 bg-black/[0.035] py-3 pl-9 pr-4 text-sm font-medium text-dk outline-none transition-all focus:border-gd focus:bg-white dark:border-white/8 dark:bg-white/[0.045] dark:text-white dark:focus:bg-white/[0.06]"
                                         placeholder="Buscar no diário..."
                                         aria-label="Buscar no diário"
                                         value={search}
                                         onChange={e => setSearch(e.target.value)}
                                     />
                                 </div>
-                                <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar">
+                                <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
                                     {filteredEntries.length > 0 ? filteredEntries.map(([day, entry]) => {
                                         const de = entry as DiaryEntry;
                                         const entryDate = new Date(startDate.getTime() + (Number(day) - 1) * 24 * 60 * 60 * 1000);
+                                        const parsed = splitDiaryText(de.text);
+                                        const displayText = parsed.body || parsed.gratitude || parsed.activityLines[0] || de.text;
+                                        const entryWordCount = de.wc || countDiaryWords(de.text);
+                                        const isEntryToday = entryDate.toDateString() === today.toDateString();
                                         return (
                                             <div
                                                 key={day}
                                                 onClick={() => { playSound('UI'); setViewYear(entryDate.getFullYear()); setViewMonth(entryDate.getMonth()); setSelectedDay(entryDate.getDate()); setCalTab('calendario'); setDayCardTab('diario'); }}
-                                                className="p-3.5 rounded-2xl border border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2 hover:border-gd/20 hover:bg-black/4 dark:hover:bg-white/4 transition-all cursor-pointer group"
+                                                className="group relative overflow-hidden rounded-3xl border border-black/6 bg-white/65 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-gd/25 hover:shadow-lg hover:shadow-gd/10 dark:border-white/8 dark:bg-white/[0.045]"
                                             >
-                                                <div className="flex justify-between items-center mb-1.5">
-                                                    <div className="flex items-center gap-2">
-                                                        {de.mood > 0 && <span className="shrink-0">{moodIcon(de.mood)}</span>}
-                                                        <span className="text-[10px] font-black text-gd uppercase tracking-wider">
-                                                            {Number(day) === currentDay ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
-                                                        </span>
+                                                <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gd via-gm to-transparent opacity-70" />
+                                                <div className="mb-3 flex items-start justify-between gap-3">
+                                                    <div className="flex min-w-0 items-center gap-3">
+                                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gd/15 bg-gd/10 text-gd">
+                                                            {de.mood > 0 ? moodIcon(de.mood) : <Book size={17} />}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+                                                                {isEntryToday ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
+                                                            </span>
+                                                            <div className="mt-1 flex flex-wrap gap-1.5">
+                                                                {de.mood > 0 && (
+                                                                    <span className="rounded-full border border-black/5 bg-black/[0.035] px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.05] dark:text-white/55">
+                                                                        Humor {de.mood}/5
+                                                                    </span>
+                                                                )}
+                                                                {de.energy > 0 && (
+                                                                    <span className="inline-flex items-center gap-1 rounded-full border border-gm/15 bg-gm/10 px-2 py-0.5 text-[10px] font-bold text-gm">
+                                                                        <Sparkles size={10} /> Energia {de.energy}/5
+                                                                    </span>
+                                                                )}
+                                                                {entryWordCount > 0 && (
+                                                                    <span className="inline-flex items-center gap-1 rounded-full border border-black/5 bg-black/[0.035] px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.05] dark:text-white/55">
+                                                                        <Clock size={10} /> {entryWordCount}p
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div className="flex items-center gap-1">
-                                                        {de.wc > 0 && <span className="text-[9px] text-gr">{de.wc}p</span>}
-                                                        <button onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
-                                                            aria-label="Excluir entrada do diário"
-                                                            className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-all opacity-0 group-hover:opacity-100">
-                                                            <Trash2 size={12} />
-                                                        </button>
-                                                    </div>
+                                                    <button onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
+                                                        aria-label="Excluir entrada do diário"
+                                                        className="rounded-xl border border-red-500/10 bg-red-500/[0.06] p-2 text-red-400 opacity-70 transition-all hover:border-red-500/25 hover:bg-red-500/10 hover:text-red-600 group-hover:opacity-100">
+                                                        <Trash2 size={13} />
+                                                    </button>
                                                 </div>
-                                                <p className="text-xs text-gr leading-relaxed line-clamp-2">{de.text}</p>
+                                                <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-3 dark:border-white/8 dark:bg-black/10">
+                                                    <div className="mb-2 flex items-center gap-2 text-gd">
+                                                        <Quote size={13} />
+                                                        <span className="text-[10px] font-black uppercase tracking-[0.16em]">Registro</span>
+                                                    </div>
+                                                    <p className="line-clamp-3 text-sm leading-relaxed text-dk dark:text-white/85">{displayText}</p>
+                                                </div>
+                                                {parsed.gratitude && (
+                                                    <div className="mt-2 inline-flex max-w-full items-center gap-2 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-200">
+                                                        <Heart size={13} />
+                                                        <span className="truncate">{parsed.gratitude}</span>
+                                                    </div>
+                                                )}
                                             </div>
                                         );
                                     }) : (
-                                        <div className="flex flex-col items-center gap-2 py-8">
-                                            <Book size={24} className="text-gr/30" />
-                                            <p className="text-xs text-gr italic">Nenhuma entrada encontrada.</p>
+                                        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-black/10 py-9 dark:border-white/10">
+                                            <BookOpen size={24} className="text-gr/30" />
+                                            <p className="text-sm font-semibold text-gr">Nenhuma entrada encontrada.</p>
                                         </div>
                                     )}
                                 </div>

@@ -1,5 +1,5 @@
-﻿const MOJIBAKE_MARKERS = /(Ã|Â|â|Æ|ƒ)/;
-const BAD_CHARS = /(Ã|Â|â|Æ|ƒ|�)/g;
+const MOJIBAKE_MARKERS = /(\u00c3|\u00c2|\u00e2|\u00c6|\u0192)/;
+const BAD_CHARS = /(\u00c3|\u00c2|\u00e2|\u00c6|\u0192|\ufffd)/g;
 
 function score(value: string): number {
   return (value.match(BAD_CHARS) || []).length;
@@ -15,21 +15,21 @@ function latin1ToUtf8(value: string): string {
 
 function normalizeResidual(value: string): string {
   return value
-    .replace(/â€™/g, '’')
-    .replace(/â€˜/g, '‘')
-    .replace(/â€œ/g, '“')
-    .replace(/â€\x9d/g, '”')
-    .replace(/â€\u009d/g, '”')
-    .replace(/â€"/g, '”')
-    .replace(/â€“/g, '–')
-    .replace(/â€”/g, '—')
-    .replace(/â€¦/g, '…')
-    .replace(/â€¢/g, '•')
-    .replace(/â†’/g, '→')
-    .replace(/âœ¨/g, '✨')
-    .replace(/â”€/g, '─')
-    .replace(/Â /g, ' ')
-    .replace(/Â /g, ' ');
+    .replace(/\u00e2\u20ac\u2122/g, '’')
+    .replace(/\u00e2\u20ac\u02dc/g, '‘')
+    .replace(/\u00e2\u20ac\u0153/g, '“')
+    .replace(/\u00e2\u20ac\x9d/g, '”')
+    .replace(/\u00e2\u20ac\u009d/g, '”')
+    .replace(/\u00e2\u20ac"/g, '”')
+    .replace(/\u00e2\u20ac\u201c/g, '–')
+    .replace(/\u00e2\u20ac\u201d/g, '—')
+    .replace(/\u00e2\u20ac\u00a6/g, '…')
+    .replace(/\u00e2\u20ac\u00a2/g, '•')
+    .replace(/\u00e2\u2020\u2019/g, '→')
+    .replace(/\u00e2\u0153\u00a8/g, '✨')
+    .replace(/\u00e2\u201d\u20ac/g, '─')
+    .replace(/\u00c2 /g, ' ')
+    .replace(/\u00c2\u00a0/g, ' ');
 }
 
 export function fixMojibake(value: string): string {

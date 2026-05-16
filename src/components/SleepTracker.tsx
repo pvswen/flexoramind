@@ -100,7 +100,7 @@ export const SleepTracker = React.memo(function SleepTracker({
   }, [last7]);
 
   const recommendation = useMemo(() => {
-    if (sleepHours < 7) return 'Voce registrou menos de 7h. Tente proteger um horario de descanso hoje.';
+    if (sleepHours < 7) return 'Você registrou menos de 7h. Tente proteger um horário de descanso hoje.';
     if (sleepQuality <= 2) return 'Qualidade baixa. Observe cafeina, estresse, tela e ambiente antes de dormir.';
     if (sleepHours > 9.5) return 'Sono alto. Compare com sua energia durante o dia.';
     return 'Registro dentro de uma faixa estavel. Mantenha horarios parecidos quando puder.';

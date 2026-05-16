@@ -7,11 +7,21 @@ export type BillingStatus =
   | 'lifetime'
   | 'past_due'
   | 'canceled'
-  | 'incomplete';
+  | 'incomplete'
+  | 'incomplete_expired'
+  | 'paused'
+  | 'unpaid';
+
+export type BillingProvider = 'manual' | 'stripe' | 'asaas' | 'mercado_pago' | 'unknown';
 
 export interface BillingSnapshot {
   plan: BillingPlan;
   status: BillingStatus;
+  provider?: BillingProvider;
+  customerId?: string;
+  subscriptionId?: string;
+  providerSubscriptionStatus?: string;
+  source?: 'provider' | 'custom_claim' | 'manual' | 'fallback';
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
   currentPeriodEnd?: string;
@@ -70,11 +80,21 @@ export const PRO_ENTITLEMENTS: Entitlements = {
 };
 
 export function hasActiveProAccess(snapshot: BillingSnapshot) {
-  return snapshot.plan === 'pro' && (
+  if (snapshot.plan !== 'pro') return false;
+  if (
     snapshot.status === 'active' ||
     snapshot.status === 'trialing' ||
     snapshot.status === 'lifetime'
-  );
+  ) {
+    return true;
+  }
+
+  if (snapshot.status === 'canceled' && snapshot.currentPeriodEnd) {
+    const periodEnd = new Date(snapshot.currentPeriodEnd).getTime();
+    return Number.isFinite(periodEnd) && periodEnd > Date.now();
+  }
+
+  return false;
 }
 
 export function getEntitlementsForBilling(snapshot: BillingSnapshot): Entitlements {
@@ -93,12 +113,35 @@ function isBillingStatus(value: unknown): value is BillingStatus {
     value === 'lifetime' ||
     value === 'past_due' ||
     value === 'canceled' ||
-    value === 'incomplete'
+    value === 'incomplete' ||
+    value === 'incomplete_expired' ||
+    value === 'paused' ||
+    value === 'unpaid'
   );
 }
 
 function optionalString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+function normalizeProvider(value: unknown): BillingProvider | undefined {
+  if (
+    value === 'manual' ||
+    value === 'stripe' ||
+    value === 'asaas' ||
+    value === 'mercado_pago' ||
+    value === 'unknown'
+  ) {
+    return value;
+  }
+  return undefined;
+}
+
+function normalizeSource(value: unknown): BillingSnapshot['source'] {
+  if (value === 'provider' || value === 'custom_claim' || value === 'manual' || value === 'fallback') {
+    return value;
+  }
+  return undefined;
 }
 
 export function normalizeBillingSnapshot(data: unknown): BillingSnapshot {
@@ -107,10 +150,17 @@ export function normalizeBillingSnapshot(data: unknown): BillingSnapshot {
   const source = data as Record<string, unknown>;
   const plan = isBillingPlan(source.plan) ? source.plan : 'free';
   const status = isBillingStatus(source.status) ? source.status : 'none';
+  const customerId = optionalString(source.customerId) || optionalString(source.stripeCustomerId);
+  const subscriptionId = optionalString(source.subscriptionId) || optionalString(source.stripeSubscriptionId);
 
   return {
     plan,
     status,
+    provider: normalizeProvider(source.provider),
+    customerId,
+    subscriptionId,
+    providerSubscriptionStatus: optionalString(source.providerSubscriptionStatus),
+    source: normalizeSource(source.source),
     stripeCustomerId: optionalString(source.stripeCustomerId),
     stripeSubscriptionId: optionalString(source.stripeSubscriptionId),
     currentPeriodEnd: optionalString(source.currentPeriodEnd),

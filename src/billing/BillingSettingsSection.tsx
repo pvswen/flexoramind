@@ -27,10 +27,13 @@ export function BillingSettingsSection() {
   const statusLabel =
     snapshot.status === 'active' ? 'Ativo' :
     snapshot.status === 'trialing' ? 'Teste ativo' :
-    snapshot.status === 'lifetime' ? 'Vitalicio' :
+    snapshot.status === 'lifetime' ? 'Vitalício' :
     snapshot.status === 'past_due' ? 'Pagamento pendente' :
     snapshot.status === 'canceled' ? 'Cancelado' :
     snapshot.status === 'incomplete' ? 'Incompleto' :
+    snapshot.status === 'incomplete_expired' ? 'Expirado' :
+    snapshot.status === 'paused' ? 'Pausado' :
+    snapshot.status === 'unpaid' ? 'Pagamento em aberto' :
     'Gratuito';
 
   return (
@@ -60,7 +63,7 @@ export function BillingSettingsSection() {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-gd/20 opacity-90"
             >
               <Crown size={16} />
-              Premium vitalicio
+              Premium vitalício
             </button>
           ) : isPro ? (
             <button

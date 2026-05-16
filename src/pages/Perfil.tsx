@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
-import { auth, updateProfile as updateFirebaseProfile, db, doc, setDoc } from '../firebase';
+import { auth, updateProfile as updateFirebaseProfile } from '../firebase';
 import { storage, storageRef, uploadBytes, getDownloadURL } from '../firebase-storage';
 import { cn, glassCardClass } from '../lib/utils';
 import { pageTransition } from '../lib/motion';
@@ -15,6 +15,8 @@ import { MISSIONS } from '../constants';
 import { BADGES, type MissionBadgeId } from '../data/core/badges';
 import { BillingSettingsSection } from '../billing/BillingSettingsSection';
 import { useBilling } from '../billing/BillingContext';
+import { PlanComparison } from '../billing/PlanComparison';
+import { ProReportsPanel } from '../billing/ProReportsPanel';
 
 const CROP_MAX_SIZE = 280;
 const CROP_MIN_SIZE = 220;
@@ -487,7 +489,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
   const uploadAndPersistProfilePhoto = useCallback(async (dataUrl: string) => {
     if (!auth.currentUser) {
-      throw new Error('Usuario nao autenticado');
+      throw new Error('Usuário não autenticado');
     }
 
     if (!dataUrl.startsWith('data:')) {
@@ -564,40 +566,24 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       }
 
       // 3. Persist all profile fields to Firestore via app state
-      const profilePublic: Record<string, unknown> = {
+      const profilePatch = {
         name,
         experienceLevel,
         photoURL: finalPhotoURL,
-      };
-      const profilePrivate: Record<string, unknown> = {
         dob,
         height: isNaN(h) ? state.height : h,
         weight: isNaN(w) ? state.weight : w,
         gender,
       };
-      if (!isNaN(wg)) profilePrivate.weightGoal = wg;
+      const nextWeightGoal = isNaN(wg) ? state.weightGoal : wg;
 
       updateState({
-        name,
-        dob,
-        height: isNaN(h) ? state.height : h,
-        weight: isNaN(w) ? state.weight : w,
-        weightGoal: isNaN(wg) ? state.weightGoal : wg,
-        gender,
-        experienceLevel,
-        photoURL: finalPhotoURL,
+        ...profilePatch,
+        weightGoal: nextWeightGoal,
       });
 
       // Write directly to Firestore for immediate persistence (don't rely solely on debounce)
-      if (auth.currentUser) {
-        const uid = auth.currentUser.uid;
-        const publicDocRef = doc(db, 'users', uid);
-        const privateDocRef = doc(db, 'users', uid, 'private', 'data');
-        await Promise.all([
-          setDoc(publicDocRef, profilePublic, { merge: true }),
-          setDoc(privateDocRef, profilePrivate, { merge: true }),
-        ]);
-      }
+      await persistPublicState({ ...profilePatch, weightGoal: nextWeightGoal });
 
       setMessage('Perfil atualizado com sucesso!');
       setTimeout(() => setMessage(''), 3000);
@@ -969,33 +955,18 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
           {isPro ? (
             <p className="text-xs leading-relaxed text-gr dark:text-white/55">
-              Sua assinatura esta ativa. Gerencie pagamento, periodo e status abaixo.
+              Sua assinatura está ativa. Gerencie pagamento, período e status abaixo.
             </p>
           ) : (
             <div className="space-y-4">
               <div>
                 <h2 className="text-xl font-black text-dk dark:text-white">Desbloqueie os recursos Pro</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/55">
-                  O plano gratuito continua funcionando. O Premium amplia os limites das areas que ja existem no app.
+                  O plano gratuito continua funcionando. O Premium amplia os limites das áreas que já existem no app.
                 </p>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
-                {[
-                  'Temas premium e mais temas personalizados.',
-                  'Mais treinos personalizados.',
-                  'Mais refeicoes personalizadas por dia.',
-                  'Templates premium de compartilhamento e remocao da marca quando disponivel.',
-                ].map((feature) => (
-                  <div
-                    key={feature}
-                    className="flex items-start gap-2 rounded-2xl border border-black/5 bg-black/[0.025] px-3 py-3 text-xs font-bold leading-relaxed text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/60"
-                  >
-                    <Check size={15} className="mt-0.5 shrink-0 text-emerald-500" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </div>
+              <PlanComparison compact showCta={false} />
 
               <button
                 type="button"
@@ -1016,6 +987,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
         {isPro ? <BillingSettingsSection /> : null}
       </div>
+
+      <ProReportsPanel />
 
       {/* Badges */}
       <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>

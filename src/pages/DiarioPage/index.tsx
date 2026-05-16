@@ -6,6 +6,7 @@ import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
+import { composeDiaryText, countDiaryWords, splitDiaryText } from '../../lib/diary';
 
 const MOODS = [
   { value: 1, label: 'Muito baixo' },
@@ -16,9 +17,9 @@ const MOODS = [
 ];
 
 const PROMPTS = [
-  'O que hoje pediu mais energia de voce?',
+  'O que hoje pediu mais energia de você?',
   'Qual foi uma pequena coisa que funcionou?',
-  'O que voce quer deixar registrado para o seu eu de amanha?',
+  'O que você quer deixar registrado para o seu eu de amanhã?',
   'Que cuidado simples faria diferenca agora?',
 ];
 
@@ -29,10 +30,6 @@ function getJourneyDay(startDate: string) {
   const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
   const currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.max(1, Math.floor((currentDay.getTime() - startDay.getTime()) / 86400000) + 1);
-}
-
-function countWords(value: string) {
-  return value.trim() ? value.trim().split(/\s+/).length : 0;
 }
 
 function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
@@ -59,19 +56,22 @@ export const DiarioPage = React.memo(function DiarioPage({
   const { state, saveDiary, deleteDiary, awardXP } = useAppContext();
   const dayKey = String(getJourneyDay(state.startDate));
   const currentEntry = state.diary[dayKey];
-  const [text, setText] = useState(currentEntry?.text ?? '');
+  const currentEntryText = useMemo(() => splitDiaryText(currentEntry?.text), [currentEntry?.text]);
+  const todayLabel = useMemo(() => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), []);
+  const [text, setText] = useState(currentEntryText.body);
   const [mood, setMood] = useState(currentEntry?.mood ?? 0);
   const [energy, setEnergy] = useState(currentEntry?.energy ?? 0);
-  const [gratitude, setGratitude] = useState('');
+  const [gratitude, setGratitude] = useState(currentEntryText.gratitude);
   const [promptIndex, setPromptIndex] = useState(() => new Date().getDay() % PROMPTS.length);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setText(currentEntry?.text ?? '');
+    setText(currentEntryText.body);
+    setGratitude(currentEntryText.gratitude);
     setMood(currentEntry?.mood ?? 0);
     setEnergy(currentEntry?.energy ?? 0);
-  }, [currentEntry?.text, currentEntry?.mood, currentEntry?.energy]);
+  }, [currentEntry?.mood, currentEntry?.energy, currentEntryText.body, currentEntryText.gratitude]);
 
   useEffect(() => {
     if (!saved) return;
@@ -81,7 +81,10 @@ export const DiarioPage = React.memo(function DiarioPage({
 
   const history = useMemo(() => {
     return Object.entries(state.diary || {})
-      .filter(([, entry]) => Boolean(entry?.text?.trim()))
+      .filter(([, entry]) => {
+        const parsed = splitDiaryText(entry?.text);
+        return Boolean(parsed.body || parsed.gratitude || parsed.activityLines.length);
+      })
       .sort(([a], [b]) => Number(b) - Number(a))
       .slice(0, 10);
   }, [state.diary]);
@@ -90,7 +93,7 @@ export const DiarioPage = React.memo(function DiarioPage({
     const currentDay = Number(dayKey);
     const entries = Array.from({ length: 7 }, (_, index) => state.diary[String(currentDay - index)])
       .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry?.text));
-    const words = entries.reduce((sum, entry) => sum + (entry.wc || countWords(entry.text)), 0);
+    const words = entries.reduce((sum, entry) => sum + (entry.wc || countDiaryWords(entry.text)), 0);
     const moodValues = entries.map((entry) => entry.mood || 0).filter(Boolean);
     const moodAverage = moodValues.length
       ? `${(moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length).toFixed(1)}/5`
@@ -98,7 +101,7 @@ export const DiarioPage = React.memo(function DiarioPage({
     return { entries: entries.length, words, moodAverage };
   }, [dayKey, state.diary]);
 
-  const draftWords = countWords(text);
+  const draftWords = countDiaryWords(composeDiaryText(text, gratitude));
   const openAgendaHistory = () => {
     setActiveSubTab('diario-historico');
     setActiveTab('calendario');
@@ -112,20 +115,19 @@ export const DiarioPage = React.memo(function DiarioPage({
       return;
     }
 
-    const gratitudeBlock = gratitudeText ? `\n\nGratidao de hoje:\n- ${gratitudeText}` : '';
-    const finalText = `${body}${gratitudeBlock}`.trim();
+    const finalText = composeDiaryText(body, gratitudeText);
     const isNew = !currentEntry?.text;
     saveDiary(dayKey, {
       text: finalText,
       mood,
       energy,
       tags: [],
-      wc: countWords(finalText),
+      wc: countDiaryWords(finalText),
       ts: Date.now(),
     });
     if (isNew) awardXP(20, 'Entrada no diario', 'mental');
-    setText(finalText);
-    setGratitude('');
+    setText(body);
+    setGratitude(gratitudeText);
     setError('');
     setSaved(true);
   };
@@ -164,7 +166,7 @@ export const DiarioPage = React.memo(function DiarioPage({
         <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
         <CardGlow />
         <div className="relative z-10">
-          <SectionTitle icon={BookOpen} title={`Dia ${dayKey}`} helper={PROMPTS[promptIndex]} />
+          <SectionTitle icon={BookOpen} title={todayLabel} helper={PROMPTS[promptIndex]} />
 
           <div className="mb-4 flex flex-wrap gap-2">
             <button
