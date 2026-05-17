@@ -111,7 +111,7 @@ export const DiarioPage = React.memo(function DiarioPage({
     const body = text.trim();
     const gratitudeText = gratitude.trim();
     if (!body && !gratitudeText) {
-      setError('Escreva uma anotacao ou uma gratidao antes de salvar.');
+      setError('Escreva uma anotação ou uma gratidão antes de salvar.');
       return;
     }
 
@@ -150,9 +150,9 @@ export const DiarioPage = React.memo(function DiarioPage({
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <PageHero
-        eyebrow="Diario"
+        eyebrow="Diário"
         title="Registro do dia"
-        description="Um lugar simples para escrever, marcar humor e guardar gratidao sem ferramentas extras."
+        description="Um lugar simples para escrever, marcar humor e guardar gratidão sem ferramentas extras."
         icon={BookOpen}
         metrics={[
           { icon: PenLine, label: 'Hoje', value: `${draftWords}`, helper: 'palavras no rascunho' },
@@ -241,7 +241,7 @@ export const DiarioPage = React.memo(function DiarioPage({
           <input
             value={gratitude}
             onChange={(event) => setGratitude(event.target.value)}
-            placeholder="Uma gratidao opcional para anexar ao registro"
+            placeholder="Uma gratidão opcional para anexar ao registro"
             className="mt-4 w-full rounded-2xl border border-black/5 bg-black/[0.03] px-4 py-3 text-sm text-dk outline-none transition focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
           />
 
@@ -256,7 +256,7 @@ export const DiarioPage = React.memo(function DiarioPage({
             )}
           >
             <CheckCircle2 size={17} />
-            {saved ? 'Diario salvo' : currentEntry?.text ? 'Atualizar diario' : 'Salvar diario'}
+            {saved ? 'Diário salvo' : currentEntry?.text ? 'Atualizar diário' : 'Salvar diário'}
           </button>
         </div>
       </section>
@@ -264,7 +264,7 @@ export const DiarioPage = React.memo(function DiarioPage({
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <SectionTitle icon={CalendarDays} title="Historico na Agenda Geral" helper="Entradas salvas ficam centralizadas no historico de Diario da Agenda." />
+          <SectionTitle icon={CalendarDays} title="Histórico na Agenda Geral" helper="Entradas salvas ficam centralizadas no histórico de Diário da Agenda." />
           <button
             type="button"
             onClick={openAgendaHistory}

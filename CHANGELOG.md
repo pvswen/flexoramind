@@ -5,6 +5,26 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.54.4] - 2026-05-17 - QA mobile e Rotina
+
+### Correções
+- Ajustado o seletor de módulos da página Rotina no mobile para usar grade 2x2, removendo o vazamento visual lateral em telas de 390px.
+
+### Testes
+- Executada bateria de QA mobile em viewport iPhone 13 com conta de teste autenticada, cobrindo ações rápidas da Home, redirecionamento dos cards, menu Mais, abas de Saúde, formatos Story/Feed em Compartilhar e salvamento do Diário.
+- Validada a navegação mobile pelas páginas Início, Saúde, Treinos, Agenda Geral, Refeições, Rotina, Passos, Mente, Diário, Meditação, Balanço de Sono, Modo Crise, Progresso (XP), Meu Perfil, Configurações, Temas, Compartilhar e Ajuda e Privacidade sem erros de console ou overflow.
+
+## [0.54.3] - 2026-05-16 - compartilhar e QA de navegação
+
+### Correções
+- Ajustado o layout do card Story em Compartilhar, reposicionando o título e o anel de progresso e removendo o ponto solto quando o progresso está em 0%.
+- Corrigidos os atalhos de Hidratação e Suplementação na tela Início para abrir as abas corretas dentro de Saúde.
+- Atualizado o salvamento inicial do cadastro para gravar o perfil no documento atual de usuário, sem tentar escrever no caminho privado legado.
+- Revisados textos visíveis sem acentuação em Agenda, Saúde, Passos, Mente, Diário, Meditação, Sono, Modo Crise, Treinos, XP e Notas de Atualização.
+
+### Testes
+- Criada uma conta de teste via onboarding e validada a navegação real pelos cards da tela Início, formatos Story/Feed em Compartilhar e páginas visíveis pelo menu lateral.
+
 ## [0.54.2] - 2026-05-16 - diário na agenda
 
 ### Melhorias

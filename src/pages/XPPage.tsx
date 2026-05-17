@@ -497,7 +497,7 @@ export const XPPage = React.memo(({
                 <CalendarDays size={16} />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Historico na Agenda Geral</h3>
+                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Histórico na Agenda Geral</h3>
                 <p className="mt-1 max-w-[58ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
                   Dados semanais, check-ins, sono, humor e dias concluídos ficam reunidos na Agenda.
                 </p>

@@ -110,6 +110,24 @@ function drawElevatedRoundRect(
   ctx.restore();
 }
 
+function drawInnerStroke(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  color: string,
+) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1));
+  ctx.stroke();
+  ctx.restore();
+}
+
 function trimToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   if (ctx.measureText(text).width <= maxWidth) return text;
 
@@ -213,10 +231,12 @@ function drawProgressRing(
   const ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
   ring.addColorStop(0, primary);
   ring.addColorStop(1, secondary);
-  ctx.strokeStyle = ring;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-  ctx.stroke();
+  if (progress > 0) {
+    ctx.strokeStyle = ring;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+    ctx.stroke();
+  }
   ctx.lineCap = 'butt';
 }
 
@@ -233,8 +253,9 @@ function drawMetricTile(
   fill.addColorStop(0, colors.surface);
   fill.addColorStop(1, hexToRgba(colors.accent, 0.08));
 
-  drawElevatedRoundRect(ctx, x, y, w, h, 28, fill, colors.border, 1.1, 'rgba(0,0,0,0.12)', 16);
-  drawRoundRect(ctx, x + 20, y + 22, 5, h - 44, 3, colors.accent);
+  drawElevatedRoundRect(ctx, x, y, w, h, 28, fill, colors.border, 1, 'rgba(0,0,0,0.11)', 14);
+  drawInnerStroke(ctx, x, y, w, h, 28, hexToRgba(colors.text, 0.08));
+  drawRoundRect(ctx, x + 20, y + 22, 4, h - 44, 3, hexToRgba(colors.accent, 0.86));
 
   ctx.textAlign = 'left';
   setCanvasTracking(ctx, '3px');
@@ -434,6 +455,7 @@ export function Compartilhar() {
       const track = hexToRgba(ac, cardMode === 'dark' ? 0.2 : 0.12);
       const panelShadow = cardMode === 'dark' ? 'rgba(0,0,0,0.28)' : 'rgba(20,31,50,0.14)';
       const fineBorder = hexToRgba(tx, cardMode === 'dark' ? 0.1 : 0.12);
+      const innerStroke = hexToRgba(tx, cardMode === 'dark' ? 0.08 : 0.16);
       const panelFill = (x: number, y: number, w: number, h: number, alphaBoost = 0) => {
         const fill = ctx.createLinearGradient(x, y, x + w, y + h);
         fill.addColorStop(0, hexToRgba(cardBg, cardMode === 'dark' ? 0.86 + alphaBoost : 0.96));
@@ -517,11 +539,14 @@ export function Compartilhar() {
 
       const drawProgressBar = (x: number, y: number, w: number, h: number) => {
         drawRoundRect(ctx, x, y, w, h, h / 2, track);
-        const fillW = Math.max(h, (w * Math.max(0, Math.min(100, stats.overallPct))) / 100);
+        const clampedPct = Math.max(0, Math.min(100, stats.overallPct));
+        const fillW = Math.max(h, (w * clampedPct) / 100);
         const fill = ctx.createLinearGradient(x, y, x + w, y);
         fill.addColorStop(0, ac);
         fill.addColorStop(1, ac2);
-        drawRoundRect(ctx, x, y, fillW, h, h / 2, fill);
+        if (clampedPct > 0) {
+          drawRoundRect(ctx, x, y, fillW, h, h / 2, fill);
+        }
       };
 
       const tileColors = { accent: ac, text: tx, muted, surface: surfaceSoft, border };
@@ -530,25 +555,38 @@ export function Compartilhar() {
       if (isStory) {
         const m = 72;
         const contentW = W - m * 2;
+        const introX = m + 24;
+        const titleY = 274;
+        const subtitleY = 376;
+        const panelY = 466;
+        const ringCx = m + contentW - 246;
+        const ringCy = panelY + 232;
+        const ringRadius = 116;
         drawHeader(m, 76);
 
         ctx.textAlign = 'left';
-        setCanvasFont(ctx, 900, 72);
+        setCanvasFont(ctx, 900, 70);
         ctx.fillStyle = tx;
-        drawWrappedText(ctx, 'Evolução em foco', m, 230, contentW, 78, 2, 'left');
+        ctx.save();
+        ctx.shadowColor = cardMode === 'dark' ? 'rgba(0,0,0,0.26)' : 'rgba(15,23,42,0.1)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        drawWrappedText(ctx, 'Evolução em Foco', introX, titleY, contentW - 96, 78, 2, 'left');
+        ctx.restore();
 
         setCanvasFont(ctx, 600, 30);
         ctx.fillStyle = muted;
-        drawWrappedText(ctx, 'Um retrato simples da sua constância, pronto para compartilhar.', m, 384, contentW, 38, 2, 'left');
+        drawWrappedText(ctx, 'Um retrato simples da sua constância, pronto para compartilhar.', introX, subtitleY, contentW - 96, 38, 2, 'left');
 
-        const panelY = 450;
-        drawElevatedRoundRect(ctx, m, panelY, contentW, 560, 46, panelFill(m, panelY, contentW, 560), fineBorder, 1.1, panelShadow, 30);
+        drawElevatedRoundRect(ctx, m, panelY, contentW, 560, 46, panelFill(m, panelY, contentW, 560), fineBorder, 1, panelShadow, 28);
+        drawInnerStroke(ctx, m, panelY, contentW, 560, 46, innerStroke);
 
         setCanvasTracking(ctx, '4px');
         setCanvasFont(ctx, 900, 21);
         ctx.fillStyle = ac;
         ctx.fillText('PROGRESSO DO CICLO', m + 48, panelY + 70);
         setCanvasTracking(ctx, '0px');
+        drawRoundRect(ctx, m + 48, panelY + 92, 86, 4, 2, hexToRgba(ac, cardMode === 'dark' ? 0.5 : 0.36));
 
         setCanvasFont(ctx, 900, 166);
         ctx.fillStyle = tx;
@@ -558,15 +596,16 @@ export function Compartilhar() {
         ctx.fillStyle = muted;
         ctx.fillText(`${stats.overallCompleted} dias concluídos`, m + 52, panelY + 312);
 
-        drawProgressRing(ctx, m + contentW - 210, panelY + 242, 142, stats.overallPct, ac, ac2, track, 28);
+        drawSoftCircle(ctx, ringCx, ringCy, ringRadius * 0.78, ac2, cardMode === 'dark' ? 0.08 : 0.06);
+        drawProgressRing(ctx, ringCx, ringCy, ringRadius, stats.overallPct, ac, ac2, track, 24);
         setCanvasFont(ctx, 900, 42);
         ctx.fillStyle = tx;
         ctx.textAlign = 'center';
-        ctx.fillText(`${stats.overallPct}%`, m + contentW - 210, panelY + 256);
+        ctx.fillText(`${stats.overallPct}%`, ringCx, ringCy + 14);
         setCanvasFont(ctx, 700, 18);
         ctx.fillStyle = quiet;
         setCanvasTracking(ctx, '3px');
-        ctx.fillText('TOTAL', m + contentW - 210, panelY + 292);
+        ctx.fillText('TOTAL', ringCx, ringCy + 50);
         setCanvasTracking(ctx, '0px');
 
         drawProgressBar(m + 48, panelY + 382, contentW - 96, 18);
@@ -574,7 +613,8 @@ export function Compartilhar() {
         const levelFill = ctx.createLinearGradient(m + 48, panelY + 430, m + contentW - 48, panelY + 500);
         levelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
         levelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
-        drawRoundRect(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, levelFill, border, 1.1);
+        drawRoundRect(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, levelFill, border, 1);
+        drawInnerStroke(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, innerStroke);
         ctx.textAlign = 'left';
         setCanvasFont(ctx, 800, 28);
         ctx.fillStyle = ac;
@@ -593,7 +633,8 @@ export function Compartilhar() {
         });
 
         const quoteY = 1416;
-        drawElevatedRoundRect(ctx, m, quoteY, contentW, 300, 42, panelFill(m, quoteY, contentW, 300), fineBorder, 1.1, panelShadow, 24);
+        drawElevatedRoundRect(ctx, m, quoteY, contentW, 300, 42, panelFill(m, quoteY, contentW, 300), fineBorder, 1, panelShadow, 22);
+        drawInnerStroke(ctx, m, quoteY, contentW, 300, 42, innerStroke);
         setCanvasFont(ctx, 900, 94);
         ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.12 : 0.09);
         ctx.fillText('“', m + contentW - 112, quoteY + 112);

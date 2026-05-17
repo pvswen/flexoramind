@@ -74,7 +74,6 @@ const BTN_GRADIENTS = [
 const GRADIENT_COLOR = 'bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500';
 const INPUT_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-blue-400/60 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20';
 const SECONDARY_BTN_CLASS = 'w-full rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 hover:scale-[1.02] hover:bg-white/10 hover:border-white/30 shadow-md';
-const PRIVATE_FIELDS = ['weight', 'height', 'weightGoal', 'hydrationGoal', 'weightHistory', 'healthHistory', 'supplementLogs', 'diary'];
 const GOOGLE_REDIRECT_PENDING_KEY = 'flexoramind_google_redirect_pending';
 const GOOGLE_REDIRECT_PENDING_KEY_LEGACY = 'zenfit_google_redirect_pending';
 const ATTEMPT_KEY = 'flexoramind:onboarding:attempt:';
@@ -540,18 +539,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const immediatelySaveProfile = useCallback(async (uid: string, partial: Record<string, unknown>) => {
     try {
       const merged = { ...state, ...partial };
-      const pub: Record<string, unknown> = { ...merged };
-      const pri: Record<string, unknown> = {};
-      PRIVATE_FIELDS.forEach((f) => {
-        if (f in pub) {
-          pri[f] = pub[f];
-          delete pub[f];
-        }
-      });
-      await Promise.all([
-        setDoc(doc(db, 'users', uid), pub, { merge: true }),
-        setDoc(doc(db, 'users', uid, 'private', 'data'), pri, { merge: true }),
-      ]);
+      await setDoc(doc(db, 'users', uid), merged, { merge: true });
     } catch (err) {
       console.error('[Onboarding] Immediate save failed:', err);
     }

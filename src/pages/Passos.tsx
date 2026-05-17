@@ -24,19 +24,19 @@ const CHALLENGES = [
   {
     id: 'start',
     title: 'Passo de Entrada',
-    description: 'Meta leve para manter consistencia no dia.',
+    description: 'Meta leve para manter consistência no dia.',
     target: 3000,
   },
   {
     id: 'core',
     title: 'Meta FlexoraMind',
-    description: 'Volume equilibrado para saude e condicionamento.',
+    description: 'Volume equilibrado para saúde e condicionamento.',
     target: 6000,
   },
   {
     id: 'boost',
     title: 'Desafio Turbo',
-    description: 'Meta avancada para aumentar gasto calorico e resistencia.',
+    description: 'Meta avançada para aumentar gasto calórico e resistência.',
     target: 9000,
   },
 ];
@@ -186,7 +186,7 @@ export const Passos = React.memo(({
           <PageHero
             eyebrow="Passos"
             title="Painel de movimento"
-            description="Acompanhe o volume do dia, a consistencia semanal e a meta recomendada sem perder o ritmo da rotina."
+            description="Acompanhe o volume do dia, a consistência semanal e a meta recomendada sem perder o ritmo da rotina."
             icon={Footprints}
             metrics={[
               {
@@ -370,9 +370,9 @@ export const Passos = React.memo(({
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
                     <CalendarDays size={18} />
                   </div>
-                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Historico na Agenda Geral</h3>
+                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Histórico na Agenda Geral</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gr">
-                    Passos registrados ficam junto dos check-ins de saude na Agenda Geral.
+                    Passos registrados ficam junto dos check-ins de saúde na Agenda Geral.
                   </p>
                 </div>
                 <button

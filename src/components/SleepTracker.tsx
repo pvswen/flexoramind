@@ -131,9 +131,9 @@ export const SleepTracker = React.memo(function SleepTracker({
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <PageHero
-        eyebrow="Balanco de sono"
+        eyebrow="Balanço de sono"
         title="Registro de descanso"
-        description="Salve horas, qualidade e observacoes. Registros anteriores ficam centralizados na Agenda Geral."
+        description="Salve horas, qualidade e observações. Registros anteriores ficam centralizados na Agenda Geral."
         icon={Moon}
         metrics={[
           { icon: Star, label: 'Score', value: score, helper: scoreLabel(score) },
@@ -222,7 +222,7 @@ export const SleepTracker = React.memo(function SleepTracker({
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <SectionTitle icon={CalendarDays} title="Historico na Agenda Geral" helper="Sono fica no historico de Saude da Agenda, junto dos outros check-ins." />
+          <SectionTitle icon={CalendarDays} title="Histórico na Agenda Geral" helper="Sono fica no histórico de Saúde da Agenda, junto dos outros check-ins." />
           <button
             type="button"
             onClick={openAgendaHistory}

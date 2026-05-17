@@ -254,12 +254,12 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             <PageHero
                 eyebrow="Agenda Geral"
                 title="Painel da jornada"
-                description={`${today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} - calendario, check-in, treinos e lembretes em uma visao unica.`}
+                description={`${today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} - calendário, check-in, treinos e lembretes em uma visão única.`}
                 icon={CalendarIcon}
                 metrics={[
                     {
                         icon: CheckCircle2,
-                        label: 'Concluidos',
+                        label: 'Concluídos',
                         value: completedDays,
                         helper: 'dias registrados',
                     },
@@ -267,7 +267,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         icon: TrendingUp,
                         label: 'Taxa',
                         value: monthCompletionRate,
-                        helper: 'conclusao do mes',
+                        helper: 'conclusão do mês',
                     },
                     {
                         icon: Bell,
@@ -277,7 +277,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                     },
                     {
                         icon: Book,
-                        label: 'Diario',
+                        label: 'Diário',
                         value: diaryEntriesCount,
                         helper: 'entradas salvas',
                     },

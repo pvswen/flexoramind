@@ -239,8 +239,8 @@ export const Checklist = React.memo(function Checklist({
         </div>
       </section>
 
-      <section className="-mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar sm:flex-wrap">
+      <section>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {ROUTINE_MODULES.map((moduleItem, idx) => {
             const isActive = idx === activeModuleIdx;
             const itemBreakdown = moduleBreakdown.find((item) => item.id === moduleItem.id);
@@ -253,7 +253,7 @@ export const Checklist = React.memo(function Checklist({
                   setActiveModuleIdx(idx);
                 }}
                 className={cn(
-                  'shrink-0 rounded-2xl border px-4 py-3 transition-all min-w-[150px] text-left',
+                  'min-w-0 rounded-2xl border px-3 py-3 text-left transition-all sm:min-w-[150px] sm:shrink-0 sm:px-4',
                   isActive
                     ? 'border-gd/45 bg-gd/12 shadow-[0_12px_24px_rgba(37,99,235,0.2)]'
                     : 'border-white/10 bg-black/3 dark:bg-white/4 hover:border-gd/25'

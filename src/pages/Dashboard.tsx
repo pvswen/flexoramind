@@ -476,7 +476,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
           {
-            id: 'hidro', nav: ['saude', 'metrics'], icon: Droplets, title: 'Hidratação',
+            id: 'hidro', nav: ['saude', 'overview'], icon: Droplets, title: 'Hidratação',
             sub: `${todayHydration} / ${hydrationGoal} ml`,
             content: (
               <div className="w-full relative z-10">
@@ -500,7 +500,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: { setActiveTab
             )
           },
           {
-            id: 'supps', nav: ['saude', 'metrics'], icon: Pill, title: 'Suplementação',
+            id: 'supps', nav: ['saude', 'supplements'], icon: Pill, title: 'Suplementação',
             sub: `${suppsTaken} de ${suppsTotal} tomados hoje`,
             content: suppsTotal > 0 ? (
               <div className="flex gap-1 overflow-hidden mt-1 relative z-10">

@@ -38,9 +38,26 @@ type ReleaseNote = {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'v0.54.4',
+    date: '17 de maio de 2026',
+    summary: 'QA mobile completo, cards da Home validados e Rotina ajustada para telas pequenas.',
+    changes: [
+      {
+        type: 'correcao',
+        title: 'Rotina mobile sem vazamento lateral',
+        description: 'O seletor de módulos da Rotina agora usa grade 2x2 no mobile, evitando cards cortados em telas de 390px.',
+      },
+      {
+        type: 'interface',
+        title: 'Navegação mobile validada',
+        description: 'Cards da Home, menu Mais, páginas principais, abas de Saúde, Story/Feed em Compartilhar e salvamento do Diário foram testados com conta autenticada em viewport iPhone 13.',
+      },
+    ],
+  },
+  {
     version: 'v0.54.0',
     date: '15 de maio de 2026',
-    summary: 'Premium pronto para gateway, historicos centralizados na Agenda e paginas de bem-estar reconstruidas.',
+    summary: 'Premium pronto para gateway, históricos centralizados na Agenda e páginas de bem-estar reconstruídas.',
     changes: [
       {
         type: 'premium',
@@ -59,18 +76,18 @@ const RELEASES: ReleaseNote[] = [
       },
       {
         type: 'interface',
-        title: 'Historicos centralizados na Agenda Geral',
-        description: 'Diario, Mente, Sono, Saude, Suplementos, Metricas, XP, Passos e Treinos direcionam para o historico correspondente na Agenda Geral.',
+        title: 'Históricos centralizados na Agenda Geral',
+        description: 'Diário, Mente, Sono, Saúde, Suplementos, Métricas, XP, Passos e Treinos direcionam para o histórico correspondente na Agenda Geral.',
       },
       {
         type: 'interface',
-        title: 'Paginas de bem-estar refeitas',
-        description: 'Mente, Diario, Meditacao, Balanco de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instaveis.',
+        title: 'Páginas de bem-estar refeitas',
+        description: 'Mente, Diário, Meditação, Balanço de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instáveis.',
       },
       {
         type: 'interface',
         title: 'Perfil com area Premium',
-        description: 'Meu Perfil agora exibe beneficios do Premium para usuarios Free e configuracoes de pagamento para usuarios com acesso Pro.',
+        description: 'Meu Perfil agora exibe benefícios do Premium para usuários Free e configurações de pagamento para usuários com acesso Pro.',
       },
     ],
   },

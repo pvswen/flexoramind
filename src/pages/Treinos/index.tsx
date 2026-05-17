@@ -1100,7 +1100,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         <PageHero
           eyebrow="Treinos"
           title="Painel de treino"
-          description="Escolha o ambiente, acompanhe o plano do dia e retome sessoes com o mesmo ritmo visual do progresso."
+          description="Escolha o ambiente, acompanhe o plano do dia e retome sessões com o mesmo ritmo visual do progresso."
           icon={Dumbbell}
           metrics={[
             {
@@ -1125,15 +1125,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               icon: Clock,
               label: 'Descanso',
               value: `${restTime}s`,
-              helper: 'entre series',
+              helper: 'entre séries',
             },
           ]}
         />
       ) : (
         <PageHero
-          eyebrow="Sessao ativa"
+          eyebrow="Sessão ativa"
           title={activeSession ? activeSession.workoutTitle : 'Nenhum treino ativo'}
-          description={activeSession ? 'Registre series, descanso e volume sem perder a visao geral da sessao.' : 'Escolha um treino na biblioteca para iniciar uma sessao.'}
+          description={activeSession ? 'Registre séries, descanso e volume sem perder a visão geral da sessão.' : 'Escolha um treino na biblioteca para iniciar uma sessão.'}
           icon={Activity}
           metrics={[
             {
@@ -1146,7 +1146,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               icon: CheckCircle2,
               label: 'Exercicios',
               value: activeSession ? `${trackerCompletedExercises}/${activeSession.exercises.length}` : '0/0',
-              helper: 'concluidos',
+              helper: 'concluídos',
             },
             {
               icon: Weight,

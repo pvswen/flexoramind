@@ -10,7 +10,7 @@ import { pageTransition } from '../../lib/motion';
 
 const SESSIONS = [
   { id: 'pause', title: 'Pausa curta', seconds: 60, helper: 'para desacelerar agora' },
-  { id: 'focus', title: 'Retomar foco', seconds: 180, helper: 'respiracao com atencao' },
+  { id: 'focus', title: 'Retomar foco', seconds: 180, helper: 'respiração com atenção' },
   { id: 'rest', title: 'Descanso guiado', seconds: 300, helper: 'pausa mais longa' },
 ];
 
@@ -81,7 +81,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     if (practiced < 20) return;
 
     const currentEntry = state.diary[dayKey] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
-    const marker = `[Meditacao: ${selectedSession.title} - ${formatTime(practiced)}${completed ? ' concluida' : ''}]`;
+    const marker = `[Meditação: ${selectedSession.title} - ${formatTime(practiced)}${completed ? ' concluída' : ''}]`;
     const nextText = currentEntry.text ? `${currentEntry.text}\n\n${marker}` : marker;
     saveDiary(dayKey, {
       ...currentEntry,
@@ -89,7 +89,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
       wc: countWords(nextText),
       ts: Date.now(),
     });
-    awardXP(completed ? 15 : 8, completed ? 'Meditacao concluida' : 'Meditacao registrada', 'mental');
+    awardXP(completed ? 15 : 8, completed ? 'Meditação concluída' : 'Meditação registrada', 'mental');
     recordedForRun.current = true;
     setSaved(true);
   };
@@ -152,9 +152,9 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <PageHero
-        eyebrow="Meditacao"
-        title="Respiracao guiada"
-        description="Escolha uma duracao, acompanhe o ritmo e registre a pratica quando terminar."
+        eyebrow="Meditação"
+        title="Respiração guiada"
+        description="Escolha uma duração, acompanhe o ritmo e registre a prática quando terminar."
         icon={Sparkles}
         metrics={[
           { icon: Clock, label: 'Tempo', value: formatTime(selfCareTimer.time || selectedSession.seconds), helper: selfCareTimer.running ? 'em andamento' : selectedSession.title },
@@ -194,7 +194,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10">
-          <SectionTitle icon={Wind} title="Ritmo de respiracao" helper="Use apenas como guia visual. Pule qualquer pausa que desconforte." />
+          <SectionTitle icon={Wind} title="Ritmo de respiração" helper="Use apenas como guia visual. Pule qualquer pausa que desconforte." />
           <div className="mb-5 grid gap-2 sm:grid-cols-3">
             {BREATHING.map((item) => (
               <button
@@ -264,7 +264,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
             </div>
 
             <p className="text-center text-xs leading-relaxed text-gr dark:text-white/55">
-              {saved ? 'Pratica registrada no Diario.' : 'Ao finalizar pelo timer ou pelo botao parar, praticas acima de 20s sao registradas no Diario.'}
+              {saved ? 'Prática registrada no Diário.' : 'Ao finalizar pelo timer ou pelo botão parar, práticas acima de 20s são registradas no Diário.'}
             </p>
           </div>
         </div>

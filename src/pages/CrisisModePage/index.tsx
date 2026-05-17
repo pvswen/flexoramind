@@ -6,10 +6,10 @@ import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 
 const EMERGENCY_CONTACTS = [
-  { label: 'SAMU', number: '192', helper: 'Urgencia medica ou risco imediato', primary: true },
+  { label: 'SAMU', number: '192', helper: 'Urgência médica ou risco imediato', primary: true },
   { label: 'CVV', number: '188', helper: 'Apoio emocional gratuito, 24h' },
-  { label: 'Policia Militar', number: '190', helper: 'Emergencia ou violencia' },
-  { label: 'Bombeiros', number: '193', helper: 'Resgate e perigo fisico' },
+  { label: 'Polícia Militar', number: '190', helper: 'Emergência ou violência' },
+  { label: 'Bombeiros', number: '193', helper: 'Resgate e perigo físico' },
 ];
 
 const SAFETY_STEPS = [
@@ -21,7 +21,7 @@ const SAFETY_STEPS = [
 
 const GROUNDING_STEPS = [
   'Olhe ao redor e diga onde você está.',
-  'Pressione os pes no chao por dez segundos.',
+  'Pressione os pés no chão por dez segundos.',
   'Nomeie cinco coisas que você vê.',
   'Respire soltando o ar mais devagar do que puxou.',
 ];
@@ -113,7 +113,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
               Modo Crise
             </div>
             <h1 className="max-w-2xl text-3xl font-black leading-tight text-dk dark:text-white sm:text-4xl">
-              Primeiro, seguranca. Depois, um passo pequeno.
+              Primeiro, segurança. Depois, um passo pequeno.
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-gr dark:text-white/60">
               Se houver risco de você se machucar, machucar alguém ou perder o controle, ligue para emergência agora. Esta tela é apoio complementar.
@@ -174,7 +174,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
           <SectionTitle
             icon={ShieldCheck}
             label="Plano curto"
-            title="Checklist de seguranca"
+            title="Checklist de segurança"
             helper={`${checkedSafety.length}/${SAFETY_STEPS.length} passos marcados`}
           />
           <div className="space-y-2">
@@ -239,7 +239,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
         <CrisisCard>
           <SectionTitle
             icon={Wind}
-            label="Respiracao"
+            label="Respiração"
             title="4 segundos para entrar, 6 para sair"
             helper="Pare se qualquer fase aumentar desconforto. O objetivo é reduzir urgência, não performar."
           />
@@ -277,7 +277,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
                   setBreathSeconds(0);
                 }}
                 className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-black/8 bg-black/[0.04] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55"
-                aria-label="Reiniciar respiracao"
+                aria-label="Reiniciar respiração"
               >
                 <RotateCcw size={18} />
               </button>
