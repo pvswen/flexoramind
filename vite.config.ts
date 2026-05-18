@@ -18,17 +18,24 @@ export default defineConfig({
     },
   },
   build: {
-    target: 'esnext',
+    target: 'es2022',
+    sourcemap: false,
+    minify: 'esbuild',
+    cssMinify: true,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
+            // React ecosystem
+            if (id.includes('react') || id.includes('motion')) return 'vendor-react';
+            // Firebase (separate chunks for better caching)
             if (id.includes('firebase/storage')) return 'vendor-firebase-storage';
             if (id.includes('firebase/firestore')) return 'vendor-firebase-firestore';
             if (id.includes('firebase/auth')) return 'vendor-firebase-auth';
-            if (id.includes('firebase')) return 'vendor-firebase';
+            if (id.includes('firebase')) return 'vendor-firebase-core';
+            // UI/Data
             if (id.includes('recharts')) return 'vendor-charts';
-            if (id.includes('motion')) return 'vendor-motion';
             if (id.includes('lucide-react')) return 'vendor-icons';
             if (id.includes('@tanstack/react-virtual')) return 'vendor-virtual';
             if (id.includes('html-to-image')) return 'vendor-html-to-image';
@@ -36,6 +43,20 @@ export default defineConfig({
         },
       },
     },
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'motion/react',
+      'lucide-react',
+      'firebase/app',
+      'firebase/firestore',
+      'firebase/auth',
+      'firebase/storage',
+      'firebase/analytics',
+    ],
+    exclude: ['@capacitor/core', '@capacitor/android', '@capacitor-firebase/authentication'],
   },
   server: {
     headers: {

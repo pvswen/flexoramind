@@ -98,6 +98,41 @@ const RELEASES: ReleaseNote[] = [
         title: 'Visibilidade da barra de pesquisa no desktop',
         description: 'Corrigida opacidade do fundo da barra de pesquisa no desktop (aumentada para 70% no light e 50% no dark) para garantir visibilidade constante.',
       },
+      {
+        type: 'interface',
+        title: 'Restrição de temas criados para usuários FREE',
+        description: 'Em Meus Temas, usuários do plano FREE agora veem o modal "Libere os temas premium" ao tentar aplicar temas personalizados criados. Apenas usuários PRO podem criar e aplicar temas customizados.',
+      },
+      {
+        type: 'interface',
+        title: 'Configurações de notificações unificadas',
+        description: 'Integradas as seções "Notificações" e "Notificações Inteligentes" em uma única lista organizada. Agora todas as opções de notificações (Lembrete diário, Hidratação, Metas, Streak, Dicas de saúde) estão agrupadas, com Feedback Tátil em seção separada.',
+      },
+      {
+        type: 'interface',
+        title: 'Layout de Configurações otimizado para desktop',
+        description: 'Reorganizada página de Configurações para usar layout em 2 colunas no desktop (1180px+). Coluna esquerda: Navegação, Aparência, Notificações, Segurança. Coluna direita: Plano e assinatura, Suporte, Conta. Melhor aproveitamento do espaço em telas grandes.',
+      },
+      {
+        type: 'correcao',
+        title: 'Fundos de modais adaptáveis ao tema',
+        description: 'Corrigidos fundos de modais em Perfil (ImageCropper), Saúde (Métricas, Suplementos, Peso & Meta, Prompt), Treinos (Detalhe de Exercício), Checklist (Detalhes da Tarefa) e Dashboard (Revisão Semanal). Todos agora usam bg-black/xx dark:bg-black/xx para adaptar corretamente ao tema claro/escuro.',
+      },
+      {
+        type: 'interface',
+        title: 'Cores adaptáveis na Hidratação Diária',
+        description: 'Refinada seção de Hidratação Diária em Saúde para usar cores blue-500/blue-400 adaptáveis ao tema light/dark, garantindo melhor visibilidade e consistência visual.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Animações otimizadas e padronizadas',
+        description: 'Animações de modais simplificadas para máxima performance. Removidas configurações de perfil de animações das Configurações para padronização. Todas as animações agora seguem um padrão único otimizado para funcionar fluentemente até em dispositivos de entrada.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Otimização de build',
+        description: 'Configurações otimizadas no Vite (target es2022, sourcemap desativado, esbuild minify, optimizeDeps) e TypeScript (incremental) para builds mais rápidos e eficientes.',
+      },
     ],
   },
   {

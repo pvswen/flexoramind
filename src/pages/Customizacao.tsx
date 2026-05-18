@@ -333,13 +333,18 @@ export default function Customizacao() {
  }, []);
 
  const applyCustomTheme = useCallback((theme: CustomTheme) => {
+ // Verificar se usuário FREE tenta aplicar tema criado (apenas PRO pode aplicar temas personalizados)
+ if (!entitlements.premiumThemes) {
+ openUpgrade('premium_themes', 'customizacao');
+ return;
+ }
  playSound('UI');
  setIsChangingTheme(true);
  setTimeout(() => {
  syncCustomization({ themeId: theme.id as any });
  setTimeout(() => setIsChangingTheme(false), 200);
  }, 150);
- }, [playSound, syncCustomization]);
+ }, [playSound, syncCustomization, entitlements.premiumThemes, openUpgrade]);
 
  const deleteCustomTheme = useCallback(async (theme: CustomTheme) => {
  playSound('UI');

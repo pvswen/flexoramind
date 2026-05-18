@@ -215,14 +215,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[3000] flex min-h-[100dvh] items-center justify-center bg-black/55 p-4 backdrop-blur-md sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="fixed inset-0 z-[3000] flex min-h-[100dvh] items-center justify-center bg-black/55 dark:bg-black/70 p-4 backdrop-blur-md sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
             onClick={dismissWeeklyReview}
           >
             <motion.div
-              initial={{ opacity: 0, y: 28, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 28, scale: 0.97 }}
-              transition={softSpring}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
               onClick={(e) => e.stopPropagation()}
               className={cn(glassCardClass, 'relative w-full max-w-sm overflow-hidden p-6 shadow-2xl')}
             >

@@ -413,12 +413,12 @@ export const Saude = React.memo(({
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => { playSound('UI'); setShowMetricModal(false); }}
-              className="absolute inset-0 bg-dk/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/60 dark:bg-black/70 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
               className="relative w-full max-w-md bg-sb rounded-[32px] p-8 shadow-2xl"
             >
               <h3 className="font-serif text-xl font-bold text-dk mb-6">
@@ -449,11 +449,16 @@ export const Saude = React.memo(({
       {/* Supplement Modal */}
       <AnimatePresence>
         {showSuppModal && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[2999] bg-black/80 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[2999] bg-black/70 dark:bg-black/80 backdrop-blur-sm"
+          >
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 14 }}
+              exit={{ opacity: 0, y: 10 }}
               className="relative h-full w-full overflow-y-auto bg-sb p-5 sm:p-6 pt-[max(1.1rem,env(safe-area-inset-top))] pb-[max(1.1rem,env(safe-area-inset-bottom))]"
             >
               <div className="relative mx-auto w-full max-w-3xl">
@@ -505,7 +510,7 @@ export const Saude = React.memo(({
                 </div>
               </div>
             </motion.div>
-          </div>,
+          </motion.div>,
           document.body
         )}
       </AnimatePresence>
@@ -514,8 +519,8 @@ export const Saude = React.memo(({
       <AnimatePresence>
         {showWeightGoalModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { playSound('UI'); setShowWeightGoalModal(false); }} className="absolute inset-0 bg-dk/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { playSound('UI'); setShowWeightGoalModal(false); }} className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl">
               <h3 className="font-serif text-xl font-bold text-dk mb-6">Atualizar Peso & Meta</h3>
               <div className="space-y-4">
                 <div>
@@ -540,8 +545,8 @@ export const Saude = React.memo(({
       <AnimatePresence>
         {promptModal.isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { playSound('UI'); setPromptModal({ ...promptModal, isOpen: false }); }} className="absolute inset-0 bg-dk/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { playSound('UI'); setPromptModal({ ...promptModal, isOpen: false }); }} className="absolute inset-0 bg-black/60 dark:bg-black/70 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-sb rounded-[32px] p-8 shadow-2xl">
               <h3 className="font-serif text-xl font-bold text-dk mb-6">{promptModal.title}</h3>
               <div className="space-y-4">
                 <input

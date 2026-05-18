@@ -9,7 +9,7 @@ import {
   Moon, Sun, Monitor, Trash2, Save, AlertTriangle, ShieldOff, LogOut,
   ChevronRight, Palette, BellOff, Bell,
   Lock, Shield, HelpCircle, Eye, EyeOff,
-  Vibrate, Activity, Download,
+  Vibrate, Download,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
 import { motion, AnimatePresence } from 'motion/react';
@@ -169,21 +169,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   };
 
   const activeThemeId = state.customization?.themeId || 'default';
-  const currentAnimationProfile =
-    state.settings.allAnimations === false
-      ? 'off'
-      : state.settings.animationProfile === 'auto' ||
-          state.settings.animationProfile === 'full' ||
-          state.settings.animationProfile === 'lite' ||
-          state.settings.animationProfile === 'off'
-        ? state.settings.animationProfile
-        : 'auto';
-  const performanceProfiles = [
-    { value: 'auto', label: 'Auto', description: 'Ajusta sozinho para mobile, bateria e acessibilidade.' },
-    { value: 'full', label: 'Visual', description: 'Mantém animações e efeitos completos.' },
-    { value: 'lite', label: 'Leve', description: 'Reduz blur, sombras e movimento para navegação rápida.' },
-    { value: 'off', label: 'Fluido', description: 'Prioriza resposta imediata, sem animações decorativas.' },
-  ] as const;
   const currentVibrationLevel =
     state.settings.notificationVibration === 'medium' ||
     state.settings.notificationVibration === 'strong' ||
@@ -233,25 +218,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     updateCustomization,
     updateSettings,
   ]);
-
-  const applyPerformanceProfile = React.useCallback((profile: AppSettings['animationProfile']) => {
-    if (profile === 'off') {
-      applySettingsPatch({ allAnimations: false, animationProfile: 'off' });
-      applyCustomizationPatch({ glassBlur: 'none', showThemeBackground: false });
-      return;
-    }
-
-    applySettingsPatch({ allAnimations: true, animationProfile: profile });
-
-    if (profile === 'lite') {
-      applyCustomizationPatch({ glassBlur: 'none', showThemeBackground: false });
-      return;
-    }
-
-    if (profile === 'full') {
-      applyCustomizationPatch({ glassBlur: 'soft' });
-    }
-  }, [applyCustomizationPatch, applySettingsPatch]);
 
   const Panel = ({
     icon: Icon,
@@ -741,25 +707,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 <PwaInstallButton tone="compact" label="Instalar" />
               </Row>
             )}
-            <Row
-              icon={Activity}
-              iconBg="bg-rose-500/10"
-              iconColor="text-rose-500"
-              label="Animações"
-              stacked
-            >
-              <SegmentedControl
-                options={performanceProfiles.map((profile) => ({
-                  value: profile.value,
-                  label: profile.label,
-                  title: profile.description,
-                }))}
-                value={currentAnimationProfile}
-                onChange={applyPerformanceProfile}
-                className="grid grid-cols-4"
-                buttonClassName="min-w-0 px-1.5"
-              />
-            </Row>
           </Card>
         </div>
 
@@ -786,10 +733,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 </div>
                 <div className="flex-1">
                   <p className="text-[13px] font-extrabold leading-tight text-amber-950 dark:text-amber-100">
-                    Notificacoes bloqueadas
+                    Notificações bloqueadas
                   </p>
                   <p className="mt-0.5 text-[11.5px] leading-snug text-amber-800/85 dark:text-amber-200/75">
-                    Toque para abrir as permissoes do sistema
+                    Toque para abrir as permissões do sistema
                   </p>
                 </div>
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/15 dark:bg-amber-300/10">
@@ -802,6 +749,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-blue-500/10"
               iconColor="text-blue-500"
               label="Lembrete diário"
+              description="Notificação diária para registrar atividades"
             >
               <Toggle value={!!state.settings.notifications} onToggle={() => requestAndToggleNotif('notifications')} />
             </Row>
@@ -810,67 +758,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               iconBg="bg-cyan-500/10"
               iconColor="text-cyan-500"
               label="Lembrete de Hidratação"
+              description="Alerta a cada 2 horas para beber água"
             >
               <Toggle value={!!state.settings.hydrationReminders} onToggle={() => requestAndToggleNotif('hydrationReminders')} />
             </Row>
-            <Row
-              icon={Vibrate}
-              iconBg="bg-indigo-500/10"
-              iconColor="text-indigo-500"
-              label="Vibração"
-            >
-              <Toggle
-                value={state.settings.hapticsEnabled ?? false}
-                onToggle={() => {
-                  const nextEnabled = !(state.settings.hapticsEnabled ?? false);
-                  applySettingsPatch({
-                    hapticsEnabled: nextEnabled,
-                    ...(nextEnabled ? { notificationVibration: currentVibrationLevel } : {}),
-                  });
-                  if (nextEnabled) {
-                    window.setTimeout(() => {
-                      triggerHaptic(currentVibrationLevel === 'strong' ? 'heavy' : currentVibrationLevel);
-                    }, 0);
-                  }
-                }}
-              />
-            </Row>
-
-            {(state.settings.hapticsEnabled ?? false) && (
-              <Row
-                icon={Vibrate}
-                iconBg="bg-indigo-500/10"
-                iconColor="text-indigo-500"
-                label="Intensidade de Vibração"
-                stacked
-              >
-                <SegmentedControl
-                  options={vibrationLevels.map((v) => ({
-                    value: v.value,
-                    label: v.label,
-                    ariaLabel: `Definir intensidade de vibração como ${v.label}`,
-                    haptic: v.haptic,
-                  }))}
-                  value={currentVibrationLevel}
-                  haptics={false}
-                  onChange={(value) => {
-                    const nextLevel = vibrationLevels.find((item) => item.value === value);
-                    applySettingsPatch({ notificationVibration: value });
-                    window.setTimeout(() => triggerHaptic(nextLevel?.haptic || 'light'), 0);
-                  }}
-                  buttonClassName="min-w-[74px] px-3"
-                />
-              </Row>
-            )}
-          </Card>
-        </div>
-        </div>
-
-        <div className="space-y-6">
-        {/* ── 4. Notificações Inteligentes ───────────────────────────────── */}
-        <div>
-          <SectionLabel label="Notificações Inteligentes" />
-          <Card>
             <Row
               icon={Bell}
               iconBg="bg-gd/10"
@@ -897,8 +788,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             </Row>
             <Row
               icon={Bell}
-              iconBg="bg-blue-500/10"
-              iconColor="text-blue-500"
+              iconBg="bg-purple-500/10"
+              iconColor="text-purple-500"
               label="Dicas de saúde"
               description="Sono, hidratação e hábitos"
             >
@@ -907,6 +798,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                 onToggle={() => applySettingsPatch({ healthTipsAlerts: !(state.settings?.healthTipsAlerts !== false) })}
               />
             </Row>
+
             <div className="border-t border-black/5 dark:border-white/5 p-4">
               <button
                 onClick={async () => {
@@ -923,6 +815,62 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               </button>
             </div>
           </Card>
+
+          {/* Vibração */}
+          <div className="mt-4">
+            <SectionLabel label="Feedback Tátil" />
+            <Card>
+              <Row
+                icon={Vibrate}
+                iconBg="bg-indigo-500/10"
+                iconColor="text-indigo-500"
+                label="Vibração"
+              >
+                <Toggle
+                  value={state.settings.hapticsEnabled ?? false}
+                  onToggle={() => {
+                    const nextEnabled = !(state.settings.hapticsEnabled ?? false);
+                    applySettingsPatch({
+                      hapticsEnabled: nextEnabled,
+                      ...(nextEnabled ? { notificationVibration: currentVibrationLevel } : {}),
+                    });
+                    if (nextEnabled) {
+                      window.setTimeout(() => {
+                        triggerHaptic(currentVibrationLevel === 'strong' ? 'heavy' : currentVibrationLevel);
+                      }, 0);
+                    }
+                  }}
+                />
+              </Row>
+
+              {(state.settings.hapticsEnabled ?? false) && (
+                <Row
+                  icon={Vibrate}
+                  iconBg="bg-indigo-500/10"
+                  iconColor="text-indigo-500"
+                  label="Intensidade de Vibração"
+                  stacked
+                >
+                  <SegmentedControl
+                    options={vibrationLevels.map((v) => ({
+                      value: v.value,
+                      label: v.label,
+                      ariaLabel: `Definir intensidade de vibração como ${v.label}`,
+                      haptic: v.haptic,
+                    }))}
+                    value={currentVibrationLevel}
+                    haptics={false}
+                    onChange={(value) => {
+                      const nextLevel = vibrationLevels.find((item) => item.value === value);
+                      applySettingsPatch({ notificationVibration: value });
+                      window.setTimeout(() => triggerHaptic(nextLevel?.haptic || 'light'), 0);
+                    }}
+                    buttonClassName="min-w-[74px] px-3"
+                  />
+                </Row>
+              )}
+            </Card>
+          </div>
         </div>
 
         {/* ── 5. Segurança ────────────────────────────────────────────────── */}
@@ -940,7 +888,11 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             </Row>
           </Card>
         </div>
+      </div>
 
+      {/* ── Right Column (Desktop) ─────────────────────────────────────── */}
+      <div className="space-y-6 min-[1180px]:block">
+        {/* Plano e assinatura */}
         <div>
           <SectionLabel label="Plano e assinatura" />
           <Card>
@@ -954,7 +906,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </Card>
         </div>
 
-        {/* ── 5. Suporte ──────────────────────────────────────────────────── */}
+        {/* Suporte */}
         <div>
           <SectionLabel label="Suporte" />
           <Card>
@@ -973,7 +925,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           </Card>
         </div>
 
-        {/* ── 6. Conta ────────────────────────────────────────────────────── */}
+        {/* Conta */}
         <div>
           <SectionLabel label="Conta" />
           <Card>
@@ -1046,11 +998,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             </button>
           </Card>
         </div>
-        </div>
+      </div>
+    </div>
 
-        </div>
-
-        {/* App version footnote */}
+      {/* App version footnote */}
         <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
           FlexoraMind {__APP_VERSION__ as string}
         </p>

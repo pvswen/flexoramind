@@ -113,18 +113,18 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
         <CardGlow />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-4">
-            <div className="p-4 rounded-3xl bg-sky-500/10 text-sky-600 shadow-inner">
+            <div className="p-4 rounded-3xl bg-blue-500/10 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 shadow-inner">
               <Droplets size={32} />
             </div>
             <div>
-              <h3 className="font-serif text-xl font-bold text-dk">Hidratação Diária</h3>
+              <h3 className="font-serif text-xl font-bold text-dk dark:text-white">Hidratação Diária</h3>
               <div className="flex items-center gap-2">
-                <p className="text-sm text-gr font-medium">
+                <p className="text-sm text-gr dark:text-white/60 font-medium">
                   Meta: {(state.hydrationGoal || state.weight * 0.035).toFixed(1)}L
                 </p>
                 <button
                   onClick={onEditHydrationGoal}
-                  className="text-[10px] text-sky-600 font-bold underline"
+                  className="text-[10px] text-gd font-bold hover:underline transition-all"
                 >
                   Editar Meta
                 </button>
@@ -133,13 +133,13 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
           </div>
 
           <div className="flex flex-col items-start sm:items-end gap-1 w-full sm:w-auto">
-            <div className="text-3xl font-serif font-black text-sky-600">
+            <div className="text-3xl font-serif font-black text-blue-600 dark:text-blue-400">
               {(todayCheckin.hydration || 0).toFixed(2)}
-              <span className="text-sm text-sky-600/60 ml-1">
+              <span className="text-sm text-blue-600/60 dark:text-blue-400/60 ml-1">
                 / {(state.hydrationGoal || state.weight * 0.035).toFixed(1)}L
               </span>
             </div>
-            <div className="text-xs font-bold text-sky-600">
+            <div className="text-xs font-bold text-blue-600 dark:text-blue-400">
               {Math.round(
                 Math.min(
                   ((todayCheckin.hydration || 0) / (state.hydrationGoal || state.weight * 0.035)) * 100,
@@ -152,7 +152,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full h-4 bg-sky-500/10 rounded-full overflow-hidden relative z-10">
+        <div className="w-full h-4 bg-blue-500/10 dark:bg-blue-400/10 rounded-full overflow-hidden relative z-10">
           <motion.div
             initial={{ width: 0 }}
             animate={{
@@ -161,7 +161,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
                 100
               )}%`,
             }}
-            className="h-full bg-sky-500 transition-all duration-500"
+            className="h-full bg-blue-500 dark:bg-blue-400 transition-all duration-500"
           />
         </div>
 
@@ -175,14 +175,14 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
             <button
               key={label}
               onClick={() => { playSound('UI'); updateHydration(today, amount); }}
-              className="flex-1 sm:flex-none px-4 py-2 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1"
+              className="flex-1 sm:flex-none px-4 py-2 bg-blue-500/10 dark:bg-blue-400/10 hover:bg-blue-500/20 dark:hover:bg-blue-400/20 text-blue-600 dark:text-blue-400 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1"
             >
               <Plus size={16} /> {label}
             </button>
           ))}
           <button
             onClick={() => { playSound('UI'); resetHydration(today); }}
-            className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-500 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1"
+            className="px-4 py-2 bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-500 dark:text-red-400 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1"
           >
             <RotateCcw size={16} /> Zerar
           </button>
@@ -211,9 +211,9 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
             <h4 className="text-xs font-bold text-gr uppercase mb-3 flex items-center gap-2">
               <Bell size={14} /> Lembretes
             </h4>
-            <div className="p-4 rounded-xl bg-sky-500/5 border border-sky-500/10">
+            <div className="p-4 rounded-xl bg-blue-500/5 dark:bg-blue-400/5 border border-blue-500/10 dark:border-blue-400/10">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-bold text-dk">Lembrete a cada 2h</span>
+                <span className="text-sm font-bold text-dk dark:text-white">Lembrete a cada 2h</span>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
@@ -221,10 +221,10 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
                     checked={state.settings?.hydrationReminders ?? false}
                     onChange={(e) => handleToggleHydration(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-sky-500/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500" />
+                  <div className="w-9 h-5 bg-black/10 dark:bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gd" />
                 </label>
               </div>
-              <p className="text-xs text-gr">
+              <p className="text-xs text-gr dark:text-white/60">
                 Receba notificações para beber água durante o dia. (Requer permissão do navegador)
               </p>
             </div>

@@ -516,12 +516,17 @@ export const Checklist = React.memo(function Checklist({
 
       <AnimatePresence>
         {selectedTask && (
-          <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/60 dark:bg-black/70 backdrop-blur-sm p-4 flex items-center justify-center"
+          >
             <motion.div
-              initial={{ opacity: 0, y: 14, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.96 }}
-              className="w-full max-w-md rounded-3xl border border-white/10 bg-sb shadow-2xl overflow-hidden"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="w-full max-w-md rounded-3xl border border-black/10 dark:border-white/10 bg-cr dark:bg-sb shadow-2xl overflow-hidden"
             >
               <div className="h-1 bg-linear-to-r from-gd to-gl" />
               <div className="p-4 sm:p-5">
@@ -586,7 +591,7 @@ export const Checklist = React.memo(function Checklist({
                 </div>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </motion.div>

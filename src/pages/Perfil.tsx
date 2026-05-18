@@ -164,11 +164,12 @@ function ImageCropper({ src, onConfirm, onCancel }: {
   };
 
   return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-[rgba(4,8,18,0.88)] backdrop-blur-xl p-3 sm:p-4 md:p-6">
+    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-xl p-3 sm:p-4 md:p-6">
       <motion.div
-        initial={{ scale: 0.92, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 10 }}
+        transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
         className={cn(
           glassCardClass,
           'w-full max-w-[420px] md:max-w-[480px] max-h-[calc(100dvh-1rem)] overflow-hidden rounded-[28px] flex flex-col'
