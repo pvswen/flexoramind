@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { NAV_ITEMS } from '../data/core/nav-items';
 import { cn } from '../lib/utils';
+
+const ICON_MAP: Record<string, React.ElementType> = {
+  Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
+};
 
 export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default' }: { setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
   const [isOpen, setIsOpen] = useState(controlledIsOpen ?? false);
@@ -37,21 +41,21 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
       ) : (
         <>
           <div className={cn(
-            "backdrop-blur-xl rounded-full shadow-lg border px-4 py-2 z-50 transition-all duration-300 w-full relative theme-chrome-surface",
+            "backdrop-blur-xl rounded-full shadow-lg border px-4 py-2.5 z-50 transition-all duration-300 w-full relative theme-chrome-surface",
             variant === 'default' 
-              ? "bg-white/20 dark:bg-black/20 border-white/30 dark:border-white/10"
-              : "bg-sb border-cd dark:border-white/10"
+              ? "bg-white/70 dark:bg-black/50 border-white/50 dark:border-white/15 shadow-black/10"
+              : "bg-cr/90 dark:bg-sb/90 border-cd dark:border-white/10"
           )}>
             <div className="flex items-center gap-3">
-              <Search size={18} className="text-dk/60 dark:text-white/60 shrink-0" />
+              <Search size={18} className="text-dk/50 dark:text-white/50 shrink-0" />
               <input 
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Pesquisar"
                 className={cn(
-                  "flex-1 bg-transparent outline-none text-[15px] font-medium search-input",
-                  "placeholder:text-transparent min-[540px]:placeholder:text-dk/40 dark:min-[540px]:placeholder:text-white/40",
+                  "flex-1 bg-transparent outline-none text-[15px] font-medium",
+                  "placeholder:text-dk/40 dark:placeholder:text-white/40",
                   variant === 'default' ? "text-dk dark:text-white" : "text-dk dark:text-white"
                 )}
                 autoFocus
@@ -81,26 +85,36 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                 )}
               >
                 {filteredItems.length > 0 ? (
-                  filteredItems.map(item => (
-                    <button 
-                      key={item.id}
-                      onClick={() => { setActiveTab(item.id); handleClose(); setQuery(''); }}
-                      className={cn(
-                        "w-full text-left px-3 py-2.5 text-[14px] rounded-xl transition-all flex items-center gap-3 group",
-                        variant === 'default'
-                          ? "text-dk/80 dark:text-white/80 hover:text-dk dark:hover:text-white hover:bg-dk/5 dark:hover:bg-white/5"
-                          : "text-gr dark:text-white/70 hover:text-dk dark:hover:text-white hover:bg-gp dark:hover:bg-white/5"
-                      )}
-                    >
-                      <div className={cn(
-                        "w-1.5 h-1.5 rounded-full transition-colors",
-                        variant === 'default'
-                          ? "bg-dk/20 dark:bg-white/20 group-hover:bg-gd"
-                          : "bg-cd dark:bg-white/20 group-hover:bg-gd"
-                      )} />
-                      {item.label}
-                    </button>
-                  ))
+                  filteredItems.map(item => {
+                    const IconComponent = ICON_MAP[item.icon] || Search;
+                    return (
+                      <button 
+                        key={item.id}
+                        onClick={() => { setActiveTab(item.id); handleClose(); setQuery(''); }}
+                        className={cn(
+                          "w-full text-left px-3 py-2.5 text-[14px] rounded-xl transition-all flex items-center gap-3 group",
+                          variant === 'default'
+                            ? "text-dk/80 dark:text-white/80 hover:text-dk dark:hover:text-white hover:bg-dk/5 dark:hover:bg-white/5"
+                            : "text-gr dark:text-white/70 hover:text-dk dark:hover:text-white hover:bg-gp dark:hover:bg-white/5"
+                        )}
+                      >
+                        <div className={cn(
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                          variant === 'default'
+                            ? "bg-dk/5 dark:bg-white/10 group-hover:bg-gd/15"
+                            : "bg-gp dark:bg-white/10 group-hover:bg-gd/15"
+                        )}>
+                          <IconComponent size={16} className={cn(
+                            "transition-colors",
+                            variant === 'default'
+                              ? "text-dk/50 dark:text-white/50 group-hover:text-gd"
+                              : "text-gr dark:text-white/50 group-hover:text-gd"
+                          )} />
+                        </div>
+                        {item.label}
+                      </button>
+                    );
+                  })
                 ) : (
                   <div className="px-3 py-4 text-center">
                     <p className={cn(

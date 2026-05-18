@@ -131,9 +131,9 @@ export const SleepTracker = React.memo(function SleepTracker({
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
       <PageHero
-        eyebrow="Balanço de sono"
+        eyebrow="Sono"
         title="Registro de descanso"
-        description="Salve horas, qualidade e observações. Registros anteriores ficam centralizados na Agenda Geral."
+        description="Salve horas, qualidade e observações. Registros anteriores ficam centralizados na Agenda."
         icon={Moon}
         metrics={[
           { icon: Star, label: 'Score', value: score, helper: scoreLabel(score) },

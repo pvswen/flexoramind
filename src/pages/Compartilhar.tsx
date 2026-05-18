@@ -555,185 +555,253 @@ export function Compartilhar() {
       if (isStory) {
         const m = 72;
         const contentW = W - m * 2;
-        const introX = m + 24;
-        const titleY = 274;
-        const subtitleY = 376;
-        const panelY = 466;
-        const ringCx = m + contentW - 246;
-        const ringCy = panelY + 232;
-        const ringRadius = 116;
+        const pad = 48;
         drawHeader(m, 76);
 
-        ctx.textAlign = 'left';
-        setCanvasFont(ctx, 900, 70);
+        // Title
+        setCanvasFont(ctx, 900, 68);
         ctx.fillStyle = tx;
         ctx.save();
         ctx.shadowColor = cardMode === 'dark' ? 'rgba(0,0,0,0.26)' : 'rgba(15,23,42,0.1)';
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 4;
-        drawWrappedText(ctx, 'Evolução em Foco', introX, titleY, contentW - 96, 78, 2, 'left');
+        drawWrappedText(ctx, 'Minha Evolução', m + 24, 306, contentW - 96, 76, 2, 'left');
         ctx.restore();
 
+        // Subtitle with user name
+        const userName = state.name || 'Guerreiro';
         setCanvasFont(ctx, 600, 30);
         ctx.fillStyle = muted;
-        drawWrappedText(ctx, 'Um retrato simples da sua constância, pronto para compartilhar.', introX, subtitleY, contentW - 96, 38, 2, 'left');
+        drawWrappedText(ctx, `Jornada de ${userName} — constância que transforma.`, m + 24, 396, contentW - 96, 38, 2, 'left');
 
-        drawElevatedRoundRect(ctx, m, panelY, contentW, 560, 46, panelFill(m, panelY, contentW, 560), fineBorder, 1, panelShadow, 28);
-        drawInnerStroke(ctx, m, panelY, contentW, 560, 46, innerStroke);
+        // ── Progress Panel
+        const panelY = 470;
+        const panelH = 540;
+        drawElevatedRoundRect(ctx, m, panelY, contentW, panelH, 46, panelFill(m, panelY, contentW, panelH), fineBorder, 1, panelShadow, 28);
+        drawInnerStroke(ctx, m, panelY, contentW, panelH, 46, innerStroke);
+
+        // Accent line
+        const pLine = ctx.createLinearGradient(m + pad, panelY, m + pad + 200, panelY);
+        pLine.addColorStop(0, ac);
+        pLine.addColorStop(1, hexToRgba(ac2, 0.4));
+        drawRoundRect(ctx, m + pad, panelY + pad - 4, 200, 4, 2, pLine);
 
         setCanvasTracking(ctx, '4px');
         setCanvasFont(ctx, 900, 21);
         ctx.fillStyle = ac;
-        ctx.fillText('PROGRESSO DO CICLO', m + 48, panelY + 70);
+        ctx.fillText('PROGRESSO DO CICLO', m + pad, panelY + 82);
         setCanvasTracking(ctx, '0px');
-        drawRoundRect(ctx, m + 48, panelY + 92, 86, 4, 2, hexToRgba(ac, cardMode === 'dark' ? 0.5 : 0.36));
 
-        setCanvasFont(ctx, 900, 166);
+        setCanvasFont(ctx, 900, 160);
         ctx.fillStyle = tx;
-        ctx.fillText(`${stats.overallPct}%`, m + 48, panelY + 252);
+        ctx.fillText(`${stats.overallPct}%`, m + pad, panelY + 246);
 
-        setCanvasFont(ctx, 700, 31);
+        setCanvasFont(ctx, 700, 30);
         ctx.fillStyle = muted;
-        ctx.fillText(`${stats.overallCompleted} dias concluídos`, m + 52, panelY + 312);
+        ctx.fillText(`${stats.overallCompleted} de ${stats.daysInMonth} dias concluídos`, m + pad + 4, panelY + 298);
 
-        drawSoftCircle(ctx, ringCx, ringCy, ringRadius * 0.78, ac2, cardMode === 'dark' ? 0.08 : 0.06);
-        drawProgressRing(ctx, ringCx, ringCy, ringRadius, stats.overallPct, ac, ac2, track, 24);
-        setCanvasFont(ctx, 900, 42);
+        // Ring
+        const ringCx = m + contentW - 220;
+        const ringCy = panelY + 218;
+        const ringR = 110;
+        drawSoftCircle(ctx, ringCx, ringCy, ringR * 0.78, ac2, cardMode === 'dark' ? 0.08 : 0.06);
+        drawProgressRing(ctx, ringCx, ringCy, ringR, stats.overallPct, ac, ac2, track, 22);
+        setCanvasFont(ctx, 900, 40);
         ctx.fillStyle = tx;
         ctx.textAlign = 'center';
         ctx.fillText(`${stats.overallPct}%`, ringCx, ringCy + 14);
-        setCanvasFont(ctx, 700, 18);
+        setCanvasFont(ctx, 700, 16);
         ctx.fillStyle = quiet;
         setCanvasTracking(ctx, '3px');
-        ctx.fillText('TOTAL', ringCx, ringCy + 50);
+        ctx.fillText('TOTAL', ringCx, ringCy + 46);
         setCanvasTracking(ctx, '0px');
 
-        drawProgressBar(m + 48, panelY + 382, contentW - 96, 18);
+        drawProgressBar(m + pad, panelY + 366, contentW - pad * 2, 18);
 
-        const levelFill = ctx.createLinearGradient(m + 48, panelY + 430, m + contentW - 48, panelY + 500);
+        // Level badge
+        const lvY = panelY + 414;
+        const lvW = contentW - pad * 2;
+        const levelFill = ctx.createLinearGradient(m + pad, lvY, m + pad + lvW, lvY + 68);
         levelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
         levelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
-        drawRoundRect(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, levelFill, border, 1);
-        drawInnerStroke(ctx, m + 48, panelY + 430, contentW - 96, 70, 26, innerStroke);
+        drawRoundRect(ctx, m + pad, lvY, lvW, 68, 26, levelFill, border, 1);
+        drawInnerStroke(ctx, m + pad, lvY, lvW, 68, 26, innerStroke);
         ctx.textAlign = 'left';
-        setCanvasFont(ctx, 800, 28);
+        setCanvasFont(ctx, 800, 27);
         ctx.fillStyle = ac;
-        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + 80, panelY + 475);
-        setCanvasFont(ctx, 700, 28);
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + pad + 28, lvY + 44);
+        setCanvasFont(ctx, 700, 27);
         ctx.fillStyle = tx;
-        ctx.fillText(trimToWidth(ctx, stats.lv.name, contentW - 330), m + 214, panelY + 475);
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, lvW - 200), m + pad + 160, lvY + 44);
 
-        const tileY = 1060;
-        const tileGap = 24;
-        const tileW = (contentW - tileGap) / 2;
-        metrics.forEach((item, index) => {
-          const col = index % 2;
-          const row = Math.floor(index / 2);
-          drawMetricTile(ctx, item, m + col * (tileW + tileGap), tileY + row * 162, tileW, 138, tileColors);
-        });
-
-        const quoteY = 1416;
-        drawElevatedRoundRect(ctx, m, quoteY, contentW, 300, 42, panelFill(m, quoteY, contentW, 300), fineBorder, 1, panelShadow, 22);
-        drawInnerStroke(ctx, m, quoteY, contentW, 300, 42, innerStroke);
-        setCanvasFont(ctx, 900, 94);
-        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.12 : 0.09);
-        ctx.fillText('“', m + contentW - 112, quoteY + 112);
+        // ── Metric Tiles
         setCanvasTracking(ctx, '4px');
         setCanvasFont(ctx, 900, 19);
         ctx.fillStyle = ac;
         ctx.textAlign = 'left';
-        ctx.fillText('MENSAGEM DO DIA', m + 48, quoteY + 66);
+        ctx.fillText('SEUS NÚMEROS', m + 24, 1048);
         setCanvasTracking(ctx, '0px');
-        setCanvasFont(ctx, 700, 40);
-        ctx.fillStyle = tx;
-        drawWrappedText(ctx, `"${msg}"`, m + 48, quoteY + 132, contentW - 96, 52, 3, 'left');
 
+        const tileY = 1074;
+        const tileGap = 24;
+        const tileW = (contentW - tileGap) / 2;
+        const tileH = 144;
+        metrics.forEach((item, index) => {
+          const col = index % 2;
+          const row = Math.floor(index / 2);
+          drawMetricTile(ctx, item, m + col * (tileW + tileGap), tileY + row * (tileH + tileGap), tileW, tileH, tileColors);
+        });
+
+        // ── Quote Panel
+        const quoteY = 1438;
+        const quoteH = 270;
+        drawElevatedRoundRect(ctx, m, quoteY, contentW, quoteH, 42, panelFill(m, quoteY, contentW, quoteH), fineBorder, 1, panelShadow, 22);
+        drawInnerStroke(ctx, m, quoteY, contentW, quoteH, 42, innerStroke);
+
+        const qLine = ctx.createLinearGradient(m + pad, quoteY, m + pad + 160, quoteY);
+        qLine.addColorStop(0, ac);
+        qLine.addColorStop(1, hexToRgba(ac2, 0.4));
+        drawRoundRect(ctx, m + pad, quoteY + pad - 6, 160, 4, 2, qLine);
+
+        setCanvasFont(ctx, 900, 94);
+        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.1 : 0.08);
+        ctx.textAlign = 'right';
+        ctx.fillText('\u201D', m + contentW - 42, quoteY + 108);
+        setCanvasTracking(ctx, '4px');
+        setCanvasFont(ctx, 900, 18);
+        ctx.fillStyle = ac;
+        ctx.textAlign = 'left';
+        ctx.fillText('MENSAGEM', m + pad, quoteY + 76);
+        setCanvasTracking(ctx, '0px');
+        setCanvasFont(ctx, 700, 38);
+        ctx.fillStyle = tx;
+        drawWrappedText(ctx, `\u201C${msg}\u201D`, m + pad, quoteY + 128, contentW - pad * 2, 50, 3, 'left');
+
+        // ── Footer
         if (!removeBranding || !canRemoveWatermark) {
-          drawElevatedRoundRect(ctx, m, H - 166, contentW, 86, 30, panelFill(m, H - 166, contentW, 86, -0.08), fineBorder, 1, panelShadow, 14);
-          drawAppLogo(ctx, m + 20, H - 154, 62);
+          const footY = H - 148;
+          drawElevatedRoundRect(ctx, m, footY, contentW, 82, 28, panelFill(m, footY, contentW, 82, -0.08), fineBorder, 1, panelShadow, 12);
+          drawAppLogo(ctx, m + 18, footY + 10, 62);
           ctx.textAlign = 'left';
-          setCanvasFont(ctx, 900, 24);
+          setCanvasFont(ctx, 900, 23);
           ctx.fillStyle = tx;
-          ctx.fillText('FlexoraMind', m + 96, H - 124);
-          setCanvasFont(ctx, 700, 17);
+          ctx.fillText('FlexoraMind', m + 92, footY + 36);
+          setCanvasFont(ctx, 700, 16);
           ctx.fillStyle = muted;
-          ctx.fillText('progresso, corpo e mente', m + 96, H - 101);
+          ctx.fillText('progresso, corpo e mente', m + 94, footY + 58);
           ctx.textAlign = 'right';
           setCanvasTracking(ctx, '4px');
-          setCanvasFont(ctx, 900, 20);
+          setCanvasFont(ctx, 900, 18);
           ctx.fillStyle = ac;
-          ctx.fillText('FLEXORAMIND.APP', W - m - 36, H - 114);
+          ctx.fillText('FLEXORAMIND.APP', W - m - 32, footY + 48);
           setCanvasTracking(ctx, '0px');
         }
       } else {
         const m = 64;
         const contentW = W - m * 2;
-        drawHeader(m, 58, true);
+        const pad = 44;
+        drawHeader(m, 56, true);
 
-        const panelY = 152;
-        drawElevatedRoundRect(ctx, m, panelY, contentW, 500, 44, panelFill(m, panelY, contentW, 500), fineBorder, 1.1, panelShadow, 26);
+        // Progress panel
+        const panelY = 156;
+        const panelH = 488;
+        drawElevatedRoundRect(ctx, m, panelY, contentW, panelH, 44, panelFill(m, panelY, contentW, panelH), fineBorder, 1.1, panelShadow, 26);
+        drawInnerStroke(ctx, m, panelY, contentW, panelH, 44, innerStroke);
+
+        // Accent line
+        const sqPLine = ctx.createLinearGradient(m + pad, panelY, m + pad + 180, panelY);
+        sqPLine.addColorStop(0, ac);
+        sqPLine.addColorStop(1, hexToRgba(ac2, 0.4));
+        drawRoundRect(ctx, m + pad, panelY + pad - 4, 180, 4, 2, sqPLine);
 
         ctx.textAlign = 'left';
         setCanvasTracking(ctx, '4px');
-        setCanvasFont(ctx, 900, 20);
+        setCanvasFont(ctx, 900, 19);
         ctx.fillStyle = ac;
-        ctx.fillText('PROGRESSO DO CICLO', m + 44, panelY + 66);
+        ctx.fillText('PROGRESSO DO CICLO', m + pad, panelY + 72);
         setCanvasTracking(ctx, '0px');
 
-        setCanvasFont(ctx, 900, 136);
+        setCanvasFont(ctx, 900, 130);
         ctx.fillStyle = tx;
-        ctx.fillText(`${stats.overallPct}%`, m + 44, panelY + 216);
+        ctx.fillText(`${stats.overallPct}%`, m + pad, panelY + 210);
 
-        setCanvasFont(ctx, 700, 29);
+        setCanvasFont(ctx, 700, 27);
         ctx.fillStyle = muted;
-        ctx.fillText(`${stats.overallCompleted} dias concluídos`, m + 50, panelY + 272);
+        ctx.fillText(`${stats.overallCompleted} de ${stats.daysInMonth} dias concluídos`, m + pad + 4, panelY + 258);
 
-        drawProgressBar(m + 48, panelY + 332, 420, 18);
-
-        const squareLevelFill = ctx.createLinearGradient(m + 48, panelY + 382, m + 468, panelY + 444);
-        squareLevelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
-        squareLevelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
-        drawRoundRect(ctx, m + 48, panelY + 382, 420, 62, 24, squareLevelFill, border, 1.1);
-        setCanvasFont(ctx, 800, 24);
-        ctx.fillStyle = ac;
-        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + 76, panelY + 422);
-        setCanvasFont(ctx, 700, 24);
-        ctx.fillStyle = tx;
-        ctx.fillText(trimToWidth(ctx, stats.lv.name, 220), m + 190, panelY + 422);
-
-        drawProgressRing(ctx, m + contentW - 206, panelY + 250, 138, stats.overallPct, ac, ac2, track, 27);
+        // Ring
+        const sqRingCx = m + contentW - 190;
+        const sqRingCy = panelY + 230;
+        drawSoftCircle(ctx, sqRingCx, sqRingCy, 96, ac2, cardMode === 'dark' ? 0.06 : 0.05);
+        drawProgressRing(ctx, sqRingCx, sqRingCy, 124, stats.overallPct, ac, ac2, track, 24);
         ctx.textAlign = 'center';
-        setCanvasFont(ctx, 900, 44);
+        setCanvasFont(ctx, 900, 42);
         ctx.fillStyle = tx;
-        ctx.fillText(`${stats.overallPct}%`, m + contentW - 206, panelY + 264);
-        setCanvasFont(ctx, 700, 17);
+        ctx.fillText(`${stats.overallPct}%`, sqRingCx, sqRingCy + 14);
+        setCanvasFont(ctx, 700, 15);
         ctx.fillStyle = quiet;
         setCanvasTracking(ctx, '3px');
-        ctx.fillText('TOTAL', m + contentW - 206, panelY + 302);
+        ctx.fillText('TOTAL', sqRingCx, sqRingCy + 46);
         setCanvasTracking(ctx, '0px');
 
+        // Progress bar (wider — stops before ring column)
+        const sqBarW = sqRingCx - 124 - (m + pad) - 16;
+        drawProgressBar(m + pad, panelY + 310, sqBarW, 18);
+
+        // Level badge (same width as bar)
+        const sqLvY = panelY + 358;
+        const sqLvFill = ctx.createLinearGradient(m + pad, sqLvY, m + pad + sqBarW, sqLvY + 62);
+        sqLvFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
+        sqLvFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
+        drawRoundRect(ctx, m + pad, sqLvY, sqBarW, 62, 24, sqLvFill, border, 1.1);
+        drawInnerStroke(ctx, m + pad, sqLvY, sqBarW, 62, 24, innerStroke);
+        ctx.textAlign = 'left';
+        setCanvasFont(ctx, 800, 23);
+        ctx.fillStyle = ac;
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + pad + 24, sqLvY + 40);
+        setCanvasFont(ctx, 700, 23);
+        ctx.fillStyle = tx;
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, sqBarW - 180), m + pad + 148, sqLvY + 40);
+
+        // User name context
+        setCanvasFont(ctx, 600, 20);
+        ctx.fillStyle = muted;
+        const sqUserName = state.name || 'Guerreiro';
+        ctx.fillText(`Jornada de ${sqUserName}`, m + pad, panelY + panelH - 26);
+
+        // Metric tiles
         const tileGap = 16;
         const tileW = (contentW - tileGap * 3) / 4;
+        const sqTileY = panelY + panelH + 22;
         metrics.forEach((item, index) => {
-          drawMetricTile(ctx, item, m + index * (tileW + tileGap), 690, tileW, 126, tileColors);
+          drawMetricTile(ctx, item, m + index * (tileW + tileGap), sqTileY, tileW, 128, tileColors);
         });
 
-        drawElevatedRoundRect(ctx, m, 850, contentW, 148, 34, panelFill(m, 850, contentW, 148), fineBorder, 1.1, panelShadow, 18);
-        ctx.textAlign = 'left';
-        setCanvasFont(ctx, 900, 56);
-        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.1 : 0.08);
-        ctx.fillText('“', m + contentW - 78, 904);
-        setCanvasFont(ctx, 700, 31);
-        ctx.fillStyle = tx;
-        drawWrappedText(ctx, `"${msg}"`, m + 42, 912, contentW - 84, 42, 2, 'left');
+        // Quote panel
+        const sqQuoteY = sqTileY + 128 + 20;
+        const sqQuoteH = 142;
+        drawElevatedRoundRect(ctx, m, sqQuoteY, contentW, sqQuoteH, 34, panelFill(m, sqQuoteY, contentW, sqQuoteH), fineBorder, 1.1, panelShadow, 18);
+        drawInnerStroke(ctx, m, sqQuoteY, contentW, sqQuoteH, 34, innerStroke);
 
+        setCanvasFont(ctx, 900, 52);
+        ctx.fillStyle = hexToRgba(ac, cardMode === 'dark' ? 0.1 : 0.08);
+        ctx.textAlign = 'right';
+        ctx.fillText('\u201D', m + contentW - 32, sqQuoteY + 62);
+
+        ctx.textAlign = 'left';
+        setCanvasFont(ctx, 700, 29);
+        ctx.fillStyle = tx;
+        drawWrappedText(ctx, `\u201C${msg}\u201D`, m + pad, sqQuoteY + 52, contentW - pad * 2 - 28, 40, 2, 'left');
+
+        // Footer branding
         if (!removeBranding || !canRemoveWatermark) {
-          drawAppLogo(ctx, W / 2 - 102, 1010, 44);
+          const sqFootY = sqQuoteY + sqQuoteH + 18;
+          drawAppLogo(ctx, W / 2 - 100, sqFootY, 42);
           ctx.textAlign = 'left';
           setCanvasTracking(ctx, '5px');
-          setCanvasFont(ctx, 900, 20);
+          setCanvasFont(ctx, 900, 18);
           ctx.fillStyle = ac;
-          ctx.fillText('FLEXORAMIND.APP', W / 2 - 44, 1040);
+          ctx.fillText('FLEXORAMIND.APP', W / 2 - 46, sqFootY + 28);
           setCanvasTracking(ctx, '0px');
         }
       }

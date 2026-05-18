@@ -252,7 +252,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     return (
         <div className="app-page-spacing app-page-stack">
             <PageHero
-                eyebrow="Agenda Geral"
+                eyebrow="Agenda"
                 title="Painel da jornada"
                 description={`${today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} - calendário, check-in, treinos e lembretes em uma visão única.`}
                 icon={CalendarIcon}
@@ -286,7 +286,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             {/* Page header */}
             <div className="hidden items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda Geral</h1>
+                    <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda</h1>
                     <p className="text-[11px] text-gr mt-0.5">
                         {today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
                     </p>
@@ -1181,58 +1181,112 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         const displayText = parsed.body || parsed.gratitude || parsed.activityLines[0] || de.text;
                                         const entryWordCount = de.wc || countDiaryWords(de.text);
                                         const isEntryToday = entryDate.toDateString() === today.toDateString();
+                                        
+                                        // Parse activity lines for icons
+                                        const activities = parsed.activityLines.slice(0, 2);
+                                        
                                         return (
                                             <div
                                                 key={day}
                                                 onClick={() => { playSound('UI'); setViewYear(entryDate.getFullYear()); setViewMonth(entryDate.getMonth()); setSelectedDay(entryDate.getDate()); setCalTab('calendario'); setDayCardTab('diario'); }}
-                                                className="group relative overflow-hidden rounded-3xl border border-black/6 bg-white/65 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-gd/25 hover:shadow-lg hover:shadow-gd/10 dark:border-white/8 dark:bg-white/[0.045]"
+                                                className="group relative overflow-hidden rounded-[24px] border border-black/5 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-gd/20 hover:shadow-md dark:border-white/8 dark:bg-white/[0.06]"
                                             >
-                                                <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gd via-gm to-transparent opacity-70" />
-                                                <div className="mb-3 flex items-start justify-between gap-3">
-                                                    <div className="flex min-w-0 items-center gap-3">
-                                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-gd/15 bg-gd/10 text-gd">
-                                                            {de.mood > 0 ? moodIcon(de.mood) : <Book size={17} />}
+                                                {/* Header with date and delete */}
+                                                <div className="mb-3 flex items-center justify-between">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gd/15 bg-gd/10 text-gd">
+                                                            {de.mood > 0 ? moodIcon(de.mood) : <Book size={16} />}
                                                         </div>
-                                                        <div className="min-w-0">
-                                                            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">
-                                                                {isEntryToday ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}
-                                                            </span>
-                                                            <div className="mt-1 flex flex-wrap gap-1.5">
+                                                        <div>
+                                                            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-gd">
+                                                                {isEntryToday ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).toUpperCase()}
+                                                            </p>
+                                                            <div className="mt-1 flex items-center gap-2">
                                                                 {de.mood > 0 && (
-                                                                    <span className="rounded-full border border-black/5 bg-black/[0.035] px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.05] dark:text-white/55">
-                                                                        Humor {de.mood}/5
-                                                                    </span>
-                                                                )}
-                                                                {de.energy > 0 && (
-                                                                    <span className="inline-flex items-center gap-1 rounded-full border border-gm/15 bg-gm/10 px-2 py-0.5 text-[10px] font-bold text-gm">
-                                                                        <Sparkles size={10} /> Energia {de.energy}/5
+                                                                    <span className="text-[10px] font-bold text-gr/70 dark:text-white/50">
+                                                                        {['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}
                                                                     </span>
                                                                 )}
                                                                 {entryWordCount > 0 && (
-                                                                    <span className="inline-flex items-center gap-1 rounded-full border border-black/5 bg-black/[0.035] px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.05] dark:text-white/55">
-                                                                        <Clock size={10} /> {entryWordCount}p
-                                                                    </span>
+                                                                    <span className="text-[9px] text-gr/50">• {entryWordCount}p</span>
                                                                 )}
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <button onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
+                                                    <button 
+                                                        onClick={e => { e.stopPropagation(); playSound('UI'); setDiaryToDelete(day); }}
                                                         aria-label="Excluir entrada do diário"
-                                                        className="rounded-xl border border-red-500/10 bg-red-500/[0.06] p-2 text-red-400 opacity-70 transition-all hover:border-red-500/25 hover:bg-red-500/10 hover:text-red-600 group-hover:opacity-100">
-                                                        <Trash2 size={13} />
+                                                        className="rounded-full p-2 text-gr/40 transition-all hover:bg-red-500/10 hover:text-red-500"
+                                                    >
+                                                        <Trash2 size={14} />
                                                     </button>
                                                 </div>
-                                                <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-3 dark:border-white/8 dark:bg-black/10">
-                                                    <div className="mb-2 flex items-center gap-2 text-gd">
-                                                        <Quote size={13} />
-                                                        <span className="text-[10px] font-black uppercase tracking-[0.16em]">Registro</span>
-                                                    </div>
-                                                    <p className="line-clamp-3 text-sm leading-relaxed text-dk dark:text-white/85">{displayText}</p>
+                                                
+                                                {/* Activity items with icons */}
+                                                <div className="space-y-2">
+                                                    {activities.length > 0 ? activities.map((activity, idx) => {
+                                                        const m = activity.match(/^\[(.*?):\s*(.*?)(?:\s*\((.*?)\))?\]$/);
+                                                        if (m) {
+                                                            const category = m[1];
+                                                            const name = m[2];
+                                                            const detail = m[3] || '';
+                                                            
+                                                            // Determine icon based on category
+                                                            let IconComp = Activity;
+                                                            let iconColor = 'text-gd';
+                                                            let iconBg = 'bg-gd/10';
+                                                            let borderColor = 'border-gd/15';
+                                                            
+                                                            const cat = category.toLowerCase();
+                                                            if (cat.includes('respira') || cat.includes('medita')) {
+                                                                IconComp = Wind;
+                                                                iconColor = 'text-blue-500';
+                                                                iconBg = 'bg-blue-500/10';
+                                                                borderColor = 'border-blue-500/15';
+                                                            } else if (cat.includes('prática') || cat.includes('exerc')) {
+                                                                IconComp = Dumbbell;
+                                                                iconColor = 'text-emerald-500';
+                                                                iconBg = 'bg-emerald-500/10';
+                                                                borderColor = 'border-emerald-500/15';
+                                                            } else if (cat.includes('reflex') || cat.includes('diário')) {
+                                                                IconComp = BookOpen;
+                                                                iconColor = 'text-violet-500';
+                                                                iconBg = 'bg-violet-500/10';
+                                                                borderColor = 'border-violet-500/15';
+                                                            }
+                                                            
+                                                            return (
+                                                                <div key={idx} className={`flex items-center gap-3 rounded-xl border ${borderColor} bg-white/50 p-3 dark:bg-white/[0.03]`}>
+                                                                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
+                                                                        <IconComp size={16} className={iconColor} />
+                                                                    </div>
+                                                                    <div className="min-w-0 flex-1">
+                                                                        <p className="text-[10px] font-black uppercase tracking-wide text-gr/60">{category}</p>
+                                                                        <p className="text-sm font-semibold text-dk dark:text-white/90 truncate">{name}</p>
+                                                                    </div>
+                                                                    {detail && (
+                                                                        <span className="shrink-0 text-xs font-bold text-gr/50 bg-black/5 px-2 py-1 rounded-lg">{detail}</span>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        }
+                                                        return (
+                                                            <div key={idx} className="rounded-xl border border-black/5 bg-white/50 p-3 dark:bg-white/[0.03]">
+                                                                <p className="text-sm text-dk dark:text-white/80 line-clamp-2">{activity}</p>
+                                                            </div>
+                                                        );
+                                                    }) : (
+                                                        <div className="rounded-xl border border-black/5 bg-black/[0.02] p-3 dark:bg-white/[0.03]">
+                                                            <p className="text-sm text-dk dark:text-white/80 line-clamp-2">{displayText}</p>
+                                                        </div>
+                                                    )}
                                                 </div>
+                                                
+                                                {/* Gratitude tag */}
                                                 {parsed.gratitude && (
-                                                    <div className="mt-2 inline-flex max-w-full items-center gap-2 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-200">
-                                                        <Heart size={13} />
-                                                        <span className="truncate">{parsed.gratitude}</span>
+                                                    <div className="mt-2 flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                                                        <Heart size={12} className="fill-amber-500/20" />
+                                                        <span className="text-xs font-medium truncate">{parsed.gratitude}</span>
                                                     </div>
                                                 )}
                                             </div>

@@ -138,6 +138,8 @@
   --theme-gp: #eff6ff; /* Blue 50 */
   --theme-gxp: #dbeafe; /* Blue 100 */
   --app-card-radius: 24px;
+  --app-card-radius-lg: 28px;
+  --app-card-radius-xl: 32px;
   --app-inner-radius: 12px;
 
   /* Physical section color — teal base, varies per theme */
@@ -1584,7 +1586,9 @@
     margin-left: auto;
     margin-right: auto;
     padding-top: 0.5rem;
-    padding-bottom: 8rem;
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(8rem, env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
   }
 
   .app-page-stack {
@@ -1593,10 +1597,82 @@
     gap: 1.5rem;
   }
 
+  /* Standardized Card Radius Tokens */
+  .app-card {
+    border-radius: var(--app-card-radius);
+  }
+  .app-card-lg {
+    border-radius: var(--app-card-radius-lg);
+  }
+  .app-card-xl {
+    border-radius: var(--app-card-radius-xl);
+  }
+
+  /* Standardized Card Padding Tokens */
+  .app-card-compact {
+    padding: 1.25rem;
+  }
+  .app-card-default {
+    padding: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .app-card-default {
+      padding: 1.5rem;
+    }
+  }
+  .app-card-comfortable {
+    padding: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .app-card-comfortable {
+      padding: 1.75rem;
+    }
+  }
+
+  /* Standardized Typography Tokens */
+  .app-label {
+    font-size: 0.625rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+  .app-label-sm {
+    font-size: 0.5625rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .app-title-section {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 640px) {
+    .app-title-section {
+      font-size: 1.25rem;
+    }
+  }
+  .app-title-card {
+    font-size: 0.9375rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .app-body-sm {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .app-body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
   @media (min-width: 768px) {
     .app-page-spacing {
       padding-top: 1rem;
+      padding-right: max(1.5rem, env(safe-area-inset-right));
       padding-bottom: 3rem;
+      padding-left: max(1.5rem, env(safe-area-inset-left));
     }
 
     .app-page-stack {
@@ -1606,7 +1682,9 @@
 
   @media (min-width: 1024px) {
     .app-page-spacing {
-      max-width: none;
+      max-width: 1440px;
+      padding-right: max(2rem, env(safe-area-inset-right));
+      padding-left: max(2rem, env(safe-area-inset-left));
     }
   }
 }

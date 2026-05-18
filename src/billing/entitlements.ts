@@ -36,6 +36,7 @@ export type Entitlements = {
   maxCustomMealsPerDay: number;
   maxAdvancedReminders: number;
   maxSupplementProtocols: number;
+  maxGoals: number;
   historyDays: number;
   premiumThemes: boolean;
   premiumShareTemplates: boolean;
@@ -56,6 +57,7 @@ export const FREE_ENTITLEMENTS: Entitlements = {
   maxCustomMealsPerDay: 2,
   maxAdvancedReminders: 2,
   maxSupplementProtocols: 1,
+  maxGoals: 3,
   historyDays: 30,
   premiumThemes: false,
   premiumShareTemplates: false,
@@ -71,6 +73,7 @@ export const PRO_ENTITLEMENTS: Entitlements = {
   maxCustomMealsPerDay: Number.POSITIVE_INFINITY,
   maxAdvancedReminders: Number.POSITIVE_INFINITY,
   maxSupplementProtocols: Number.POSITIVE_INFINITY,
+  maxGoals: Number.POSITIVE_INFINITY,
   historyDays: Number.POSITIVE_INFINITY,
   premiumThemes: true,
   premiumShareTemplates: true,

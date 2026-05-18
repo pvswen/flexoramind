@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { pageTransition } from '../lib/motion';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -185,7 +186,8 @@ export const Checklist = React.memo(function Checklist({
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={pageTransition}
       className={cn('phys-page', !isEmbedded && 'app-page-spacing app-page-stack')}
     >
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>

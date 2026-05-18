@@ -1,6 +1,6 @@
 import { WORKOUTS, GYM_WORKOUTS } from './workoutData';
 export { WORKOUTS, GYM_WORKOUTS };
-import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap } from 'lucide-react';
+import { Play, Pause, RotateCcw, Dumbbell, Activity, Heart, CheckCircle2, Circle, Target, Bell, X, Plus, Trash2, Info, ChevronRight, ChevronLeft, Clock, Weight, ListChecks, Flag, Timer, PlusCircle, MinusCircle, MessageSquare, ImageOff, ImageIcon, Minus, Square, Share2, ClipboardList, ArrowRight, Zap, ArrowUp, ArrowDown, Search } from 'lucide-react';
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { createPortal } from 'react-dom';
@@ -211,6 +211,11 @@ type CustomExerciseDraft = {
   image?: string;
   exerciseDbId?: string;
   restTime?: number;
+  instructions?: string[];
+  bodyPartLabel?: string;
+  targetLabel?: string;
+  equipmentLabel?: string;
+  environment?: 'casa' | 'academia';
 };
 
 type ResolvedExerciseImageProps = {
@@ -237,6 +242,9 @@ type ExerciseCatalogEntry = {
   presentation: ExerciseCatalogPresentation;
 };
 
+const CUSTOM_WORKOUT_CATALOG_LIMIT = 800;
+const CUSTOM_WORKOUT_CATALOG_BATCH_SIZE = 5;
+
 const createEmptyCustomExercise = (): CustomExerciseDraft => ({
   name: '',
   reps: '',
@@ -246,6 +254,39 @@ const createEmptyCustomExercise = (): CustomExerciseDraft => ({
   exerciseDbId: '',
   restTime: 60,
 });
+
+const ExerciseImageLoadingIndicator = React.memo(({
+  iconSize = 18,
+  label,
+  className,
+}: {
+  iconSize?: number;
+  label?: string;
+  className?: string;
+}) => (
+  <div className={cn(
+    'relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-gd/[0.06] text-gd',
+    className,
+  )}>
+    <motion.div
+      className="absolute inset-0 bg-linear-to-r from-transparent via-white/55 to-transparent dark:via-white/12"
+      animate={{ x: ['-140%', '140%'] }}
+      transition={{ duration: 1.25, repeat: Infinity, ease: 'easeInOut' }}
+    />
+    <div className="relative flex items-center justify-center">
+      <motion.div
+        className="absolute rounded-full border-2 border-transparent border-r-gd border-t-gd"
+        style={{ width: iconSize + 18, height: iconSize + 18 }}
+        animate={{ rotate: 360 }}
+        transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
+      />
+      <ImageIcon size={iconSize} className="relative z-10" />
+    </div>
+    {label ? <span className="relative z-10 text-[10px] font-black uppercase tracking-[0.12em]">{label}</span> : null}
+  </div>
+));
+
+ExerciseImageLoadingIndicator.displayName = 'ExerciseImageLoadingIndicator';
 
 const ResolvedExerciseImage = React.memo(({
   exerciseName,
@@ -269,24 +310,47 @@ const ResolvedExerciseImage = React.memo(({
     hasExerciseId ? null : overrideSrc,
   );
   const [failedSource, setFailedSource] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const imageUrl = hasExerciseId ? imageById : imageByName;
   const isLoading = hasExerciseId ? imageByIdLoading : imageByNameLoading;
 
   useEffect(() => {
     setFailedSource(null);
+    setHasLoaded(false);
   }, [imageUrl]);
 
   const resolvedSource = imageUrl && imageUrl !== failedSource ? imageUrl : null;
-  const label = isLoading ? loadingLabel : emptyLabel;
+  const isImagePending = Boolean(resolvedSource) && !hasLoaded;
+  const label = isLoading || isImagePending ? loadingLabel : emptyLabel;
 
   if (resolvedSource) {
     return (
-      <img
-        src={resolvedSource}
-        alt={alt}
-        className={className}
-        referrerPolicy="no-referrer"
-        onError={() => setFailedSource(resolvedSource)}
+      <div className="relative h-full w-full overflow-hidden">
+        <img
+          src={resolvedSource}
+          alt={alt}
+          className={cn(className, hasLoaded ? 'opacity-100' : 'opacity-0')}
+          referrerPolicy="no-referrer"
+          onLoad={() => setHasLoaded(true)}
+          onError={() => setFailedSource(resolvedSource)}
+        />
+        {!hasLoaded && (
+          <ExerciseImageLoadingIndicator
+            iconSize={iconSize}
+            label={label || 'Imagem'}
+            className={cn('absolute inset-0', fallbackClassName)}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <ExerciseImageLoadingIndicator
+        iconSize={iconSize}
+        label={label || 'Imagem'}
+        className={fallbackClassName}
       />
     );
   }
@@ -296,11 +360,7 @@ const ResolvedExerciseImage = React.memo(({
       'flex h-full w-full flex-col items-center justify-center gap-2 text-grl',
       fallbackClassName,
     )}>
-      {isLoading ? (
-        <ImageIcon size={iconSize} className="animate-pulse" />
-      ) : (
-        <ImageOff size={iconSize} />
-      )}
+      <ImageOff size={iconSize} />
       {label ? <span>{label}</span> : null}
     </div>
   );
@@ -329,6 +389,12 @@ const CATALOG_EQUIPMENT_FILTERS = [
   { key: 'elastico', label: 'Elástico', terms: ['elástico', 'faixa elástica'] },
 ] as const;
 
+const CATALOG_ENVIRONMENT_FILTERS = [
+  { key: 'all', label: 'Todos' },
+  { key: 'casa', label: 'Casa' },
+  { key: 'academia', label: 'Academia' },
+] as const;
+
 const ExerciseCatalogLoadingState = React.memo(({
   loadedCount,
   compact = false,
@@ -353,7 +419,7 @@ const ExerciseCatalogLoadingState = React.memo(({
 
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gd">
-            {compact ? 'Atualizando busca' : 'Carregando sugestões'}
+            {compact ? 'Atualizando busca' : 'Preparando biblioteca'}
           </p>
         </div>
       </div>
@@ -387,10 +453,42 @@ const ExerciseCatalogLoadingState = React.memo(({
 
 ExerciseCatalogLoadingState.displayName = 'ExerciseCatalogLoadingState';
 
+const CatalogLocalLoadingState = React.memo(() => (
+  <div className="space-y-3">
+    {Array.from({ length: 5 }, (_, index) => (
+      <motion.div
+        key={`local-catalog-loader-${index}`}
+        className="relative overflow-hidden rounded-[20px] border border-black/6 bg-white/72 p-3 dark:border-white/8 dark:bg-white/[0.04]"
+        animate={{ opacity: [0.68, 1, 0.68] }}
+        transition={{ duration: 1.4, repeat: Infinity, delay: index * 0.08, ease: 'easeInOut' }}
+      >
+        <motion.div
+          className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-transparent via-white/70 to-transparent dark:via-white/10"
+          animate={{ x: ['-140%', '520%'] }}
+          transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <div className="relative flex gap-3">
+          <div className="h-20 w-20 shrink-0 rounded-[18px] bg-gd/[0.08]" />
+          <div className="min-w-0 flex-1 space-y-2 py-1">
+            <div className="h-3.5 w-4/5 rounded-full bg-black/8 dark:bg-white/10" />
+            <div className="h-3 w-2/3 rounded-full bg-black/6 dark:bg-white/8" />
+            <div className="h-3 w-full rounded-full bg-black/5 dark:bg-white/7" />
+            <div className="h-3 w-1/2 rounded-full bg-black/5 dark:bg-white/7" />
+          </div>
+        </div>
+      </motion.div>
+    ))}
+  </div>
+));
+
+CatalogLocalLoadingState.displayName = 'CatalogLocalLoadingState';
+
 const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, onSelect }: ExerciseCatalogItemProps) => {
   const rowRef = useRef<HTMLButtonElement | null>(null);
   const [shouldLoadImage, setShouldLoadImage] = useState(false);
   const { imageUrl, isLoading } = useExerciseImageById(exercise.id, shouldLoadImage);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     if (!rowRef.current || shouldLoadImage) {
@@ -408,55 +506,88 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
     return () => observer.disconnect();
   }, [shouldLoadImage]);
 
+  useEffect(() => {
+    setImageLoaded(false);
+    setImageFailed(false);
+  }, [imageUrl]);
+
   const translated = useExerciseTranslation(exercise.id, presentation.displayName, exercise.instructions);
+  const showImageLoading = !shouldLoadImage || isLoading || Boolean(imageUrl && !imageLoaded && !imageFailed);
+  const visibleInstructions = translated.instructions.length > 0
+    ? translated.instructions.slice(0, 3)
+    : presentation.instructions.slice(0, 3);
 
   return (
     <button
       ref={rowRef}
       onClick={onSelect}
       aria-label={presentation.displayName}
-      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 132px' }}
       className={cn(
-        'flex w-full items-start gap-3 rounded-[20px] border px-3 py-3 text-left transition-all',
+        'grid w-full grid-cols-[96px_minmax(0,1fr)] gap-3 rounded-[20px] border p-3 text-left transition-all active:scale-[0.99]',
         isSelected
           ? 'border-gd/45 bg-gd/10 shadow-[0_16px_32px_rgba(37,99,235,0.12)]'
           : 'border-black/6 bg-white/70 hover:border-gd/22 hover:bg-gd/[0.05] dark:border-white/8 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
       )}
     >
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-black/[0.04] dark:border-white/8 dark:bg-white/[0.05]">
-        {imageUrl ? (
-          <img src={imageUrl} alt={exercise.name} className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-black/[0.04] dark:border-white/8 dark:bg-white/[0.05]">
+        {imageUrl && !imageFailed ? (
+          <div className="relative h-full w-full">
+            <img
+              src={imageUrl}
+              alt={exercise.name}
+              className={cn('h-full w-full object-cover transition-opacity', imageLoaded ? 'opacity-100' : 'opacity-0')}
+              referrerPolicy="no-referrer"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageFailed(true)}
+            />
+            {showImageLoading && (
+              <ExerciseImageLoadingIndicator
+                iconSize={16}
+                className="absolute inset-0"
+              />
+            )}
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center text-grl">
-            {isLoading ? <ImageIcon size={16} className="animate-pulse" /> : <ImageOff size={16} />}
+            {showImageLoading ? (
+              <ExerciseImageLoadingIndicator iconSize={16} />
+            ) : (
+              <ImageOff size={16} />
+            )}
           </div>
         )}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-sm font-black text-dk dark:text-white">{translated.name}</p>
+          <p className="line-clamp-2 text-[14px] font-black leading-snug text-dk dark:text-white">{translated.name}</p>
           {isSelected ? <CheckCircle2 size={16} className="shrink-0 text-gd" /> : null}
         </div>
         <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/45">
-          Região: {presentation.bodyPartLabel} • Foco: {presentation.targetLabel}
+          {presentation.targetLabel} • {presentation.equipmentLabel}
         </p>
         <p className="mt-1 line-clamp-2 text-[11px] font-medium text-gr dark:text-white/55">
           {presentation.description}
         </p>
-        <p className="mt-1 truncate text-[11px] font-medium text-gr dark:text-white/55">
-          Equipamento: {presentation.equipmentLabel}
-        </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-[10px] font-black text-gd">
             {presentation.instructions.length} passos
           </span>
           <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
             {presentation.environment === 'academia' ? 'Academia' : 'Casa'}
           </span>
-          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
-            Imagem FreeDB
-          </span>
         </div>
+        {visibleInstructions.length > 0 && (
+          <ol className="mt-3 space-y-1.5 border-t border-black/6 pt-3 dark:border-white/8">
+            {visibleInstructions.map((step, index) => (
+              <li key={`${exercise.id}-catalog-step-${index}`} className="flex gap-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/55">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[9px] font-black text-gd">
+                  {index + 1}
+                </span>
+                <span className="line-clamp-2">{step}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </button>
   );
@@ -487,7 +618,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       navigator.share({ title: ex.name, text: text }).catch(console.error);
     } else {
       navigator.clipboard.writeText(text);
-      alert('Resumo copiado!');
+      import('../../components/Toast').then(({ showToast }) => {
+        showToast('Resumo copiado para a área de transferência!', 'success');
+      });
     }
   };
 
@@ -500,7 +633,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [treinosTab, setTreinosTab] = useState<'biblioteca' | 'ativo'>('biblioteca');
   const [selectedExercise, setSelectedExercise] = useState<SelectedExercise | null>(null);
   const [customTitle, setCustomTitle] = useState('');
-  const [customExercises, setCustomExercises] = useState<CustomExerciseDraft[]>([createEmptyCustomExercise()]);
+  const [customExercises, setCustomExercises] = useState<CustomExerciseDraft[]>([]);
   const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseDbCatalogExercise[]>([]);
   const [exerciseCatalogStats, setExerciseCatalogStats] = useState<ExerciseCatalogStats | null>(null);
   const [isExerciseCatalogLoading, setIsExerciseCatalogLoading] = useState(false);
@@ -508,11 +641,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [exerciseCatalogLoadedCount, setExerciseCatalogLoadedCount] = useState(0);
   const [hasAttemptedExerciseCatalogLoad, setHasAttemptedExerciseCatalogLoad] = useState(false);
   const [exerciseCatalogSearch, setExerciseCatalogSearch] = useState('');
+  const [exerciseCatalogVisibleCount, setExerciseCatalogVisibleCount] = useState(CUSTOM_WORKOUT_CATALOG_BATCH_SIZE);
   const deferredExerciseCatalogSearch = useDeferredValue(exerciseCatalogSearch);
   const hasExerciseCatalogSearch = exerciseCatalogSearch.trim().length > 0;
   const [exerciseCatalogBodyFilter, setExerciseCatalogBodyFilter] = useState<(typeof CATALOG_BODY_FILTERS)[number]['key']>('all');
   const [exerciseCatalogEquipmentFilter, setExerciseCatalogEquipmentFilter] = useState<(typeof CATALOG_EQUIPMENT_FILTERS)[number]['key']>('all');
-  const hasExerciseCatalogFilters = exerciseCatalogBodyFilter !== 'all' || exerciseCatalogEquipmentFilter !== 'all';
+  const [exerciseCatalogEnvironmentFilter, setExerciseCatalogEnvironmentFilter] = useState<(typeof CATALOG_ENVIRONMENT_FILTERS)[number]['key']>('all');
+  const hasExerciseCatalogFilters = exerciseCatalogBodyFilter !== 'all' || exerciseCatalogEquipmentFilter !== 'all' || exerciseCatalogEnvironmentFilter !== 'all';
 
   const [activeCustomExerciseIndex, setActiveCustomExerciseIndex] = useState(0);
   const openCustomWorkoutModal = React.useCallback(() => {
@@ -521,6 +656,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       openUpgrade('custom_workouts', 'treinos');
       return;
     }
+    setCustomTitle('');
+    setCustomDays([]);
+    setCustomExercises([]);
+    setActiveCustomExerciseIndex(0);
+    setCustomWorkoutError(null);
     setShowCustomModal(true);
   }, [customWorkoutTotal, entitlements.maxCustomWorkouts, openUpgrade, playSound]);
 
@@ -903,8 +1043,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           initExerciseCatalog(loadedExercises);
         }
 
-        const createdExercises = getCreatedExerciseLibrary();
-        const createdExerciseStats = getExerciseCatalogStats();
+        const createdExercises = getAllExercises().slice(0, CUSTOM_WORKOUT_CATALOG_LIMIT);
+        const createdExerciseStats = createdExercises.reduce<ExerciseCatalogStats>((stats, exercise) => {
+          const environment = getExerciseCatalogPresentation(exercise).environment;
+          stats.total += 1;
+          stats[environment] += 1;
+          return stats;
+        }, { total: 0, casa: 0, academia: 0 });
 
         if (isCancelled) return;
 
@@ -942,14 +1087,20 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   useEffect(() => {
     if (!showCustomModal) return;
-    setExerciseCatalog([]);
-    setExerciseCatalogLoadedCount(0);
-    setHasAttemptedExerciseCatalogLoad(false);
     setExerciseCatalogError(null);
     setExerciseCatalogSearch('');
     setExerciseCatalogBodyFilter('all');
     setExerciseCatalogEquipmentFilter('all');
+    setExerciseCatalogEnvironmentFilter('all');
   }, [showCustomModal, workoutType]);
+
+  // Pre-load exercise catalog as soon as the Treinos page mounts so the modal opens instantly
+  useEffect(() => {
+    if (getAllExercises().length > 0) return;
+    loadExercises().then((exercises) => {
+      initExerciseCatalog(exercises);
+    }).catch(() => {});
+  }, []);
 
   const exerciseCatalogEntries = useMemo<ExerciseCatalogEntry[]>(() => (
     exerciseCatalog.map((exercise) => ({
@@ -962,6 +1113,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     const searchQuery = deferredExerciseCatalogSearch.trim();
     const selectedBodyFilter = CATALOG_BODY_FILTERS.find((filter) => filter.key === exerciseCatalogBodyFilter);
     const selectedEquipmentFilter = CATALOG_EQUIPMENT_FILTERS.find((filter) => filter.key === exerciseCatalogEquipmentFilter);
+    const selectedEnvironmentFilter = CATALOG_ENVIRONMENT_FILTERS.find((filter) => filter.key === exerciseCatalogEnvironmentFilter);
 
     return exerciseCatalogEntries.filter(({ presentation }) => {
       const matchesSearch = !searchQuery || matchesExerciseCatalogSearch(presentation.searchIndex, searchQuery);
@@ -969,10 +1121,49 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         || selectedBodyFilter.terms.some((term) => matchesExerciseCatalogSearch(presentation.searchIndex, term));
       const matchesEquipment = !selectedEquipmentFilter || selectedEquipmentFilter.key === 'all'
         || selectedEquipmentFilter.terms.some((term) => matchesExerciseCatalogSearch(presentation.searchIndex, term));
+      const matchesEnvironment = !selectedEnvironmentFilter || selectedEnvironmentFilter.key === 'all'
+        || presentation.environment === selectedEnvironmentFilter.key;
 
-      return matchesSearch && matchesBody && matchesEquipment;
+      return matchesSearch && matchesBody && matchesEquipment && matchesEnvironment;
     });
-  }, [deferredExerciseCatalogSearch, exerciseCatalogBodyFilter, exerciseCatalogEntries, exerciseCatalogEquipmentFilter]);
+  }, [deferredExerciseCatalogSearch, exerciseCatalogBodyFilter, exerciseCatalogEntries, exerciseCatalogEquipmentFilter, exerciseCatalogEnvironmentFilter]);
+
+  useEffect(() => {
+    setExerciseCatalogVisibleCount(CUSTOM_WORKOUT_CATALOG_BATCH_SIZE);
+    if (catalogListRef.current) {
+      catalogListRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [
+    deferredExerciseCatalogSearch,
+    exerciseCatalogBodyFilter,
+    exerciseCatalogEntries.length,
+    exerciseCatalogEquipmentFilter,
+    exerciseCatalogEnvironmentFilter,
+  ]);
+
+  const visibleExerciseCatalog = useMemo(
+    () => filteredExerciseCatalog.slice(0, exerciseCatalogVisibleCount),
+    [exerciseCatalogVisibleCount, filteredExerciseCatalog],
+  );
+  const isExerciseCatalogBootstrapping = showCustomModal
+    && exerciseCatalog.length === 0
+    && !exerciseCatalogError
+    && (isExerciseCatalogLoading || !hasAttemptedExerciseCatalogLoad);
+  const exerciseCatalogStatusLabel = isExerciseCatalogBootstrapping
+    ? 'Carregando'
+    : exerciseCatalogSearch.trim() || hasExerciseCatalogFilters
+      ? `${filteredExerciseCatalog.length} resultado${filteredExerciseCatalog.length === 1 ? '' : 's'}`
+      : `${exerciseCatalogLoadedCount} exercício${exerciseCatalogLoadedCount === 1 ? '' : 's'}`;
+
+  const handleExerciseCatalogVerticalScroll = React.useCallback(() => {
+    const element = catalogListRef.current;
+    if (!element) return;
+
+    const distanceToEnd = element.scrollHeight - element.scrollTop - element.clientHeight;
+    if (distanceToEnd > 180) return;
+
+    setExerciseCatalogVisibleCount((current) => Math.min(current + CUSTOM_WORKOUT_CATALOG_BATCH_SIZE, filteredExerciseCatalog.length));
+  }, [filteredExerciseCatalog.length]);
 
   const selectedCatalogEntry = useMemo(() => {
     const selectedExerciseDbId = customExercises[activeCustomExerciseIndex]?.exerciseDbId;
@@ -981,6 +1172,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return exerciseCatalogEntries.find(({ exercise }) => exercise.id === selectedExerciseDbId) || null;
   }, [activeCustomExerciseIndex, customExercises, exerciseCatalogEntries]);
 
+  const selectedExerciseIds = useMemo(() => new Set(
+    customExercises
+      .map((exercise) => exercise.exerciseDbId)
+      .filter(Boolean) as string[],
+  ), [customExercises]);
+
   const catalogVirtualizer = useVirtualizer({
     count: filteredExerciseCatalog.length,
     getScrollElement: () => catalogListRef.current,
@@ -988,26 +1185,67 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     overscan: 4,
   });
 
-  const handleSelectExerciseFromCatalog = React.useCallback((idx: number, catalogEntry: ExerciseCatalogEntry) => {
+  const buildCustomExerciseFromCatalog = React.useCallback((catalogEntry: ExerciseCatalogEntry): CustomExerciseDraft => {
     const { exercise, presentation } = catalogEntry;
+
+    return {
+      name: presentation.displayName,
+      reps: '3x12',
+      desc: presentation.description,
+      icon: <Dumbbell size={16} />,
+      image: presentation.image,
+      exerciseDbId: exercise.id,
+      restTime: 60,
+      instructions: presentation.instructions,
+      bodyPartLabel: presentation.bodyPartLabel,
+      targetLabel: presentation.targetLabel,
+      equipmentLabel: presentation.equipmentLabel,
+      environment: presentation.environment,
+    };
+  }, []);
+
+  const handleSelectExerciseFromCatalog = React.useCallback((catalogEntry: ExerciseCatalogEntry) => {
+    const { exercise } = catalogEntry;
 
     triggerHaptic('light');
     playSound('UI');
-    setActiveCustomExerciseIndex(idx);
 
     setCustomExercises((prev) => {
+      const existingIndex = prev.findIndex((item) => item.exerciseDbId === exercise.id);
+      if (existingIndex >= 0) {
+        setActiveCustomExerciseIndex(Math.max(0, existingIndex - 1));
+        return prev.filter((_, index) => index !== existingIndex);
+      }
+
+      setActiveCustomExerciseIndex(prev.length);
+      return [...prev, buildCustomExerciseFromCatalog(catalogEntry)];
+    });
+  }, [buildCustomExerciseFromCatalog, playSound]);
+
+  const updateCustomExerciseDraft = React.useCallback((index: number, updates: Partial<CustomExerciseDraft>) => {
+    setCustomExercises((prev) => prev.map((exercise, currentIndex) => (
+      currentIndex === index ? { ...exercise, ...updates } : exercise
+    )));
+  }, []);
+
+  const removeCustomExerciseDraft = React.useCallback((index: number) => {
+    playSound('UI');
+    setCustomExercises((prev) => prev.filter((_, currentIndex) => currentIndex !== index));
+    setActiveCustomExerciseIndex((currentIndex) => Math.max(0, Math.min(currentIndex, customExercises.length - 2)));
+  }, [customExercises.length, playSound]);
+
+  const moveCustomExerciseDraft = React.useCallback((index: number, direction: -1 | 1) => {
+    setCustomExercises((prev) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+
       const next = [...prev];
-      const current = next[idx];
-      if (!current) return prev;
-      next[idx] = { 
-        ...current, 
-        name: presentation.displayName, 
-        desc: presentation.description, 
-        image: presentation.image,
-        exerciseDbId: exercise.id 
-      };
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
       return next;
     });
+    setActiveCustomExerciseIndex(index + direction);
+    playSound('UI');
   }, [playSound]);
 
   const handleAddCustomWorkout = React.useCallback(() => {
@@ -1040,6 +1278,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         image: ex.image,
         exerciseDbId: ex.exerciseDbId,
         restTime: ex.restTime ?? 60,
+        instructions: ex.instructions,
+        bodyPartLabel: ex.bodyPartLabel,
+        targetLabel: ex.targetLabel,
+        equipmentLabel: ex.equipmentLabel,
+        environment: ex.environment,
       }))
     };
 
@@ -1049,10 +1292,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     setCustomWorkoutError(null);
     setCustomTitle('');
     setCustomDays([]);
-    setCustomExercises([createEmptyCustomExercise()]);
+    setCustomExercises([]);
     setExerciseCatalogSearch('');
     setExerciseCatalogBodyFilter('all');
     setExerciseCatalogEquipmentFilter('all');
+    setExerciseCatalogEnvironmentFilter('all');
     setActiveCustomExerciseIndex(0);
     setActiveWorkout(newWorkout.id);
   }, [customTitle, customExercises, customDays, addCustomWorkout, workoutType, playSound, customWorkoutTotal, entitlements.maxCustomWorkouts, openUpgrade]);
@@ -2173,10 +2417,477 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         document.body
       )}
 
-      {/* Custom Workout Modal */}
+      {/* Custom Workout Builder Modal */}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showCustomModal && (
+            <motion.div
+              key="custom-builder-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[3100] min-h-[100dvh] bg-black/75 backdrop-blur-md md:flex md:items-center md:justify-center"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowCustomModal(false);
+              }}
+            >
+              <motion.div
+                key="custom-builder-content"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 18 }}
+                className="relative mx-auto flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-sb text-dk shadow-2xl shadow-black/30 dark:bg-[#080b12] dark:text-white md:h-[90dvh] md:max-w-[900px] md:rounded-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/6 bg-white/85 px-4 py-2.5 backdrop-blur-xl dark:border-white/8 dark:bg-white/[0.04] pt-[max(0.75rem,env(safe-area-inset-top))]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gd/10 text-gd">
+                      <Plus size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">Nova série</p>
+                      <h3 className="truncate text-base font-black text-dk dark:text-white">Montar série</h3>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => { playSound('UI'); setShowCustomModal(false); }}
+                    aria-label="Fechar"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/5 text-gr transition-colors hover:bg-black/8 dark:bg-white/8 dark:hover:bg-white/12"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[minmax(0,1fr)_360px] md:grid-rows-1">
+                  <section className="min-h-0 overflow-y-auto px-3 py-3 md:border-r md:border-black/6 md:dark:border-white/8">
+                    <div className="mx-auto flex max-w-md flex-col gap-3">
+                      <div className="grid gap-3 rounded-[20px] border border-black/6 bg-white/72 p-3 shadow-sm dark:border-white/8 dark:bg-white/[0.04] md:hidden">
+                        <div className="grid gap-2.5">
+                          <div>
+                            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Nome da série</label>
+                            <input
+                              type="text"
+                              value={customTitle}
+                              onChange={(e) => setCustomTitle(e.target.value)}
+                              placeholder="Ex: Treino de feriado"
+                              className="w-full rounded-xl border border-cd bg-white px-3 py-2.5 text-sm font-bold text-dk outline-none transition-colors focus:border-gd dark:border-white/10 dark:bg-black/20 dark:text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Dias</label>
+                            <div className="grid grid-cols-7 gap-1">
+                              {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((label, idx) => {
+                                const isSelected = customDays.includes(idx);
+                                return (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => {
+                                      playSound('UI');
+                                      setCustomDays(prev => isSelected ? prev.filter(d => d !== idx) : [...prev, idx].sort());
+                                    }}
+                                    className={cn(
+                                      'h-9 rounded-lg border text-[9px] font-black transition-colors',
+                                      isSelected
+                                        ? 'border-gd bg-gd text-white'
+                                        : 'border-black/8 bg-black/3 text-gr hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/45',
+                                    )}
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={handleAddCustomWorkout}
+                          className="hidden h-12 items-center justify-center gap-2 rounded-xl bg-gd px-5 text-sm font-black text-white shadow-lg shadow-gd/20 transition-all hover:bg-gm disabled:cursor-not-allowed disabled:opacity-55"
+                          disabled={!customTitle.trim() || customExercises.length === 0}
+                        >
+                          <CheckCircle2 size={18} />
+                          Criar série
+                        </button>
+                      </div>
+
+                      {customWorkoutError && (
+                        <div className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-500">
+                          <X size={14} className="shrink-0" />
+                          {customWorkoutError}
+                        </div>
+                      )}
+
+                      <div className="rounded-[20px] border border-black/6 bg-white/72 p-3 shadow-sm dark:border-white/8 dark:bg-white/[0.04]">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-black uppercase tracking-[0.16em] text-dk dark:text-white">Escolha exercícios</p>
+                            <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
+                              Biblioteca local com passo a passo.
+                            </p>
+                          </div>
+                          <div className="shrink-0 rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
+                            {exerciseCatalogStatusLabel}
+                          </div>
+                        </div>
+
+                        {exerciseCatalogStats && (
+                          <div className="mt-4 hidden grid-cols-3 gap-2">
+                            {[
+                              { label: 'Total', value: exerciseCatalogStats.total },
+                              { label: 'Casa', value: exerciseCatalogStats.casa },
+                              { label: 'Academia', value: exerciseCatalogStats.academia },
+                            ].map((stat) => (
+                              <div key={stat.label} className="rounded-[16px] border border-black/6 bg-black/[0.025] px-3 py-2 dark:border-white/8 dark:bg-white/[0.03]">
+                                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">{stat.label}</p>
+                                <p className="mt-0.5 text-lg font-black text-dk dark:text-white">{stat.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="mt-3 space-y-2.5">
+                          <div className="relative">
+                            {isExerciseCatalogBootstrapping && hasExerciseCatalogSearch ? (
+                              <motion.div
+                                className="pointer-events-none absolute left-3 top-1/2 h-[17px] w-[17px] -translate-y-1/2 rounded-full border-2 border-gd/30 border-t-gd"
+                                animate={{ rotate: 360 }}
+                                transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
+                              />
+                            ) : (
+                              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gr" />
+                            )}
+                            <input
+                              type="text"
+                              value={exerciseCatalogSearch}
+                              onChange={(e) => setExerciseCatalogSearch(e.target.value)}
+                              placeholder="Buscar nome, músculo ou equipamento"
+                              className="w-full rounded-xl border border-cd bg-white py-2.5 pl-10 pr-3 text-sm font-semibold text-dk outline-none transition-colors focus:border-gd dark:border-white/10 dark:bg-black/20 dark:text-white"
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            {[CATALOG_ENVIRONMENT_FILTERS, CATALOG_BODY_FILTERS, CATALOG_EQUIPMENT_FILTERS].map((filters, groupIndex) => (
+                              <div key={`filter-row-${groupIndex}`} className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                                {filters.map((filter) => {
+                                  const selected = groupIndex === 0
+                                    ? exerciseCatalogEnvironmentFilter === filter.key
+                                    : groupIndex === 1
+                                      ? exerciseCatalogBodyFilter === filter.key
+                                      : exerciseCatalogEquipmentFilter === filter.key;
+                                  return (
+                                    <button
+                                      key={filter.key}
+                                      type="button"
+                                      onClick={() => {
+                                        if (groupIndex === 0) setExerciseCatalogEnvironmentFilter(filter.key as typeof exerciseCatalogEnvironmentFilter);
+                                        if (groupIndex === 1) setExerciseCatalogBodyFilter(filter.key as typeof exerciseCatalogBodyFilter);
+                                        if (groupIndex === 2) setExerciseCatalogEquipmentFilter(filter.key as typeof exerciseCatalogEquipmentFilter);
+                                      }}
+                                      className={cn(
+                                        'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors',
+                                        selected
+                                          ? 'border-gd/30 bg-gd/10 text-gd'
+                                          : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
+                                      )}
+                                    >
+                                      {filter.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-3">
+                          <div className="mb-3 flex items-center justify-between gap-3">
+                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">
+                              {isExerciseCatalogBootstrapping
+                                ? (hasExerciseCatalogSearch ? `Buscando…` : 'Preparando biblioteca')
+                                : `Exibindo ${visibleExerciseCatalog.length} de ${filteredExerciseCatalog.length}`}
+                            </p>
+                          </div>
+
+                          {isExerciseCatalogBootstrapping ? (
+                            hasExerciseCatalogSearch ? (
+                              <div className="flex flex-col items-center gap-3 rounded-[20px] border border-gd/12 bg-gd/[0.04] px-4 py-10 text-center">
+                                <motion.div
+                                  className="h-8 w-8 rounded-full border-2 border-gd/20 border-t-gd"
+                                  animate={{ rotate: 360 }}
+                                  transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
+                                />
+                                <p className="text-sm font-black text-dk dark:text-white">Carregando biblioteca…</p>
+                                <p className="max-w-[220px] text-[11px] font-medium leading-relaxed text-gr dark:text-white/45">
+                                  Os resultados de “<strong className="text-gd">{exerciseCatalogSearch}</strong>” aparecerão assim que a biblioteca terminar de carregar.
+                                </p>
+                              </div>
+                            ) : (
+                              <CatalogLocalLoadingState />
+                            )
+                          ) : filteredExerciseCatalog.length > 0 ? (
+                            <div
+                              ref={catalogListRef}
+                              onScroll={handleExerciseCatalogVerticalScroll}
+                              className="max-h-[58dvh] space-y-3 overflow-y-auto pr-1 pb-3"
+                            >
+                              {visibleExerciseCatalog.map(({ exercise, presentation }) => (
+                                <div
+                                  key={exercise.id}
+                                  className="w-full"
+                                >
+                                  <ExerciseCatalogItem
+                                    exercise={exercise}
+                                    presentation={presentation}
+                                    isSelected={selectedExerciseIds.has(exercise.id)}
+                                    onSelect={() => handleSelectExerciseFromCatalog({ exercise, presentation })}
+                                  />
+                                </div>
+                              ))}
+                              {visibleExerciseCatalog.length < filteredExerciseCatalog.length && (
+                                <div className="flex h-9 items-center justify-center">
+                                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gd/55" />
+                                </div>
+                              )}
+                            </div>
+                          ) : !exerciseCatalogError ? (
+                            <div className="rounded-[20px] border border-dashed border-black/10 px-4 py-8 text-center text-sm font-semibold text-gr dark:border-white/10 dark:text-white/55">
+                              Nenhum exercício encontrado para essa busca.
+                            </div>
+                          ) : null}
+                        </div>
+
+                        {exerciseCatalogError && (
+                          <div className="mt-4 rounded-[20px] border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-sm font-semibold text-red-500">
+                            {exerciseCatalogError}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+
+                  <aside className={cn(
+                    'min-h-0 flex-col border-t border-black/6 bg-white/90 backdrop-blur-xl dark:border-white/8 dark:bg-[#080b12]/95 max-h-[34dvh] md:max-h-none md:border-t-0',
+                    customExercises.length === 0 ? 'hidden md:flex' : 'flex',
+                  )}>
+                    <div className="hidden md:block shrink-0 border-b border-black/6 px-4 py-4 dark:border-white/8">
+                      <p className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Detalhes da série</p>
+                      <div className="grid gap-2.5">
+                        <input
+                          type="text"
+                          value={customTitle}
+                          onChange={(e) => setCustomTitle(e.target.value)}
+                          placeholder="Ex: Treino de feriado"
+                          className="w-full rounded-xl border border-cd bg-white px-3 py-2.5 text-sm font-bold text-dk outline-none transition-colors focus:border-gd dark:border-white/10 dark:bg-black/20 dark:text-white"
+                        />
+                        <div className="grid grid-cols-7 gap-1">
+                          {(['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'] as const).map((label, idx) => {
+                            const isSelected = customDays.includes(idx);
+                            return (
+                              <button
+                                key={`desktop-day-${idx}`}
+                                type="button"
+                                onClick={() => { playSound('UI'); setCustomDays(prev => isSelected ? prev.filter(d => d !== idx) : [...prev, idx].sort()); }}
+                                className={cn(
+                                  'h-9 rounded-lg border text-[9px] font-black transition-colors',
+                                  isSelected ? 'border-gd bg-gd text-white' : 'border-black/8 bg-black/3 text-gr hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/45',
+                                )}
+                              >
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {customWorkoutError && (
+                          <div className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-500">
+                            <X size={13} className="shrink-0" />
+                            {customWorkoutError}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="shrink-0 border-b border-black/6 px-4 py-3 dark:border-white/8">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">Série montada</p>
+                          <h4 className="text-base font-black text-dk dark:text-white">{customExercises.length} exercício{customExercises.length === 1 ? '' : 's'}</h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCustomExercises([]);
+                            setActiveCustomExerciseIndex(0);
+                            playSound('UI');
+                          }}
+                          className="rounded-full px-3 py-1.5 text-[11px] font-black text-red-500 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-40"
+                          disabled={customExercises.length === 0}
+                        >
+                          Limpar
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className={cn('min-h-0 flex-1 overflow-y-auto px-4', customExercises.length === 0 ? 'hidden md:flex md:flex-col md:items-center md:justify-center md:py-10' : 'py-4')}>
+                      {customExercises.length === 0 ? (
+                        <div className="hidden md:flex flex-col items-center gap-3 text-center">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-gd/25 bg-gd/5 text-gd">
+                            <PlusCircle size={22} />
+                          </div>
+                          <p className="text-sm font-black text-dk dark:text-white">Nenhum exercício</p>
+                          <p className="max-w-[200px] text-xs font-medium leading-relaxed text-gr dark:text-white/45">Selecione exercícios no painel ao lado para montar sua série.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {customExercises.map((ex, idx) => (
+                            <div
+                              key={`${ex.exerciseDbId || ex.name}-${idx}`}
+                              onClick={() => setActiveCustomExerciseIndex(idx)}
+                              className={cn(
+                                'rounded-[20px] border p-3 transition-all',
+                                idx === activeCustomExerciseIndex
+                                  ? 'border-gd/35 bg-gd/[0.08] shadow-[0_14px_28px_rgba(37,99,235,0.10)]'
+                                  : 'border-black/6 bg-white/70 dark:border-white/10 dark:bg-white/[0.035]',
+                              )}
+                            >
+                              <div className="flex items-start gap-3">
+                                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[16px] border border-black/6 bg-white/70 dark:border-white/10 dark:bg-black/20">
+                                  <ResolvedExerciseImage
+                                    exerciseName={ex.name}
+                                    exerciseId={ex.exerciseDbId}
+                                    overrideSrc={ex.image}
+                                    alt={ex.name || `Exercício ${idx + 1}`}
+                                    className="h-full w-full object-cover"
+                                    fallbackClassName="text-gr/30"
+                                    iconSize={16}
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">#{idx + 1}</p>
+                                      <p className="mt-0.5 line-clamp-2 text-sm font-black text-dk dark:text-white">{ex.name}</p>
+                                      <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/50">
+                                        {ex.targetLabel || 'Foco'} - {ex.equipmentLabel || 'Equipamento'}
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                        aria-label={`Remover exercício ${idx + 1}`}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        removeCustomExerciseDraft(idx);
+                                      }}
+                                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                                    >
+                                      <X size={13} />
+                                    </button>
+                                  </div>
+
+                                  <div className="mt-3 grid grid-cols-[minmax(0,1fr)_92px] gap-2">
+                                    <input
+                                      type="text"
+                                      aria-label={`Repetições do exercício ${idx + 1}`}
+                                      placeholder="3x12"
+                                      value={ex.reps}
+                                      onChange={(e) => updateCustomExerciseDraft(idx, { reps: e.target.value })}
+                                      className="rounded-lg border border-cd bg-sb px-3 py-2 text-xs font-bold outline-none focus:border-gd dark:border-white/10 dark:bg-black/20"
+                                    />
+                                    <div className="relative">
+                                      <input
+                                        type="number"
+                                        aria-label={`Descanso do exercício ${idx + 1}`}
+                                        min="0"
+                                        max="600"
+                                        value={ex.restTime ?? 60}
+                                        onChange={(e) => updateCustomExerciseDraft(idx, { restTime: Number(e.target.value) })}
+                                        className="w-full rounded-lg border border-cd bg-sb px-3 py-2 pr-6 text-xs font-bold outline-none focus:border-gd dark:border-white/10 dark:bg-black/20"
+                                      />
+                                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold text-gr">s</span>
+                                    </div>
+                                  </div>
+
+                                  <textarea
+                                    aria-label={`Descrição do exercício ${idx + 1}`}
+                                    value={ex.desc}
+                                    onChange={(e) => updateCustomExerciseDraft(idx, { desc: e.target.value })}
+                                    rows={2}
+                                    className="mt-2 w-full resize-none rounded-lg border border-cd bg-white px-3 py-2 text-xs font-medium text-dk outline-none focus:border-gd dark:border-white/10 dark:bg-black/20 dark:text-white"
+                                  />
+
+                                  <div className="mt-2 flex items-center justify-between gap-2">
+                                    <div className="flex gap-1">
+                                      <button
+                                        type="button"
+                                        aria-label={`Mover exercício ${idx + 1} para cima`}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          moveCustomExerciseDraft(idx, -1);
+                                        }}
+                                        disabled={idx === 0}
+                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/8 bg-white text-gr transition-colors hover:text-gd disabled:pointer-events-none disabled:opacity-35 dark:border-white/10 dark:bg-white/[0.04]"
+                                      >
+                                        <ArrowUp size={14} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        aria-label={`Mover exercício ${idx + 1} para baixo`}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          moveCustomExerciseDraft(idx, 1);
+                                        }}
+                                        disabled={idx === customExercises.length - 1}
+                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/8 bg-white text-gr transition-colors hover:text-gd disabled:pointer-events-none disabled:opacity-35 dark:border-white/10 dark:bg-white/[0.04]"
+                                      >
+                                        <ArrowDown size={14} />
+                                      </button>
+                                    </div>
+                                    <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-1 text-[10px] font-black text-gd">
+                                      {(ex.instructions?.length || 0)} passos
+                                    </span>
+                                  </div>
+
+                                  {idx === activeCustomExerciseIndex && ex.instructions?.length ? (
+                                    <ol className="mt-3 space-y-2 border-t border-black/6 pt-3 dark:border-white/8">
+                                      {ex.instructions.slice(0, 4).map((step, stepIndex) => (
+                                        <li key={`${ex.exerciseDbId || ex.name}-selected-step-${stepIndex}`} className="flex gap-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/55">
+                                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[10px] font-black text-gd">{stepIndex + 1}</span>
+                                          <span>{step}</span>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="shrink-0 border-t border-black/6 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/8">
+                      <button
+                        onClick={handleAddCustomWorkout}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gd py-3.5 text-sm font-black text-white shadow-lg shadow-gd/20 transition-all hover:bg-gm disabled:cursor-not-allowed disabled:opacity-55"
+                        disabled={!customTitle.trim() || customExercises.length === 0}
+                      >
+                        <CheckCircle2 size={18} />
+                        Criar série
+                      </button>
+                    </div>
+                  </aside>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
+      {/* Legacy Custom Workout Modal */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {false && showCustomModal && (
             <motion.div
               key="custom-modal-overlay"
               initial={{ opacity: 0 }}
@@ -2402,7 +3113,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                     exercise={exercise}
                                     presentation={presentation}
                                     isSelected={customExercises[activeCustomExerciseIndex]?.exerciseDbId === exercise.id}
-                                    onSelect={() => handleSelectExerciseFromCatalog(activeCustomExerciseIndex, { exercise, presentation })}
+                                    onSelect={() => handleSelectExerciseFromCatalog({ exercise, presentation })}
                                   />
                                 </div>
                               );

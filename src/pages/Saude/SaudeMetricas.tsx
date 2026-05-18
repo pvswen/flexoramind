@@ -56,7 +56,7 @@ export const SaudeMetricas: React.FC<SaudeMetricasProps> = ({
               <CalendarDays size={18} />
             </div>
             <div>
-              <h4 className="text-base font-black text-dk">Histórico na Agenda Geral</h4>
+              <h4 className="text-base font-black text-dk">Histórico na Agenda</h4>
               <p className="mt-1 text-xs leading-relaxed text-gr">
                 Medições anteriores ficam centralizadas junto dos check-ins de saúde.
               </p>

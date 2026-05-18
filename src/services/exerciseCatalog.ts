@@ -174,6 +174,27 @@ const FRIENDLY_NAME_REPLACEMENTS: Array<readonly [RegExp, string]> = [
   [/\bbicycle crunch\b/g, 'abdominal bicicleta'],
   [/\bcrunch\b/g, 'abdominal'],
   [/\bsit[- ]?up\b/g, 'abdominal'],
+  [/\balternating\b/g, 'alternado'],
+  [/\bhamstrings?\b/g, 'posterior de coxa'],
+  [/\bquads?\b/g, 'quadríceps'],
+  [/\bquadriceps\b/g, 'quadríceps'],
+  [/\bcalves\b/g, 'panturrilhas'],
+  [/\bglutes?\b/g, 'glúteos'],
+  [/\bdeltoids?\b/g, 'ombros'],
+  [/\bdelts\b/g, 'ombros'],
+  [/\bpectorals?\b/g, 'peitoral'],
+  [/\bforearms?\b/g, 'antebraços'],
+  [/\btraps\b/g, 'trapézio'],
+  [/\blats\b/g, 'dorsais'],
+  [/\bupper back\b/g, 'costas superiores'],
+  [/\blower back\b/g, 'lombar'],
+  [/\bneck\b/g, 'pescoço'],
+  [/\bhip\b/g, 'quadril'],
+  [/\bleg\b/g, 'perna'],
+  [/\blegs\b/g, 'pernas'],
+  [/\barm\b/g, 'braço'],
+  [/\barms\b/g, 'braços'],
+  [/\bthigh\b/g, 'coxa'],
   [/\bknee raise\b/g, 'elevação de joelhos'],
   [/\bleg raise\b/g, 'elevação de pernas'],
   [/\bheel touchers?\b/g, 'toque nos calcanhares'],
@@ -207,10 +228,22 @@ const FRIENDLY_NAME_REPLACEMENTS: Array<readonly [RegExp, string]> = [
   [/\bwide grip\b/g, 'pegada aberta'],
   [/\balternate\b/g, 'alternado'],
   [/\bassisted\b/g, 'assistido'],
+  [/\breverse\b/g, 'reverso'],
+  [/\bincline\b/g, 'inclinado'],
+  [/\bdecline\b/g, 'declinado'],
+  [/\blying\b/g, 'deitado'],
+  [/\bfloor\b/g, 'no solo'],
+  [/\bsingle\b/g, 'unilateral'],
+  [/\bone arm\b/g, 'unilateral'],
+  [/\btwo arm\b/g, 'bilateral'],
+  [/\bwide\b/g, 'aberto'],
+  [/\bclose\b/g, 'fechado'],
   [/\bstanding\b/g, 'em pé'],
   [/\bseated\b/g, 'sentado'],
   [/\bhanging\b/g, 'suspenso'],
   [/\bkneeling\b/g, 'ajoelhado'],
+  [/\bsupine\b/g, 'supinado'],
+  [/\bpronated\b/g, 'pronado'],
   [/\bleft\b/g, 'esquerdo'],
   [/\bright\b/g, 'direito'],
   [/\bfront\b/g, 'frontal'],
@@ -310,6 +343,83 @@ const buildExerciseCatalogDescription = (
     : '';
 
   return `Trabalha ${focusTarget}${areaLabel}${equipmentLabelText}.`;
+};
+
+const withEquipmentHint = (baseName: string, equipmentLabel: string): string => {
+  const equipment = equipmentLabel.toLowerCase();
+  if (!equipment || equipment === 'peso corporal') return baseName;
+
+  const normalizedBase = normalizeExerciseKey(baseName);
+  const normalizedEquipment = normalizeExerciseKey(equipmentLabel);
+  if (normalizedBase.includes(normalizedEquipment)) return baseName;
+
+  return `${baseName} com ${equipment}`;
+};
+
+const buildFallbackExerciseDisplayName = ({
+  exercise,
+  bodyPartLabel,
+  targetLabel,
+  equipmentLabel,
+}: {
+  exercise: CatalogExercise;
+  bodyPartLabel: string;
+  targetLabel: string;
+  equipmentLabel: string;
+}): string => {
+  const normalizedName = normalizeExerciseKey(exercise.name);
+  const normalizedTarget = normalizeExerciseKey(exercise.target);
+  const target = targetLabel.toLowerCase();
+  const bodyPart = bodyPartLabel.toLowerCase();
+
+  if (normalizedName.includes('ab roller') || normalizedName.includes('rollout')) return 'Abdominal com roda';
+  if (normalizedName.includes('air bike') || normalizedName.includes('bicycle')) return 'Bicicleta abdominal';
+  if (normalizedName.includes('sit up')) return 'Abdominal completo';
+  if (normalizedName.includes('crunch')) return withEquipmentHint('Abdominal curto', equipmentLabel);
+  if (normalizedName.includes('heel toucher')) return 'Abdominal toca-calcanhar';
+  if (normalizedName.includes('windmill')) return withEquipmentHint('Moinho abdominal', equipmentLabel);
+  if (normalizedName.includes('mountain climber')) return 'Escalador';
+  if (normalizedName.includes('plank')) return 'Prancha';
+  if (normalizedName.includes('stretch') || normalizedName.includes('90 90')) {
+    return `Alongamento de ${target}`;
+  }
+  if (normalizedName.includes('squat')) return withEquipmentHint('Agachamento', equipmentLabel);
+  if (normalizedName.includes('lunge')) return withEquipmentHint('Afundo', equipmentLabel);
+  if (normalizedName.includes('deadlift')) return withEquipmentHint('Levantamento terra', equipmentLabel);
+  if (normalizedName.includes('leg press')) return 'Leg press';
+  if (normalizedName.includes('leg extension')) return 'Cadeira extensora';
+  if (normalizedName.includes('leg curl')) return 'Mesa flexora';
+  if (normalizedName.includes('calf')) return withEquipmentHint('Panturrilha', equipmentLabel);
+  if (normalizedName.includes('bench press')) return withEquipmentHint('Supino', equipmentLabel);
+  if (normalizedName.includes('chest press')) return withEquipmentHint('Press de peito', equipmentLabel);
+  if (normalizedName.includes('press')) {
+    if (normalizedTarget.includes('delts')) return withEquipmentHint('Desenvolvimento de ombros', equipmentLabel);
+    if (normalizedTarget.includes('pectorals')) return withEquipmentHint('Supino', equipmentLabel);
+    if (normalizedTarget.includes('triceps')) return withEquipmentHint('Tríceps press', equipmentLabel);
+    return withEquipmentHint(`Press para ${target}`, equipmentLabel);
+  }
+  if (normalizedName.includes('pulldown')) return withEquipmentHint('Puxada', equipmentLabel);
+  if (normalizedName.includes('pull up') || normalizedName.includes('pullup')) return 'Barra fixa';
+  if (normalizedName.includes('chin up')) return 'Barra supinada';
+  if (normalizedName.includes('row')) return withEquipmentHint('Remada', equipmentLabel);
+  if (normalizedName.includes('curl')) {
+    if (normalizedTarget.includes('biceps')) return withEquipmentHint('Rosca de bíceps', equipmentLabel);
+    if (normalizedTarget.includes('forearms')) return withEquipmentHint('Rosca de antebraço', equipmentLabel);
+    return withEquipmentHint(`Rosca para ${target}`, equipmentLabel);
+  }
+  if (normalizedName.includes('tricep') || normalizedName.includes('triceps')) return withEquipmentHint('Tríceps', equipmentLabel);
+  if (normalizedName.includes('raise')) return withEquipmentHint(`Elevação de ${target}`, equipmentLabel);
+  if (normalizedName.includes('fly')) return withEquipmentHint('Crucifixo', equipmentLabel);
+  if (normalizedName.includes('bridge')) return 'Ponte de glúteo';
+  if (normalizedName.includes('adductor')) return bodyPart === 'abdômen' ? 'Adutor de quadril' : `Adutor para ${bodyPart}`;
+  if (normalizedName.includes('abductor')) return bodyPart === 'abdômen' ? 'Abdutor de quadril' : `Abdutor para ${bodyPart}`;
+
+  const action = getExerciseActionLabel(exercise);
+  if (action !== 'movimento principal') {
+    return withEquipmentHint(`${toPortugueseTitleCase(action)} para ${target}`, equipmentLabel);
+  }
+
+  return withEquipmentHint(`Exercício de ${target}`, equipmentLabel);
 };
 
 const HOME_EQUIPMENT = new Set([
@@ -473,7 +583,12 @@ export const getExerciseCatalogPresentation = (
   const categoryLabel = 'Geral'; // Kaggle dataset doesn't have categories
   const localizedContent = getExerciseContentPtBr(exercise.id);
   const environment = getCreatedExerciseEnvironment(exercise);
-  const displayName = localizedContent?.title || humanizeExerciseCatalogName(exercise.name);
+  const displayName = localizedContent?.title || buildFallbackExerciseDisplayName({
+    exercise,
+    bodyPartLabel,
+    targetLabel,
+    equipmentLabel,
+  });
   const generatedDescription = buildCreatedExerciseDescription({
     displayName,
     bodyPartLabel,

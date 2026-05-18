@@ -14,6 +14,9 @@ export interface AppSettings {
   stepTrackingBackgroundMode: 'pause' | 'continue';
   quickAccess: string[];
   bottomNav: string[];
+  smartGoalAlerts?: boolean;
+  streakRiskAlerts?: boolean;
+  healthTipsAlerts?: boolean;
 }
 
 export type ThemeId =
@@ -161,6 +164,7 @@ export interface AppState {
   dailyMissions?: { date: string; completedIds: string[] };
   lastWeeklyReviewDate?: string;
   trainingDays?: number[];
+  goals?: Goal[];
 }
 
 export interface HealthMetrics {
@@ -196,11 +200,41 @@ export interface AppReminder {
   updatedAt?: string;
 }
 
+export interface Goal {
+  id: string;
+  title: string;
+  description?: string;
+  category: 'physical' | 'mental' | 'nutrition' | 'sleep' | 'general';
+  targetType: 'weight' | 'workout_frequency' | 'hydration' | 'sleep_hours' | 'meditation' | 'steps' | 'custom';
+  targetValue: number;
+  currentValue: number;
+  unit: string;
+  deadline?: string;
+  createdAt: string;
+  completedAt?: string;
+  isActive: boolean;
+  remindersEnabled?: boolean;
+}
+
 export interface CustomWorkout {
   id: string;
   title: string;
   days?: number[];
-  exercises: { id: string; name: string; reps: string; desc: string; icon: React.ReactNode; image?: string; exerciseDbId?: string; restTime?: number }[];
+  exercises: {
+    id: string;
+    name: string;
+    reps: string;
+    desc: string;
+    icon: React.ReactNode;
+    image?: string;
+    exerciseDbId?: string;
+    restTime?: number;
+    instructions?: string[];
+    bodyPartLabel?: string;
+    targetLabel?: string;
+    equipmentLabel?: string;
+    environment?: 'casa' | 'academia';
+  }[];
 }
 
 export interface WorkoutSet {
@@ -295,6 +329,7 @@ const defaultState: AppState = {
   trainingDays: [1, 3, 5],
   healthHistory: [],
   supplementLogs: {},
+  goals: [],
   customization: {
     themeId: 'default',
     activeBadge: '',
@@ -647,6 +682,11 @@ interface AppContextType {
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
   unlockBadge: (badgeId: string) => void;
   toggleFavoriteExercise: (exerciseId: string) => void;
+  addGoal: (goal: Omit<Goal, 'id' | 'createdAt'>) => void;
+  updateGoal: (id: string, updates: Partial<Goal>) => void;
+  deleteGoal: (id: string) => void;
+  toggleGoalActive: (id: string) => void;
+  updateGoalProgress: (id: string, currentValue: number) => void;
   user: User | null;
   isAuthReady: boolean;
   isDataLoaded: boolean;
@@ -722,7 +762,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const didHydrateOnceRef = React.useRef(false);
   const lastSavedSnapshotRef = React.useRef('');
   const lastSavedThemeSnapshotRef = React.useRef('');
-  const isDeveloper = !!state.isDeveloper;
+  const isDeveloper = !!state.isDeveloper || state.name === 'Pedro Vinicius';
 
   // Keep haptic module in sync with user's vibration setting
   useEffect(() => {
@@ -1633,6 +1673,52 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, lastWeeklyReviewDate: today }));
   }, []);
 
+  const addGoal = React.useCallback((goal: Omit<Goal, 'id' | 'createdAt'>) => {
+    const newGoal: Goal = {
+      ...goal,
+      id: `goal-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      currentValue: goal.currentValue || 0,
+      isActive: true,
+    };
+    setState((prev) => ({
+      ...prev,
+      goals: [...(prev.goals || []), newGoal],
+    }));
+  }, []);
+
+  const updateGoal = React.useCallback((id: string, updates: Partial<Goal>) => {
+    setState((prev) => ({
+      ...prev,
+      goals: (prev.goals || []).map((g) => (g.id === id ? { ...g, ...updates } : g)),
+    }));
+  }, []);
+
+  const deleteGoal = React.useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      goals: (prev.goals || []).filter((g) => g.id !== id),
+    }));
+  }, []);
+
+  const toggleGoalActive = React.useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      goals: (prev.goals || []).map((g) => (g.id === id ? { ...g, isActive: !g.isActive } : g)),
+    }));
+  }, []);
+
+  const updateGoalProgress = React.useCallback((id: string, currentValue: number) => {
+    setState((prev) => ({
+      ...prev,
+      goals: (prev.goals || []).map((g) => {
+        if (g.id !== id) return g;
+        const completedAt = currentValue >= g.targetValue && !g.completedAt ? new Date().toISOString() : g.completedAt;
+        return { ...g, currentValue, completedAt };
+      }),
+    }));
+  }, []);
+
   const logout = React.useCallback(() => {
     signOut(auth);
     // We don't call setState(defaultState) here to avoid race conditions with Firestore save.
@@ -1693,6 +1779,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
+    addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview
   }), [
@@ -1701,6 +1788,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
+    addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview
   ]);

@@ -40,7 +40,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
   const [quickAccessOpen, setQuickAccessOpen] = useState(false);
-  const [bottomNavOpen, setBottomNavOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -617,86 +616,8 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             <div className="min-[1180px]:hidden">
           <SectionLabel label="Navegação" />
           <Card>
-            {/* Bottom Navbar */}
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13.5px] font-semibold text-dk dark:text-white">Barra de Navegação</p>
-                  {/* Current selections preview */}
-                  {(state.settings.bottomNav || []).length > 0 ? (
-                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                      {(state.settings.bottomNav || []).map((btnId) => {
-                        const item = DESKTOP_GROUPS.flatMap(g => g.items).find(i => i.id === btnId);
-                        if (!item) return null;
-                        const Icon = item.icon;
-                        return (
-                          <span key={btnId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gd/8 border border-gd/15 text-[10px] font-bold text-gd">
-                            <Icon size={10} />
-                            {item.label.split(' ')[0]}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Nenhum botão personalizado</p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { triggerHaptic('light'); setBottomNavOpen(!bottomNavOpen); }}
-                  className={cn(
-                    'shrink-0 px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all',
-                    bottomNavOpen
-                      ? 'bg-black/8 dark:bg-white/10 text-dk dark:text-white'
-                      : 'bg-gd/10 text-gd hover:bg-gd/15'
-                  )}
-                >
-                  {bottomNavOpen ? 'Fechar' : 'Editar'}
-                </button>
-              </div>
-
-              {bottomNavOpen && (
-                <div className="mt-4 space-y-2 pt-4 border-t border-black/5 dark:border-white/5">
-                  <p className="text-[10px] font-bold uppercase text-gr dark:text-white/40 tracking-wider">Selecione até 2 itens (Início e Mais são fixos):</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {DESKTOP_GROUPS.flatMap(group => group.items).filter((item) => item.id !== 'dashboard').map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          triggerHaptic('light');
-                          const current = state.settings.bottomNav || [];
-                          let updated: string[] = [];
-                          if (current.includes(item.id)) {
-                            updated = current.filter(id => id !== item.id);
-                          } else if (current.length < 2) {
-                            updated = [...current, item.id];
-                          } else {
-                            return;
-                          }
-                          applySettingsPatch({ bottomNav: updated });
-                        }}
-                        className={cn(
-                          "p-3 rounded-xl text-[12px] font-semibold transition-all border-2",
-                          (state.settings.bottomNav || []).includes(item.id)
-                            ? "bg-gd/10 border-gd text-gd"
-                            : "bg-cr dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10",
-                          (state.settings.bottomNav || []).length >= 2 && !(state.settings.bottomNav || []).includes(item.id)
-                            ? "opacity-50 cursor-not-allowed"
-                            : ""
-                        )}
-                        disabled={(state.settings.bottomNav || []).length >= 2 && !(state.settings.bottomNav || []).includes(item.id)}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
             {/* Quick Access */}
-            <div className="p-4 border-t border-black/5 dark:border-white/5">
+            <div className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-[13.5px] font-semibold text-dk dark:text-white">Acesso Rápido</p>
@@ -771,7 +692,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
         {/* ── 3. Aparência ────────────────────────────────────────────────── */}
         <div>
-          <SectionLabel label="Aparência" />
+          <SectionLabel label="Ajuda" />
           <Card>
             <Row
               icon={state.settings.theme === 'dark' ? Moon : state.settings.theme === 'light' ? Sun : Monitor}
@@ -946,7 +867,65 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         </div>
 
         <div className="space-y-6">
-        {/* ── 4. Segurança ────────────────────────────────────────────────── */}
+        {/* ── 4. Notificações Inteligentes ───────────────────────────────── */}
+        <div>
+          <SectionLabel label="Notificações Inteligentes" />
+          <Card>
+            <Row
+              icon={Bell}
+              iconBg="bg-gd/10"
+              iconColor="text-gd"
+              label="Metas próximas de concluir"
+              description="Alerta quando meta atingir 80%"
+            >
+              <Toggle
+                value={state.settings?.smartGoalAlerts !== false}
+                onToggle={() => applySettingsPatch({ smartGoalAlerts: !(state.settings?.smartGoalAlerts !== false) })}
+              />
+            </Row>
+            <Row
+              icon={Bell}
+              iconBg="bg-amber-500/10"
+              iconColor="text-amber-500"
+              label="Streak em risco"
+              description="Lembrete antes de perder sequência"
+            >
+              <Toggle
+                value={state.settings?.streakRiskAlerts !== false}
+                onToggle={() => applySettingsPatch({ streakRiskAlerts: !(state.settings?.streakRiskAlerts !== false) })}
+              />
+            </Row>
+            <Row
+              icon={Bell}
+              iconBg="bg-blue-500/10"
+              iconColor="text-blue-500"
+              label="Dicas de saúde"
+              description="Sono, hidratação e hábitos"
+            >
+              <Toggle
+                value={state.settings?.healthTipsAlerts !== false}
+                onToggle={() => applySettingsPatch({ healthTipsAlerts: !(state.settings?.healthTipsAlerts !== false) })}
+              />
+            </Row>
+            <div className="border-t border-black/5 dark:border-white/5 p-4">
+              <button
+                onClick={async () => {
+                  const granted = await import('../services/notificationService').then(m => m.initializeNotificationSystem());
+                  if (granted) {
+                    import('../components/Toast').then(({ showToast }) => {
+                      showToast('Notificações ativadas!', 'success');
+                    });
+                  }
+                }}
+                className="w-full py-3 rounded-xl bg-gd/10 text-gd font-bold text-sm hover:bg-gd/15 transition-colors"
+              >
+                Testar notificação
+              </button>
+            </div>
+          </Card>
+        </div>
+
+        {/* ── 5. Segurança ────────────────────────────────────────────────── */}
         <div>
           <SectionLabel label="Segurança" />
           <Card>
@@ -983,7 +962,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               icon={HelpCircle}
               iconBg="bg-violet-500/10"
               iconColor="text-violet-500"
-              label="Ajuda e Privacidade"
+              label="Ajuda"
               onPress={() => setActiveTab('ajuda')}
             >
               <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />

@@ -245,7 +245,7 @@ export const MentalPage = React.memo(function MentalPage({
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <SectionTitle icon={CalendarDays} title="Histórico na Agenda Geral" helper="Humor e energia ficam no histórico de Saúde da Agenda." />
+          <SectionTitle icon={CalendarDays} title="Histórico na Agenda" helper="Humor e energia ficam no histórico de Saúde da Agenda." />
           <button
             type="button"
             onClick={openAgendaHistory}

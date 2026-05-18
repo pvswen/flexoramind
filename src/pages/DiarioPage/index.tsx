@@ -264,7 +264,7 @@ export const DiarioPage = React.memo(function DiarioPage({
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <SectionTitle icon={CalendarDays} title="Histórico na Agenda Geral" helper="Entradas salvas ficam centralizadas no histórico de Diário da Agenda." />
+          <SectionTitle icon={CalendarDays} title="Histórico na Agenda" helper="Entradas salvas ficam centralizadas no histórico de Diário da Agenda." />
           <button
             type="button"
             onClick={openAgendaHistory}

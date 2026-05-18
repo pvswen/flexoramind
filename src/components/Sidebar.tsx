@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, Menu as MenuIcon, X, LogOut, ChevronRight, AlertCircle } from 'lucide-react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, LayoutGrid, X, LogOut, ChevronRight, AlertCircle, Target } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
@@ -20,7 +20,7 @@ export const DESKTOP_GROUPS = [
     color: 'gd',
     items: [
       { id: 'dashboard', icon: Home, label: 'Início' },
-      { id: 'calendario', icon: Calendar, label: 'Agenda Geral' },
+      { id: 'calendario', icon: Calendar, label: 'Agenda' },
     ],
   },
   {
@@ -41,26 +41,67 @@ export const DESKTOP_GROUPS = [
       { id: 'mental', icon: Brain, label: 'Mente' },
       { id: 'diario', icon: Book, label: 'Diário' },
       { id: 'meditacao', icon: Wind, label: 'Meditação' },
-      { id: 'sono', icon: Moon, label: 'Balanço de Sono' },
-      { id: 'crise', icon: AlertCircle, label: 'Modo Crise' },
+      { id: 'sono', icon: Moon, label: 'Sono' },
+      { id: 'crise', icon: AlertCircle, label: 'Emergência' },
     ],
   },
   {
     title: 'Desempenho Geral',
     color: 'gd',
-    items: [{ id: 'xp', icon: Trophy, label: 'Progresso (XP)' }],
+    items: [
+      { id: 'metas', icon: Target, label: 'Metas' },
+      { id: 'xp', icon: Trophy, label: 'Progresso' },
+    ],
   },
   {
     title: 'Ferramentas Gerais',
     color: 'gd',
     items: [
-      { id: 'perfil', icon: User, label: 'Meu Perfil' },
-      { id: 'config', icon: Settings, label: 'Configurações' },
+      { id: 'perfil', icon: User, label: 'Perfil' },
+      { id: 'config', icon: Settings, label: 'Config' },
       { id: 'customizacao', icon: Palette, label: 'Temas' },
       { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
-      { id: 'ajuda', icon: HelpCircle, label: 'Ajuda e Privacidade' },
+      { id: 'ajuda', icon: HelpCircle, label: 'Ajuda' },
     ],
   },
+];
+
+export const MOBILE_DRAWER_GROUPS = [
+  {
+    title: 'Corpo & Saúde',
+    color: 'phys',
+    items: [
+      { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
+      { id: 'saude', icon: Heart, label: 'Saúde' },
+      { id: 'passos', icon: Footprints, label: 'Passos' },
+    ],
+  },
+  {
+    title: 'Bem-Estar',
+    color: 'gd',
+    items: [
+      { id: 'diario', icon: Book, label: 'Diário' },
+      { id: 'meditacao', icon: Wind, label: 'Meditação' },
+      { id: 'sono', icon: Moon, label: 'Sono' },
+      { id: 'crise', icon: AlertCircle, label: 'Emergência' },
+      { id: 'calendario', icon: Calendar, label: 'Agenda' },
+    ],
+  },
+  {
+    title: 'Progresso',
+    color: 'gd',
+    items: [
+      { id: 'xp', icon: Trophy, label: 'XP' },
+      { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
+    ],
+  },
+];
+
+const MOBILE_UTILITY_ITEMS = [
+  { id: 'perfil', icon: User, label: 'Perfil' },
+  { id: 'config', icon: Settings, label: 'Config' },
+  { id: 'customizacao', icon: Palette, label: 'Temas' },
+  { id: 'ajuda', icon: HelpCircle, label: 'Ajuda' },
 ];
 
 export const Sidebar = React.memo(({ 
@@ -275,7 +316,7 @@ export const Sidebar = React.memo(({
         </div>
       </aside>
 
-                              {/* Mobile Nav - Dynamic */}
+                              {/* Mobile Nav - Fixed 5-tab dock */}
       <nav className={cn(
         "min-[1180px]:hidden fixed left-3 right-3 z-[110] rounded-[28px] border px-2.5 pb-[calc(env(safe-area-inset-bottom)+0.45rem)] pt-2.5 shadow-[0_16px_36px_rgba(15,23,42,0.18)] transition-colors duration-300 theme-chrome-surface theme-nav-dock",
         "bottom-3"
@@ -286,25 +327,33 @@ export const Sidebar = React.memo(({
             label: 'Início',
             icon: Home,
             onClick: () => { setActiveTab('dashboard'); setIsMobileMenuOpen(false); },
-            isActive: activeTab === 'dashboard',
+            isActive: activeTab === 'dashboard' && !isMobileMenuOpen,
           })}
-
-          {(state.settings.bottomNav || []).slice(0, 2).map((btnId) => {
-            const item = getMenuItemById(btnId);
-            if (!item) return null;
-            return renderMobileDockButton({
-              id: btnId,
-              label: item.label.split(' ')[0],
-              icon: item.icon,
-              onClick: () => { setActiveTab(btnId); setIsMobileMenuOpen(false); },
-              isActive: activeTab === btnId,
-            });
+          {renderMobileDockButton({
+            id: 'checklist',
+            label: 'Rotina',
+            icon: CheckSquare,
+            onClick: () => { setActiveTab('checklist'); setIsMobileMenuOpen(false); },
+            isActive: activeTab === 'checklist' && !isMobileMenuOpen,
           })}
-
+          {renderMobileDockButton({
+            id: 'treinos',
+            label: 'Treinos',
+            icon: BicepsFlexed,
+            onClick: () => { setActiveTab('treinos'); setIsMobileMenuOpen(false); },
+            isActive: activeTab === 'treinos' && !isMobileMenuOpen,
+          })}
+          {renderMobileDockButton({
+            id: 'mental',
+            label: 'Mente',
+            icon: Brain,
+            onClick: () => { setActiveTab('mental'); setIsMobileMenuOpen(false); },
+            isActive: activeTab === 'mental' && !isMobileMenuOpen,
+          })}
           {renderMobileDockButton({
             id: 'menu',
             label: 'Mais',
-            icon: MenuIcon,
+            icon: LayoutGrid,
             onClick: () => setIsMobileMenuOpen((prev) => !prev),
             isActive: isMobileMenuOpen,
           })}
@@ -335,7 +384,7 @@ export const Sidebar = React.memo(({
                 opacity: { duration: 0.14 },
                 scale: { duration: 0.18, ease: 'easeOut' },
               }}
-              className="fixed bottom-0 left-0 w-full h-[88vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 origin-bottom transform-gpu will-change-transform"
+              className="fixed bottom-0 left-0 w-full max-h-[62vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 origin-bottom transform-gpu will-change-transform"
             >
               {/* Drag handle */}
               <div className="flex justify-center pt-3 pb-0 shrink-0">
@@ -348,32 +397,35 @@ export const Sidebar = React.memo(({
                 />
               </div>
 
-              {/* Header: profile summary + close */}
-              <div className="flex items-start gap-4 px-6 pt-5 pb-2 shrink-0">
-                <div className="relative h-14 w-14 shrink-0">
+              {/* Header: profile + close */}
+              <div className="flex items-center gap-3.5 px-5 pt-4 pb-3 shrink-0">
+                <button
+                  onClick={() => { setActiveTab('perfil'); setIsMobileMenuOpen(false); }}
+                  className="relative h-11 w-11 shrink-0"
+                >
                   <div className="h-full w-full rounded-full overflow-hidden border border-black/10 dark:border-white/10 shadow-sm">
                     {state.photoURL ? (
                       <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
-                      <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-sm font-black">
+                      <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
                         {state.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                     )}
                   </div>
                   {activeBadge && (
-                    <div className="absolute -left-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
-                      <div className="h-3.5 w-3.5">
+                    <div className="absolute -left-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
+                      <div className="h-3 w-3">
                         {activeBadge.icon('currentColor')}
                       </div>
                     </div>
                   )}
-                </div>
+                </button>
 
-                <div className="min-w-0 flex-1 pt-1">
-                  <p className="line-clamp-2 text-[17px] font-black leading-tight text-dk dark:text-white">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-black leading-tight text-dk dark:text-white">
                     {state.name || 'Usuário'}
                   </p>
-                  <p className="mt-1 line-clamp-1 text-[11px] font-bold text-gd">
+                  <p className="mt-0.5 truncate text-[10.5px] font-bold text-gd">
                     {mobileProfileTitle}
                   </p>
                 </div>
@@ -381,63 +433,23 @@ export const Sidebar = React.memo(({
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Fechar menu"
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-black/6 text-dk transition-colors active:bg-black/10 dark:bg-white/10 dark:text-white dark:active:bg-white/15"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-black/6 text-dk transition-colors active:bg-black/10 dark:bg-white/10 dark:text-white dark:active:bg-white/15"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-4 pt-4 pb-14 space-y-5">
-                {/* Acesso Rápido — list rows */}
-                {(state.settings.quickAccess || []).length > 0 && (
-                  <div>
-                    <p className="px-2 text-[10px] font-black uppercase tracking-[0.18em] mb-3 text-gd/90">
-                      Acesso Rápido
-                    </p>
-                    <div className="space-y-2.5">
-                      {(state.settings.quickAccess || []).map((btnId) => {
-                        const item = getMenuItemById(btnId);
-                        if (!item) return null;
-                        const Icon = item.icon;
-                        const isActive = activeTab === btnId;
-                        return (
-                          <button
-                            key={btnId}
-                            onClick={() => { setActiveTab(btnId); setIsMobileMenuOpen(false); }}
-                            className={cn(
-                              "flex w-full items-center gap-3 rounded-[24px] border px-4 py-3.5 text-left transition-all",
-                              isActive
-                                ? "border-gd/30 bg-gd/[0.07] text-gd shadow-[0_16px_30px_rgba(37,99,235,0.12)]"
-                                : "border-black/6 bg-black/[0.03] text-dk dark:border-white/8 dark:bg-white/[0.04] dark:text-white/80 active:bg-black/[0.05] dark:active:bg-white/[0.06]"
-                            )}
-                          >
-                            <div className={cn(
-                              'flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px]',
-                              isActive ? 'bg-gd/14' : 'bg-gd/10'
-                            )}>
-                              <Icon size={20} className={isActive ? 'text-gd' : 'text-gr dark:text-white/60'} />
-                            </div>
-                            <span className="min-w-0 flex-1 text-[12.5px] font-black leading-tight">
-                              {item.label}
-                            </span>
-                            <ChevronRight size={16} className={isActive ? 'text-gd' : 'text-gd/55'} />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Navigation groups — grid cards */}
-                {DESKTOP_GROUPS.map((group, i) => (
+              {/* Navigation grid — only items NOT in the dock */}
+              <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
+                {MOBILE_DRAWER_GROUPS.map((group, i) => (
                   <div key={i}>
                     <p className={cn(
-                      "px-2 text-[10px] font-black uppercase tracking-[0.18em] mb-3",
+                      "px-2 text-[10px] font-black uppercase tracking-[0.18em] mb-2.5",
                       group.color === 'phys' ? 'text-[color:var(--color-phys)]/85' : 'text-gd/90'
                     )}>
                       {group.title}
                     </p>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-3 gap-2.5">
                       {group.items.map((item) => {
                         const isActive = activeTab === item.id;
                         const isPhys = group.color === 'phys';
@@ -446,28 +458,28 @@ export const Sidebar = React.memo(({
                             key={item.id}
                             onClick={() => { setActiveTab(item.id); setIsMobileMenuOpen(false); }}
                             className={cn(
-                              "flex min-h-[94px] flex-col items-center justify-center gap-2.5 rounded-[22px] border px-3.5 py-3 text-center transition-all",
+                              "flex min-h-[78px] flex-col items-center justify-center gap-2 rounded-[20px] border px-2 py-2.5 text-center transition-all active:scale-[0.97]",
                               isActive
                                 ? isPhys
-                                  ? "border-[color:var(--color-phys)]/35 bg-[color:var(--color-phys)]/[0.07] text-[color:var(--color-phys)] shadow-[0_16px_28px_rgba(13,148,136,0.12)]"
-                                  : "border-gd/35 bg-gd/[0.07] text-gd shadow-[0_16px_28px_rgba(37,99,235,0.12)]"
-                                : "border-black/6 bg-black/[0.03] text-dk dark:border-white/8 dark:bg-white/[0.04] dark:text-white/80 active:bg-black/[0.05] dark:active:bg-white/[0.06]"
+                                  ? "border-[color:var(--color-phys)]/35 bg-[color:var(--color-phys)]/[0.07] text-[color:var(--color-phys)] shadow-[0_12px_24px_rgba(13,148,136,0.1)]"
+                                  : "border-gd/35 bg-gd/[0.07] text-gd shadow-[0_12px_24px_rgba(37,99,235,0.1)]"
+                                : "border-black/6 bg-black/[0.025] text-dk dark:border-white/8 dark:bg-white/[0.035] dark:text-white/80 active:bg-black/[0.05] dark:active:bg-white/[0.06]"
                             )}
                           >
                             <div className={cn(
-                              "flex h-9 w-9 items-center justify-center rounded-[14px] shrink-0",
+                              "flex h-8 w-8 items-center justify-center rounded-[12px] shrink-0",
                               isActive
                                 ? isPhys ? 'bg-[color:var(--color-phys)]/14' : 'bg-gd/12'
                                 : 'bg-black/5 dark:bg-white/[0.05]'
                             )}>
-                              <item.icon size={18} className={cn(
+                              <item.icon size={16} className={cn(
                                 isActive
                                   ? isPhys ? 'text-[color:var(--color-phys)]' : 'text-gd'
                                   : 'text-gr dark:text-white/55'
                               )} />
                             </div>
                             <span className={cn(
-                              'text-[11.5px] leading-tight',
+                              'text-[10.5px] leading-tight',
                               isActive ? 'font-bold' : 'font-semibold'
                             )}>
                               {item.label}
@@ -478,6 +490,28 @@ export const Sidebar = React.memo(({
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Compact utility footer */}
+              <div className="shrink-0 border-t border-black/5 dark:border-white/8 px-4 py-3 flex items-center gap-2">
+                {MOBILE_UTILITY_ITEMS.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => { setActiveTab(item.id); setIsMobileMenuOpen(false); }}
+                      className={cn(
+                        "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[10.5px] font-bold transition-all active:scale-[0.97]",
+                        isActive
+                          ? "bg-gd/10 text-gd"
+                          : "text-gr hover:text-dk dark:text-white/50 dark:hover:text-white/80"
+                      )}
+                    >
+                      <item.icon size={14} />
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           </>

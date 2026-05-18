@@ -14,7 +14,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { pageTransition } from '../lib/motion';
-import { appHeroEyebrowClass, cn, glassCardClass } from '../lib/utils';
+import { cn, glassCardClass } from '../lib/utils';
+import { PageHero } from '../components/PageHero';
 
 interface ChangelogProps {
   onBack: () => void;
@@ -37,6 +38,95 @@ type ReleaseNote = {
 };
 
 const RELEASES: ReleaseNote[] = [
+  {
+    version: 'v0.55.0',
+    date: '18 de maio de 2026',
+    summary: 'Sistema de Metas, Notificações Inteligentes web-only, redesign da página de Perfil, melhorias visuais no histórico de diário e refinamentos de UI.',
+    changes: [
+      {
+        type: 'interface',
+        title: 'Nova página de Metas',
+        description: 'Sistema completo de definição e acompanhamento de metas mensuráveis. Suporte para templates (perda de peso, ganho muscular, sono, meditação), progresso com barra visual, e integração com sistema de cobrança (3 metas para FREE, ilimitado para PRO).',
+      },
+      {
+        type: 'interface',
+        title: 'Notificações Inteligentes web-only',
+        description: 'Sistema de notificações locais 100% web sem APIs pagas. Inclui lembretes de metas próximas de concluir (80%), alertas de streak em risco, e dicas de saúde. Interface de configuração na página de Configurações.',
+      },
+      {
+        type: 'interface',
+        title: 'Toast System global',
+        description: 'Novo sistema de notificações toast não-bloqueantes substituindo alert() nativo. Melhor UX com feedback visual suave em toda a aplicação.',
+      },
+      {
+        type: 'interface',
+        title: 'Redesign premium da página de Perfil',
+        description: 'Interface simplificada e mais moderna para edição de perfil. Cards organizados (Avatar + Info, Dados Pessoais, Saúde), melhor hierarquia visual, e adaptação automática a todos os temas.',
+      },
+      {
+        type: 'interface',
+        title: 'Ícones na barra de pesquisa',
+        description: 'Resultados da pesquisa agora exibem ícones reais das páginas ao lado do nome, facilitando identificação visual. Mapeamento dinâmico de ícones Lucide.',
+      },
+      {
+        type: 'interface',
+        title: 'Histórico de Diário redesenhado',
+        description: 'Registros de diário no calendário agora exibem ícones categorizados (respiração, exercício, reflexão) com cores distintas, similar ao design do Dia Selecionado. Layout mais limpo e informativo.',
+      },
+      {
+        type: 'interface',
+        title: 'Ajuste de foto de perfil otimizado',
+        description: 'Modal de crop de foto redesenhado com melhor UX mobile e desktop. Controles de zoom mais acessíveis, preview responsivo, e animações suaves.',
+      },
+      {
+        type: 'interface',
+        title: 'Tema adaptável no Perfil',
+        description: 'Fundo do header de perfil e cards de estatísticas (IMC, Idade, TMB) agora se adaptam automaticamente ao tema ativo do usuário.',
+      },
+      {
+        type: 'correcao',
+        title: 'Correção de bugs visuais',
+        description: 'Corrigidas classes CSS inválidas no cálculo de IMC que causavam exibição vazia. Substituição de alert() por toast em toda a aplicação. Tipos TypeScript ajustados para maior consistência.',
+      },
+      {
+        type: 'interface',
+        title: 'Compartilhamento sem badge de dia',
+        description: 'Removido o badge DIA X da imagem de compartilhamento para focar apenas nas métricas de progresso geral.',
+      },
+      {
+        type: 'correcao',
+        title: 'Visibilidade da barra de pesquisa no desktop',
+        description: 'Corrigida opacidade do fundo da barra de pesquisa no desktop (aumentada para 70% no light e 50% no dark) para garantir visibilidade constante.',
+      },
+    ],
+  },
+  {
+    version: 'v0.54.5',
+    date: '17 de maio de 2026',
+    summary: 'Interface de série personalizada otimizada para desktop, busca responsiva durante carregamento e bateria de testes automatizados.',
+    changes: [
+      {
+        type: 'treinos',
+        title: 'Montar série em duas colunas no desktop',
+        description: 'No desktop, o modal de criação de série passou a exibir catálogo de exercícios à esquerda e painel de detalhes (nome, dias, lista montada) à direita, aproveitando toda a largura disponível.',
+      },
+      {
+        type: 'correcao',
+        title: 'Busca responsiva durante carregamento',
+        description: 'Ao digitar enquanto a biblioteca ainda carrega, o ícone vira spinner e a lista exibe uma mensagem de busca pendente com o termo digitado. Os resultados aparecem automaticamente assim que o carregamento termina.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Pré-carregamento da biblioteca de exercícios',
+        description: 'A biblioteca de 800 exercícios passa a carregar em segundo plano assim que a tela Treinos abre, reduzindo o tempo de espera ao clicar em Nova série.',
+      },
+      {
+        type: 'interface',
+        title: '60 testes automatizados no criador de série',
+        description: 'Criada cobertura de testes com Vitest: 40 testes de unidade para o serviço de catálogo e 20 testes de componente cobrindo busca, filtros, seleção, validação e layout desktop.',
+      },
+    ],
+  },
   {
     version: 'v0.54.4',
     date: '17 de maio de 2026',
@@ -76,13 +166,13 @@ const RELEASES: ReleaseNote[] = [
       },
       {
         type: 'interface',
-        title: 'Históricos centralizados na Agenda Geral',
-        description: 'Diário, Mente, Sono, Saúde, Suplementos, Métricas, XP, Passos e Treinos direcionam para o histórico correspondente na Agenda Geral.',
+        title: 'Históricos centralizados na Agenda',
+        description: 'Diário, Mente, Sono, Saúde, Suplementos, Métricas, pontos, Passos e Treinos direcionam para o histórico correspondente na Agenda.',
       },
       {
         type: 'interface',
         title: 'Páginas de bem-estar refeitas',
-        description: 'Mente, Diário, Meditação, Balanço de Sono e Modo Crise foram refeitas com fluxos mais diretos e sem funcionalidades instáveis.',
+        description: 'Mente, Diário, Meditação, Sono e Emergência foram refeitas com fluxos mais diretos e sem funcionalidades instáveis.',
       },
       {
         type: 'interface',
@@ -114,7 +204,7 @@ const RELEASES: ReleaseNote[] = [
       {
         type: 'interface',
         title: 'Passos e Agenda redesenhados',
-        description: 'Passos e Agenda Geral receberam painel de métricas, cards com acento e navegação mais consistente com a experiência de Progresso.',
+        description: 'Passos e Agenda receberam painel de métricas, cards com acento e navegação mais consistente com a experiência de Progresso.',
       },
     ],
   },
@@ -195,11 +285,11 @@ const RELEASES: ReleaseNote[] = [
   {
     version: 'v0.51.6',
     date: '14 de maio de 2026',
-    summary: 'Modo Crise reconstruído, menu móvel animado e nova configuração de animações.',
+    summary: 'Emergência reconstruída, menu móvel animado e nova configuração de animações.',
     changes: [
       {
         type: 'interface',
-        title: 'Modo Crise reconstruído',
+        title: 'Emergência reconstruída',
         description: 'A tela recebeu ajuda imediata, plano de segurança, técnicas de aterramento e respiração guiada.',
       },
       {
@@ -284,44 +374,36 @@ export function Changelog({ onBack }: ChangelogProps) {
       transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
-      <section className={cn(glassCardClass, 'rounded-[28px] p-6 sm:p-8')}>
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className={cn(appHeroEyebrowClass, 'mb-4')}>
-              <RefreshCw size={12} />
-              Notas de atualização
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-3xl">
-              Mudanças recentes do FlexoraMind.
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">
-              Um registro enxuto do que mudou na interface, nos treinos e na experiência geral do app.
-            </p>
-          </div>
-
+      <PageHero
+        eyebrow="Notas de atualização"
+        title="Mudanças recentes do FlexoraMind."
+        description="Um registro enxuto do que mudou na interface, nos treinos e na experiência geral do app."
+        icon={RefreshCw}
+        actions={
           <button
             onClick={onBack}
-            className="inline-flex w-fit items-center gap-2 rounded-[18px] border border-black/8 bg-white/70 px-4 py-2.5 text-sm font-black text-dk transition-colors hover:border-gd/25 hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+            className="inline-flex items-center gap-2 rounded-[18px] border border-black/8 bg-white/70 px-4 py-2.5 text-sm font-black text-dk transition-colors hover:border-gd/25 hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
           >
             <ArrowLeft size={15} />
             Voltar
           </button>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
-            <Sparkles size={11} className="text-gd" />
-            {RELEASES[0].version}
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
-            <Calendar size={11} className="text-gd" />
-            {RELEASES[0].date}
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
-            {visibleCount} item{visibleCount === 1 ? '' : 's'}
-          </span>
-        </div>
-      </section>
+        }
+        meta={
+          <>
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+              <Sparkles size={11} className="text-gd" />
+              {RELEASES[0].version}
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+              <Calendar size={11} className="text-gd" />
+              {RELEASES[0].date}
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+              {visibleCount} item{visibleCount === 1 ? '' : 's'}
+            </span>
+          </>
+        }
+      />
 
       <section className={cn(glassCardClass, 'rounded-[24px] p-4 sm:p-5')}>
         <div className="flex flex-wrap items-center gap-2">

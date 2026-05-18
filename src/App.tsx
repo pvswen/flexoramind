@@ -19,11 +19,13 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
 import { BadgeToast } from './components/BadgeToast';
+import { ToastContainer } from './components/Toast';
 import { loadExercises } from './data/exercisesLoader';
 import { isNotificationGranted, requestNotificationPermissionIfDefault } from './utils/notificationPermission';
 
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
+const loadMetas = () => import('./pages/Metas').then(m => ({ default: m.Metas }));
 const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage }));
 const loadDesafios = () => import('./pages/Desafios').then(m => ({ default: m.Desafios }));
 const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
@@ -48,6 +50,7 @@ const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m =>
 // Lazy load pages for better performance on weak devices
 const Dashboard = lazy(loadDashboard);
 const Checklist = lazy(loadChecklist);
+const Metas = lazy(loadMetas);
 const XPPage = lazy(loadXPPage);
 const Desafios = lazy(loadDesafios);
 const Saude = lazy(loadSaude);
@@ -378,7 +381,8 @@ const PTITLES: Record<string, string> = {
   passos: 'Passos',
   dashboard: 'Início',
   checklist: 'Rotina',
-  xp: 'Progresso (XP)',
+  metas: 'Metas',
+  xp: 'Progresso',
   desafios: 'Desafios',
   saude: 'Saúde',
   mental: 'Mente',
@@ -386,16 +390,16 @@ const PTITLES: Record<string, string> = {
   meditacao: 'Meditação',
   treinos: 'Treinos',
   refeicoes: 'Refeições',
-  calendario: 'Agenda Geral',
+  calendario: 'Agenda',
   compartilhar: 'Compartilhar',
-  config: 'Configurações',
-  perfil: 'Meu Perfil',
+  config: 'Config',
+  perfil: 'Perfil',
   sobre: 'O que é o FlexoraMind?',
-  ajuda: 'Ajuda e Privacidade',
+  ajuda: 'Ajuda',
   changelog: 'Notas de Atualização',
   customizacao: 'Temas',
-  sono: 'Balanço de Sono',
-  crise: 'Modo Crise',
+  sono: 'Sono',
+  crise: 'Emergência',
 };
 
 
@@ -906,6 +910,8 @@ function AppContent() {
       <LevelUpModal />
       {/* Global Badge unlock notification */}
       <BadgeToast />
+      {/* Global Toast notifications */}
+      <ToastContainer />
 
       <AnimatePresence mode="wait">
         {(!user && !isDeveloper) || (isDataLoaded && !state.name) ? (
@@ -1046,6 +1052,7 @@ function AppContent() {
                   <Suspense fallback={<PageRouteFallback />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'metas' && <Metas />}
                     {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'desafios' && <Desafios />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}

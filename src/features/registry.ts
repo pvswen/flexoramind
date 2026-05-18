@@ -132,11 +132,11 @@ export const FEATURE_REGISTRY: Record<FeatureId, FeatureDefinition> = {
   },
   crisis_mode: {
     id: 'crisis_mode',
-    label: 'Modo Crise',
+    label: 'Emergência',
     description: 'Apoio imediato e técnicas básicas de segurança emocional.',
     tab: 'crise',
     minimumPlan: 'free',
-    upsellTitle: 'Modo Crise é gratuito',
+    upsellTitle: 'Emergência é gratuita',
     upsellBody: 'Recursos de crise e apoio imediato permanecem livres para todos.',
   },
 };

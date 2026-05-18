@@ -110,7 +110,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-600 dark:text-red-300">
               <AlertTriangle size={12} />
-              Modo Crise
+              Emergência
             </div>
             <h1 className="max-w-2xl text-3xl font-black leading-tight text-dk dark:text-white sm:text-4xl">
               Primeiro, segurança. Depois, um passo pequeno.

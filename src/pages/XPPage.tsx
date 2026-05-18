@@ -191,7 +191,7 @@ export const XPPage = React.memo(({
       animate="show"
       className="app-page-spacing app-page-stack"
     >
-      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-7')}>
+      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden app-card-comfortable')}>
         <CardGlow />
         <div className="absolute inset-0 bg-linear-to-br from-gd/10 via-transparent to-gm/8 pointer-events-none" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6">
@@ -203,7 +203,7 @@ export const XPPage = React.memo(({
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl font-black text-dk dark:text-white">Seu painel de evolução</h1>
               <p className="mt-1 max-w-[62ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
-                Acompanhe nível, XP, consistência, missões e indicadores semanais em uma visão única.
+                Acompanhe nível, pontos, consistência, missões e indicadores semanais em uma visão única.
               </p>
             </div>
 
@@ -221,18 +221,18 @@ export const XPPage = React.memo(({
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">XP total</p>
+                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Pontos totais</p>
                   <p className="text-2xl font-black font-serif text-dk dark:text-white mt-1">{totalXP}</p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">XP físico</p>
+                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Força</p>
                   <p className="mt-1 flex items-center gap-1.5 text-2xl font-black font-serif text-dk dark:text-white">
                     <span className="text-gm"><StrengthXPIcon /></span>
                     {xpPhysical}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">XP mental</p>
+                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Mente</p>
                   <p className="mt-1 flex items-center gap-1.5 text-2xl font-black font-serif text-dk dark:text-white">
                     <span className="text-gd"><SerenityXPIcon /></span>
                     {xpMental}
@@ -258,7 +258,7 @@ export const XPPage = React.memo(({
                 <p className="text-[10px] text-gr dark:text-white/60 text-right">
                   {xpNeed > 0 ? (
                     <>
-                      Faltam <span className="font-black text-gd">{Math.max(0, xpNeed - xpIn)} XP</span> para {lN.name}
+                      Faltam <span className="font-black text-gd">{Math.max(0, xpNeed - xpIn)} pontos</span> para {lN.name}
                     </>
                   ) : (
                     <>Nível máximo alcançado</>
@@ -295,7 +295,7 @@ export const XPPage = React.memo(({
       </motion.section>
 
       {/* Streak Shields */}
-      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden app-card-compact')}>
         <CardGlow />
         <div className="relative z-10">
           <div className="flex items-center justify-between mb-4">
@@ -349,7 +349,7 @@ export const XPPage = React.memo(({
       </motion.section>
 
       <motion.section variants={itemVariants} className="grid grid-cols-1 xl:grid-cols-[1.35fr_1fr] gap-5">
-        <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+        <div className={cn(glassCardClass, 'relative overflow-hidden app-card-default')}>
           <CardGlow />
           <div className="relative z-10">
             <div className="mb-5 flex items-center gap-3">
@@ -415,7 +415,7 @@ export const XPPage = React.memo(({
           </div>
         </div>
 
-        <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+        <div className={cn(glassCardClass, 'relative overflow-hidden app-card-default')}>
           <CardGlow />
           <div className="relative z-10">
             <div className="mb-5 flex items-center gap-3">
@@ -425,7 +425,7 @@ export const XPPage = React.memo(({
               <div>
                 <h3 className="font-serif text-lg font-black text-dk dark:text-white">Missões</h3>
                 <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
-                  Complete para ganhar XP bônus
+                  Complete para ganhar pontos extras
                 </p>
               </div>
             </div>
@@ -488,7 +488,7 @@ export const XPPage = React.memo(({
         </div>
       </motion.section>
 
-      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
+      <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden app-card-default')}>
         <CardGlow />
         <div className="relative z-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -497,7 +497,7 @@ export const XPPage = React.memo(({
                 <CalendarDays size={16} />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Histórico na Agenda Geral</h3>
+                <h3 className="font-serif text-lg font-black text-dk dark:text-white">Histórico na Agenda</h3>
                 <p className="mt-1 max-w-[58ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
                   Dados semanais, check-ins, sono, humor e dias concluídos ficam reunidos na Agenda.
                 </p>

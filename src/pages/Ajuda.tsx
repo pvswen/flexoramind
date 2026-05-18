@@ -13,8 +13,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { panelTransition, pageTransition } from '../lib/motion';
-import { appHeroEyebrowClass, cn, glassCardClass } from '../lib/utils';
+import { cn, glassCardClass } from '../lib/utils';
 import { SupportSections } from '../components/SupportSections';
+import { PageHero } from '../components/PageHero';
 
 interface AjudaProps {
   onBack: () => void;
@@ -85,25 +86,17 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
       transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
-      <section className={cn(glassCardClass, 'rounded-[28px] p-6 sm:p-8')}>
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className={cn(appHeroEyebrowClass, 'mb-4')}>
-              <ShieldCheck size={12} />
-              Ajuda e privacidade
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-dk dark:text-white sm:text-3xl">
-              Respostas claras, dados protegidos.
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-gr dark:text-white/60">
-              Um resumo simples sobre suporte, uso dos dados e controle da sua conta no FlexoraMind.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+      <PageHero
+        eyebrow="Ajuda e privacidade"
+        title="Respostas claras, dados protegidos."
+        description="Um resumo simples sobre suporte, uso dos dados e controle da sua conta no FlexoraMind."
+        icon={ShieldCheck}
+        actions={
+          <>
             <button
               onClick={onBack}
               className="inline-flex items-center gap-2 rounded-[18px] border border-black/8 bg-white/70 px-4 py-2.5 text-sm font-black text-dk transition-colors hover:border-gd/25 hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
@@ -119,9 +112,9 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
               Novidades
               <ChevronRight size={14} />
             </button>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <section className={cn(glassCardClass, 'rounded-[24px] p-5 sm:p-6')}>

@@ -164,136 +164,167 @@ function ImageCropper({ src, onConfirm, onCancel }: {
   };
 
   return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-[rgba(4,8,18,0.82)] backdrop-blur-md p-3 sm:p-4">
+    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-[rgba(4,8,18,0.88)] backdrop-blur-xl p-3 sm:p-4 md:p-6">
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        initial={{ scale: 0.92, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
         className={cn(
           glassCardClass,
-          'theme-frosted-surface w-full max-w-[430px] max-h-[calc(100dvh-0.75rem)] overflow-y-auto rounded-[30px] p-4 sm:p-6'
+          'w-full max-w-[420px] md:max-w-[480px] max-h-[calc(100dvh-1rem)] overflow-hidden rounded-[28px] flex flex-col'
         )}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gd/80">Avatar</p>
-            <h3 className="mt-2 font-black text-dk dark:text-white text-[1.75rem] leading-none">Ajustar Foto</h3>
-            <p className="mt-2 text-sm leading-relaxed text-gr dark:text-white/55">
-              Arraste a imagem para alinhar o rosto e use o zoom para fechar o enquadramento final.
+        {/* Header - Sticky */}
+        <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/5 shrink-0">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gd">Avatar</p>
+            <h3 className="mt-1 font-black text-dk dark:text-white text-xl sm:text-2xl leading-tight">Ajustar Foto</h3>
+            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-gr dark:text-white/55 line-clamp-2">
+              Arraste para alinhar e ajuste o zoom
             </p>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="shrink-0 p-3 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.05] dark:hover:bg-white/[0.08] rounded-full text-gr dark:text-white/60 transition"
+            className="shrink-0 p-2.5 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.05] dark:hover:bg-white/[0.08] rounded-full text-gr dark:text-white/60 transition-colors"
+            aria-label="Fechar"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="mt-6 rounded-[28px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
-          <div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
-            <span>Moldura final</span>
-            <span>Toque e arraste</span>
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {/* Preview Area */}
+          <div className="rounded-[24px] border border-black/6 bg-black/[0.02] p-3 sm:p-4 dark:border-white/8 dark:bg-white/[0.02]">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Pré-visualização</span>
+              <span className="text-[10px] font-bold text-gd">{Math.round(zoom * 100)}%</span>
+            </div>
+
+            <div className="flex flex-col items-center gap-3">
+              {/* Crop Circle */}
+              <div 
+                className={cn(
+                  'relative overflow-hidden rounded-full border-2 border-white/20 ring-[4px] ring-gd/30 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.35)] cursor-grab touch-none select-none',
+                  isDragging && 'cursor-grabbing'
+                )}
+                style={{ 
+                  width: Math.min(cropSize, 260), 
+                  height: Math.min(cropSize, 260),
+                  maxWidth: '100%',
+                  maxHeight: '60vh'
+                }}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+              >
+                {imgSize.w > 0 && (
+                  <img 
+                    src={src} 
+                    alt="Preview do recorte" 
+                    draggable={false}
+                    className="absolute max-w-none pointer-events-none"
+                    style={{
+                      width: currentW,
+                      height: currentH,
+                      left: Math.min(cropSize, 260) / 2 - currentW / 2 + clampedX,
+                      top: Math.min(cropSize, 260) / 2 - currentH / 2 + clampedY,
+                    }}
+                  />
+                )}
+                {/* Overlay indicators */}
+                <div className="absolute inset-0 pointer-events-none rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)]" />
+                <div className="absolute inset-0 pointer-events-none rounded-full bg-gradient-to-b from-transparent via-transparent to-black/20" />
+              </div>
+
+              {/* Hint pill */}
+              <div className="inline-flex items-center gap-2 rounded-full bg-gd/10 px-3 py-1.5 text-[11px] font-semibold text-gd">
+                <span className="w-1.5 h-1.5 rounded-full bg-gd animate-pulse" />
+                Toque e arraste para mover
+              </div>
+            </div>
           </div>
 
-          <div className="mt-4 flex flex-col items-center gap-4">
-            <div 
-              className={cn(
-                'relative overflow-hidden rounded-full border border-white/10 ring-[5px] ring-gd/35 bg-black shadow-[0_26px_60px_rgba(0,0,0,0.32)] cursor-grab touch-none',
-                isDragging && 'cursor-grabbing'
-              )}
-              style={{ width: cropSize, height: cropSize }}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              onPointerLeave={handlePointerUp}
-            >
-              {imgSize.w > 0 && (
-                <img 
-                  src={src} 
-                  alt="Crop preview" 
-                  draggable={false}
-                  className="absolute max-w-none pointer-events-none"
-                  style={{
-                    width: currentW,
-                    height: currentH,
-                    left: cropSize / 2 - currentW / 2 + clampedX,
-                    top: cropSize / 2 - currentH / 2 + clampedY,
-                  }}
-                />
-              )}
-              <div className="absolute inset-0 pointer-events-none rounded-full shadow-[inset_0_0_0_2000px_rgba(0,0,0,0.14)]" />
-              <div className="absolute inset-[14px] rounded-full border border-white/15 pointer-events-none" />
+          {/* Zoom Controls */}
+          <div className="rounded-[20px] border border-black/6 bg-black/[0.02] p-3 sm:p-4 dark:border-white/8 dark:bg-white/[0.02]">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Zoom</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] font-bold text-gd tabular-nums">{Math.round(zoom * 100)}%</span>
+              </div>
             </div>
 
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-black/6 bg-white/60 px-3 py-2 text-[11px] font-semibold text-gr dark:border-white/8 dark:bg-black/10 dark:text-white/55">
-              <span>Arraste para centralizar</span>
-              <span className="h-1 w-1 rounded-full bg-current opacity-35" />
-              <span>Recorte final redondo</span>
+            {/* Zoom Slider */}
+            <div className="relative">
+              <input 
+                type="range" 
+                min={ZOOM_MIN}
+                max={ZOOM_MAX}
+                step="0.01" 
+                value={zoom} 
+                onChange={e => handleZoomChange(parseFloat(e.target.value))} 
+                className="w-full h-10 sm:h-8 accent-gd bg-transparent appearance-none cursor-pointer z-10 relative"
+                style={{
+                  background: `linear-gradient(to right, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${((zoom - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%, rgba(0,0,0,0.05) ${((zoom - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%, rgba(0,0,0,0.05) 100%)`,
+                  borderRadius: '12px'
+                }}
+              />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {/* Zoom Buttons */}
+            <div className="mt-3 grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => nudgeZoom(-0.1)}
-                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+                onClick={() => nudgeZoom(-0.15)}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-black/8 bg-white/70 py-2.5 text-xs font-bold text-gr transition hover:bg-white hover:border-gd/30 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
               >
-                - Zoom
+                <span className="text-base leading-none">−</span>
+                <span>Zoom</span>
               </button>
               <button
                 type="button"
                 onClick={resetFraming}
-                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-black/8 bg-white/70 py-2.5 text-xs font-bold text-gr transition hover:bg-white hover:border-gd/30 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
               >
-                Centralizar
+                <span className="text-sm leading-none">⌖</span>
+                <span>Resetar</span>
               </button>
               <button
                 type="button"
-                onClick={() => nudgeZoom(0.1)}
-                className="rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-bold text-gr transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
+                onClick={() => nudgeZoom(0.15)}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-black/8 bg-white/70 py-2.5 text-xs font-bold text-gr transition hover:bg-white hover:border-gd/30 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
               >
-                + Zoom
+                <span>Zoom</span>
+                <span className="text-base leading-none">+</span>
               </button>
+            </div>
+
+            <div className="mt-2 flex items-center justify-between text-[10px] font-medium text-gr/60 dark:text-white/40 px-1">
+              <span>Mais contexto</span>
+              <span>Mais foco</span>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
-          <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">
-            <span>Zoom</span>
-            <span>{Math.round(zoom * 100)}%</span>
-          </div>
-          <input 
-            type="range" 
-            min={ZOOM_MIN}
-            max={ZOOM_MAX}
-            step="0.01" 
-            value={zoom} 
-            onChange={e => handleZoomChange(parseFloat(e.target.value))} 
-            className="mt-4 w-full accent-gd h-2 bg-black/10 dark:bg-white/10 rounded-full cursor-pointer" 
-          />
-          <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-gr dark:text-white/50">
-            <span>Mais contexto</span>
-            <span>Mais foco</span>
-          </div>
-        </div>
-
-        <div className="sticky bottom-0 mt-4 -mx-1 bg-linear-to-t from-[#0a1021]/95 via-[#0a1021]/85 to-transparent px-1 pt-4 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+        {/* Footer Actions - Sticky */}
+        <div className="shrink-0 border-t border-black/5 dark:border-white/5 p-3 sm:p-4 bg-white/50 dark:bg-black/20 backdrop-blur-md">
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={onCancel}
-              className="py-3.5 rounded-[22px] bg-black/[0.05] dark:bg-white/[0.05] font-bold text-sm text-gr dark:text-white/70 hover:bg-black/[0.08] dark:hover:bg-white/[0.08] transition"
+              className="py-3 sm:py-3.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.05] font-bold text-sm text-gr dark:text-white/70 hover:bg-black/[0.08] dark:hover:bg-white/[0.08] transition active:scale-95"
             >
               Cancelar
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="py-3.5 rounded-[22px] bg-gd font-black text-sm text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] hover:opacity-95 transition"
+              className="py-3 sm:py-3.5 rounded-xl bg-gd font-black text-sm text-white shadow-lg shadow-gd/25 hover:shadow-xl hover:shadow-gd/30 hover:-translate-y-0.5 transition active:scale-95 active:translate-y-0"
             >
-              Salvar recorte
+              Salvar foto
             </button>
           </div>
         </div>
@@ -371,7 +402,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
     if (bmi < 18.5) { bmiCategory = 'Abaixo do peso'; bmiColor = 'text-blue-500'; }
     else if (bmi < 25) { bmiCategory = 'Peso normal'; bmiColor = 'text-gd'; }
-    else if (bmi < 30) { bmiCategory = 'Sobrepeso'; bmiColor = 'text-[#3A86FF]'; }
+    else if (bmi < 30) { bmiCategory = 'Sobrepeso'; bmiColor = 'text-amber-500'; }
     else { bmiCategory = 'Obesidade'; bmiColor = 'text-red-500'; }
 
     if (!dob) return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: 0, age: 0 };
@@ -632,145 +663,132 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         />
       )}
 
-      <PageHero
-        eyebrow="Meu perfil"
-        title={name || 'Meu Perfil'}
-        description="Ajuste dados pessoais, foto, metas e badges com uma leitura rápida do seu estado atual."
-        icon={User}
-        metrics={[
-          { icon: Star, label: 'Nível', value: experienceLevelLabel, helper: profileBadgeTitle },
-          { icon: Heart, label: 'IMC', value: healthMetrics ? healthMetrics.bmi : '--', helper: healthMetrics ? healthMetrics.bmiCategory : 'Complete seus dados' },
-          { icon: Award, label: 'Badges', value: `${unlockedBadgesCount}/${badgeStates.length}`, helper: 'missões desbloqueadas' },
-          { icon: Target, label: 'Meta', value: weightGoal ? `${weightGoal}kg` : '--', helper: 'peso desejado' },
-        ]}
-      />
-
-      {/* Main Card: Hero + Form + Metrics */}
-      <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
-        <div className="relative overflow-hidden bg-[linear-gradient(145deg,#0a1021_0%,#0f1f33_48%,#132438_100%)] px-5 pb-5 pt-5 sm:px-6">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70" />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
-
-          <div className="relative space-y-4">
-            <div className="flex items-start gap-4 sm:gap-5">
-              <div className="shrink-0 flex flex-col items-center gap-2.5">
-                <div className="relative">
-                  <div
-                    className={cn(
-                      'relative h-[92px] w-[92px] rounded-[32px] cursor-pointer',
-                      !photoBase64 && 'flex items-center justify-center'
-                    )}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <div className={cn('h-full w-full overflow-hidden rounded-[32px] border border-white/12 bg-gd/10 shadow-[0_20px_44px_rgba(0,0,0,0.24)]', !photoBase64 && 'flex items-center justify-center')}>
-                      {photoBase64 ? (
-                        <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-gd to-gm text-[1.7rem] font-black text-white">
-                          {name?.charAt(0)?.toUpperCase() || '?'}
-                        </div>
-                      )}
+      {/* Header Card - Avatar e Info Principal */}
+      <div className={cn(glassCardClass, 'overflow-hidden rounded-[28px] sm:rounded-[34px] p-0')}>
+        <div className="relative overflow-hidden bg-gradient-to-br from-cr via-sb to-sb px-4 sm:px-6 py-5 sm:py-6">
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-gd to-gm opacity-70" />
+          <div className="absolute inset-0 bg-gradient-to-br from-gd/10 via-transparent to-gm/8" />
+          
+          <div className="relative flex items-start gap-4 sm:gap-5">
+            {/* Avatar */}
+            <div className="shrink-0">
+              <div className="relative">
+                <div
+                  className="relative h-[80px] w-[80px] sm:h-[96px] sm:w-[96px] rounded-[28px] sm:rounded-[32px] cursor-pointer ring-4 ring-white/10 overflow-hidden shadow-[0_20px_44px_rgba(0,0,0,0.28)]"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {photoBase64 ? (
+                    <img src={photoBase64} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gd to-gm text-2xl sm:text-3xl font-black text-white">
+                      {name?.charAt(0)?.toUpperCase() || '?'}
                     </div>
-
-                    {currentBadge && (
-                      <div className="absolute -left-1 -top-1 flex h-7 w-7 items-center justify-center rounded-2xl border border-gd/30 bg-sb text-gd shadow-sm dark:bg-[#0f131c]">
-                        <div className="h-3.5 w-3.5">
-                          {currentBadge.icon('currentColor')}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="absolute -bottom-2 -right-1 flex h-9 w-9 items-center justify-center rounded-2xl border border-white/12 bg-gd text-white shadow-[0_12px_22px_rgba(37,99,235,0.28)] transition hover:opacity-95 active:scale-95"
-                  >
-                    <Camera size={14} />
-                  </button>
-
-                  {photoBase64 && (
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); playSound('UI'); setPhotoBase64(''); }}
-                    className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-2xl border border-red-400/30 bg-[#251217] text-red-300 shadow-md transition hover:bg-red-500 hover:text-white"
-                    >
-                      <Trash2 size={11} />
-                    </button>
                   )}
                 </div>
 
-                {photoBase64.startsWith('data:') ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleSavePhotoOnly()}
-                    disabled={isLoading}
-                  className="inline-flex items-center gap-1 rounded-2xl bg-gd px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_24px_rgba(37,99,235,0.24)] disabled:opacity-60"
-                  >
-                    <Save size={10} />
-                    Salvar foto
-                  </button>
-                ) : null}
-                <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="relative flex min-h-[92px] items-center pr-12">
-                  <div className="min-w-0 w-full flex flex-col items-start justify-center text-left">
-                    <h1 className="line-clamp-2 text-[clamp(1.55rem,5vw,2.25rem)] font-black leading-tight text-white">
-                      {name || 'Meu Perfil'}
-                    </h1>
-                    <p className="mt-1 line-clamp-1 text-[11px] font-bold text-gd">
-                      {profileBadgeTitle}
-                    </p>
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.07] px-2.5 py-1.5">
-                      <Star size={10} className="text-gd" />
-                      <span className="text-[9px] font-black text-white/65 uppercase tracking-[0.16em] leading-none">
-                        {experienceLevelLabel}
-                      </span>
+                {currentBadge && (
+                  <div className="absolute -left-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-xl border border-gd/30 bg-sb text-gd shadow-md">
+                    <div className="h-3.5 w-3.5">
+                      {currentBadge.icon('currentColor')}
                     </div>
                   </div>
+                )}
 
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute -bottom-2 -right-2 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-white/15 bg-gd text-white shadow-lg shadow-gd/30 transition hover:scale-105 active:scale-95"
+                >
+                  <Camera size={14} />
+                </button>
+
+                {photoBase64 && (
                   <button
                     type="button"
-                    onClick={() => setActiveTab?.('compartilhar')}
-                    className="absolute right-0 top-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-white/60 transition hover:bg-white/[0.12] hover:text-white active:scale-95"
+                    onClick={(e) => { e.stopPropagation(); playSound('UI'); setPhotoBase64(''); }}
+                    className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-xl border border-red-400/30 bg-red-500/15 text-red-400 shadow-md transition hover:bg-red-500 hover:text-white"
                   >
-                    <Share2 size={17} />
+                    <Trash2 size={11} />
                   </button>
-                </div>
+                )}
               </div>
+              
+              {photoBase64.startsWith('data:') && (
+                <button
+                  type="button"
+                  onClick={() => void handleSavePhotoOnly()}
+                  disabled={isLoading}
+                  className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gd px-3 py-2 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-gd/20 disabled:opacity-60"
+                >
+                  <Save size={12} />
+                  Salvar
+                </button>
+              )}
             </div>
 
-            {profileHighlights.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                {profileHighlights.map((item) => (
-                  <ProfileHighlightCard
-                    key={item.label}
-                    label={item.label}
-                    value={item.value}
-                    note={item.note}
-                    valueClassName={item.valueClassName}
-                  />
-                ))}
+            {/* Info */}
+            <div className="min-w-0 flex-1 pt-1">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-2xl font-black leading-tight text-dk dark:text-white truncate">
+                    {name || 'Meu Perfil'}
+                  </h1>
+                  <p className="mt-0.5 text-xs sm:text-sm font-semibold text-gr dark:text-white/70 truncate">
+                    {profileBadgeTitle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab?.('compartilhar')}
+                  className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] text-gr dark:text-white/70 transition hover:bg-black/[0.08] dark:hover:bg-white/[0.12] hover:text-dk dark:hover:text-white active:scale-95"
+                >
+                  <Share2 size={16} />
+                </button>
               </div>
-            )}
+              
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] px-2.5 py-1">
+                  <Star size={12} className="text-gd" />
+                  <span className="text-[10px] font-black text-dk/70 dark:text-white/70 uppercase tracking-wide">
+                    {experienceLevelLabel}
+                  </span>
+                </div>
+                {isPro && (
+                  <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-1">
+                    <Crown size={11} className="text-amber-400" />
+                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-wide">Pro</span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
+          
+          <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} accept="image/*" className="hidden" />
         </div>
 
-        <div className="p-5 sm:p-6">
-        <SectionHeader icon={User} label="Editar Perfil" />
-        <form onSubmit={handleSaveProfile} className="space-y-5">
-          <div className="space-y-3.5 border-b border-black/5 pb-5 dark:border-white/5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Dados básicos</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Atualize nome, nascimento e medidas principais sem sair desta tela.</p>
+        {/* Quick Stats */}
+        {profileHighlights.length > 0 && (
+          <div className="grid grid-cols-3 gap-px bg-black/5 dark:bg-white/5">
+            {profileHighlights.map((item) => (
+              <div key={item.label} className="bg-cr dark:bg-sb p-3 sm:p-4 text-center">
+                <p className="text-[9px] font-black uppercase tracking-[0.15em] text-gr/60 dark:text-white/40">{item.label}</p>
+                <p className={cn('mt-1 text-xl sm:text-2xl font-black leading-none', item.valueClassName)}>{item.value}</p>
+                <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-gr/50 dark:text-white/30">{item.note}</p>
               </div>
-            </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Nome</label>
+      {/* Form Card */}
+      <div className={cn(glassCardClass, 'rounded-[28px] sm:rounded-[34px] p-4 sm:p-6')}>
+        <SectionHeader icon={User} label="Dados Pessoais" />
+        
+        <form onSubmit={handleSaveProfile} className="mt-4 space-y-5">
+          {/* Basic Info */}
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nome completo</label>
               <input
                 type="text"
                 value={name}
@@ -781,16 +799,26 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5">Data de Nascimento</label>
-              <DatePicker value={dob} onChange={setDob} className={profileFieldClass} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nascimento</label>
+                <DatePicker value={dob} onChange={setDob} className={profileFieldClass} />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Meta de peso (kg)</label>
+                <input
+                  type="text"
+                  value={weightGoal}
+                  onChange={e => setWeightGoal(e.target.value.replace(/[^0-9.]/g, ''))}
+                  className={profileFieldClass}
+                  placeholder="Opcional"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-                  <Ruler size={10} /> Altura (cm)
-                </label>
+              <div>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Altura (cm)</label>
                 <input
                   type="text"
                   value={height}
@@ -799,10 +827,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                   required
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-                  <Scale size={10} /> Peso (kg)
-                </label>
+              <div>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Peso (kg)</label>
                 <input
                   type="text"
                   value={weight}
@@ -812,110 +838,99 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 />
               </div>
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 ml-0.5 flex items-center gap-1">
-                <Target size={10} /> Meta de Peso (kg)
-              </label>
-              <input
-                type="text"
-                value={weightGoal}
-                onChange={e => setWeightGoal(e.target.value.replace(/[^0-9.]/g, ''))}
-                className={profileFieldClass}
-                placeholder="Opcional"
-              />
+          {/* Gender Selection */}
+          <div>
+            <label className="mb-2 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Sexo biológico</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['male', 'female', 'other'] as const).map(g => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGender(g)}
+                  className={cn(
+                    'rounded-xl border px-2 py-3 text-xs font-bold transition-all',
+                    gender === g
+                      ? 'bg-gd/10 border-gd text-gd'
+                      : 'bg-black/[0.02] dark:bg-white/[0.03] border-black/5 dark:border-white/8 text-gr hover:border-gd/30'
+                  )}
+                >
+                  {g === 'male' ? 'Masculino' : g === 'female' ? 'Feminino' : 'Outro'}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="space-y-3.5 border-b border-black/5 pb-5 dark:border-white/5">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-dk dark:text-white">Preferências de perfil</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">Defina sexo biológico e nível atual para melhorar a leitura das métricas.</p>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Sexo Biológico</p>
-              <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
-                {(['male', 'female', 'other'] as const).map(g => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGender(g)}
-                    className={cn(
-                      'min-h-[54px] min-w-0 rounded-[20px] border px-2 py-2.5 text-[11px] font-black leading-tight whitespace-normal break-words text-center transition-all sm:min-h-[52px] sm:px-3 sm:text-sm',
-                      gender === g
-                        ? 'bg-gd/10 border-gd text-gd'
-                        : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
-                    )}
-                  >
-                    {g === 'male' ? 'Masculino' : g === 'female' ? 'Feminino' : 'Outro'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr/60 dark:text-white/30 mb-2 ml-0.5">Nível de Experiência</p>
-              <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
-                {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
-                  <button
-                    key={lv}
-                    type="button"
-                    onClick={() => setExperienceLevel(lv)}
-                    className={cn(
-                      'min-h-[54px] min-w-0 rounded-[20px] border px-2 py-2.5 text-[11px] font-black leading-tight whitespace-normal break-words text-center transition-all sm:min-h-[52px] sm:px-3 sm:text-sm',
-                      experienceLevel === lv
-                        ? 'bg-gd/10 border-gd text-gd'
-                        : 'bg-white/60 dark:bg-white/[0.04] border-black/5 dark:border-white/8 text-gr hover:border-gd/25 hover:bg-gd/5 hover:text-gd dark:hover:text-white'
-                    )}
-                  >
-                    {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
-                  </button>
-                ))}
-              </div>
+          {/* Experience Level */}
+          <div>
+            <label className="mb-2 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nível de experiência</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
+                <button
+                  key={lv}
+                  type="button"
+                  onClick={() => setExperienceLevel(lv)}
+                  className={cn(
+                    'rounded-xl border px-2 py-3 text-xs font-bold transition-all',
+                    experienceLevel === lv
+                      ? 'bg-gd/10 border-gd text-gd'
+                      : 'bg-black/[0.02] dark:bg-white/[0.03] border-black/5 dark:border-white/8 text-gr hover:border-gd/30'
+                  )}
+                >
+                  {lv === 'beginner' ? 'Iniciante' : lv === 'intermediate' ? 'Intermediário' : 'Avançado'}
+                </button>
+              ))}
             </div>
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-gd text-white rounded-[24px] font-black py-4 text-sm transition-all shadow-[0_22px_42px_rgba(37,99,235,0.24)] hover:opacity-90 hover:shadow-[0_26px_50px_rgba(37,99,235,0.32)] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full bg-gd text-white rounded-[22px] font-black py-4 text-sm transition-all shadow-xl shadow-gd/20 hover:shadow-2xl hover:shadow-gd/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Save size={16} />
-            {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+            {isLoading ? 'Salvando...' : 'Salvar perfil'}
           </button>
         </form>
-        </div>
+      </div>
 
-        <div className="border-t border-black/5 dark:border-white/5 px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
-          {healthMetrics ? (
-            <>
-            <div className="flex items-center justify-between gap-3">
-              <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
-              <button
-                type="button"
-                onClick={() => setShowMetricsInfo(!showMetricsInfo)}
-                className="-mt-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.04] text-gr/60 transition-colors hover:text-gd dark:bg-white/[0.04]"
-              >
-                <Info size={15} />
-              </button>
-            </div>
+      {/* Health Metrics Card */}
+      {healthMetrics ? (
+        <div className={cn(glassCardClass, 'rounded-[28px] sm:rounded-[34px] p-4 sm:p-6')}>
+          <div className="flex items-center justify-between">
+            <SectionHeader icon={Heart} label="Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
+            <button
+              type="button"
+              onClick={() => setShowMetricsInfo(!showMetricsInfo)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.04] text-gr/60 transition hover:text-gd"
+            >
+              <Info size={15} />
+            </button>
+          </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-3">
-            <div className="rounded-[24px] border border-gd/22 bg-gd/[0.07] p-4">
-              <p className="text-[10px] font-black text-gd uppercase tracking-[0.18em] mb-2">Leitura do IMC</p>
-              <p className={cn('text-[1.65rem] font-black leading-none', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
-              <p className={cn('mt-2 text-[11px] font-bold leading-relaxed', healthMetrics.bmiColor)}>{healthMetrics.bmiCategory}</p>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className={cn(
+              'rounded-2xl border p-4',
+              healthMetrics.bmiCategory === 'Abaixo do peso' && 'border-blue-500/30 bg-blue-500/10',
+              healthMetrics.bmiCategory === 'Peso normal' && 'border-gd/30 bg-gd/10',
+              healthMetrics.bmiCategory === 'Sobrepeso' && 'border-amber-500/30 bg-amber-500/10',
+              healthMetrics.bmiCategory === 'Obesidade' && 'border-red-500/30 bg-red-500/10'
+            )}>
+              <p className="text-[10px] font-black uppercase tracking-wide opacity-70">IMC</p>
+              <p className={cn('mt-1 text-2xl font-black', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
+              <p className="mt-0.5 text-xs font-semibold opacity-80">{healthMetrics.bmiCategory}</p>
             </div>
-            <div className="rounded-[24px] border border-black/5 bg-white/50 p-4 dark:border-white/8 dark:bg-white/[0.04]">
-              <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Metabolismo basal</p>
-              <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.bmr}</p>
-              <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Energia mínima diária em repouso.</p>
+            <div className="rounded-2xl border border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] p-4">
+              <p className="text-[10px] font-black uppercase tracking-wide text-gr/60 dark:text-white/40">TMB</p>
+              <p className="mt-1 text-2xl font-black text-dk dark:text-white">{healthMetrics.bmr} <span className="text-sm font-semibold text-gr/60">kcal</span></p>
+              <p className="mt-0.5 text-xs text-gr/60 dark:text-white/40">calorias em repouso</p>
             </div>
-            <div className="rounded-[24px] border border-black/5 bg-white/50 p-4 dark:border-white/8 dark:bg-white/[0.04]">
-              <p className="text-[10px] font-black text-gr uppercase tracking-[0.18em] mb-2">Faixa atual</p>
-              <p className="text-[1.65rem] font-black leading-none text-dk dark:text-white">{healthMetrics.age}</p>
-              <p className="mt-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/50">Idade usada no cálculo metabólico.</p>
+            <div className="rounded-2xl border border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] p-4">
+              <p className="text-[10px] font-black uppercase tracking-wide text-gr/60 dark:text-white/40">Idade</p>
+              <p className="mt-1 text-2xl font-black text-dk dark:text-white">{healthMetrics.age} <span className="text-sm font-semibold text-gr/60">anos</span></p>
+              <p className="mt-0.5 text-xs text-gr/60 dark:text-white/40">para cálculos</p>
             </div>
           </div>
 
@@ -925,24 +940,14 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="text-[11px] text-gr dark:text-white/40 leading-relaxed pt-3 border-t border-black/5 dark:border-white/5"
+                className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 text-xs text-gr/60 dark:text-white/40 leading-relaxed"
               >
-                Sua TMB é a quantidade de calorias que seu corpo queima apenas para se manter vivo em repouso. O IMC é um indicador internacional de gordura corporal.
+                IMC = índice de massa corporal. TMB = taxa metabólica basal (calorias queimadas em repouso).
               </motion.p>
             )}
           </AnimatePresence>
-            </>
-          ) : (
-            <>
-          <SectionHeader icon={Heart} label="Métricas de Saúde" iconColor="text-red-500" iconBg="bg-red-500/10" />
-          <div className="flex items-center gap-3 py-2">
-            <Info size={16} className="text-gr/40 shrink-0" />
-            <p className="text-xs text-gr dark:text-white/40">Complete seus dados acima para calcular IMC, TMB e idade.</p>
-          </div>
-            </>
-          )}
         </div>
-      </div>
+      ) : null}
 
       <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
         <div className="border-b border-black/5 px-5 py-5 dark:border-white/5 sm:px-6">
@@ -999,7 +1004,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           </span>
         </div>
         <p className="px-5 pt-4 text-[11px] text-gr dark:text-white/55">
-          Cada badge é desbloqueado pelo progresso das missões da página de Progresso (XP).
+          Cada badge é desbloqueado pelo progresso das missões da página de Progresso.
         </p>
 
         <div className="grid grid-cols-3 gap-2.5 p-5 sm:grid-cols-5">

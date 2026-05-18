@@ -370,9 +370,9 @@ export const Passos = React.memo(({
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
                     <CalendarDays size={18} />
                   </div>
-                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Histórico na Agenda Geral</h3>
+                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Histórico na Agenda</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gr">
-                    Passos registrados ficam junto dos check-ins de saúde na Agenda Geral.
+                    Passos registrados ficam junto dos check-ins de saúde na Agenda.
                   </p>
                 </div>
                 <button

@@ -9,6 +9,7 @@ import {
   getEntitlementsForBilling,
   hasActiveProAccess,
   normalizeBillingSnapshot,
+  PRO_ENTITLEMENTS,
 } from './entitlements';
 import type { Entitlements } from './entitlements';
 import type { FeatureId } from '../features/registry';
@@ -25,6 +26,7 @@ type BillingContextValue = {
   loading: boolean;
   error: string | null;
   upgradeRequest: UpgradeRequest;
+  isPaymentConfigured: boolean;
   openCheckout: (priceId?: string) => Promise<void>;
   openBillingPortal: () => Promise<void>;
   openUpgrade: (feature: FeatureId, source?: string) => void;
@@ -72,7 +74,7 @@ async function callBillingActionFunction(name: string, payload: Record<string, u
 }
 
 export function BillingProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAppContext();
+  const { user, isDeveloper } = useAppContext();
   const [snapshot, setSnapshot] = useState<BillingSnapshot>(DEFAULT_BILLING_SNAPSHOT);
   const [claimSnapshot, setClaimSnapshot] = useState<BillingSnapshot | null>(null);
   const [loading, setLoading] = useState(false);
@@ -164,13 +166,32 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user?.uid]);
 
+  // Developer bypass: if the Firestore user document has isDeveloper: true the
+  // account always receives lifetime PRO without requiring a payment provider.
   const effectiveSnapshot = useMemo<BillingSnapshot>(() => {
+    if (isDeveloper) {
+      return {
+        plan: 'pro',
+        status: 'lifetime',
+        provider: 'manual',
+        source: 'manual',
+        updatedAt: new Date().toISOString(),
+      };
+    }
     if (claimSnapshot && hasActiveProAccess(claimSnapshot)) return claimSnapshot;
     return snapshot;
-  }, [claimSnapshot, snapshot]);
+  }, [claimSnapshot, isDeveloper, snapshot]);
 
-  const entitlements = useMemo(() => getEntitlementsForBilling(effectiveSnapshot), [effectiveSnapshot]);
+  const entitlements = useMemo(
+    () => (isDeveloper ? PRO_ENTITLEMENTS : getEntitlementsForBilling(effectiveSnapshot)),
+    [effectiveSnapshot, isDeveloper],
+  );
   const isPro = useMemo(() => hasActiveProAccess(effectiveSnapshot), [effectiveSnapshot]);
+
+  const isPaymentConfigured = useMemo(
+    () => Boolean(import.meta.env.VITE_STRIPE_PRICE_PRO_MONTHLY),
+    [],
+  );
 
   const openCheckout = useCallback(async (priceId?: string) => {
     if (effectiveSnapshot.status === 'lifetime') {
@@ -225,9 +246,11 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   }, [effectiveSnapshot.status, user?.uid]);
 
   const openUpgrade = useCallback((feature: FeatureId, source?: string) => {
+    // Never open the upgrade modal for PRO users (including the developer).
+    if (hasActiveProAccess(effectiveSnapshot)) return;
     setError(null);
     setUpgradeRequest({ feature, source });
-  }, []);
+  }, [effectiveSnapshot]);
 
   const closeUpgrade = useCallback(() => {
     setUpgradeRequest(null);
@@ -240,6 +263,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     loading,
     error,
     upgradeRequest,
+    isPaymentConfigured,
     openCheckout,
     openBillingPortal,
     openUpgrade,
@@ -251,6 +275,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     loading,
     error,
     upgradeRequest,
+    isPaymentConfigured,
     openCheckout,
     openBillingPortal,
     openUpgrade,

@@ -11,7 +11,7 @@ type PlanComparisonProps = {
 };
 
 const FREE_ITEMS = [
-  'Modo Crise completo',
+  'Emergência completa',
   'Diário, check-ins e sono básicos',
   `${FREE_ENTITLEMENTS.maxCustomThemes} tema personalizado`,
   `${FREE_ENTITLEMENTS.maxCustomWorkouts} treinos personalizados`,
@@ -21,12 +21,12 @@ const FREE_ITEMS = [
 ];
 
 const PRO_ITEMS = [
-  'Temas premium e personalizados ilimitados',
-  'Treinos e refeições sem limite definido',
-  'Templates premium e cards sem marca do app',
-  'Histórico expandido',
-  'Relatórios avançados com correlações',
-  'Exportação CSV/JSON de progresso',
+  'Temas personalizados sem limite',
+  'Treinos e refeições ilimitados',
+  'Templates personalizados sem marca',
+  'Histórico completo',
+  'Relatórios detalhados',
+  'Exportação de dados',
   'Protocolos e lembretes avançados',
 ];
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Crown, Loader2, Sparkles, X } from 'lucide-react';
+import { Crown, Loader2, Sparkles, X, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { panelTransition } from '../lib/motion';
 import { getFeatureDefinition } from '../features/registry';
@@ -9,7 +9,7 @@ import { useBilling } from './BillingContext';
 import { PlanComparison } from './PlanComparison';
 
 export function UpgradeModal() {
-  const { upgradeRequest, closeUpgrade, openCheckout, error } = useBilling();
+  const { upgradeRequest, closeUpgrade, openCheckout, error, isPaymentConfigured } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
   if (typeof document === 'undefined') return null;
@@ -65,21 +65,28 @@ export function UpgradeModal() {
               )}
 
               <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  disabled={isStartingCheckout}
-                  onClick={async () => {
-                    setIsStartingCheckout(true);
-                    await openCheckout();
-                    setIsStartingCheckout(false);
-                  }}
-                  className={cn(
-                    'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd px-5 py-3 text-sm font-black text-white shadow-lg shadow-gd/25 transition-all hover:bg-gm disabled:cursor-not-allowed disabled:opacity-60',
-                  )}
-                >
-                  {isStartingCheckout ? <Loader2 size={17} className="animate-spin" /> : <Crown size={17} />}
-                  Assinar Pro
-                </button>
+                {isPaymentConfigured ? (
+                  <button
+                    type="button"
+                    disabled={isStartingCheckout}
+                    onClick={async () => {
+                      setIsStartingCheckout(true);
+                      await openCheckout();
+                      setIsStartingCheckout(false);
+                    }}
+                    className={cn(
+                      'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd px-5 py-3 text-sm font-black text-white shadow-lg shadow-gd/25 transition-all hover:bg-gm disabled:cursor-not-allowed disabled:opacity-60',
+                    )}
+                  >
+                    {isStartingCheckout ? <Loader2 size={17} className="animate-spin" /> : <Crown size={17} />}
+                    Assinar Pro
+                  </button>
+                ) : (
+                  <div className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-gd/20 bg-gd/8 px-5 py-3 text-sm font-black text-gd">
+                    <Clock size={17} />
+                    Assinatura em breve
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={closeUpgrade}

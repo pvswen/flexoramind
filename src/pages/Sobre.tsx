@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
+import { pageTransition } from '../lib/motion';
 import { cn, glassCardClass } from '../lib/utils';
 import { useAppContext, DayData } from '../context/AppContext';
 import { BADGES } from '../data/core/badges';
@@ -248,7 +249,7 @@ const SECTIONS: FeatureSection[] = [
       },
       {
         id: 'sono', tab: 'sono',
-        label: 'Balanço de sono',
+        label: 'Sono',
         desc: 'Registre horas e qualidade, acompanhe seu score semanal e siga o protocolo noturno guiado.',
         Icon: Moon,
         accent: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
@@ -326,16 +327,16 @@ const SECTIONS: FeatureSection[] = [
 // ─── Flow Steps ───────────────────────────────────────────────────────────────
 
 const FLOW = [
-  { num: '01', tab: 'dashboard' as TabId, label: 'Início', desc: 'Veja seu resumo diário, XP, hidratação e atalhos rápidos.', Icon: IcoZap, color: '#3A86FF' },
+  { num: '01', tab: 'dashboard' as TabId, label: 'Início', desc: 'Veja seu resumo diário, pontos, hidratação e atalhos rápidos.', Icon: IcoZap, color: '#3A86FF' },
   { num: '02', tab: 'checklist' as TabId, label: 'Rotina', desc: 'Execute seu checklist modular e ative o modo foco.', Icon: IcoChecklist, color: '#2EC4B6' },
   { num: '03', tab: 'treinos' as TabId, label: 'Treinos', desc: 'Faça sua sessão com timer e registre no histórico.', Icon: IcoDumbbell, color: '#7C63E8' },
-  { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe XP mental.', Icon: IcoBook, color: '#f59e0b' },
-  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seu XP, missões concluídas e badges desbloqueados.', Icon: IcoTrophy, color: '#ec4899' },
+  { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe pontos de mente.', Icon: IcoBook, color: '#f59e0b' },
+  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seus pontos, missões concluídas e badges desbloqueados.', Icon: IcoTrophy, color: '#ec4899' },
 ];
 
 const FREE_HIGHLIGHTS = [
-  'Modo Crise, apoio imediato e respiração básica sempre gratuitos.',
-  'Rotina diária, check-ins, diário, sono, XP, badges e passos.',
+  'Emergência, apoio imediato e respiração básica sempre gratuitos.',
+  'Rotina diária, check-ins, diário, sono, pontos, badges e passos.',
   'Treinos base, refeições base e calendário simples para manter consistência.',
   'Limites iniciais para criar temas, treinos, refeições, lembretes e suplementos.',
 ];
@@ -384,7 +385,7 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         glassCardClass,
-        'group relative w-full text-left p-5 rounded-[24px] overflow-hidden',
+        'group relative w-full text-left app-card-compact app-card overflow-hidden',
         'hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
       )}
     >
@@ -456,18 +457,18 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
     return prog >= Math.min(b.unlockAt, target);
   }).length, [state]);
 
-  const totalFeatures = SECTIONS.reduce((s, sec) => s + sec.items.length, 0);
+  const totalFeatures = useMemo(() => SECTIONS.reduce((acc, s) => acc + s.items.length, 0), []);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={pageTransition}
       className="app-page-spacing app-page-stack"
     >
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-[32px]">
+      <section className="relative overflow-hidden app-card-xl">
         {/* Gradient background */}
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] via-[#0d2a3a] to-[#081a1a]" />
         <div className="absolute inset-0 bg-linear-to-br from-gd/22 via-transparent to-gm/18" />
@@ -544,7 +545,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
         </div>
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <div className={cn(glassCardClass, 'rounded-[28px] p-5')}>
+          <div className={cn(glassCardClass, 'app-card-lg app-card-compact')}>
             <div className="mb-4 flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500">
                 <ShieldCheck size={20} />
@@ -564,7 +565,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             </div>
           </div>
 
-          <div className={cn(glassCardClass, 'rounded-[28px] p-5')}>
+          <div className={cn(glassCardClass, 'app-card-lg app-card-compact')}>
             <div className="mb-4 flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gd text-white shadow-lg shadow-gd/20">
                 <Crown size={20} />
@@ -585,13 +586,13 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           </div>
         </div>
 
-        <div className="rounded-[28px]">
+        <div className="app-card-lg">
           <PlanComparison showCta={false} />
         </div>
       </section>
 
       {/* ── COMO USAR — FLOW ─────────────────────────────────────────────── */}
-      <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6 overflow-hidden')}>
+      <section className={cn(glassCardClass, 'app-card-lg app-card-default overflow-hidden')}>
         <div className="flex items-center gap-2 mb-5">
           <IcoZap className="w-3.5 h-3.5 text-gd" />
           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gd">Fluxo recomendado</span>
@@ -784,7 +785,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       </section>
 
       {/* ── FOOTER CTA ───────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-[28px]">
+      <section className="relative overflow-hidden app-card-lg">
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] to-[#0d2a3a]" />
         <div className="absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
         <div className="relative z-10 px-6 py-7 sm:px-8 text-center flex flex-col items-center gap-4">

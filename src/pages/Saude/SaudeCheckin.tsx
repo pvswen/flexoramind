@@ -192,7 +192,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gl/10 relative z-10">
           <div className="rounded-2xl border border-gd/20 bg-gd/8 p-4">
             <h4 className="text-xs font-bold text-gr uppercase mb-2 flex items-center gap-2">
-              <CalendarDays size={14} /> Histórico na Agenda Geral
+              <CalendarDays size={14} /> Histórico na Agenda
             </h4>
             <p className="text-xs text-gr leading-relaxed">
               Hidratação, peso, sono, humor e energia ficam centralizados na Agenda.

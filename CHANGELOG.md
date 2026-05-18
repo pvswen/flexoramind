@@ -5,6 +5,18 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.54.5] - 2026-05-17 - desktop builder, testes e busca responsiva
+
+### Melhorias
+- Interface de criação de série personalizada reestruturada para desktop: catálogo à esquerda, detalhes + lista montada à direita em layout de duas colunas (900px, 90dvh com cantos arredondados).
+- Biblioteca de exercícios passa a ser pré-carregada em segundo plano ao montar a tela Treinos, eliminando a espera na primeira abertura do modal Nova série.
+- Ao digitar no campo de busca durante o carregamento, o ícone de lupa vira spinner e a lista exibe estado "busca pendente" com o termo em destaque; resultados surgem automaticamente ao concluir.
+
+### Testes
+- Criada bateria de 60 testes automatizados com Vitest + @testing-library/react.
+- 40 testes de unidade cobrem `getExerciseCatalogPresentation`, `matchesExerciseCatalogSearch`, filtros de corpo/equipamento/ambiente, `localTranslatePtQueryToEn` e `getExerciseCatalogStats` para os 800 exercícios.
+- 20 testes de componente cobrem ciclo de vida do modal, inputs de formulário, catálogo, seleção, validação e layout desktop.
+
 ## [0.54.4] - 2026-05-17 - QA mobile e Rotina
 
 ### Correções

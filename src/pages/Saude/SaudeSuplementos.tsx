@@ -372,7 +372,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
             <CardGlow />
             <div className="relative z-10 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="font-serif text-base font-black text-dk dark:text-white">Histórico na Agenda Geral</h4>
+                <h4 className="font-serif text-base font-black text-dk dark:text-white">Histórico na Agenda</h4>
                 <CalendarDays size={15} className="text-gd" />
               </div>
               <p className="text-[11px] text-gr dark:text-white/60 leading-relaxed">
