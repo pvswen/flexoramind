@@ -16,42 +16,48 @@ import {
   Camera, Eye, EyeOff,
   ArrowLeft, Trash2, CheckCircle2, AlertTriangle,
   Smartphone, Dumbbell, Heart, Brain, TrendingUp,
+  Target, Users, Zap, Sparkles,
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { triggerHaptic } from '../utils/haptic';
 import Logo from '../assets/logo.svg?url';
 
-// Welcome slides data
+// Welcome slides data - copywriting focado em benefícios emocionais
 const WELCOME_SLIDES = [
   {
-    title: 'Treinos simples e diretos',
-    subtitle: 'Planeje e acompanhe seus treinos de qualquer lugar — chega de papel ou planilhas complicadas.',
-    icon: Smartphone,
-    color: 'from-cyan-500/40 to-blue-500/40',
-  },
-  {
-    title: 'Evolua a cada dia',
-    subtitle: 'Marque suas séries e repetições na hora. Veja seu progresso crescendo semana após semana.',
-    icon: Dumbbell,
-    color: 'from-teal-500/40 to-cyan-500/40',
+    title: 'Sua evolução começa aqui',
+    subtitle: 'Treinos personalizados que se adaptam ao seu nível. Do iniciante ao avançado, cada exercício conta.',
+    icon: Zap,
+    color: 'from-blue-500/40 to-cyan-500/40',
+    feature: 'Treinos personalizados',
   },
   {
     title: 'Saúde em um só lugar',
-    subtitle: 'Controle sua água, alimentação e metas diárias de um jeito fácil e intuitivo.',
+    subtitle: 'Hidratação, sono, suplementos e metas diárias integradas. Uma visão completa do seu bem-estar.',
     icon: Heart,
-    color: 'from-blue-500/40 to-indigo-500/40',
+    color: 'from-emerald-500/40 to-teal-500/40',
+    feature: 'Saúde integrada',
   },
   {
-    title: 'Corpo e mente bem',
-    subtitle: 'Anote seu humor e mantenha um diário para cuidar do seu bem-estar todos os dias.',
+    title: 'Corpo e mente em equilíbrio',
+    subtitle: 'Registre seu humor, pratique respiração guiada e cuide da sua saúde mental todos os dias.',
     icon: Brain,
-    color: 'from-indigo-500/40 to-purple-500/40',
+    color: 'from-violet-500/40 to-purple-500/40',
+    feature: 'Saúde mental',
   },
   {
-    title: 'Conquiste seus objetivos',
-    subtitle: 'Ganhe pontos, desbloqueie medalhas e veja como você está se transformando.',
+    title: 'Conquistas que motivam',
+    subtitle: 'Ganhe pontos XP, desbloqueie medalhas e acompanhe sua sequência. Cada passo conta no seu progresso.',
     icon: TrendingUp,
-    color: 'from-purple-500/40 to-pink-500/40',
+    color: 'from-amber-500/40 to-orange-500/40',
+    feature: 'Gamificação',
+  },
+  {
+    title: 'Metas claras, resultados reais',
+    subtitle: 'Defina objetivos mensuráveis e acompanhe seu progresso. Celebre cada vitória no caminho.',
+    icon: Target,
+    color: 'from-rose-500/40 to-pink-500/40',
+    feature: 'Sistema de Metas',
   },
 ] as const;
 
@@ -153,21 +159,29 @@ const formatLockTime = (ms: number) => {
   const m = Math.floor(s / 60);
   return m > 0 ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`;
 };
+// Mensagens de erro amigáveis e conversacionais
+const USER_FRIENDLY_ERRORS: Record<string, string> = {
+  'auth/invalid-email': 'Hmm, esse email não parece correto. Pode verificar?',
+  'auth/network-request-failed': 'Parece que você está sem conexão. Verifique sua internet.',
+  'auth/too-many-requests': 'Muitas tentativas. Por segurança, aguarde um momento.',
+  'auth/wrong-password': 'Senha incorreta. Que tal recuperar sua senha?',
+  'auth/user-not-found': 'Não encontramos essa conta. Que tal criar uma?',
+  'auth/invalid-credential': 'Email ou senha não conferem. Tente novamente.',
+  'auth/email-already-in-use': 'Esse email já tem uma conta. Vamos fazer login?',
+  'auth/weak-password': 'Senha muito fraca. Use 8+ caracteres com letras e números.',
+  'native/google-token-missing': 'Não conseguimos conectar com Google. Tente novamente.',
+  'auth/popup-blocked': 'O navegador bloqueou o login. Permita popups e tente de novo.',
+  'auth/popup-closed-by-user': 'Login cancelado. Pode tentar novamente quando quiser.',
+  'auth/cancelled-popup-request': 'Login interrompido. Vamos tentar de novo?',
+  'auth/operation-not-supported-in-this-environment': 'Seu navegador não suporta esse tipo de login.',
+  'auth/unauthorized-domain': 'Este domínio não está autorizado. Entre em contato com suporte.',
+  'auth/operation-not-allowed': 'Login com Google está desabilitado temporariamente.',
+};
+
 const getAuthErrorMessage = (err: unknown, isMobile = false) => {
   const code = (err as { code?: string })?.code;
-  if (code === 'auth/invalid-email') return 'Email inválido.';
-  if (code === 'auth/network-request-failed') return 'Sem internet.';
-  if (code === 'auth/too-many-requests') return 'Muitas tentativas. Aguarde.';
-  if (['auth/wrong-password', 'auth/user-not-found', 'auth/invalid-credential'].includes(code || '')) return 'Email ou senha inválidos.';
-  if (code === 'auth/email-already-in-use') return 'Este email já está em uso.';
-  if (code === 'auth/weak-password') return 'Senha fraca. Use 8+caracteres, maiúscula, minúscula, número e símbolo.';
-  if (code === 'native/google-token-missing') return 'Falha ao obter credencial Google.';
-  if (code === 'auth/popup-blocked') return 'Popup de login bloqueado.';
-  if (code === 'auth/cancelled-popup-request') return 'Tentativa de login interrompida. Tente novamente.';
-  if (code === 'auth/operation-not-supported-in-this-environment') return 'Seu navegador não suporta popup de login.';
-  if (code === 'auth/unauthorized-domain') return 'Este domínio não está autorizado no Firebase Auth.';
-  if (code === 'auth/operation-not-allowed') return 'Login com Google não está habilitado no Firebase Auth.';
-  return 'Algo deu errado. Tente novamente.';
+  if (!code) return 'Algo deu errado. Tente novamente ou entre em contato.';
+  return USER_FRIENDLY_ERRORS[code] || 'Ops, algo deu errado. Tente novamente.';
 };
 const isGoogleUserCancelledError = (err: unknown) => {
   const code = (err as { code?: string })?.code;
@@ -739,19 +753,19 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [validateStep, clearMessages]);
 
   const stepTitleByNumber: Record<number, string> = {
-    1: 'Sua conta',
-    2: 'Como te chamamos?',
-    3: 'Sobre você',
-    4: 'Seu corpo',
-    5: 'Seu nível',
+    1: 'Quem é você?',
+    2: 'Seu ponto de partida',
+    3: 'Sua data de nascimento',
+    4: 'Suas medidas',
+    5: 'Seu ritmo de treino',
   };
 
   const stepDescriptionByNumber: Record<number, string> = {
-    1: 'Escolha seu e-mail e crie uma senha segura.',
-    2: 'Seu nome e foto ajudam a personalizar o app.',
-    3: 'Esses dados nos ajudam a ajustar suas metas.',
-    4: 'Isso ajuda a calcular seus resultados com precisão.',
-    5: 'Escolha o nível que melhor combina com você hoje.',
+    1: 'Crie sua conta para começar sua jornada de transformação.',
+    2: 'Como devemos te chamar? Você pode adicionar uma foto depois.',
+    3: 'Isso nos ajuda a personalizar suas metas de saúde.',
+    4: 'Altura e peso atual para calcular seu progresso futuro.',
+    5: 'Comece onde você está. Vamos evoluir juntos!',
   };
 
   const signupProgress = Math.min(100, Math.max(20, step * 20));
@@ -828,15 +842,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 onClick={() => { clearMessages(); setMode('choice'); }}
                 animate={{ background: BTN_GRADIENTS[currentSlide] }}
                 transition={{ duration: 1.2, ease: 'easeInOut' }}
-                className="w-full rounded-2xl md:rounded-[20px] px-4 py-4 md:py-5 text-[15px] md:text-[16px] font-black uppercase tracking-[0.2em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
+                className="w-full rounded-2xl md:rounded-[20px] px-4 py-4 md:py-5 text-[15px] md:text-[16px] font-black uppercase tracking-[0.15em] text-black shadow-2xl shadow-cyan-500/30 transition hover:scale-[1.02] hover:opacity-90 active:scale-[0.98]"
               >
-                Começar agora
+                Criar conta gratuita
               </motion.button>
               <button
                 onClick={() => { clearMessages(); setMode('login'); }}
                 className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl md:rounded-[20px] py-4 md:py-5 text-[15px] md:text-[16px] font-bold backdrop-blur-sm')}
               >
-                Já tenho uma conta
+                Entrar
               </button>
             </div>
           </div>
@@ -869,9 +883,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             {/* ── Choice ── */}
             {mode === 'choice' && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-                <div className="space-y-1">
-                  <h2 className="text-2xl font-black text-white">Como prefere entrar?</h2>
-                  <p className="text-sm text-blue-100/60">Escolha a forma mais rápida para você.</p>
+                <div className="space-y-2 text-center">
+                  <h2 className="text-2xl font-black text-white">Bem-vindo ao FlexoraMind</h2>
+                  <p className="text-sm text-blue-100/60">
+                    Sua jornada de transformação começa agora. Vamos cuidar da sua saúde juntos.
+                  </p>
                 </div>
 
                 {errorMsg && <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-sm text-red-100"><AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-400" /><p>{errorMsg}</p></div>}
@@ -894,14 +910,14 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
                 <button
                   onClick={() => { clearMessages(); setMode('signup'); setStep(1); setSIgnupStartedAt(Date.now()); }}
-                  className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}
+                  className={cn('w-full rounded-2xl px-4 py-3.5 text-sm font-bold text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}
                 >
-                  Criar conta com email
+                  Continuar com email
                 </button>
 
                 <button
                   onClick={() => { clearMessages(); setMode('login'); }}
-                  className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-3.5')}
+                  className={cn(SECONDARY_BTN_CLASS, 'rounded-2xl py-3.5 font-medium')}
                 >
                   Fazer login
                 </button>

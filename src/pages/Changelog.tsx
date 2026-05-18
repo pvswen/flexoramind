@@ -133,6 +133,11 @@ const RELEASES: ReleaseNote[] = [
         title: 'Otimização de build',
         description: 'Configurações otimizadas no Vite (target es2022, sourcemap desativado, esbuild minify, optimizeDeps) e TypeScript (incremental) para builds mais rápidos e eficientes.',
       },
+      {
+        type: 'interface',
+        title: 'Onboarding remodelado com copywriting persuasivo',
+        description: 'Slides de welcome com textos focados em benefícios emocionais (Sua evolução começa aqui, Saúde em um só lugar, etc). CTAs atualizados ("Criar conta gratuita", "Entrar"). Mensagens de erro amigáveis e conversacionais. Títulos dos steps de cadastro mais contextualizados.',
+      },
     ],
   },
   {
