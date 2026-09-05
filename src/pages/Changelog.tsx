@@ -41,8 +41,28 @@ const RELEASES: ReleaseNote[] = [
   {
     version: `v${__APP_VERSION__}`,
     date: '5 de setembro de 2026',
-    summary: 'Manutenção de segurança, exclusão de conta no backend, fotos em Storage, sincronização offline, datas locais e notificações web/nativas. Baseline em homologação.',
+    summary: 'Fechamento da auditoria com correção da inicialização nativa no iOS, validação de release, CI multiplataforma e documentação operacional. Build 60.',
     changes: [
+      {
+        type: 'correcao',
+        title: 'iOS abre a tela de entrada sem atraso de OAuth web',
+        description: 'A inicialização nativa não carrega o resolver de popup web antes da autenticação. O app deixa a tela de carregamento e apresenta a entrada mesmo sem sessão.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Validação multiplataforma na CI',
+        description: 'A CI compila Android Debug/Release e iOS Debug/Release. O simulador iOS verifica a abertura do app e a renderização da tela de entrada.',
+      },
+      {
+        type: 'privacidade',
+        title: 'Preflight de configuração de release',
+        description: 'Checagens locais confirmam projeto Firebase, URL HTTPS, preços Stripe, uso de emuladores e ausência de segredos nas variáveis públicas.',
+      },
+      {
+        type: 'interface',
+        title: 'Documentação de publicação atualizada',
+        description: 'As etapas manuais de Firebase, Stripe Sandbox, assinatura, homologação e deploy estão reunidas em PENDENCIAS_MANUAIS.md.',
+      },
       {
         type: 'privacidade',
         title: 'Segurança e ciclo de vida da conta',

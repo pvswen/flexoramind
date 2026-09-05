@@ -88,4 +88,4 @@ Não inserir `--apply` antes de revisar o dry-run e o backup. A migração não 
 
 A proteção de branches do repositório privado foi recusada pela API com HTTP 403: exige GitHub Pro no plano atual. Somente o titular pode decidir contratar o plano. Após habilitar o recurso, exigir os checks `web-firebase`, `android` e `ios` antes de integrar a branch `app-mobile` (e `main`, caso também passe a conter releases). Não tornar o repositório público para contornar essa limitação.
 
-O código será disponibilizado em PR contra `app-mobile`. Revisão/integração e publicação assinada continuam decisões do mantenedor enquanto a homologação de credenciais, billing e dispositivos estiver pendente. O arquivo `MEMORIA_IA.md` registra links e os resultados remotos finais.
+O código está no [PR #1 contra app-mobile](https://github.com/pvswen/flexoramind/pull/1). Revisão/integração e publicação assinada continuam decisões do mantenedor enquanto a homologação de credenciais, billing e dispositivos estiver pendente. O arquivo `MEMORIA_IA.md` registra links e os resultados remotos finais.

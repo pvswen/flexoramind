@@ -1,12 +1,12 @@
 # FlexoraMind — memória técnica da implementação
 
-Atualização: 2026-09-05. Workspace: `E:\flexoramind`. Branch de trabalho: `app-mobile`.
+Atualização: 2026-09-05. Workspace: `E:\flexoramind`. Branch atual: `codex/finalize-audit`; base: `app-mobile`. As seções 16 em diante atualizam o estado da entrega inicial.
 
 ## 1. Pedido, escopo e estado da entrega
 
 O usuário aprovou a implementação de um plano de auditoria/correções em sete fases: baseline/CI; segurança e exclusão de conta; dados/datas/fotos/sincronização; notificações; Android/iOS; billing/premium/Storage; tipagem e organização. Depois pediu para retomar e salvar a memória em Markdown para outra IA.
 
-A implementação foi feita no workspace, sem commit, push, deploy, migração em produção ou cobranças reais. A versão permanece **0.55.0**, com **buildNumber 59**. Não tratar este trabalho como release publicado ou como homologação de todas as plataformas.
+A implementação foi feita no workspace e posteriormente organizada na branch `codex/finalize-audit`, com PR para integração na `main`. A versão de fechamento é **0.55.1**, com **buildNumber 60**. Não tratar este trabalho como publicação de produção nem como homologação de pagamentos/dispositivos reais.
 
 Há código e testes implementados para os principais riscos. A conclusão integral dos critérios originais ainda depende de macOS/Xcode, configuração Firebase nativa, Stripe de teste e testes em dispositivos. A decomposição das maiores telas e a eliminação de todos os `any` são graduais, não concluídas integralmente.
 
@@ -290,4 +290,6 @@ A inspeção visual do artefato iOS, porém, mostrou o app ainda em "Carregando"
 
 Preparação operacional: `PENDENCIAS_MANUAIS.md`, `functions/.env.example`, `scripts/releasePreflight.mjs` (configuração local e isolamento de segredos/projeto/preços; teste de sete cenários) e `scripts/verifyStripeSandbox.mjs` (consulta somente leitura de preços, portal e eventos do webhook; recusa chave live). A consulta Stripe real não foi executada sem a chave. Os scripts não substituem autenticação, backup, assinatura, homologação de pagamento e aceite de dispositivos.
 
-Resultados da rodada após a correção de inicialização e link do PR serão registrados ao concluir. A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.
+PR de revisão criado em rascunho contra `app-mobile`: [#1](https://github.com/pvswen/flexoramind/pull/1). Commit com correção nativa e preparação operacional: `c381e9e6`. A resposta de criação do PR retornou HTTP 502, mas a consulta posterior confirmou sua criação; não criar outro PR duplicado. A execução de push foi substituída pela CI do PR pela regra de concorrência, não por falha de teste.
+
+Rodada após a correção: [CI 33983556236](https://github.com/pvswen/flexoramind/actions/runs/33983556236). A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.

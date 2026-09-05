@@ -5,6 +5,21 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.55.1] - 2026-09-05 - fechamento da auditoria, build 60
+
+### Correções finais
+
+- Corrigida a inicialização nativa no iOS para não aguardar o iframe OAuth web antes de mostrar a tela de entrada.
+- Adicionado smoke test iOS em simulador que exige a tela de entrada renderizada; builds Debug e Release são validados na CI.
+- Adicionada validação de configuração de release para impedir projeto Firebase divergente, emuladores ativos, preços Stripe inconsistentes e segredos expostos no frontend.
+- Documentadas as etapas manuais de Firebase, Stripe Sandbox, assinatura, homologação e deploy em `PENDENCIAS_MANUAIS.md`.
+- Atualizada a memória técnica em `MEMORIA_IA.md` com branch, PR, commits e evidências da CI.
+
+### Publicação
+
+- Código preparado para integração na branch `main` através do PR [#1](https://github.com/pvswen/flexoramind/pull/1).
+- Nenhum dado de produção foi migrado ou apagado durante a auditoria.
+
 ## [0.55.0] - 2026-09-05 - baseline de auditoria, build 59 (não publicado)
 
 ### Segurança e integridade

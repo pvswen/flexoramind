@@ -2,7 +2,7 @@
 
 > Aplicativo completo de saúde física e mental — React + Vite + Capacitor.
 
-[![Versão](https://img.shields.io/badge/version-0.55.0-blue)](https://github.com/pvswen/flexoramind/releases)
+[![Versão](https://img.shields.io/badge/version-0.55.1-blue)](https://github.com/pvswen/flexoramind/releases)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript)](https://typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite)](https://vitejs.dev)
@@ -59,7 +59,7 @@ npm ci --prefix functions
 
 ## Desenvolvimento
 
-Requisitos: Node.js 22, Java 21 para os emuladores Firebase/Android e Android SDK 36 para compilar Android. iOS exige macOS/Xcode. A versão e o número de build têm origem em `package.json` (0.55.0 / 59); execute `npm run version:sync` depois de alterá-los.
+Requisitos: Node.js 22, Java 21 para os emuladores Firebase/Android e Android SDK 36 para compilar Android. iOS exige macOS/Xcode. A versão e o número de build têm origem em `package.json` (0.55.1 / 60); execute `npm run version:sync` depois de alterá-los.
 
 Veja [MEMORIA_IA.md](MEMORIA_IA.md) para decisões técnicas, evidências de validação, implantação e pendências. Build aprovado não equivale a release homologado.
 
@@ -196,7 +196,7 @@ functions/              # Firebase Functions
 
 ---
 
-## Funcionalidades (v0.55.0)
+## Funcionalidades (v0.55.1)
 
 ### Sistema de Metas
 - Templates: perda de peso, ganho muscular, sono, meditação
@@ -298,8 +298,8 @@ Para Google nativo, registre `com.flexoramind.life` no Firebase e forneça `ios/
 
 | Branch | Descrição |
 |--------|-----------|
-| `app-mobile` | Código fonte do aplicativo (ativa) |
-| `main` | Documentação e referência |
+| `app-mobile` | Código fonte e base de desenvolvimento |
+| `main` | Código integrado para publicação |
 
 ---
 
@@ -333,4 +333,4 @@ Proprietário — Desenvolvido por Pedro Vinicius
 
 ---
 
-**Versão baseline**: v0.55.0 | **Build**: 59 | **Última atualização**: Setembro 2026 | **Homologação iOS/Stripe real**: pendente
+**Versão**: v0.55.1 | **Build**: 60 | **Última atualização**: Setembro 2026 | **Homologação iOS/Stripe real**: pendente

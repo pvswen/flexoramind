@@ -1,8 +1,8 @@
 {
   "name": "flexoramind",
   "private": true,
-  "version": "0.55.0",
-  "buildNumber": 59,
+  "version": "0.55.1",
+  "buildNumber": 60,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.safety.json",
