@@ -6,7 +6,7 @@ Atualização: 2026-09-05. Workspace: `E:\flexoramind`. Branch atual: `codex/fin
 
 O usuário aprovou a implementação de um plano de auditoria/correções em sete fases: baseline/CI; segurança e exclusão de conta; dados/datas/fotos/sincronização; notificações; Android/iOS; billing/premium/Storage; tipagem e organização. Depois pediu para retomar e salvar a memória em Markdown para outra IA.
 
-A implementação foi feita no workspace e posteriormente organizada na branch `codex/finalize-audit`, com PR para integração na `main`. A versão de fechamento é **0.55.1**, com **buildNumber 60**. Não tratar este trabalho como publicação de produção nem como homologação de pagamentos/dispositivos reais.
+A implementação foi feita no workspace e posteriormente integrada na branch `main`. A versão de fechamento é **0.55.1**, com **buildNumber 60**. O site Vercel foi publicado automaticamente a partir da `main`; isso não equivale à homologação de pagamentos/dispositivos reais nem a um deploy do Firebase Hosting.
 
 Há código e testes implementados para os principais riscos. A conclusão integral dos critérios originais ainda depende de macOS/Xcode, configuração Firebase nativa, Stripe de teste e testes em dispositivos. A decomposição das maiores telas e a eliminação de todos os `any` são graduais, não concluídas integralmente.
 
@@ -272,7 +272,7 @@ Ao retomar: ler este documento, verificar `git status`, conferir as evidências 
 - A verificação de versão do lockfile foi ajustada para validar os valores sem rejeitar CRLF versus LF no Windows.
 - Avisos Android remanescentes: `flatDir`, compatibilidade de XML das ferramentas SDK e APIs de Gradle depreciadas. Não impediram os builds; manter Gradle 8.14.3 até migração planejada.
 - `git diff --check` passou. 281 arquivos foram retirados apenas do índice (280 artefatos gerados e o JSON Firebase legado); uma fonte Java Flutter incompatível foi removida. Recuperação por cópias locais/histórico Git, conforme a seção 14.
-- README, changelog Markdown, notas exibidas no aplicativo e esta memória foram atualizados. Nada foi publicado; nenhuma conta real ou dado de produção foi apagado/migrado.
+- README, changelog Markdown, notas exibidas no aplicativo e esta memória foram atualizados. O site Vercel foi publicado e verificado em HTTP 200 com o bundle `0.55.1`/build 60. Nenhuma conta real ou dado de produção foi apagado/migrado.
 
 ## 16. Continuação autorizada — fechamento das pendências externas
 
@@ -292,4 +292,4 @@ Preparação operacional: `PENDENCIAS_MANUAIS.md`, `functions/.env.example`, `sc
 
 O código foi integrado diretamente na `main` no commit `8e7d61ed`, preservando a aplicação completa e os arquivos nativos necessários. O PR de preparação foi encerrado após a integração.
 
-Rodada após a correção: [CI 33983556236](https://github.com/pvswen/flexoramind/actions/runs/33983556236). Web/Firebase passou e Android passou; a etapa visual iOS falhou por timeout do compilador Swift OCR no runner, depois de os builds Debug/Release concluírem. O app foi integrado na `main` conforme solicitado para que a depuração continue pelo mantenedor. O Hosting não foi publicado: faltam configuração Web de produção e autenticação Firebase local. A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.
+Rodada após a correção: [CI 33983556236](https://github.com/pvswen/flexoramind/actions/runs/33983556236). Web/Firebase passou e Android passou; a etapa visual iOS falhou por timeout do compilador Swift OCR no runner, depois de os builds Debug/Release concluírem. O app foi integrado na `main` conforme solicitado para que a depuração continue pelo mantenedor. O push final gerou a execução [33984688715](https://github.com/pvswen/flexoramind/actions/runs/33984688715). O Vercel publicou `https://flexoramind.vercel.app` e o bundle servido contém `0.55.1`; Firebase Hosting continua sem publicação por falta de configuração Web/CLI. A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.

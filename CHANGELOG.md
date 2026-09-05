@@ -18,7 +18,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 ### Publicação
 
 - Código integrado na branch `main` no commit `8e7d61ed`.
-- Publicação do Hosting Firebase requer a configuração Web de produção e login do mantenedor; o build de emuladores não é publicado.
+- Site Vercel atualizado automaticamente pela `main`; `https://flexoramind.vercel.app` respondeu 200 e entregou o bundle `0.55.1`/build 60.
+- Firebase Hosting não foi publicado nesta rodada; a configuração Web/CLI desse provedor continua manual e separada do site ativo.
 - Nenhum dado de produção foi migrado ou apagado durante a auditoria.
 
 ## [0.55.0] - 2026-09-05 - baseline de auditoria, build 59 (não publicado)

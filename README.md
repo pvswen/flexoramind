@@ -1,5 +1,7 @@
 # FlexoraMind - App Mobile
 
+Site publicado: [flexoramind.vercel.app](https://flexoramind.vercel.app) · versão `0.55.1` · build `60`.
+
 > Aplicativo completo de saúde física e mental — React + Vite + Capacitor.
 
 [![Versão](https://img.shields.io/badge/version-0.55.1-blue)](https://github.com/pvswen/flexoramind/releases)

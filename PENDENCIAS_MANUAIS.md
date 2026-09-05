@@ -88,11 +88,13 @@ Não inserir `--apply` antes de revisar o dry-run e o backup. A migração não 
 
 A proteção de branches do repositório privado foi recusada pela API com HTTP 403: exige GitHub Pro no plano atual. Somente o titular pode decidir contratar o plano. Após habilitar o recurso, exigir os checks `web-firebase`, `android` e `ios` antes de integrar a branch `app-mobile` (e `main`, caso também passe a conter releases). Não tornar o repositório público para contornar essa limitação.
 
-O código está integrado na branch `main`, commit `8e7d61ed`. O PR de preparação foi encerrado após a integração direta. A publicação assinada continua dependendo da homologação de credenciais, billing e dispositivos. O arquivo `MEMORIA_IA.md` registra os resultados remotos finais.
+O código está integrado na branch `main`, na versão `v0.55.1`/build `60`. O PR de preparação foi encerrado após a integração direta. A publicação assinada continua dependendo da homologação de credenciais, billing e dispositivos. O arquivo `MEMORIA_IA.md` registra os resultados remotos finais.
 
-## 6. Hosting Firebase — etapa ainda manual
+## 6. Site e Firebase Hosting
 
-O site não foi enviado automaticamente porque a configuração Web de produção não está presente neste workspace e a CLI Firebase não está autenticada. O build local com `VITE_USE_FIREBASE_EMULATORS=true` é somente QA e não deve ser publicado. Depois de preencher o `.env` real e autenticar a conta correta, rode o preflight e publique:
+O site ativo foi atualizado automaticamente pelo Vercel após o push da `main`: [flexoramind.vercel.app](https://flexoramind.vercel.app). A resposta HTTP 200 e o bundle publicado foram conferidos; o bundle contém a versão `0.55.1`. A validação funcional com conta real, billing, permissões nativas e dados de produção continua manual.
+
+O Firebase Hosting não foi enviado porque a configuração Web de produção não está presente neste workspace e a CLI Firebase não está autenticada. Isso não impede o site Vercel atual. Se o projeto também precisar usar Firebase Hosting, o build local com `VITE_USE_FIREBASE_EMULATORS=true` é somente QA e não deve ser publicado. Depois de preencher o `.env` real e autenticar a conta correta, rode o preflight e publique:
 
 ```powershell
 npx firebase login
