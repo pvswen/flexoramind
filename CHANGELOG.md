@@ -17,7 +17,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ### Publicação
 
-- Código preparado para integração na branch `main` através do PR [#1](https://github.com/pvswen/flexoramind/pull/1).
+- Código integrado na branch `main` no commit `8e7d61ed`.
+- Publicação do Hosting Firebase requer a configuração Web de produção e login do mantenedor; o build de emuladores não é publicado.
 - Nenhum dado de produção foi migrado ou apagado durante a auditoria.
 
 ## [0.55.0] - 2026-09-05 - baseline de auditoria, build 59 (não publicado)

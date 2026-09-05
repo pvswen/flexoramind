@@ -88,4 +88,18 @@ Não inserir `--apply` antes de revisar o dry-run e o backup. A migração não 
 
 A proteção de branches do repositório privado foi recusada pela API com HTTP 403: exige GitHub Pro no plano atual. Somente o titular pode decidir contratar o plano. Após habilitar o recurso, exigir os checks `web-firebase`, `android` e `ios` antes de integrar a branch `app-mobile` (e `main`, caso também passe a conter releases). Não tornar o repositório público para contornar essa limitação.
 
-O código está no [PR #1 contra app-mobile](https://github.com/pvswen/flexoramind/pull/1). Revisão/integração e publicação assinada continuam decisões do mantenedor enquanto a homologação de credenciais, billing e dispositivos estiver pendente. O arquivo `MEMORIA_IA.md` registra links e os resultados remotos finais.
+O código está integrado na branch `main`, commit `8e7d61ed`. O PR de preparação foi encerrado após a integração direta. A publicação assinada continua dependendo da homologação de credenciais, billing e dispositivos. O arquivo `MEMORIA_IA.md` registra os resultados remotos finais.
+
+## 6. Hosting Firebase — etapa ainda manual
+
+O site não foi enviado automaticamente porque a configuração Web de produção não está presente neste workspace e a CLI Firebase não está autenticada. O build local com `VITE_USE_FIREBASE_EMULATORS=true` é somente QA e não deve ser publicado. Depois de preencher o `.env` real e autenticar a conta correta, rode o preflight e publique:
+
+```powershell
+npx firebase login
+node scripts/releasePreflight.mjs --project flexoramind
+$env:VITE_USE_FIREBASE_EMULATORS='false'
+npm run build
+npx firebase deploy --only hosting --project flexoramind
+```
+
+Confirme no navegador o login, o projeto `flexoramind`, a URL pública, login, onboarding, sincronização, emergência offline e a página de changelog `v0.55.1`. Não copie a configuração do Android para substituir a configuração Web; o `appId` Web é próprio do aplicativo Web.

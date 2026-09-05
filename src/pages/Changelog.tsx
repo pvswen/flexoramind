@@ -61,7 +61,7 @@ const RELEASES: ReleaseNote[] = [
       {
         type: 'interface',
         title: 'Documentação de publicação atualizada',
-        description: 'As etapas manuais de Firebase, Stripe Sandbox, assinatura, homologação e deploy estão reunidas em PENDENCIAS_MANUAIS.md.',
+        description: 'As etapas manuais de Firebase, Stripe Sandbox, assinatura, homologação e deploy estão reunidas em PENDENCIAS_MANUAIS.md. O código está integrado na main; o Hosting aguarda a configuração Web de produção.',
       },
       {
         type: 'privacidade',
