@@ -88,7 +88,7 @@ Não inserir `--apply` antes de revisar o dry-run e o backup. A migração não 
 
 A proteção de branches do repositório privado foi recusada pela API com HTTP 403: exige GitHub Pro no plano atual. Somente o titular pode decidir contratar o plano. Após habilitar o recurso, exigir os checks `web-firebase`, `android` e `ios` antes de integrar a branch `app-mobile` (e `main`, caso também passe a conter releases). Não tornar o repositório público para contornar essa limitação.
 
-O código está integrado na branch `main`, na versão `v0.55.1`/build `60`. O PR de preparação foi encerrado após a integração direta. A publicação assinada continua dependendo da homologação de credenciais, billing e dispositivos. O arquivo `MEMORIA_IA.md` registra os resultados remotos finais.
+O código está integrado na branch `main`, na versão `v0.55.1`/build `60`, commit final `4f036b2a`. O PR de preparação foi encerrado após a integração direta. A publicação assinada continua dependendo da homologação de credenciais, billing e dispositivos. O arquivo `MEMORIA_IA.md` registra os resultados remotos finais.
 
 ## 6. Site e Firebase Hosting
 
