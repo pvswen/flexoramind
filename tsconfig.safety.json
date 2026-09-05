@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "incremental": false
+  },
+  "include": [
+    "src/utils/dateKey.ts", "src/services/userDocument.ts", "src/services/statePatch.ts",
+    "src/services/userRecords.ts", "src/services/notificationService.ts"
+  ],
+  "exclude": ["node_modules"]
+}

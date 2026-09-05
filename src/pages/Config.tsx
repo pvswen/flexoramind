@@ -802,10 +802,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
             <div className="border-t border-black/5 dark:border-white/5 p-4">
               <button
                 onClick={async () => {
-                  const granted = await import('../services/notificationService').then(m => m.initializeNotificationSystem());
+                  const granted = await import('../services/notificationService').then(m => m.sendTest());
                   if (granted) {
                     import('../components/Toast').then(({ showToast }) => {
-                      showToast('Notificações ativadas!', 'success');
+                      showToast('Notificação de teste enviada.', 'success');
                     });
                   }
                 }}

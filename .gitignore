@@ -1,4 +1,15 @@
 node_modules/
+.dart_tool/
+.firebase/
+.idea/
+**/.idea/
+.runtime/
+playwright-report/
+test-results/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+ios/App/App/GoogleService-Info.plist
 .npm-cache/
 build/
 dist/

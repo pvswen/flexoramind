@@ -1,3 +1,5 @@
+import { localDateKey } from '../utils/dateKey';
+import { useLocalDateKey } from '../hooks/useLocalDateKey';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -66,7 +68,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
 
   // ── Derived data ────────────────────────────────────────────────────────────
 
-  const todayDate = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayDate = useLocalDateKey();
   const todayCheckin = state.dailyCheckins?.[todayDate];
 
   const today = useMemo(() => new Date(), []);
@@ -127,7 +129,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
     for (let i = 1; i <= 7; i++) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const dk = d.toISOString().split('T')[0];
+      const dk = localDateKey(d);
       if (state.dailyCheckins?.[dk]) checkins++;
       if ((state.workoutHistory || []).some((s: any) => s.date?.startsWith(dk))) workouts++;
     }

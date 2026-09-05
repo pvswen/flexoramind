@@ -33,8 +33,8 @@ Esta branch contém o código fonte completo do FlexoraMind, um aplicativo de sa
 | Build | Vite 6 |
 | Estilos | Tailwind CSS 4 |
 | Animações | Motion |
-| Backend | Firebase (Auth + Firestore) |
-| Mobile | Capacitor 8 (Android) |
+| Backend | Firebase (Auth + Firestore + Storage + Functions) e Stripe |
+| Mobile | Capacitor 8 (Android e projeto iOS) |
 | Ícones | Lucide React |
 | Gráficos | Recharts |
 
@@ -51,12 +51,17 @@ cd flexoramind
 git checkout app-mobile
 
 # Instale as dependências
-npm install
+npm ci
+npm ci --prefix functions
 ```
 
 ---
 
 ## Desenvolvimento
+
+Requisitos: Node.js 22, Java 21 para os emuladores Firebase/Android e Android SDK 36 para compilar Android. iOS exige macOS/Xcode. A versão e o número de build têm origem em `package.json` (0.55.0 / 59); execute `npm run version:sync` depois de alterá-los.
+
+Veja [MEMORIA_IA.md](MEMORIA_IA.md) para decisões técnicas, evidências de validação, implantação e pendências. Build aprovado não equivale a release homologado.
 
 ```bash
 # Servidor de desenvolvimento
@@ -98,12 +103,23 @@ npm run clean:android
 ## Qualidade de Código
 
 ```bash
-# Type checking
+# Type checking estrito (lint é um alias de tsc, não ESLint)
+npm run typecheck
 npm run lint
 
 # Testes
 npm run test
 npm run test:watch
+
+# Regras e lifecycle em projeto demo, sem usar produção (Java 21)
+npm run test:firebase
+
+# Navegador: instale o Chromium antes da primeira execução
+npx playwright install chromium
+npm run test:e2e
+
+# Gate completo de frontend e auditorias
+npm run check
 
 # Auditoria de exercícios
 npm run audit:exercises
@@ -168,6 +184,7 @@ src/
     └── utils.ts
 
 android/                # Projeto Android (Capacitor)
+ios/                    # Projeto iOS + Swift Package Manager (Capacitor)
 public/                 # Assets estáticos
 ├── themes/             # Backgrounds de temas
 ├── data/               # JSONs de exercícios
@@ -187,9 +204,10 @@ functions/              # Firebase Functions
 - Limite: 3 metas (FREE) / Ilimitado (PRO)
 
 ### Notificações Inteligentes
-- 100% web, sem APIs pagas
-- Web Notifications API
-- Lembretes de metas (80%), alertas de streak, dicas de saúde
+- Interface única de permissão, início, restauração e teste
+- Web Notifications/Service Worker e notificações locais nativas
+- Agenda nativa de até 7 dias / 60 ocorrências, renovada ao abrir o app
+- Web/PWA não promete lembretes com o aplicativo fechado: não há push de servidor
 
 ### Sistema de Temas
 - 15+ temas visuais (light/dark)
@@ -233,8 +251,21 @@ VITE_FIREBASE_APP_ID=1:123456789:web:abcdef
 1. Crie um projeto no [Firebase Console](https://console.firebase.google.com)
 2. Ative Authentication (Email/Password, Google)
 3. Ative Firestore Database
-4. Configure as regras de segurança (ver `firestore.rules`)
-5. Baixe o `google-services.json` para `android/app/`
+4. Configure Storage, Functions e as regras de ambos os serviços (`firestore.rules`, `storage.rules`). O backend e as regras Storage utilizam o banco `(default)`.
+5. O SDK Firebase Web continua responsável pelos dados e pela sessão. Configure Firebase nativo apenas para os plugins utilizados; autenticação Google nativa exige o registro da plataforma e suas credenciais.
+6. Configure os parâmetros/segredos Stripe nas Functions e use a mesma origem pública em `APP_BASE_URL` e `VITE_APP_BASE_URL`. Nunca exponha segredos em variáveis `VITE_*`.
+
+### iOS
+
+O diretório `ios/` está gerado, mas a homologação em simulador/dispositivo continua pendente. Em macOS:
+
+```bash
+npm run ios:sync
+npm run ios:configure
+npm run ios:open
+```
+
+Para Google nativo, registre `com.flexoramind.life` no Firebase e forneça `ios/App/App/GoogleService-Info.plist` (ignorado pelo Git). `node scripts/configureIos.mjs --require-firebase` valida bundle e esquema de retorno. O build Release exige esse arquivo; Debug sem ele serve apenas à verificação de compilação. Configure a equipe/assinatura no Xcode. Permissões declaradas: localização durante o uso e movimento; a permissão de notificações é solicitada pelo plugin.
 
 ---
 
@@ -274,13 +305,14 @@ VITE_FIREBASE_APP_ID=1:123456789:web:abcdef
 
 ## Notas de Desenvolvimento
 
-### Última Manutenção Técnica (2026-05-18)
+### Última Manutenção Técnica (2026-09-05)
 
-- Onboarding remodelado com copywriting persuasivo
-- Mensagens de erro amigáveis e conversacionais
-- Animações otimizadas (padronizadas, sem spring)
-- Layout de Configurações em 2 colunas no desktop
-- Notificações unificadas em lista única
+- Privilégios somente por identidade confiável do servidor, sem exceção por nome
+- Exclusão e desativação com autenticação recente, job durável e limpeza backend
+- Fotos em Storage; datas locais; sincronização parcial com fila persistente e migração v2 opt-in
+- Billing com lease, retry e política única de acesso; fundos de temas com regras PRO
+- Android corrigido, projeto iOS criado e CI para web/Firebase/mobile
+- Contexto dividido em módulos, TypeScript estrito, testes e diagnóstico sem conteúdo pessoal
 
 ### Padrões de Código
 
@@ -299,4 +331,4 @@ Proprietário — Desenvolvido por Pedro Vinicius
 
 ---
 
-**Versão atual**: v0.55.0 | **Última atualização**: Maio 2026
+**Versão baseline**: v0.55.0 | **Build**: 59 | **Última atualização**: Setembro 2026 | **Homologação iOS/Stripe real**: pendente

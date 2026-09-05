@@ -1,3 +1,4 @@
+import { localDateKey } from '../utils/dateKey';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -390,7 +391,7 @@ export const Metas = React.memo(() => {
                           targetValue: template.targetValue,
                           currentValue: 0,
                           unit: template.unit,
-                          deadline: deadline.toISOString().split('T')[0],
+                          deadline: localDateKey(deadline),
                           description: '',
                           remindersEnabled: true,
                           isActive: true,

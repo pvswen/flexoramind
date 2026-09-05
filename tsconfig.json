@@ -13,7 +13,8 @@
     "moduleResolution": "bundler",
     "isolatedModules": true,
     "moduleDetection": "force",
-    "allowJs": true,
+    "allowJs": false,
+    "strict": true,
     "jsx": "react-jsx",
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json",
@@ -26,6 +27,6 @@
     "noEmit": true
   },
   "exclude": [
-    "functions"
+    "functions", ".runtime", "node_modules", "dist"
   ]
 }

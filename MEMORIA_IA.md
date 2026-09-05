@@ -1,0 +1,287 @@
+# FlexoraMind — memória técnica da implementação
+
+Atualização: 2026-09-05. Workspace: `E:\flexoramind`. Branch de trabalho: `app-mobile`.
+
+## 1. Pedido, escopo e estado da entrega
+
+O usuário aprovou a implementação de um plano de auditoria/correções em sete fases: baseline/CI; segurança e exclusão de conta; dados/datas/fotos/sincronização; notificações; Android/iOS; billing/premium/Storage; tipagem e organização. Depois pediu para retomar e salvar a memória em Markdown para outra IA.
+
+A implementação foi feita no workspace, sem commit, push, deploy, migração em produção ou cobranças reais. A versão permanece **0.55.0**, com **buildNumber 59**. Não tratar este trabalho como release publicado ou como homologação de todas as plataformas.
+
+Há código e testes implementados para os principais riscos. A conclusão integral dos critérios originais ainda depende de macOS/Xcode, configuração Firebase nativa, Stripe de teste e testes em dispositivos. A decomposição das maiores telas e a eliminação de todos os `any` são graduais, não concluídas integralmente.
+
+## 2. Evidências e limites da validação
+
+| Gate | Resultado registrado |
+| --- | --- |
+| Instalação por lockfile | `npm ci` repetido com sucesso após os patches: 1.109 pacotes no frontend e 255 em Functions |
+| TypeScript frontend | `strict: true`; typecheck geral e escopo adicional com `noUncheckedIndexedAccess` passaram |
+| Lint | O repositório usa `tsc --noEmit` como lint, não ESLint; frontend/Functions passaram |
+| Vitest frontend | 84 testes passaram, em 6 arquivos |
+| Functions | Compilação e 5 testes unitários passaram |
+| Firebase Emulator | 13 testes passaram, incluindo concorrência, lease expirado e fencing token de billing |
+| Navegador | 12 testes passaram com Edge/Chromium headless em desktop e Pixel 7 |
+| Web | Build Vite 6.4.3 aprovado; inclui precache de módulos e CSS |
+| Android | `assembleDebug assembleRelease` repetido com sucesso com Java 21/SDK 36 (1 min 57 s, 626 tasks) |
+| iOS | Projeto gerado/sincronizado e CI configurado; não compilado nem executado localmente em Windows |
+| Conteúdo | 40 exercícios cobertos; catálogo: 873 entradas, 858 válidas para UI, 15 incompletas ignoradas |
+| Encoding | Auditoria de mojibake passou |
+| CI remota | Workflow criado, mas não enviado/executado no GitHub nesta sessão |
+
+Os testes Firebase usam somente `demo-flexoramind`. Logs `PERMISSION_DENIED` são esperados nos casos de negação das regras. O build de QA usa `VITE_USE_FIREBASE_EMULATORS=true`; não distribuir esses binários como aplicativos conectados à produção.
+
+## 3. Arquitetura e arquivos de referência
+
+- `src/context/AppContext.tsx`: coordenação de perfil, Firestore, fila local e API pública existente. Foi reduzido a aproximadamente 700 linhas, ante cerca de 1.790.
+- `src/context/appState.ts`: tipos e estado inicial; reexportados pelo contexto para preservar importações existentes.
+- `src/context/useAuthIdentity.ts`: identidade Firebase e restauração da sessão.
+- `src/context/profileCache.ts`: bootstrap local e hidratação dos dados.
+- `src/context/reminders.ts`: normalização e ordenação dos lembretes.
+- `src/context/healthActions.ts`, `checkinActions.ts`, `activityActions.ts`, `gamificationActions.ts`: ações por domínio.
+- `src/services/cloudState.ts`, `statePatch.ts`, `userRecords.ts`: sincronização parcial, fila persistente e esquema v2.
+- `src/utils/dateKey.ts`, `src/hooks/useLocalDateKey.ts`: contrato de dias locais e virada de dia.
+- `src/services/accountLifecycle.ts`: cliente das operações destrutivas.
+- `functions/src/accountLifecycle.ts`, `accountDeletionCore.ts`: jobs de exclusão/desativação, autenticação recente e limpeza.
+- `functions/src/billingEvents.ts`, `billingPolicy.ts`, `index.ts`: leases, política de acesso, Stripe e callables.
+- `src/services/profilePhoto.ts`, `src/hooks/useLegacyPhotoMigration.ts`: fotos novas e migração de Base64.
+- `src/services/notificationService.ts`: interface única de notificações; `notifications/dailyReminderEngine.ts` mantém a lógica pura de planejamento.
+- `src/services/diagnostics.ts`, `functions/src/diagnostics.ts`: diagnóstico agregado sem conteúdo pessoal.
+- `.github/workflows/quality.yml`: gates de frontend, Functions, regras, E2E e plataformas.
+
+Não voltar a centralizar regras de domínio no contexto nem a salvar o estado completo em cada alteração.
+
+## 4. Segurança e privilégios
+
+O fallback por nome “Pedro Vinicius” foi removido. O nome aparece legitimamente em testes de regressão e créditos, mas não concede acesso.
+
+O contexto só reconhece `isDeveloper === true` de snapshot confirmado pelo servidor, sem cache e sem gravações locais pendentes. Não deriva privilégios de `state`, nome, bootstrap ou perfil editável. Billing também reconhece claims emitidas pelo servidor. O campo `role` do perfil deve permanecer `student`.
+
+`writableUserDocument` remove campos server-owned, valores inválidos, funções/ícones React e URLs Base64. As regras impedem alterações de billing, admin, developer, desativação, exclusão e versão/bloqueio de migração. Exclusão direta de `users/{uid}` pelo cliente é proibida. Tombstones em `accountDeletionJobs/{uid}` impedem recriação/gravação durante e depois da exclusão.
+
+Para conceder acesso de desenvolvedor/manual, usar exclusivamente Admin SDK/claims por um operador autorizado. Não adicionar exceções por nome, e-mail ou edição local do documento.
+
+## 5. Exclusão e desativação de conta
+
+Contrato:
+
+1. Cliente exige sessão autenticada há no máximo cinco minutos; caso contrário orienta sair e entrar novamente. Atualizar o token não renova `auth_time`.
+2. Backend valida novamente `auth_time` antes de criar o job ou alterar dados.
+3. Job privado por UID registra status, tentativas, lease de dez minutos e timestamps.
+4. Cancela assinaturas Stripe e remove o customer antes de apagar o vínculo de cobrança.
+5. Remove arquivos de `users/{uid}/` e `profile-photos/{uid}.ext`, sem atingir UIDs vizinhos.
+6. Remove subcoleções recursivamente, perfil, tickets de suporte e registro individual de rate limit.
+7. Remove Auth por último; `auth/user-not-found` é sucesso idempotente.
+8. Falhas deixam o job pendente para retry; a callable pode responder `pending` e o cliente encerra a sessão. O scheduler retoma jobs abandonados.
+
+Falha de autenticação recente não inicia exclusão nem remove perfil/arquivos. Limpeza parcial pode ocorrer somente após a autorização da exclusão; retry é o mecanismo de conclusão, não rollback dos dados já apagados.
+
+`deactivateAccount` aceita exatamente 30 dias. `scheduledDeletionDate` é processado de hora em hora. Um login posterior à desativação reativa antes do prazo; a mesma sessão não desfaz automaticamente a própria desativação. Migração bloqueada e exclusão não são executadas simultaneamente.
+
+Os jobs/tombstones administrativos não são removidos ao concluir: são necessários à idempotência. Retenção e auditoria operacional desses metadados devem ser definidas antes da operação em escala.
+
+## 6. Datas, fotos e migração
+
+### Datas
+
+`YYYY-MM-DD` representa o dia no fuso local do dispositivo do usuário. Instantes continuam em ISO/UTC. Usar `localDateKey`, `parseDateKey`, `addCalendarDays`, `calendarDayDifference` e `dateKeyFromTimestamp`.
+
+O parser usa meio-dia local para evitar meias-noites inexistentes em transições de horário de verão. Diferença entre dias usa ordinais de calendário, não divisão do tempo decorrido por 24 horas. Calendário, saúde, passos, treinos, diário, metas e lembretes tiveram os pontos UTC identificados migrados. Testes incluem São Paulo, Nova York, Honolulu, UTC e transições históricas de DST.
+
+O rollover de passos salva o dia anterior, restaura o novo dia e reinicia os sinais de detecção. O sensor atual é baseado no dispositivo/WebView; contagem com processo encerrado e movimento no iOS precisam de homologação real. Não foi criado um serviço nativo de pedômetro em background.
+
+Não deslocar automaticamente registros históricos que possam ter sido salvos no dia UTC errado: não há informação suficiente para inferir o dia pretendido com segurança.
+
+### Fotos
+
+Fotos novas são validadas (JPEG/PNG/WebP), comprimidas até 512 px e até 1 MiB, enviadas para `profile-photos/{uid}.jpg`. O Firestore guarda a URL, não o Base64. Entrada limitada a 5 MiB. Onboarding não informa conclusão antes de persistir o perfil.
+
+Fotos legadas em Base64 são migradas oportunisticamente quando o perfil é carregado. Falhas são informadas para o usuário selecionar outra foto. Não foi executada migração em lote de usuários reais. URLs de produção exigem HTTPS; o download HTTP do Storage Emulator não é uma justificativa para relaxar essa regra em produção.
+
+### Esquemas de dados
+
+- v1: documento atual, retrocompatível.
+- v2: perfil/configurações no documento principal; mapas e históricos crescentes em `users/{uid}/records/{kind}~{key}` (codificação definida em `userRecords.ts`).
+- Domínios: `days`, `diary`, `workouts`, `dailyCheckins`, `customMeals`, `hiddenSuggestions`, `supplementLogs`, `weightHistory`, `healthHistory`, `workoutHistory`.
+- Histórico preserva ordenação e entradas com datas repetidas.
+- Campos migrados ficam vazios no documento principal v2. Regras impedem clientes de voltar a preenchê-los.
+
+Migração é **opt-in por UID**, nunca automática ao iniciar o app:
+
+```bash
+npm run migrate:user -- --project PROJECT_ID --uid USER_UID
+npm run migrate:user -- --project PROJECT_ID --uid USER_UID --apply
+npm run migrate:user -- --project PROJECT_ID --uid USER_UID --rollback
+npm run migrate:user -- --project PROJECT_ID --uid USER_UID --rollback --apply
+```
+
+Primeiro comando é dry-run. `--apply` verifica concorrência, bloqueia gravações, relê os dados e grava backup exclusivo em `.runtime/migration-backups/` antes da conversão. Usa lotes de até 400. Rollback reconstrói o perfil a partir dos registros atuais, preservando dados novos, e mantém as cópias em subcoleções. Resultado maior que 900 kB é recusado para deixar margem ao limite do Firestore.
+
+Se o processo morrer mantendo o bloqueio, investigar o backup/status antes de usar `--unlock --apply`. Não executar dois migradores para o mesmo UID. Não usar credenciais de produção por conveniência em testes. Um backup local não substitui o backup operacional do projeto.
+
+## 7. Sincronização e conflitos
+
+`CloudStateQueue` usa `localStorage` por UID (`flexoramind:sync:{uid}`), FIFO e retry de rede. Alterações são persistidas localmente após o commit React; gravações no Firestore usam patches/FieldPath. No replay, a fila consulta a versão atual no servidor, inclusive quando houve migração durante o período offline. O cache IndexedDB do Firebase continua ativo.
+
+Snapshots remotos são combinados com patches locais pendentes, preservando campos não alterados pelo usuário. O status global diferencia salvamento, offline e erro; falha de quota local não é anunciada como salvamento durável.
+
+Política atual: campos diferentes são mesclados; conflito no mesmo campo é last-write-wins pela ordem de aceitação no servidor. Arrays são atômicos e exclusões são explícitas. Dois incrementos concorrentes no mesmo contador não são somados como CRDT. `persistPublicState` confirma enfileiramento local, não confirmação definitiva da nuvem. Não mostrar esse retorno como garantia de upload concluído.
+
+Limites remanescentes: o listener v2 ainda carrega todos os registros; paginação/janelas de histórico são a próxima etapa de performance. Conflitos extremos de exclusão/edição simultânea de um mesmo registro, limite da fila local e falhas prolongadas de permissão merecem mais testes e uma UI de resolução explícita.
+
+## 8. Notificações, PWA e offline
+
+Interface: `requestPermission`, `refreshPermission`, `start`, `stop`, `send`, `sendTest`. Restaura em reload, foco, mudança de visibilidade e concessão de permissão. Deduplicação por UID/chave é persistida somente após entrega bem-sucedida. Ícones válidos ficam centralizados.
+
+Nativo: Local Notifications agenda os próximos sete dias, limitado às próximas 60 ocorrências para respeitar o teto do iOS. Só remove notificações pertencentes ao aplicativo. Reabrir o app renova a janela. Preferências de som/vibração e entrega em background precisam ser verificadas em hardware; não há servidor push.
+
+Web/PWA: enquanto aberto, verifica lembretes periodicamente e usa Service Worker quando disponível. Não promete execução JavaScript em background com navegador fechado. Safari/PWA instalado no iOS continua pendente de validação.
+
+`#/emergencia` abre apoio de emergência sem exigir login. O Vite gera `precache-manifest.json` com os assets do build e o Service Worker faz precache. Testes revelaram que `Vary: Origin` separava as requisições de precache das requisições de módulos/CSS; busca dos assets próprios usa `ignoreVary` para permitir reabertura offline. Cache é versionado por versão e build, e só remove caches com prefixo FlexoraMind.
+
+Recursos externos (áudio, imagens de exercícios e fontes não incluídos no bundle) não têm garantia de cache offline. Nenhum conteúdo médico novo foi criado nesta manutenção.
+
+## 9. Billing, temas e diagnóstico
+
+- Stripe: `active`/`trialing` dão PRO. `past_due`, `incomplete`, `incomplete_expired`, `unpaid`, `paused` e `canceled` não dão PRO. Não há carência implícita.
+- Cancelamento ao fim do período preserva acesso enquanto a assinatura permanece `active` no provedor.
+- Webhook: `processing` tem lease de três minutos, tentativas e fencing token; execução HTTP limitada a dois minutos. Duplicata concluída recebe sucesso; evento em processamento recebe erro temporário para retry; lease expirado pode ser retomado.
+- Gravação de billing verifica tombstone/perfil em transação para não recriar dados após exclusão.
+- Customer Stripe usa chave de idempotência por UID. Dados de versões distintas do SDK para período e vínculo de invoice foram normalizados.
+- URLs de checkout/portal só retornam à origem configurada em `APP_BASE_URL`. No nativo, `VITE_APP_BASE_URL` deve ser a URL pública HTTPS; o navegador nativo é aberto e o status é atualizado ao retornar.
+- Fundos personalizados: escolha, compressão, upload, remoção e persistência conectados à UI. Storage exige PRO server-owned para gravar, mas permite remover o próprio fundo após cancelamento.
+
+Monitoramento: `VITE_ERROR_REPORTING=true` é opt-in. Apenas categoria, fingerprint, versão, plataforma e instante são enviados. Não envia mensagens, stacks, URLs, conteúdo de saúde ou identificadores de perfil no payload. Backend autentica, limita frequência e agrega. O antigo log Firestore com e-mail/provider/dados de identidade foi removido. Os fluxos de suporte enviados voluntariamente pelo usuário são distintos dessa telemetria.
+
+Não houve checkout real, cobrança, cancelamento de assinatura real ou teste com segredos Stripe nesta sessão. Testes de lease/política não substituem o teste ponta a ponta com Stripe Sandbox e assinatura verificada do webhook.
+
+## 10. Android, iOS e versão
+
+Android: removidas referências inexistentes de Google Maps e `GeneratedPluginRegistrant.java` do Flutter. Os plugins Capacitor foram sincronizados. GPS não é recurso obrigatório para instalação. Versão e build vêm de `package.json`. Release sem keystore gera compilação não assinada, não um artefato publicável.
+
+iOS: `@capacitor/ios` e projeto SPM criados. `scripts/syncVersion.mjs` também normaliza barras dos caminhos SPM gerados no Windows. `scripts/configureIos.mjs` valida `GoogleService-Info.plist`, bundle `com.flexoramind.life` e esquema de retorno Google. Build phase copia a configuração; Release exige o arquivo, Debug sem ele só verifica compilação. Arquivo de configuração e assinatura não estão presentes.
+
+```bash
+npm run version:sync
+npm run version:check
+npm run android:sync
+npm run ios:sync
+node scripts/configureIos.mjs --require-firebase
+```
+
+Para iOS real: usar macOS/Xcode, registrar a plataforma no Firebase, fornecer o plist, configurar equipe/assinatura, compilar e executar em simulador/dispositivo. Verificar Google login, permissão/retorno de notificações, localização, movimento, teclado, safe areas e PWA Safari instalado.
+
+## 11. Ambiente e comandos de reprodução
+
+Recomendado: Node 22 (mesma major das Functions/CI), Java 21. Nesta máquina há Node 24.19.0 no runtime do Codex, npm 10.9.3 via cache do pnpm, Java 21 e SDK Android 36 instalados em `.runtime/` e ignorados. Nenhuma instalação de sistema foi substituída.
+
+```bash
+npm ci
+npm ci --prefix functions
+npm run typecheck
+npm run lint
+npm test
+npm run check
+npm --prefix functions run lint
+npm --prefix functions test
+npm run test:firebase
+npx playwright install chromium
+npm run test:e2e
+```
+
+Windows desta sessão (PowerShell):
+
+```powershell
+$env:PATH = 'C:/Users/Pedro/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin;' + $env:PATH
+$env:JAVA_HOME = 'E:/flexoramind/.runtime/java/jdk-21.0.12.1+1'
+$env:ANDROID_HOME = 'E:/flexoramind/.runtime/android-sdk'
+$env:PATH = "$env:JAVA_HOME/bin;" + $env:PATH
+$env:PLAYWRIGHT_CHANNEL = 'msedge'
+node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --only auth,firestore,storage --project demo-flexoramind 'node --test --test-concurrency=1 tests/*.test.mjs'
+```
+
+O download do Chromium do Playwright falhou por timeouts nesta máquina; foi usado Edge instalado, via `PLAYWRIGHT_CHANNEL=msedge`. CI instala Chromium. Não executar duas instâncias de emuladores simultaneamente (8080/9099/9199). Testes E2E compilam e iniciam preview na porta 3000; não recompilar `dist` durante a execução deles.
+
+Git local, quando fora do PATH: `C:/Users/Pedro/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/git/cmd/git.exe`, com `-c safe.directory=E:/flexoramind`. Não usar reset destrutivo para limpar este trabalho.
+
+## 12. Testes existentes e adicionados
+
+- Originais: `exerciseCatalog.test.ts`, `customWorkoutBuilder.test.tsx` (60 testes).
+- `securityAndDates.test.ts`: isolamento de privilégios, saneamento, estados pagos/não pagos e fusos/DST.
+- `notifications.test.ts`: permissão, reload/deduplicação, falha/retry, notificação de teste e limite da agenda.
+- `dayRollover.test.tsx`: persistência do dia anterior e restauração do novo dia.
+- `stateSync.test.ts`: merge, exclusões, paths inseguros e round-trip v1/v2.
+- `functions/test/lifecycle.test.mjs`: autenticação recente, ordem/falha/retry, política/lease e origem do retorno.
+- `tests/accountLifecycle.test.mjs`: Auth/Firestore/Storage reais em emulador, reautenticação expirada, exclusão idempotente, arquivos vizinhos, reativação e scheduler.
+- `tests/firebase.rules.test.mjs`: autorização/negação, PRO, Base64, tamanho de arquivo, migração e bloqueio.
+- `tests/migration.test.mjs`: dry-run, backup, aplicação e rollback preservando alterações posteriores.
+- `tests/billingEvents.test.mjs`: concorrência de webhooks, lease abandonado, retry e token obsoleto.
+- `e2e/app.spec.ts`: login correto/incorreto, cadastro sem foto, perfil sem concessão por nome, navegação, check-ins offline v1/v2, merge entre dispositivos, emergência offline em desktop/mobile.
+
+Uma incompatibilidade encontrada no Auth Emulator rejeitava `photoURL: null` ao salvar perfil/cadastro sem foto. Esses fluxos agora omitem a propriedade quando não há foto para atualizar. O teste real do formulário de perfil passou após a correção.
+
+## 13. Implantação e pendências — não pular
+
+Ordem sugerida, mediante autorização específica do operador:
+
+1. Revisar diff, lockfiles e executar CI em branch/PR; proteger release com gates obrigatórios no GitHub.
+2. Configurar um ambiente de staging, secrets/params Functions, Storage e Firebase nativo. Backend/Storage usam banco `(default)`.
+3. Validar backup/rollback e compatibilidade dos clientes. As regras novas bloqueiam exclusão direta e campos lifecycle antes escritos pelo cliente; coordenar atualização de clientes antigos.
+4. Implantar Functions e regras compatíveis antes de disponibilizar o novo frontend/nativo. Validar permissões de integração Storage→Firestore e scheduler.
+5. Executar Stripe Sandbox: checkout, portal, cancelamento, falha, assinatura do webhook, duplicata e reprocessamento; verificar também exclusão de conta com assinatura.
+6. Homologar Android assinado, iOS compilado/executado e PWA Safari. Não publicar builds que apontam para emuladores.
+7. Só então migrar um UID piloto com dry-run/backup e testar vários dispositivos; ampliar gradualmente.
+
+Pendências que impedem declarar todos os critérios originais concluídos:
+
+- Build/execução iOS e testes em dispositivo/Safari instalado.
+- Credenciais/configuração reais de Firebase/Stripe, assinatura de release e homologação de pagamento.
+- Smoke completo de cancelamento/conta na UI e integrações de Google login/foto, além dos testes de backend existentes.
+- Testes de entrega nativa após processo encerrado, retorno das configurações e passos em background.
+- Paginação/limites de histórico v2, conflitos extremos e testes prolongados da fila offline.
+- Extração adicional das telas grandes (`Treinos`, `Calendario`, `Onboarding`, `Perfil`), redução dos `as any` remanescentes e expansão gradual de `noUncheckedIndexedAccess`.
+- Conectar os alertas contextuais de metas/streak/dicas aos dados: os três controles legados de Config já existiam sem integração de dados. A interface unificada cobre os lembretes configurados, hidratação, suplementos, retorno e teste, não torna esses controles contextuais automaticamente funcionais.
+- Revisão completa de acessibilidade/performance em dispositivos, não apenas os smoke tests existentes.
+- Execução remota da CI e configuração de branch protection/release obrigatória pelo mantenedor.
+
+## 14. Estado do repositório e preservação
+
+O workspace estava limpo no início. As alterações desta manutenção permanecem para revisão, sem commit. Cerca de 280 entradas geradas de `.dart_tool`, `.firebase`, `.idea` e `android/.idea` foram retiradas do índice com `git rm --cached`; cópias locais foram preservadas. O Java registrant Flutter incompatível foi removido e é recuperável pelo histórico Git.
+
+`.runtime/`, builds, relatórios, caches, emuladores, backups e configuração/segredos locais são ignorados. O `firebase-applet-config.json` legado também foi retirado do índice, mantendo a cópia local; o app lê a configuração Web das variáveis de ambiente. Dependências de plataforma/teste foram adicionadas com lockfiles; não executar `npm audit fix --force` ou atualizar a stack em lote para tentar limpar avisos.
+
+### Auditoria de dependências
+
+A checagem final encontrou vulnerabilidades transitivas adicionais. Foram atualizados somente pacotes identificados, dentro das faixas compatíveis existentes: Vite 6.4.3, websocket-driver 0.7.5, protobufjs 7.6.6, PostCSS 8.5.28, nanoid 3.3.18, browserslist 4.28.9, gRPC e dependências de ferramentas/rede. Firebase e Stripe não tiveram mudança de major. A vulnerabilidade crítica de websocket-driver e o bypass de caminhos Windows no servidor Vite têm correções publicadas pelos mantenedores: [WebSocket](https://github.com/faye/websocket-driver-node/security/advisories/GHSA-xv26-6w52-cph6), [Vite](https://github.com/vitejs/vite/security/advisories/GHSA-fx2h-pf6j-xcff).
+
+Depois da resolução dos lockfiles, a árvore de produção do frontend ficou sem alertas altos/críticos (um baixo de esbuild). Functions ficou sem altos/críticos, mas conserva 11 alertas moderados na cadeia legada de dependências. A árvore completa do frontend, incluindo desenvolvimento, conserva 17 alertas (2 baixos, 14 moderados e 1 alto em sharp/libvips). A atualização de sharp 0.34 para 0.35 e a avaliação da cadeia firebase-admin/uuid foram deixadas como migrações explícitas, não forçadas. Não interpretar os gates como um audit totalmente limpo. O CI bloqueia altos/críticos de produção usando `npm audit --omit=dev --audit-level=high` nos dois projetos.
+
+O servidor de desenvolvimento passou a escutar somente `127.0.0.1` por padrão. Para QA em rede local, expor a interface explicitamente e somente em uma rede confiável.
+
+O npm 10 teve um erro interno `edgesOut` durante atualização seletiva do lockfile raiz; a operação foi concluída com npm 11. O lockfile continua no formato 3 e a instalação final é validada com `npm ci` do npm 10. Não apagar o lockfile para contornar esse problema.
+
+Ao retomar: ler este documento, verificar `git status`, conferir as evidências da rodada final abaixo e atacar as pendências por risco. Não confundir código implementado com validação de produção concluída. Atualizar esta memória após mudanças relevantes.
+
+## 15. Fechamento da rodada final
+
+- **114 testes aprovados:** 84 frontend, 5 unitários de Functions, 13 Firebase Emulator e 12 cenários de navegador.
+- Instalação final `npm ci` passou nos dois projetos após os patches de segurança. Build/lint de Functions passaram.
+- Typecheck estrito e escopo `noUncheckedIndexedAccess`, auditorias de conteúdo/encoding e verificação de versão passaram.
+- YAML da CI, XML do Info.plist e sintaxe do Service Worker verificados localmente. Isso não substitui execução remota da CI ou compilação Xcode.
+- Web e Android debug/release aprovados; iOS sincronizado, mas compilação/execução pendentes pelas limitações descritas acima.
+- O teste de cadastro mobile respeita a proteção de preenchimento mínimo de 2,5 segundos; ela não foi desativada para fazer o teste passar.
+- A verificação de versão do lockfile foi ajustada para validar os valores sem rejeitar CRLF versus LF no Windows.
+- Avisos Android remanescentes: `flatDir`, compatibilidade de XML das ferramentas SDK e APIs de Gradle depreciadas. Não impediram os builds; manter Gradle 8.14.3 até migração planejada.
+- `git diff --check` passou. 281 arquivos foram retirados apenas do índice (280 artefatos gerados e o JSON Firebase legado); uma fonte Java Flutter incompatível foi removida. Recuperação por cópias locais/histórico Git, conforme a seção 14.
+- README, changelog Markdown, notas exibidas no aplicativo e esta memória foram atualizados. Nada foi publicado; nenhuma conta real ou dado de produção foi apagado/migrado.
+
+## 16. Continuação autorizada — fechamento das pendências externas
+
+Em 2026-09-05 o usuário pediu concluir as pendências externas e deixar somente ações que exigem intervenção manual. Isso autoriza preparar commits/branch de revisão e executar a CI remota. As seções anteriores descrevem a primeira entrega; o estado desta continuação prevalece quando houver diferença.
+
+Acesso ao GitHub confirmado por credencial já instalada: repositório privado `pvswen/flexoramind`, permissão de escrita/admin. Actions habilitado. Não há secrets no repositório nem nos ambientes Preview/Production. Firebase CLI tem zero contas autenticadas; não há credencial ADC local, `.env`, configuração iOS real ou keystore de release.
+
+A API de proteção da branch main respondeu HTTP 403: o plano atual exige GitHub Pro para proteger esse repositório privado. Não tornar o repositório público como contorno. A escolha/contratação do plano cabe ao mantenedor.
+
+CI ampliada para branches `codex/**`, timeout/cancelamento de execução substituída, artefatos Android de QA e builds iOS Debug/Release para simulador com teste de inicialização. A configuração Firebase iOS fictícia fica em `tests/fixtures/demo-GoogleService-Info.plist`; só pode ser instalada com `VITE_USE_FIREBASE_EMULATORS=true`, recusa sobrescrever configuração existente e não habilita Google login real.
+
+Resultados remotos e instruções operacionais serão registrados após a execução. A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.

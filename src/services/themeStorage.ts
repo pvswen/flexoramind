@@ -70,7 +70,7 @@ export async function uploadThemeBackground(
   file: File,
 ): Promise<ThemeImageUploadResult> {
   // Validate type
-  if (!file.type.startsWith('image/')) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     const err = new Error('INVALID_TYPE') as Error & { code: ThemeImageUploadError };
     err.code = 'INVALID_TYPE';
     throw err;
@@ -87,6 +87,7 @@ export async function uploadThemeBackground(
   let blob: Blob;
   try {
     blob = await compressImageToWebP(file);
+    if (blob.size > MAX_FILE_SIZE_BYTES || !['image/webp', 'image/png'].includes(blob.type)) throw new Error('Invalid compressed image');
   } catch {
     const err = new Error('COMPRESSION_FAILED') as Error & { code: ThemeImageUploadError };
     err.code = 'COMPRESSION_FAILED';
@@ -97,7 +98,7 @@ export async function uploadThemeBackground(
   try {
     const path = `users/${userId}/themes/${themeId}/bg.webp`;
     const ref = storageRef(storage, path);
-    const snapshot = await uploadBytes(ref, blob, { contentType: 'image/webp' });
+    const snapshot = await uploadBytes(ref, blob, { contentType: blob.type });
     const url = await getDownloadURL(snapshot.ref);
     return { url };
   } catch {
@@ -116,10 +117,8 @@ export async function deleteThemeBackground(userId: string, themeId: string): Pr
     const path = `users/${userId}/themes/${themeId}/bg.webp`;
     const ref = storageRef(storage, path);
     await deleteObject(ref);
-  } catch (err: any) {
+  } catch (err: unknown) {
     // storage/object-not-found is safe to ignore
-    if (err?.code !== 'storage/object-not-found') {
-      console.warn('[themeStorage] deleteThemeBackground error:', err);
-    }
+    if ((err as { code?: string })?.code !== 'storage/object-not-found') throw err;
   }
 }

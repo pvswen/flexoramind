@@ -39,10 +39,30 @@ type ReleaseNote = {
 
 const RELEASES: ReleaseNote[] = [
   {
-    version: 'v0.55.0',
-    date: '18 de maio de 2026',
-    summary: 'Sistema de Metas, Notificações Inteligentes web-only, redesign da página de Perfil, melhorias visuais no histórico de diário e refinamentos de UI.',
+    version: `v${__APP_VERSION__}`,
+    date: '5 de setembro de 2026',
+    summary: 'Manutenção de segurança, exclusão de conta no backend, fotos em Storage, sincronização offline, datas locais e notificações web/nativas. Baseline em homologação.',
     changes: [
+      {
+        type: 'privacidade',
+        title: 'Segurança e ciclo de vida da conta',
+        description: 'Privilégios dependem do servidor. Exclusão exige autenticação recente e possui limpeza com retry de dados, arquivos e identidade.',
+      },
+      {
+        type: 'correcao',
+        title: 'Fotos, datas e sincronização',
+        description: 'Fotos são enviadas ao Storage. Dias usam o horário local. Alterações têm fila persistente, patches e suporte a migração gradual para subcoleções.',
+      },
+      {
+        type: 'correcao',
+        title: 'Emergência acessível offline',
+        description: 'Acesso sem login e reabertura offline após o armazenamento inicial dos arquivos do aplicativo.',
+      },
+      {
+        type: 'premium',
+        title: 'Cobrança e fundos personalizados',
+        description: 'Eventos de cobrança têm lease e reprocessamento seguro. Fundos de temas possuem upload e remoção, com permissão PRO no servidor.',
+      },
       {
         type: 'interface',
         title: 'Nova página de Metas',
@@ -50,8 +70,8 @@ const RELEASES: ReleaseNote[] = [
       },
       {
         type: 'interface',
-        title: 'Notificações Inteligentes web-only',
-        description: 'Sistema de notificações locais 100% web sem APIs pagas. Inclui lembretes de metas próximas de concluir (80%), alertas de streak em risco, e dicas de saúde. Interface de configuração na página de Configurações.',
+        title: 'Notificações web e nativas unificadas',
+        description: 'Permissão, lembretes configurados, hidratação e teste usam a mesma interface. A agenda nativa é renovada ao abrir o app; notificações web não dependem de um serviço de push.',
       },
       {
         type: 'interface',

@@ -1,481 +1,27 @@
+import { useAuthIdentity } from './useAuthIdentity';
+import { useGamificationActions } from './gamificationActions';
+import { buildHydratedState, readBootstrapState, writeBootstrapState } from './profileCache';
+import { reminderSortScore, normalizeRemindersCollection, normalizeReminderEntry, buildReminderFingerprint, createReminderId, normalizeReminderTime, normalizeReminderFrequency, normalizeReminderType } from './reminders';
+import { useActivityActions } from './activityActions';
+import { useCheckinActions } from './checkinActions';
+import { useWeightActions } from './healthActions';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { TOTAL_TASKS } from '../data/core/tasks';
 import { resolveVibrationPreference, setVibrationLevel } from '../utils/haptic';
+import { writableUserDocument, trustedDeveloper } from '../services/userDocument';
+import { requestAccountDeletion, requestAccountDeactivation, reactivateAccount } from '../services/accountLifecycle';
+import { runTransaction } from 'firebase/firestore';
+import { localDateKey, dateKeyFromTimestamp } from '../utils/dateKey';
+import { CloudStateQueue, watchUserState, type SyncStatus } from '../services/cloudState';
+import { applyStateChanges, diffState } from '../services/statePatch';
+import { useLegacyPhotoMigration } from '../hooks/useLegacyPhotoMigration';
 
-export interface AppSettings {
-  theme: 'light' | 'dark' | 'system';
-  notifications: boolean;
-  hydrationReminders?: boolean;
-  notificationSound?: boolean;
-  notificationVibration?: 'off' | 'light' | 'medium' | 'strong';
-  hapticsEnabled?: boolean;
-  allAnimations: boolean;
-  animationProfile: 'auto' | 'full' | 'lite' | 'off';
-  stepTrackingBackgroundMode: 'pause' | 'continue';
-  quickAccess: string[];
-  bottomNav: string[];
-  smartGoalAlerts?: boolean;
-  streakRiskAlerts?: boolean;
-  healthTipsAlerts?: boolean;
-}
-
-export type ThemeId =
-  | 'default'
-  | 'zen'
-  | 'vidro'
-  | 'frutiger-aero'
-  | 'y2k'
-  | 'moderno'
-  | 'minimalist'
-  | 'forest'
-  | 'dreamcore'
-  | 'gotico'
-  | 'cartoon'
-  | 'retro'
-  | 'cyber-samurai'
-  | 'solarpunk'
-  | 'deep-sea';
-
-/** A theme fully created by the user. Colors sync via Firestore; bgImageUrl points to Firebase Storage. */
-export interface CustomTheme {
-  /** Unique ID, e.g. `custom_1713900000000` */
-  id: string;
-  name: string;
-  /** Light-mode colors */
-  primaryLight: string;
-  secondaryLight: string;
-  accentLight: string;
-  bgLight: string;
-  cardLight: string;
-  textLight: string;
-  /** Dark-mode colors */
-  primaryDark: string;
-  secondaryDark: string;
-  accentDark: string;
-  bgDark: string;
-  cardDark: string;
-  textDark: string;
-  /** Firebase Storage download URL for the optional background image */
-  bgImageUrl?: string;
-  createdAt: string;
-}
-
-export interface CustomizationState {
-  themeId: ThemeId | string;   // string allows custom theme IDs
-  activeBadge: string;
-  unlockedThemes: ThemeId[];
-  unlockedBadges: string[];
-  useThemeSounds: boolean;
-  showThemeBackground: boolean;
-  themeModes?: Record<string, 'light' | 'dark'>;
-  bgOpacity?: number;
-  glassBlur?: 'none' | 'soft' | 'strong';
-  /** User-created custom themes, synced via Firestore + Firebase Storage */
-  customThemes?: CustomTheme[];
-  /** ID of the active custom theme when a custom theme is selected */
-  activeCustomThemeId?: string | null;
-}
-
-export interface PomodoroState {
-  running: boolean;
-  time: number;
-  phase: 'focus' | 'break';
-  taskName: string;
-}
-
-export interface SelfCareTimerState {
-  running: boolean;
-  time: number;
-}
-
-export interface WorkoutTimerState {
-  running: boolean;
-  time: number;
-}
-
-export interface CustomMeal {
-  id: string;
-  type: string;
-  name: string;
-  kcal: number;
-  protein?: number;
-  carbs?: number;
-  fat?: number;
-  ings: string[];
-}
-
-export interface AppState {
-  name: string;
-  email: string;
-  role: 'student';
-  dob: string;
-  height: number;
-  weight: number;
-  gender: 'male' | 'female' | 'other';
-  startDate: string;
-  xp: number;
-  xpPhysical: number;
-  xpMental: number;
-  days: Record<string, DayData>;
-  diary: Record<string, DiaryEntry>;
-  shopping: Record<string, boolean>;
-  customShoppingItems?: string[];
-  challenges: Record<string, boolean>;
-  workouts: Record<string, string[]>;
-  customMeals?: Record<string, CustomMeal[]>;
-  hiddenSuggestions?: Record<string, string[]>;
-  guiaPage: number;
-  settings: AppSettings;
-  photoURL: string;
-  tutorialCompleted?: boolean;
-  lastLoginDate?: string;
-  deactivatedUntil?: string;
-  scheduledDeletionDate?: string;
-  weightGoal?: number;
-  hydrationGoal?: number;
-  weightHistory?: { date: string; weight: number }[];
-  reminders?: AppReminder[];
-  evolutionPhase?: number;
-  experienceLevel?: 'beginner' | 'intermediate' | 'advanced';
-  customWorkouts?: Record<'casa' | 'academia', CustomWorkout[]>;
-  workoutHistory?: WorkoutSession[];
-  dailyCheckins?: Record<string, { 
-    date: string; 
-    workoutDone?: boolean; 
-    dietFollowed?: boolean; 
-    weight?: number; 
-    notes?: string; 
-    sleepHours?: number; 
-    sleepQuality?: number; 
-    sleepNotes?: string; 
-    mood?: number; 
-    hydration?: number; 
-    energy?: number; 
-    gratitude?: string;
-    steps?: number;
-  }>;
-  healthHistory?: HealthMetrics[];
-  supplementLogs?: Record<string, SupplementLog[]>;
-  calendarMigrationDone?: boolean;
-  customization?: CustomizationState;
-  isDeveloper?: boolean;
-  favoriteExercises?: string[];
-  streakShields?: number;
-  dailyMissions?: { date: string; completedIds: string[] };
-  lastWeeklyReviewDate?: string;
-  trainingDays?: number[];
-  goals?: Goal[];
-}
-
-export interface HealthMetrics {
-  date: string;
-  weight: number;
-  height: number;
-  bmi: number;
-  bodyFat?: number;
-  leanMass?: number;
-  bmr: number;
-  tdee: number;
-  activityLevel: number;
-}
-
-export interface SupplementLog {
-  id: string;
-  name: string;
-  dosage: string;
-  time: string;
-  taken: boolean;
-  frequency?: string;
-  type?: string;
-  notes?: string;
-}
-
-export interface AppReminder {
-  id: string;
-  time: string;
-  frequency: string[];
-  type: string;
-  active: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface Goal {
-  id: string;
-  title: string;
-  description?: string;
-  category: 'physical' | 'mental' | 'nutrition' | 'sleep' | 'general';
-  targetType: 'weight' | 'workout_frequency' | 'hydration' | 'sleep_hours' | 'meditation' | 'steps' | 'custom';
-  targetValue: number;
-  currentValue: number;
-  unit: string;
-  deadline?: string;
-  createdAt: string;
-  completedAt?: string;
-  isActive: boolean;
-  remindersEnabled?: boolean;
-}
-
-export interface CustomWorkout {
-  id: string;
-  title: string;
-  days?: number[];
-  exercises: {
-    id: string;
-    name: string;
-    reps: string;
-    desc: string;
-    icon: React.ReactNode;
-    image?: string;
-    exerciseDbId?: string;
-    restTime?: number;
-    instructions?: string[];
-    bodyPartLabel?: string;
-    targetLabel?: string;
-    equipmentLabel?: string;
-    environment?: 'casa' | 'academia';
-  }[];
-}
-
-export interface WorkoutSet {
-  id: string;
-  type: 'W' | 'N';
-  weight: number;
-  reps: number;
-  rpe?: number;
-  completed: boolean;
-}
-
-export interface WorkoutSession {
-  id: string;
-  date: string;
-  workoutTitle: string;
-  duration: number;
-  totalVolume: number;
-  totalSets: number;
-  exercises: {
-    exerciseId: string;
-    catalogExerciseId?: string;
-    name: string;
-    image?: string;
-    notes?: string;
-    sets: WorkoutSet[];
-  }[];
-}
-
-export interface DayData {
-  tasks: boolean[];
-  completed: boolean;
-  mood: number;
-  energy: number;
-}
-
-export interface DiaryEntry {
-  text: string;
-  mood: number;
-  energy: number;
-  tags: string[];
-  wc: number;
-  ts: number;
-}
-
-const defaultState: AppState = {
-  name: '',
-  email: '',
-  role: 'student',
-  dob: '',
-  height: 0,
-  weight: 0,
-  gender: 'other',
-  startDate: new Date().toISOString().split('T')[0],
-  xp: 0,
-  xpPhysical: 0,
-  xpMental: 0,
-  days: {},
-  diary: {},
-  shopping: {},
-  challenges: {},
-  workouts: {},
-  customMeals: {},
-  hiddenSuggestions: {},
-  guiaPage: 1,
-  settings: {
-    theme: 'system',
-    notifications: true,
-    hydrationReminders: true,
-    notificationSound: false,
-    notificationVibration: 'light',
-    hapticsEnabled: false,
-    allAnimations: true,
-    animationProfile: 'auto',
-    stepTrackingBackgroundMode: 'pause',
-    quickAccess: ['treinos', 'refeicoes', 'mental'],
-    bottomNav: ['saude', 'treinos'],
-  },
-  photoURL: '',
-  tutorialCompleted: false,
-  lastLoginDate: new Date().toISOString(),
-  weightGoal: 0,
-  weightHistory: [],
-  reminders: [],
-  evolutionPhase: 1,
-  experienceLevel: 'beginner',
-  customWorkouts: { casa: [], academia: [] },
-  workoutHistory: [],
-  dailyCheckins: {},
-  streakShields: 0,
-  dailyMissions: { date: '', completedIds: [] },
-  lastWeeklyReviewDate: '',
-  trainingDays: [1, 3, 5],
-  healthHistory: [],
-  supplementLogs: {},
-  goals: [],
-  customization: {
-    themeId: 'default',
-    activeBadge: '',
-    unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
-    unlockedBadges: [],
-    useThemeSounds: false,
-    showThemeBackground: false,
-    themeModes: {},
-    bgOpacity: 0.18,
-    glassBlur: 'soft'
-  }
-};
-
-const BOOTSTRAP_CACHE_PREFIX = 'flexoramind_bootstrap_v1';
-const BOOTSTRAP_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14;
-
-type BootstrapCachePayload = {
-  uid: string;
-  ts: number;
-  state: Partial<AppState>;
-};
-
-function normalizeAnimationProfile(profile: AppSettings['animationProfile'] | undefined): AppSettings['animationProfile'] {
-  if (profile === 'auto' || profile === 'full' || profile === 'lite' || profile === 'off') return profile;
-  return 'auto';
-}
-
-function buildHydratedState(data: Partial<AppState>): AppState {
-  const mergedSettings: AppSettings = {
-    ...defaultState.settings,
-    ...(data.settings || {}),
-    animationProfile: normalizeAnimationProfile(data.settings?.animationProfile),
-  };
-
-  return {
-    ...defaultState,
-    ...data,
-    settings: mergedSettings,
-    customization: { ...defaultState.customization, ...(data.customization || {}) } as CustomizationState,
-    days: data.days || {},
-    diary: data.diary || {},
-    shopping: data.shopping || {},
-    challenges: data.challenges || {},
-    workouts: data.workouts || {},
-    customMeals: data.customMeals || {},
-    hiddenSuggestions: data.hiddenSuggestions || {},
-    customWorkouts: { ...defaultState.customWorkouts, ...(data.customWorkouts || {}) } as Record<'casa' | 'academia', CustomWorkout[]>,
-    dailyCheckins: data.dailyCheckins || {},
-    supplementLogs: data.supplementLogs || {},
-    reminders: normalizeRemindersCollection(data.reminders as AppReminder[] | undefined),
-    weightHistory: data.weightHistory || [],
-    healthHistory: data.healthHistory || [],
-    workoutHistory: data.workoutHistory || [],
-    streakShields: data.streakShields ?? 0,
-    dailyMissions: data.dailyMissions ?? { date: '', completedIds: [] },
-    lastWeeklyReviewDate: data.lastWeeklyReviewDate ?? '',
-  };
-}
-
-function buildBootstrapState(source: AppState): Partial<AppState> {
-  return {
-    name: source.name,
-    email: source.email,
-    photoURL: source.photoURL,
-    gender: source.gender,
-    dob: source.dob,
-    height: source.height,
-    weight: source.weight,
-    weightGoal: source.weightGoal,
-    experienceLevel: source.experienceLevel,
-    xp: source.xp,
-    xpPhysical: source.xpPhysical,
-    xpMental: source.xpMental,
-    settings: source.settings,
-    customization: source.customization,
-    isDeveloper: source.isDeveloper,
-    lastLoginDate: source.lastLoginDate,
-  };
-}
-
-function readBootstrapState(uid: string): Partial<AppState> | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as BootstrapCachePayload;
-    if (!parsed || parsed.uid !== uid) return null;
-    if (Date.now() - parsed.ts > BOOTSTRAP_CACHE_TTL_MS) return null;
-    return parsed.state || null;
-  } catch {
-    return null;
-  }
-}
-
-function writeBootstrapState(uid: string, state: AppState) {
-  if (typeof window === 'undefined') return;
-  try {
-    const payload: BootstrapCachePayload = {
-      uid,
-      ts: Date.now(),
-      state: buildBootstrapState(state),
-    };
-    localStorage.setItem(`${BOOTSTRAP_CACHE_PREFIX}:${uid}`, JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota/private mode failures.
-  }
-}
-
-// All fields are now stored in a single users/{uid} document.
-// No more public/private split — simplifies Firestore usage and halves read count.
-const OMITTED_FIRESTORE_KEYS = new Set(['icon']);
-
-
-function sanitizeForFirestore(value: unknown): unknown {
-  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return undefined;
-  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return value;
-  }
-
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => sanitizeForFirestore(item))
-      .filter((item) => item !== undefined);
-  }
-
-  if (typeof value === 'object') {
-    if (value && '$$typeof' in (value as Record<string, unknown>)) {
-      return undefined;
-    }
-
-    const next: Record<string, unknown> = {};
-    for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-      if (OMITTED_FIRESTORE_KEYS.has(key)) continue;
-      const sanitized = sanitizeForFirestore(nestedValue);
-      if (sanitized !== undefined) {
-        next[key] = sanitized;
-      }
-    }
-    return next;
-  }
-
-  return undefined;
-}
+import { defaultState, type AppSettings, type ThemeId, type CustomTheme, type CustomizationState, type PomodoroState, type SelfCareTimerState, type WorkoutTimerState, type CustomMeal, type AppState, type HealthMetrics, type SupplementLog, type AppReminder, type Goal, type CustomWorkout, type WorkoutSet, type WorkoutSession, type DayData, type DiaryEntry } from './appState';
+export type * from './appState';
+export { defaultState } from './appState';
 
 function serializeState(state: AppState) {
-  const snapshot = JSON.stringify(sanitizeForFirestore(state as unknown as Record<string, unknown>) ?? {});
+  const snapshot = JSON.stringify(writableUserDocument(state));
   return {
     snapshot,
     data: JSON.parse(snapshot) as Record<string, unknown>,
@@ -510,127 +56,6 @@ function canWriteCloudState(currentUser: {
 
 function isSyncMessage(message: string) {
   return /sincroniza|sess[aã]o|sessao|nuvem|permiss/i.test(message);
-}
-
-const REMINDER_WEEKDAY_CANONICAL = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
-const REMINDER_WEEKDAY_MAP: Record<string, typeof REMINDER_WEEKDAY_CANONICAL[number]> = {
-  dom: 'Dom',
-  domingo: 'Dom',
-  seg: 'Seg',
-  segunda: 'Seg',
-  ter: 'Ter',
-  terca: 'Ter',
-  terça: 'Ter',
-  qua: 'Qua',
-  quarta: 'Qua',
-  qui: 'Qui',
-  quinta: 'Qui',
-  sex: 'Sex',
-  sexta: 'Sex',
-  sab: 'Sáb',
-  sábado: 'Sáb',
-  sabado: 'Sáb',
-};
-
-function stripDiacritics(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
-
-function normalizeReminderToken(value: string) {
-  return stripDiacritics(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function normalizeReminderTime(time: string) {
-  const match = /^(\d{1,2}):(\d{2})$/.exec((time || '').trim());
-  if (!match) return '08:00';
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return '08:00';
-  const safeHours = Math.min(23, Math.max(0, hours));
-  const safeMinutes = Math.min(59, Math.max(0, minutes));
-  return `${String(safeHours).padStart(2, '0')}:${String(safeMinutes).padStart(2, '0')}`;
-}
-
-function normalizeReminderFrequency(frequency: string[]) {
-  const normalized = (frequency || [])
-    .map((day) => REMINDER_WEEKDAY_MAP[normalizeReminderToken(day)])
-    .filter(Boolean);
-
-  const unique = Array.from(new Set(normalized));
-  const withFallback = unique.length ? unique : ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
-
-  return REMINDER_WEEKDAY_CANONICAL.filter((day) => withFallback.includes(day));
-}
-
-function normalizeReminderType(type: string) {
-  const trimmed = (type || '').trim();
-  return trimmed || 'Treino Geral';
-}
-
-function reminderSortScore(reminder: Pick<AppReminder, 'time' | 'type'>) {
-  const [hours, minutes] = reminder.time.split(':').map(Number);
-  const safeHours = Number.isFinite(hours) ? hours : 0;
-  const safeMinutes = Number.isFinite(minutes) ? minutes : 0;
-  return safeHours * 60 + safeMinutes;
-}
-
-function buildReminderFingerprint(reminder: Pick<AppReminder, 'time' | 'frequency' | 'type'>) {
-  const sortedFrequency = [...reminder.frequency].sort().join('|');
-  return `${reminder.time}::${reminder.type.toLowerCase()}::${sortedFrequency}`;
-}
-
-function createReminderId() {
-  return `rem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function normalizeReminderEntry(reminder: Partial<AppReminder> | null | undefined): AppReminder | null {
-  if (!reminder) return null;
-
-  const normalized: AppReminder = {
-    id: (reminder.id || createReminderId()).trim(),
-    time: normalizeReminderTime(reminder.time || ''),
-    frequency: normalizeReminderFrequency(reminder.frequency || []),
-    type: normalizeReminderType(reminder.type || ''),
-    active: reminder.active !== false,
-    createdAt: reminder.createdAt || undefined,
-    updatedAt: reminder.updatedAt || undefined,
-  };
-
-  if (!normalized.id) {
-    normalized.id = createReminderId();
-  }
-
-  return normalized;
-}
-
-function normalizeRemindersCollection(reminders: AppReminder[] | undefined) {
-  const fingerprintMap = new Map<string, AppReminder>();
-
-  for (const item of reminders || []) {
-    const normalized = normalizeReminderEntry(item);
-    if (!normalized) continue;
-    fingerprintMap.set(buildReminderFingerprint(normalized), normalized);
-  }
-
-  return Array.from(fingerprintMap.values()).sort(
-    (a, b) => reminderSortScore(a) - reminderSortScore(b) || a.type.localeCompare(b.type)
-  );
-}
-
-function pickThemeCloudState(source: AppState) {
-  const customization = source.customization || defaultState.customization;
-  return {
-    settings: {
-      theme: source.settings.theme,
-    },
-    customization: {
-      themeId: customization.themeId,
-      showThemeBackground: customization.showThemeBackground,
-      themeModes: customization.themeModes || {},
-      bgOpacity: customization.bgOpacity,
-      glassBlur: customization.glassBlur,
-    },
-  };
 }
 
 interface AppContextType {
@@ -690,6 +115,7 @@ interface AppContextType {
   user: User | null;
   isAuthReady: boolean;
   isDataLoaded: boolean;
+  syncStatus: SyncStatus;
   isDeveloper: boolean;
   error: string | null;
   setError: (error: string | null) => void;
@@ -704,18 +130,17 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-import { auth, db, signOut, doc, setDoc, updateDoc, deleteDoc, onSnapshot, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType, deleteField } from '../firebase';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth, db, signOut, doc, setDoc, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType } from '../firebase';
+import type { User } from 'firebase/auth';
 
-const _pendingBadgeDispatch = new Set<string>();
 
-const LAST_AUTH_PROVIDER_KEY = 'flexoramind:last_auth_provider';
-const LAST_AUTH_EMAIL_KEY = 'flexoramind:last_auth_email';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isAuthReady, setIsAuthReady] = useState(false);
+  const { user, isAuthReady } = useAuthIdentity();
   const [isDataLoaded, setIsDataLoaded] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('saved');
+  const syncQueueRef = React.useRef<CloudStateQueue | null>(null);
+  const schemaVersionRef = React.useRef(1);
   const [error, setError] = useState<string | null>(null);
   const isDeletingAccount = React.useRef(false);
   const lastShownErrorRef = React.useRef<{ message: string; ts: number }>({ message: '', ts: 0 });
@@ -750,8 +175,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [error]);
 
   useEffect(() => {
-    const handleAppError = (e: any) => {
-      showUserError(e.detail || 'Ocorreu um erro inesperado');
+    const handleAppError = (e: Event) => {
+      showUserError(e instanceof CustomEvent && typeof e.detail === 'string' ? e.detail : 'Ocorreu um erro inesperado');
     };
     window.addEventListener('app-error', handleAppError);
     return () => window.removeEventListener('app-error', handleAppError);
@@ -759,10 +184,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
-  const didHydrateOnceRef = React.useRef(false);
+  useLegacyPhotoMigration(user && loadedUid.current === user.uid && !isDeletingAccount.current ? user : null, state.photoURL, showUserError);
   const lastSavedSnapshotRef = React.useRef('');
-  const lastSavedThemeSnapshotRef = React.useRef('');
-  const isDeveloper = !!state.isDeveloper || state.name === 'Pedro Vinicius';
+  // Never derive privileges from editable profile state or the bootstrap cache.
+  const [developerIdentity, setDeveloperIdentity] = useState<string | null>(null);
+  const isDeveloper = !!user && developerIdentity === user.uid;
 
   // Keep haptic module in sync with user's vibration setting
   useEffect(() => {
@@ -772,39 +198,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ));
   }, [state.settings.hapticsEnabled, state.settings.notificationVibration]);
 
-  // Auth Listener
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (typeof window !== 'undefined' && currentUser) {
-        const bestProvider =
-          currentUser.providerData?.find((provider) => provider.providerId && provider.providerId !== 'firebase')
-            ?.providerId ||
-          currentUser.providerData?.[0]?.providerId ||
-          '';
-        if (bestProvider) {
-          window.localStorage.setItem(LAST_AUTH_PROVIDER_KEY, bestProvider);
-        }
-        if (currentUser.email) {
-          const normalizedEmail = currentUser.email.toLowerCase();
-          window.localStorage.setItem(LAST_AUTH_EMAIL_KEY, normalizedEmail);
-        }
-      }
-      setUser(currentUser);
-      setIsAuthReady(true);
-    });
-    return () => unsubscribe();
-  }, []);
-
   // Firestore Sync
   useEffect(() => {
     if (!isAuthReady) return;
 
     setIsDataLoaded(false);
-    didHydrateOnceRef.current = false;
+    setDeveloperIdentity(null);
     lastSavedSnapshotRef.current = '';
-    lastSavedThemeSnapshotRef.current = '';
 
     if (user) {
+      const syncQueue = new CloudStateQueue(user.uid, setSyncStatus);
+      syncQueueRef.current = syncQueue;
       const docRef = doc(db, 'users', user.uid);
       let didResolveSnapshot = false;
       let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -842,34 +246,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }, 2500);
 
       // Single listener for all user data (public + private consolidated)
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      const unsubscribe = watchUserState(user.uid, (docSnap) => {
         didResolveSnapshot = true;
         clearFallback();
 
         if (docSnap.exists()) {
-          const data = docSnap.data() as AppState;
+          const data = docSnap.data() as unknown as AppState;
+          schemaVersionRef.current = docSnap.data().dataSchemaVersion === 2 ? 2 : 1;
+          if (!docSnap.metadata.fromCache && !docSnap.metadata.hasPendingWrites) {
+            setDeveloperIdentity(trustedDeveloper(data) ? user.uid : null);
+          }
+          if ('deletionStatus' in data && data.deletionStatus === 'pending') {
+            isDeletingAccount.current = true;
+            void signOut(auth);
+            return;
+          }
           
           // Check for deactivation - Logging in reactivates the account
-          if (data.deactivatedUntil) {
-            const deactivationDate = new Date(data.deactivatedUntil);
-            if (deactivationDate > new Date()) {
-              setTimeout(() => {
-                updateDoc(docRef, { 
-                  deactivatedUntil: deleteField(), 
-                  scheduledDeletionDate: deleteField() 
-                }).catch(err => console.error("Error reactivating:", err));
-                setError('Bem-vindo de volta! Sua conta foi reativada.');
-              }, 1000);
-              delete data.deactivatedUntil;
-              delete data.scheduledDeletionDate;
-            }
+          if (data.deactivatedUntil && !isDeletingAccount.current) {
+            void reactivateAccount().catch(() => showUserError('Não foi possível reativar a conta. Tente entrar novamente.'));
           }
 
           const today = new Date().toISOString();
           const syncUser = auth.currentUser || user;
           if (
             canWriteCloudState(syncUser) &&
-            (!data.lastLoginDate || data.lastLoginDate.split('T')[0] !== today.split('T')[0])
+            (!data.lastLoginDate || dateKeyFromTimestamp(data.lastLoginDate) !== localDateKey())
           ) {
             setDoc(docRef, { lastLoginDate: today }, { merge: true }).catch(err =>
               handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`, { suppressUserEvent: true })
@@ -881,25 +283,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // to avoid expensive deep copies from previous in-memory state.
           if (loadedUid.current !== user.uid) {
             const hydrated = buildHydratedState(data);
-            setState(hydrated);
+            const pending = syncQueue.mergePending(writableUserDocument(hydrated));
+            lastSavedSnapshotRef.current = JSON.stringify(pending);
+            setState({ ...hydrated, ...pending } as AppState);
             writeBootstrapState(user.uid, hydrated);
           } else {
-            setState((prev) => ({
-              ...prev,
-              ...data,
-              settings: { ...prev.settings, ...(data.settings || {}) },
-              customization: { ...prev.customization, ...(data.customization || {}) } as CustomizationState,
-              days: { ...prev.days, ...(data.days || {}) },
-              diary: { ...prev.diary, ...(data.diary || {}) },
-              shopping: { ...prev.shopping, ...(data.shopping || {}) },
-              challenges: { ...prev.challenges, ...(data.challenges || {}) },
-              workouts: { ...prev.workouts, ...(data.workouts || {}) },
-              customMeals: { ...prev.customMeals, ...(data.customMeals || {}) },
-              hiddenSuggestions: { ...prev.hiddenSuggestions, ...(data.hiddenSuggestions || {}) },
-              customWorkouts: { ...prev.customWorkouts, ...(data.customWorkouts || {}) } as Record<'casa' | 'academia', CustomWorkout[]>,
-              dailyCheckins: { ...prev.dailyCheckins, ...(data.dailyCheckins || {}) },
-              supplementLogs: { ...prev.supplementLogs, ...(data.supplementLogs || {}) },
-            }));
+            const previousSnapshot = JSON.parse(lastSavedSnapshotRef.current || '{}');
+            const hydrated = buildHydratedState(data);
+            const remote = syncQueue.mergePending(writableUserDocument(hydrated));
+            lastSavedSnapshotRef.current = JSON.stringify(remote);
+            setState((prev) => {
+              const localChanges = diffState(previousSnapshot, writableUserDocument(prev));
+              return { ...hydrated, ...applyStateChanges(remote, localChanges) } as AppState;
+            });
             writeBootstrapState(user.uid, buildHydratedState(data));
           }
           loadedUid.current = user.uid;
@@ -907,18 +303,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } else {
           if (isDeletingAccount.current) return;
           // Seed a minimal profile from Firebase Auth
-          const seedState: Record<string, unknown> = {};
+          const seedState: Record<string, unknown> = { ...defaultState };
           const currentUser = auth.currentUser;
           if (currentUser) {
             if (currentUser.displayName) seedState.name = currentUser.displayName;
             if (currentUser.email) seedState.email = currentUser.email;
             if (currentUser.photoURL) seedState.photoURL = currentUser.photoURL;
           }
-          const sanitizedSeed = (sanitizeForFirestore(seedState) as Partial<AppState>) || {};
-          setDoc(docRef, sanitizedSeed).catch(err =>
+          const sanitizedSeed = writableUserDocument(seedState) as Partial<AppState>;
+          runTransaction(db, async transaction => {
+            const current = await transaction.get(docRef);
+            if (!current.exists()) transaction.set(docRef, sanitizedSeed);
+          }).catch(err =>
             handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}`, { suppressUserEvent: true })
           );
           const next = buildHydratedState(sanitizedSeed);
+          lastSavedSnapshotRef.current = serializeState(next).snapshot;
           setState(next);
           loadedUid.current = user.uid;
           writeBootstrapState(user.uid, next);
@@ -947,8 +347,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return () => {
         clearFallback();
         unsubscribe();
+        syncQueue.dispose();
+        if (syncQueueRef.current === syncQueue) syncQueueRef.current = null;
       };
     } else {
+      isDeletingAccount.current = false;
       setState(defaultState);
       loadedUid.current = null;
       setIsDataLoaded(true);
@@ -958,80 +361,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Combined Loading State
   const isFullyLoaded = isDataLoaded;
 
-  // Save to Firestore with debounce
+  // Persist only changed fields. The queue retains pending patches across offline reloads.
   useEffect(() => {
-    if (!isFullyLoaded) return; 
-
-    if (!user || loadedUid.current !== user.uid || !canWriteCloudState(user)) {
-      return;
-    }
-
-    const timeoutId = setTimeout(() => {
-      const docRef = doc(db, 'users', user.uid);
+    if (!isFullyLoaded || isDeletingAccount.current || !user || loadedUid.current !== user.uid || !canWriteCloudState(user)) return;
+    // Persist locally immediately after React commits; network batching belongs to the queue.
+    {
+      if (isDeletingAccount.current || auth.currentUser?.uid !== user.uid) return;
       const { snapshot, data } = serializeState(state);
-
-      // First fully-loaded render comes from Firestore hydration.
-      // Skip an immediate write-back and just cache the snapshot.
-      if (!didHydrateOnceRef.current) {
-        didHydrateOnceRef.current = true;
-        lastSavedSnapshotRef.current = snapshot;
-        return;
-      }
-
-      // Avoid redundant writes when the payload did not change.
-      if (snapshot === lastSavedSnapshotRef.current) return;
-
-      setDoc(docRef, data, { merge: true })
-        .then(() => {
-          lastSavedSnapshotRef.current = snapshot;
-          writeBootstrapState(user.uid, state);
-        })
-        .catch((err) => {
-          handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`, { suppressUserEvent: true });
-        });
-    }, 900);
-
-    return () => clearTimeout(timeoutId);
-  }, [state, user, isFullyLoaded]);
-
-  // Theme state is synced independently with a shorter debounce to improve cross-device consistency.
-  useEffect(() => {
-    if (!isFullyLoaded) return;
-    if (!user || loadedUid.current !== user.uid || !canWriteCloudState(user)) return;
-
-    const themePatch = pickThemeCloudState(state);
-    const sanitizedThemePatch = sanitizeForFirestore(themePatch) as Record<string, unknown> | undefined;
-    if (!sanitizedThemePatch) return;
-
-    const themeSnapshot = JSON.stringify(sanitizedThemePatch);
-    if (!didHydrateOnceRef.current && !lastSavedThemeSnapshotRef.current) {
-      lastSavedThemeSnapshotRef.current = themeSnapshot;
-      return;
+      const before = JSON.parse(lastSavedSnapshotRef.current || '{}');
+      syncQueueRef.current?.enqueue(before, data, schemaVersionRef.current);
+      lastSavedSnapshotRef.current = snapshot;
+      writeBootstrapState(user.uid, state);
     }
-
-    if (themeSnapshot === lastSavedThemeSnapshotRef.current) return;
-
-    const timeoutId = setTimeout(() => {
-      setDoc(doc(db, 'users', user.uid), sanitizedThemePatch, { merge: true })
-        .then(() => {
-          lastSavedThemeSnapshotRef.current = themeSnapshot;
-        })
-        .catch((err) => {
-          handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`, { suppressUserEvent: true });
-        });
-    }, 280);
-
-    return () => clearTimeout(timeoutId);
-  }, [
-    isFullyLoaded,
-    state.customization?.bgOpacity,
-    state.customization?.glassBlur,
-    state.customization?.showThemeBackground,
-    state.customization?.themeId,
-    state.customization?.themeModes,
-    state.settings.theme,
-    user,
-  ]);
+  }, [state, user, isFullyLoaded]);
 
   // No theme transition necessary anymore
 
@@ -1073,20 +415,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (settings) statePatch.settings = nextState.settings;
     if (customization) statePatch.customization = nextState.customization;
 
-    const sanitizedPatch = sanitizeForFirestore(statePatch) as Record<string, unknown> | undefined;
+    const sanitizedPatch = writableUserDocument(statePatch);
     if (!sanitizedPatch || Object.keys(sanitizedPatch).length === 0) {
       return;
     }
 
-    try {
-      await setDoc(doc(db, 'users', user.uid), sanitizedPatch, { merge: true });
-      const { snapshot } = serializeState(nextState);
-      lastSavedSnapshotRef.current = snapshot;
-      writeBootstrapState(user.uid, nextState);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
-      throw err;
-    }
+    if (isDeletingAccount.current) throw new Error('A conta está sendo excluída.');
+    const before = JSON.parse(lastSavedSnapshotRef.current || '{}');
+    const after = writableUserDocument(nextState);
+    syncQueueRef.current?.enqueue(before, after, schemaVersionRef.current);
+    lastSavedSnapshotRef.current = JSON.stringify(after);
+    writeBootstrapState(user.uid, nextState);
   }, [state, user]);
 
   const updateDailyCheckin = React.useCallback((date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => {
@@ -1221,121 +560,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
   
   const clearHistory = React.useCallback(async () => {
-
-    setState((prev) => ({
-      ...prev,
-      days: {},
-      diary: {},
-      workouts: {},
-      dailyCheckins: {},
-      healthHistory: [],
-      weightHistory: [],
-      supplementLogs: {},
-      shopping: {},
-      challenges: {},
-      customWorkouts: { casa: [], academia: [] },
-      workoutHistory: [],
-      weight: 0,
-      height: prev.height,
-      weightGoal: 0,
-      hydrationGoal: 2000,
-      xp: prev.xp,
-      xpPhysical: prev.xpPhysical,
-      xpMental: prev.xpMental,
-    }));
-
-    if (user) {
-      const publicDocRef = doc(db, 'users', user.uid);
-      
-      await updateDoc(publicDocRef, {
-        days: {},
-        diary: {},
-        workouts: {},
-        dailyCheckins: {},
-        supplementLogs: {},
-        shopping: {},
-        challenges: {},
-        customWorkouts: { casa: [], academia: [] },
-        workoutHistory: [],
-        weight: 0,
-        weightGoal: 0,
-        hydrationGoal: 2000,
-        weightHistory: [],
-        healthHistory: [],
-      }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`));
-    }
-  }, [user]);
+    await persistPublicState({
+      days: {}, diary: {}, workouts: {}, dailyCheckins: {}, healthHistory: [],
+      weightHistory: [], supplementLogs: {}, shopping: {}, challenges: {},
+      customWorkouts: { casa: [], academia: [] }, workoutHistory: [], customMeals: {},
+      hiddenSuggestions: {}, weight: 0, weightGoal: 0, hydrationGoal: 2000,
+    });
+  }, [persistPublicState]);
 
   const setGuiaPage = React.useCallback((page: number) => {
     setState((prev) => ({ ...prev, guiaPage: page }));
   }, []);
 
-  const updateWeight = React.useCallback((weight: number) => {
-    setState((prev) => {
-      const newHistory = [...(prev.weightHistory || []), { date: new Date().toISOString(), weight }];
-      
-      // Calculate new health metrics
-      const h = prev.height > 3 ? prev.height / 100 : prev.height;
-      const bmi = weight / Math.pow(h, 2);
-      
-      const birthDate = new Date(prev.dob);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
-      
-      const bmr = prev.gender === 'male' 
-        ? (10 * weight) + (6.25 * (h * 100)) - (5 * age) + 5
-        : (10 * weight) + (6.25 * (h * 100)) - (5 * age) - 161;
-      
-      const latestMetrics = prev.healthHistory?.[prev.healthHistory.length - 1];
-      const activityLevel = latestMetrics?.activityLevel || 1.2;
-      const tdee = Math.round(bmr * activityLevel);
-
-      const newHealthMetric: HealthMetrics = {
-        date: new Date().toISOString(),
-        weight,
-        height: prev.height,
-        bmi: Number(bmi.toFixed(1)),
-        bmr,
-        tdee,
-        activityLevel
-      };
-
-      return { 
-        ...prev, 
-        weight, 
-        weightHistory: newHistory,
-        healthHistory: [...(prev.healthHistory || []), newHealthMetric]
-      };
-    });
-  }, []);
-
-  const setWeightGoal = React.useCallback((goal: number) => {
-    setState((prev) => ({ ...prev, weightGoal: goal }));
-  }, []);
-
-  const setHydrationGoal = React.useCallback((goal: number) => {
-    setState((prev) => ({ ...prev, hydrationGoal: goal }));
-  }, []);
-
-  const resetHydration = React.useCallback((date: string) => {
-    setState((prev) => {
-      const currentCheckin = prev.dailyCheckins?.[date] || { 
-        date, 
-        workoutDone: false, 
-        dietFollowed: false,
-        hydration: 0 
-      };
-      return {
-        ...prev,
-        dailyCheckins: {
-          ...(prev.dailyCheckins || {}),
-          [date]: { ...currentCheckin, hydration: 0 }
-        }
-      };
-    });
-  }, []);
+  const { updateWeight, setWeightGoal, setHydrationGoal, resetHydration } = useWeightActions(setState);
 
   const addReminder = React.useCallback((reminder: { time: string; frequency: string[]; type: string }) => {
     setState((prev) => {
@@ -1398,326 +635,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number; steps?: number }) => {
-    setState((prev) => ({
-      ...prev,
-      dailyCheckins: {
-        ...(prev.dailyCheckins || {}),
-        [checkin.date]: {
-          ...(prev.dailyCheckins?.[checkin.date] || {}),
-          ...checkin
-        }
-      }
-    }));
-  }, []);
+  const { saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase } = useCheckinActions(setState);
 
-  const updateSleep = React.useCallback((date: string, hours: number, quality: number, notes?: string) => {
-    setState((prev) => ({
-      ...prev,
-      dailyCheckins: {
-        ...(prev.dailyCheckins || {}),
-        [date]: {
-          ...(prev.dailyCheckins?.[date] || { date }),
-          sleepHours: hours,
-          sleepQuality: quality,
-          sleepNotes: notes
-        }
-      }
-    }));
-  }, []);
+  const { addCustomWorkout, deleteCustomWorkout, addCustomMeal, deleteCustomMeal, updateCustomMeal, hideSuggestion, saveWorkoutSession, toggleFavoriteExercise } = useActivityActions(setState);
 
-  const updateHydration = React.useCallback((date: string, amount: number) => {
-    setState((prev) => {
-      const currentCheckin = prev.dailyCheckins?.[date] || { 
-        date, 
-        workoutDone: false, 
-        dietFollowed: false,
-        hydration: 0 
-      };
-      const newHydration = (currentCheckin.hydration || 0) + amount;
-      return {
-        ...prev,
-        dailyCheckins: {
-          ...(prev.dailyCheckins || {}),
-          [date]: { ...currentCheckin, hydration: newHydration }
-        }
-      };
-    });
-  }, []);
-
-  const addHealthMetrics = React.useCallback((metrics: HealthMetrics) => {
-    setState((prev) => ({
-      ...prev,
-      healthHistory: [...(prev.healthHistory || []), metrics],
-      weight: metrics.weight,
-      weightHistory: [...(prev.weightHistory || []), { date: metrics.date, weight: metrics.weight }]
-    }));
-  }, []);
-
-  const editHealthMetric = React.useCallback((date: string, updatedMetrics: HealthMetrics) => {
-    setState((prev) => ({
-      ...prev,
-      healthHistory: (prev.healthHistory || []).map(m => m.date === date ? updatedMetrics : m),
-      weight: updatedMetrics.weight,
-      weightHistory: (prev.weightHistory || []).map(w => w.date === date ? { date: updatedMetrics.date, weight: updatedMetrics.weight } : w)
-    }));
-  }, []);
-
-  const logSupplement = React.useCallback((date: string, log: SupplementLog) => {
-    setState((prev) => {
-      const dayLogs = prev.supplementLogs?.[date] || [];
-      return {
-        ...prev,
-        supplementLogs: {
-          ...(prev.supplementLogs || {}),
-          [date]: [...dayLogs, log]
-        }
-      };
-    });
-  }, []);
-
-  const toggleSupplement = React.useCallback((date: string, logId: string) => {
-    setState((prev) => {
-      const dayLogs = prev.supplementLogs?.[date] || [];
-      const newLogs = dayLogs.map(l => l.id === logId ? { ...l, taken: !l.taken } : l);
-      return {
-        ...prev,
-        supplementLogs: {
-          ...(prev.supplementLogs || {}),
-          [date]: newLogs
-        }
-      };
-    });
-  }, []);
-
-  const deleteSupplement = React.useCallback((date: string, logId: string) => {
-    setState((prev) => {
-      const dayLogs = prev.supplementLogs?.[date] || [];
-      const newLogs = dayLogs.filter(l => l.id !== logId);
-      return {
-        ...prev,
-        supplementLogs: {
-          ...(prev.supplementLogs || {}),
-          [date]: newLogs
-        }
-      };
-    });
-  }, []);
-
-  const editSupplement = React.useCallback((date: string, log: SupplementLog) => {
-    setState((prev) => {
-      const dayLogs = prev.supplementLogs?.[date] || [];
-      const newLogs = dayLogs.map(l => l.id === log.id ? log : l);
-      return {
-        ...prev,
-        supplementLogs: {
-          ...(prev.supplementLogs || {}),
-          [date]: newLogs
-        }
-      };
-    });
-  }, []);
-
-  const setExperienceLevel = React.useCallback((level: 'beginner' | 'intermediate' | 'advanced') => {
-    setState((prev) => ({ ...prev, experienceLevel: level }));
-  }, []);
-
-  const setEvolutionPhase = React.useCallback((phase: number) => {
-    setState((prev) => ({ ...prev, evolutionPhase: phase }));
-  }, []);
-
-  const addCustomWorkout = React.useCallback((type: 'casa' | 'academia', workout: CustomWorkout) => {
-    setState((prev) => ({
-      ...prev,
-      customWorkouts: {
-        ...(prev.customWorkouts || { casa: [], academia: [] }),
-        [type]: [...(prev.customWorkouts?.[type] || []), workout]
-      }
-    }));
-  }, []);
-
-  const deleteCustomWorkout = React.useCallback((type: 'casa' | 'academia', id: string) => {
-    setState((prev) => ({
-      ...prev,
-      customWorkouts: {
-        ...(prev.customWorkouts || { casa: [], academia: [] }),
-        [type]: (prev.customWorkouts?.[type] || []).filter(w => w.id !== id)
-      }
-    }));
-  }, []);
-
-  const addCustomMeal = React.useCallback((day: string, meal: Omit<CustomMeal, 'id'>) => {
-    setState((prev) => {
-      const newMeal = { ...meal, id: `meal_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}` };
-      const currentDayMeals = prev.customMeals?.[day] || [];
-      return {
-        ...prev,
-        customMeals: {
-          ...(prev.customMeals || {}),
-          [day]: [...currentDayMeals, newMeal]
-        }
-      };
-    });
-  }, []);
-
-  const deleteCustomMeal = React.useCallback((day: string, mealId: string) => {
-    setState((prev) => ({
-      ...prev,
-      customMeals: {
-        ...(prev.customMeals || {}),
-        [day]: (prev.customMeals?.[day] || []).filter(m => m.id !== mealId)
-      }
-    }));
-  }, []);
-
-  const updateCustomMeal = React.useCallback((day: string, meal: CustomMeal) => {
-    setState((prev) => {
-      const currentDayMeals = prev.customMeals?.[day] || [];
-      return {
-        ...prev,
-        customMeals: {
-          ...(prev.customMeals || {}),
-          [day]: currentDayMeals.map(m => m.id === meal.id ? meal : m)
-        }
-      };
-    });
-  }, []);
-
-  const hideSuggestion = React.useCallback((day: string, suggestionId: string) => {
-    setState((prev) => {
-      const currentDayHidden = prev.hiddenSuggestions?.[day] || [];
-      return {
-        ...prev,
-        hiddenSuggestions: {
-          ...(prev.hiddenSuggestions || {}),
-          [day]: [...currentDayHidden, suggestionId]
-        }
-      };
-    });
-  }, []);
-
-  const saveWorkoutSession = React.useCallback((session: WorkoutSession) => {
-    setState((prev) => ({
-      ...prev,
-      workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
-      xp: prev.xp + 50,
-      xpPhysical: (prev.xpPhysical || 0) + 50
-    }));
-  }, []);
-
-  const toggleFavoriteExercise = React.useCallback((exerciseId: string) => {
-    setState((prev) => {
-      const curr = prev.favoriteExercises || [];
-      const next = curr.includes(exerciseId)
-        ? curr.filter((id) => id !== exerciseId)
-        : [...curr, exerciseId];
-      return { ...prev, favoriteExercises: next };
-    });
-  }, []);
-
-  // Global Timers Logic
-  // Timer logic removed to TimerContext
-
-  const unlockBadge = React.useCallback((badgeId: string) => {
-    setState((prev) => {
-      const current = prev.customization?.unlockedBadges || [];
-      if (current.includes(badgeId)) return prev;
-      if (!_pendingBadgeDispatch.has(badgeId)) {
-        _pendingBadgeDispatch.add(badgeId);
-        queueMicrotask(() => {
-          _pendingBadgeDispatch.delete(badgeId);
-          window.dispatchEvent(new CustomEvent('badge-unlocked', { detail: { badgeId } }));
-        });
-      }
-      return {
-        ...prev,
-        customization: {
-          ...(prev.customization || {
-            themeId: 'default',
-            activeBadge: '',
-            unlockedThemes: ['default', 'vidro'],
-            unlockedBadges: [],
-            useThemeSounds: false,
-            showThemeBackground: false,
-            themeModes: {},
-            bgOpacity: 0.18,
-            glassBlur: 'soft'
-          }),
-          unlockedBadges: [...current, badgeId]
-        }
-      };
-    });
-  }, []);
-
-  const completeTutorial = React.useCallback(() => {
-    setState((prev) => ({ ...prev, tutorialCompleted: true }));
-  }, []);
-
-  const completeDailyMission = React.useCallback((missionId: string) => {
-    const todayDate = new Date().toISOString().split('T')[0];
-    setState((prev) => {
-      const dm = prev.dailyMissions || { date: '', completedIds: [] };
-      const isToday = dm.date === todayDate;
-      const currentIds = isToday ? dm.completedIds : [];
-      if (currentIds.includes(missionId)) return prev;
-      return { ...prev, dailyMissions: { date: todayDate, completedIds: [...currentIds, missionId] } };
-    });
-  }, []);
-
-  const awardStreakShield = React.useCallback(() => {
-    setState((prev) => ({ ...prev, streakShields: Math.min(3, (prev.streakShields ?? 0) + 1) }));
-  }, []);
-
-  const dismissWeeklyReview = React.useCallback(() => {
-    const today = new Date().toISOString().split('T')[0];
-    setState((prev) => ({ ...prev, lastWeeklyReviewDate: today }));
-  }, []);
-
-  const addGoal = React.useCallback((goal: Omit<Goal, 'id' | 'createdAt'>) => {
-    const newGoal: Goal = {
-      ...goal,
-      id: `goal-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      currentValue: goal.currentValue || 0,
-      isActive: true,
-    };
-    setState((prev) => ({
-      ...prev,
-      goals: [...(prev.goals || []), newGoal],
-    }));
-  }, []);
-
-  const updateGoal = React.useCallback((id: string, updates: Partial<Goal>) => {
-    setState((prev) => ({
-      ...prev,
-      goals: (prev.goals || []).map((g) => (g.id === id ? { ...g, ...updates } : g)),
-    }));
-  }, []);
-
-  const deleteGoal = React.useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      goals: (prev.goals || []).filter((g) => g.id !== id),
-    }));
-  }, []);
-
-  const toggleGoalActive = React.useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      goals: (prev.goals || []).map((g) => (g.id === id ? { ...g, isActive: !g.isActive } : g)),
-    }));
-  }, []);
-
-  const updateGoalProgress = React.useCallback((id: string, currentValue: number) => {
-    setState((prev) => ({
-      ...prev,
-      goals: (prev.goals || []).map((g) => {
-        if (g.id !== id) return g;
-        const completedAt = currentValue >= g.targetValue && !g.completedAt ? new Date().toISOString() : g.completedAt;
-        return { ...g, currentValue, completedAt };
-      }),
-    }));
-  }, []);
+  const { unlockBadge, completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
 
   const logout = React.useCallback(() => {
     signOut(auth);
@@ -1729,16 +651,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (user) {
       isDeletingAccount.current = true;
       try {
-        const uid = user.uid;
-        // Delete Firestore documents first
-        await deleteDoc(doc(db, 'users', uid));
-        // Delete Firebase Auth user
-        await user.delete();
+        await requestAccountDeletion(user);
         // onAuthStateChanged will fire and reset app state automatically
-      } catch (error: any) {
+      } catch (error: unknown) {
         isDeletingAccount.current = false;
-        console.error('Error deleting account:', error);
-        if (error.code === 'auth/requires-recent-login') {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 'auth/requires-recent-login') {
           throw error;
         }
         handleFirestoreError(error, OperationType.DELETE, `users/${user.uid}`);
@@ -1750,23 +667,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const deactivateAccount = React.useCallback(async (days: number) => {
     if (user) {
       try {
-        const until = new Date();
-        until.setDate(until.getDate() + days);
-        const dateStr = until.toISOString();
-
-        const deletionDate = new Date();
-        deletionDate.setDate(deletionDate.getDate() + 30);
-        const deletionDateStr = deletionDate.toISOString();
-
-        await updateDoc(doc(db, 'users', user.uid), {
-          deactivatedUntil: dateStr,
-          scheduledDeletionDate: deletionDateStr,
-        });
-
-        // Logout immediately — onAuthStateChanged resets app state
-        logout();
-      } catch (error: any) {
-        console.error('Error deactivating account:', error);
+        isDeletingAccount.current = true;
+        await requestAccountDeactivation(user, days);
+      } catch (error: unknown) {
+        isDeletingAccount.current = false;
         handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
         throw error;
       }
@@ -1780,7 +684,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
-    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
+    user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview
   }), [
     state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
@@ -1789,7 +693,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
-    user, isAuthReady, isDataLoaded, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
+    user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview
   ]);
 

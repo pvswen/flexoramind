@@ -1,3 +1,5 @@
+import { localDateKey } from '../../utils/dateKey';
+import { useLocalDateKey } from '../../hooks/useLocalDateKey';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAppContext, HealthMetrics, SupplementLog } from '../../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
@@ -47,7 +49,7 @@ export const Saude = React.memo(({
     (activeSubTab as any) === 'sleep' ? 'overview' : (activeSubTab as any) || 'overview'
   );
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = useLocalDateKey();
   const todayCheckin = state.dailyCheckins?.[today] || {};
 
   useEffect(() => {
@@ -230,7 +232,7 @@ export const Saude = React.memo(({
     return [...Array(7)].map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = localDateKey(d);
       const logs = state.supplementLogs?.[dateStr] || [];
       return {
         date: d,

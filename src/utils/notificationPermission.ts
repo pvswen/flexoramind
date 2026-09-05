@@ -1,14 +1,14 @@
-export type AppNotificationPermission = NotificationPermission | 'unsupported';
+import { getPermission, refreshPermission, requestPermission, type AppNotificationPermission } from '../services/notificationService';
+export type { AppNotificationPermission } from '../services/notificationService';
 
 export const getNotificationPermissionState = (): AppNotificationPermission => {
-  if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
-  return Notification.permission;
+  return getPermission();
 };
 
 export const openNotificationSettingsAndRefreshPermission = async (): Promise<AppNotificationPermission> => {
   const { openSystemNotificationSettings } = await import('./notificationSettings');
   await openSystemNotificationSettings();
-  return getNotificationPermissionState();
+  return refreshPermission();
 };
 
 export const ensureNotificationPermission = async (): Promise<AppNotificationPermission> => {
@@ -16,7 +16,7 @@ export const ensureNotificationPermission = async (): Promise<AppNotificationPer
   if (current === 'unsupported' || current === 'granted') return current;
 
   if (current === 'default') {
-    return Notification.requestPermission();
+    return requestPermission();
   }
 
   return openNotificationSettingsAndRefreshPermission();
@@ -25,11 +25,11 @@ export const ensureNotificationPermission = async (): Promise<AppNotificationPer
 export const requestNotificationPermissionIfDefault = async (): Promise<AppNotificationPermission> => {
   const current = getNotificationPermissionState();
   if (current !== 'default') return current;
-  return Notification.requestPermission();
+  return requestPermission();
 };
 
 export const canEnableNotificationSetting = (permission: AppNotificationPermission): boolean => (
-  permission === 'granted' || permission === 'unsupported'
+  permission === 'granted'
 );
 
 export const isNotificationGranted = (): boolean => getNotificationPermissionState() === 'granted';

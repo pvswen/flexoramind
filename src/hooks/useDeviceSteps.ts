@@ -1,4 +1,6 @@
 import React from 'react';
+import { localDateKey } from '../utils/dateKey';
+import { useLocalDateKey } from './useLocalDateKey';
 
 // ─── Mobile detection (DeviceMotion-capable browsers) ───────────────────────
 // True on Android & iOS mobile web; false on desktops
@@ -29,8 +31,7 @@ const MIN_PEAK_SEPARATION_MS = 140;
 import { useAppContext } from '../context/AppContext';
 
 function getTodayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return localDateKey();
 }
 
 export type UseDeviceStepsApi = {
@@ -45,7 +46,10 @@ export type UseDeviceStepsApi = {
 
 export function useDeviceSteps(): UseDeviceStepsApi {
   const { state, saveCheckin } = useAppContext();
-  const [todayKey] = React.useState(getTodayKey);
+  const todayKey = useLocalDateKey();
+  const dayRef = React.useRef(todayKey);
+  const checkinsRef = React.useRef(state.dailyCheckins);
+  checkinsRef.current = state.dailyCheckins;
   const [steps, setSteps] = React.useState(() => state.dailyCheckins?.[getTodayKey()]?.steps || 0);
   const [isTracking, setIsTracking] = React.useState(false);
   const [statusText, setStatusText] = React.useState('Aguardando inicio...');
@@ -69,17 +73,39 @@ export function useDeviceSteps(): UseDeviceStepsApi {
   React.useEffect(() => { stepsRef.current = steps; }, [steps]);
 
   const persistSteps = React.useCallback(
-    (n: number) => saveCheckin({ date: todayKey, steps: n }),
-    [saveCheckin, todayKey],
+    (n: number) => saveCheckin({ date: dayRef.current, steps: n }),
+    [saveCheckin],
   );
 
+  const rollOver = React.useCallback(() => {
+    const nextDay = localDateKey();
+    if (dayRef.current === nextDay) return;
+    saveCheckin({ date: dayRef.current, steps: stepsRef.current });
+    dayRef.current = nextDay;
+    stepsRef.current = checkinsRef.current?.[nextDay]?.steps || 0;
+    strideStreakRef.current = 0;
+    lastStepAtRef.current = 0;
+    awaitValleyRef.current = false;
+    setSteps(stepsRef.current);
+  }, [saveCheckin]);
+
+  React.useEffect(rollOver, [rollOver, todayKey]);
+  React.useEffect(() => {
+    if (!isTracking) {
+      const saved = state.dailyCheckins?.[todayKey]?.steps || 0;
+      stepsRef.current = saved;
+      setSteps(saved);
+    }
+  }, [state.dailyCheckins, todayKey, isTracking]);
+
   const registerStep = React.useCallback((amount: number) => {
-    setSteps((prev) => {
-      const next = prev + amount;
-      if (Math.floor(prev / 20) !== Math.floor(next / 20)) persistSteps(next);
-      return next;
-    });
-  }, [persistSteps]);
+    rollOver();
+    const prev = stepsRef.current;
+    const next = prev + amount;
+    stepsRef.current = next;
+    setSteps(next);
+    if (Math.floor(prev / 20) !== Math.floor(next / 20)) persistSteps(next);
+  }, [persistSteps, rollOver]);
 
   const handleMotion = React.useCallback((e: DeviceMotionEvent) => {
     const acc = e.accelerationIncludingGravity;

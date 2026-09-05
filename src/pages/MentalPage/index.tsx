@@ -1,3 +1,4 @@
+import { useLocalDateKey } from '../../hooks/useLocalDateKey';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Activity, ArrowRight, Brain, CalendarDays, CheckCircle2, Heart, Smile, Sparkles, Wind } from 'lucide-react';
@@ -56,7 +57,7 @@ export const MentalPage = React.memo(function MentalPage({
   setActiveSubTab: (tab: string | null) => void;
 }) {
   const { state, saveCheckin, awardXP } = useAppContext();
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const today = useLocalDateKey();
   const todayCheckin = state.dailyCheckins?.[today];
   const [mood, setMood] = useState(todayCheckin?.mood ?? 0);
   const [energy, setEnergy] = useState(todayCheckin?.energy ?? 0);

@@ -29,7 +29,8 @@ service cloud.firestore {
         'providerSubscriptionStatus',
         'stripeCustomerId',
         'stripeSubscriptionId',
-        'entitlements'
+        'entitlements', 'deactivatedAt', 'deactivatedUntil', 'scheduledDeletionDate',
+        'deletionStatus', 'dataSchemaVersion', 'dataMigrationLock'
       ];
     }
 
@@ -59,7 +60,7 @@ service cloud.firestore {
              data.days is map &&
              data.diary is map &&
              data.settings is map &&
-             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000000)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 4096 && (data.photoURL == '' || data.photoURL.matches('https://.*')))) &&
              (!('isDeveloper' in data) || data.isDeveloper is bool) &&
              (!('calendarMigrationDone' in data) || data.calendarMigrationDone is bool) &&
              (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
@@ -82,6 +83,15 @@ service cloud.firestore {
              boundedList(data, 'healthHistory', 370) &&
              boundedList(data, 'workoutHistory', 200) &&
              boundedList(data, 'favoriteExercises', 500);
+    }
+
+    function migratedFieldsAreEmpty(data) {
+      return data.get('dataSchemaVersion', 1) != 2 || (
+        data.days.size() == 0 && data.diary.size() == 0 && data.workouts.size() == 0 &&
+        data.get('dailyCheckins', {}).size() == 0 && data.get('customMeals', {}).size() == 0 &&
+        data.get('supplementLogs', {}).size() == 0 && data.get('hiddenSuggestions', {}).size() == 0 &&
+        data.get('weightHistory', []).size() == 0 && data.get('healthHistory', []).size() == 0 && data.get('workoutHistory', []).size() == 0
+      );
     }
 
     function isValidSupportTicket(data) {
@@ -117,14 +127,36 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create: if isOwner(userId) &&
+      allow create: if isOwner(userId) && !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId)) &&
                     isValidUserDocument(request.resource.data) &&
                     hasNoServerOwnedUserFields(request.resource.data);
       allow update: if isOwner(userId) &&
-                    isEmailVerified() &&
+                    resource.data.get('dataMigrationLock', false) != true &&
+                    !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId)) &&
+                    (isEmailVerified() || request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'name', 'email', 'dob', 'gender', 'height', 'weight', 'weightGoal', 'photoURL', 'startDate', 'experienceLevel'
+                    ])) &&
                     isValidUserDocument(request.resource.data) &&
+                    migratedFieldsAreEmpty(request.resource.data) &&
                     preservesServerOwnedUserFields();
-      allow delete: if isOwner(userId);
+      // Account cleanup must go through the recent-authenticated backend workflow.
+      allow delete: if false;
+
+      match /records/{recordId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isEmailVerified() &&
+          !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.get('dataSchemaVersion', 1) == 2 &&
+          get(/databases/$(database)/documents/users/$(userId)).data.get('dataMigrationLock', false) != true &&
+          request.resource.data.keys().hasOnly(['kind', 'key', 'value', 'order']) &&
+          request.resource.data.keys().hasAll(['kind', 'key', 'value']) &&
+          request.resource.data.kind in ['days', 'diary', 'workouts', 'dailyCheckins', 'customMeals', 'hiddenSuggestions', 'supplementLogs', 'weightHistory', 'healthHistory', 'workoutHistory'] &&
+          request.resource.data.key is string && request.resource.data.key.size() <= 200 &&
+          (!('order' in request.resource.data) || (request.resource.data.order is int && request.resource.data.order >= 0));
+        allow delete: if isOwner(userId) && isEmailVerified() &&
+          get(/databases/$(database)/documents/users/$(userId)).data.get('dataMigrationLock', false) != true &&
+          !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId));
+      }
 
       match /billing/{docId} {
         allow read: if isOwner(userId);

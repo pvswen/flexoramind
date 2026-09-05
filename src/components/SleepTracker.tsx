@@ -1,3 +1,4 @@
+import { useLocalDateKey } from '../hooks/useLocalDateKey';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Bed, CalendarDays, CheckCircle2, Clock, Moon, Star, Target } from 'lucide-react';
@@ -55,7 +56,7 @@ export const SleepTracker = React.memo(function SleepTracker({
   setActiveSubTab: (tab: string | null) => void;
 }) {
   const { state, saveCheckin, awardXP } = useAppContext();
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const today = useLocalDateKey();
   const todayCheckin = state.dailyCheckins?.[today];
   const [sleepHours, setSleepHours] = useState(todayCheckin?.sleepHours ?? 7.5);
   const [sleepQuality, setSleepQuality] = useState(todayCheckin?.sleepQuality ?? 3);

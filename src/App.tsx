@@ -1,5 +1,10 @@
+import { shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
+import { localDateKey, dateKeyFromTimestamp, calendarDayDifference } from './utils/dateKey';
+import { send as sendNotification, start as startNotifications } from './services/notificationService';
+import { SyncStatus } from './components/SyncStatus';
 import React, { useState, useEffect, lazy, Suspense, useRef, useCallback, startTransition, useMemo } from 'react';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { getNotificationVibrationPattern, triggerHaptic } from './utils/haptic';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useSoundContext, SoundProvider } from './context/SoundContext';
@@ -144,8 +149,6 @@ function prefetchExerciseCatalog() {
 
 type ConfettiLauncher = (options?: any) => unknown;
 let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
-type DailyReminderEngineModule = typeof import('./services/notifications/dailyReminderEngine');
-let dailyReminderEnginePromise: Promise<DailyReminderEngineModule> | null = null;
 type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
 type ResolvedAnimationMode = 'full' | 'lite' | 'off';
 type DevicePerformanceHints = {
@@ -154,13 +157,6 @@ type DevicePerformanceHints = {
   lowMemory: boolean;
   lowCpu: boolean;
 };
-
-function loadDailyReminderEngine() {
-  if (!dailyReminderEnginePromise) {
-    dailyReminderEnginePromise = import('./services/notifications/dailyReminderEngine');
-  }
-  return dailyReminderEnginePromise;
-}
 
 function runWhenIdle(task: () => void) {
   if (typeof window === 'undefined') return () => undefined;
@@ -409,6 +405,14 @@ function AppContent() {
   const { state, isDataLoaded, isAuthReady, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [emergencyAccess, setEmergencyAccess] = useState(() => window.location.hash === '#/emergencia');
+  useEffect(() => {
+    const update = () => setEmergencyAccess(window.location.hash === '#/emergencia');
+    window.addEventListener('hashchange', update);
+    // Load the emergency module while online so it remains usable offline.
+    void loadCrisisModePage().catch(() => undefined);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
   const tabHistoryRef = useRef<string[]>([]);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -416,7 +420,6 @@ function AppContent() {
   
   const activeTabRef = useRef(activeTab);
   const performanceHints = useMemo(() => getDevicePerformanceHints(), []);
-  const deliveredNotificationKeysRef = useRef<Record<string, number>>({});
   const reminderStateRef = useRef({
     reminders: (state.reminders || []) as NonNullable<typeof state.reminders>,
     supplementLogs: (state.supplementLogs || {}) as NonNullable<typeof state.supplementLogs>,
@@ -554,51 +557,24 @@ function AppContent() {
     body: string;
     icon?: string;
   }) => {
-    if (typeof window === 'undefined' || !isNotificationGranted()) return;
-
-    const now = Date.now();
-    const delivered = deliveredNotificationKeysRef.current;
-
-    for (const [key, timestamp] of Object.entries(delivered)) {
-      if (now - timestamp > 1000 * 60 * 60 * 30) {
-        delete delivered[key];
-      }
-    }
-
-    if (delivered[payload.key]) return;
-
-    delivered[payload.key] = now;
-    try {
-      new Notification(payload.title, {
-        body: payload.body,
-        icon: payload.icon || '/logo.svg',
-        silent: !state.settings?.notificationSound,
-        vibrate: notificationVibrationPattern as any,
-      } as any);
-    } catch {
-      // Notification can fail on some browser/device combinations.
-    }
-  }, [notificationVibrationPattern, state.settings?.notificationSound]);
+    if (!user) return;
+    void sendNotification(payload, { scope: user.uid, sound: state.settings?.notificationSound, vibrate: notificationVibrationPattern });
+  }, [notificationVibrationPattern, state.settings?.notificationSound, user?.uid]);
 
   useEffect(() => {
     if (!isAndroidNative) return;
 
-    let listener: any = null;
+    let listener: PluginListenerHandle | null = null;
     let disposed = false;
-    void import('@capacitor/app')
-      .then(({ App: CapApp }) => {
-        if (disposed) return;
-        void CapApp.addListener('backButton', () => {
-          handleAppBackRequest();
-        }).then((subscription) => {
-          if (disposed) {
-            void subscription.remove();
-            return;
-          }
-          listener = subscription;
-        });
-      })
-      .catch(() => undefined);
+    void CapApp.addListener('backButton', () => {
+      handleAppBackRequest();
+    }).then((subscription) => {
+      if (disposed) {
+        void subscription.remove();
+        return;
+      }
+      listener = subscription;
+    }).catch(() => undefined);
 
     return () => {
       disposed = true;
@@ -764,47 +740,23 @@ function AppContent() {
 
   // Daily reminder engine
   useEffect(() => {
-    const handlePreloadError = (event: any) => {
-      window.location.reload();
+    const handlePreloadError = (event: Event) => {
+      event.preventDefault();
+      const key = `flexoramind:preload-retry:${__APP_VERSION__}`;
+      if (navigator.onLine && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      } else setError('Não foi possível carregar esta tela. Verifique sua conexão e tente novamente.');
     };
     window.addEventListener('vite:preloadError', handlePreloadError);
     return () => window.removeEventListener('vite:preloadError', handlePreloadError);
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !isNotificationGranted()) return;
-
-    const runReminderTick = () => {
-      const {
-        reminders,
-        supplementLogs,
-        notificationsEnabled,
-        hydrationRemindersEnabled,
-      } = reminderStateRef.current;
-      const now = new Date();
-      const todayKey = now.toISOString().split('T')[0];
-      void loadDailyReminderEngine()
-        .then(({ collectDueDailyReminderNotifications }) => {
-          const dueNotifications = collectDueDailyReminderNotifications({
-            now,
-            reminders,
-            supplementLogs: supplementLogs?.[todayKey] || [],
-            notificationsEnabled,
-            hydrationRemindersEnabled,
-          });
-
-          dueNotifications.forEach((notification) => {
-            dispatchSystemNotification(notification);
-          });
-        })
-        .catch(() => undefined);
-    };
-
-    runReminderTick();
-    const intervalId = window.setInterval(runReminderTick, 30 * 1000);
-
-    return () => window.clearInterval(intervalId);
-  }, [dispatchSystemNotification]);
+    return startNotifications(() => user ? reminderStateRef.current : null, {
+      scope: user?.uid || 'signed-out', sound: state.settings?.notificationSound, vibrate: notificationVibrationPattern,
+    });
+  }, [user?.uid, state.reminders, state.supplementLogs, state.settings?.notifications, state.settings?.hydrationReminders, state.settings?.notificationSound, notificationVibrationPattern]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -817,7 +769,7 @@ function AppContent() {
         if (!state.settings?.notifications) return;
 
         dispatchSystemNotification({
-          key: `inactivity:${new Date().toISOString().slice(0, 10)}:${Math.floor(Date.now() / (15 * 60 * 1000))}`,
+          key: `inactivity:${localDateKey()}:${Math.floor(Date.now() / (15 * 60 * 1000))}`,
           title: 'Ei, não desista!',
           body: 'Você está inativo há algum tempo. Volte para continuar sua jornada no FlexoraMind!',
           icon: '/logo.svg',
@@ -857,21 +809,19 @@ function AppContent() {
 
     const handleComebackNotification = async () => {
       try {
-        const { shouldTriggerComebackReminder } = await loadDailyReminderEngine();
         if (cancelled) return;
 
         const now = new Date();
         if (!shouldTriggerComebackReminder(state.lastLoginDate, now, 2)) return;
         if (!state.lastLoginDate) return;
 
-        const lastLoginDay = state.lastLoginDate.split('T')[0] || state.lastLoginDate;
-        const sessionKey = `flexoramind:comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`;
+        const lastLoginDay = dateKeyFromTimestamp(state.lastLoginDate);
+        const sessionKey = `flexoramind:comeback:${localDateKey(now)}:${lastLoginDay}`;
         if (sessionStorage.getItem(sessionKey)) return;
 
-        const lastLogin = new Date(state.lastLoginDate);
-        const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
+        const diffDays = calendarDayDifference(localDateKey(now), lastLoginDay);
         dispatchSystemNotification({
-          key: `comeback:${now.toISOString().slice(0, 10)}:${lastLoginDay}`,
+          key: `comeback:${localDateKey(now)}:${lastLoginDay}`,
           title: 'Sentimos sua falta!',
           body: `Você não treina há ${diffDays} dias. Vamos retomar o foco hoje?`,
           icon: '/logo.svg',
@@ -896,6 +846,11 @@ function AppContent() {
 
   const useDesktopPageLayout = DESKTOP_LAYOUT_TABS.has(activeTab);
 
+  if (emergencyAccess) return <div className="min-h-screen bg-cr p-4">
+    <a href="#" className="mb-4 inline-block rounded-xl border px-4 py-2">Voltar ao aplicativo</a>
+    <PageErrorBoundary pageName="crise"><Suspense fallback={<PageRouteFallback />}><CrisisModePage /></Suspense></PageErrorBoundary>
+  </div>;
+
   if (showLoading) {
     if (showLoadingOverlay) return <Loading isMobile={isMobileViewport} />;
     return <div className="w-full min-h-screen bg-cr" />;
@@ -905,6 +860,8 @@ function AppContent() {
     <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "never"}>
     <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
+      <SyncStatus />
+      {!user && <a href="#/emergencia" className="fixed bottom-3 right-3 z-[100] rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-lg">Preciso de ajuda agora</a>}
       
       {/* Global Level-Up celebration modal */}
       <LevelUpModal />

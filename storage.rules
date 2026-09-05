@@ -11,11 +11,33 @@ service firebase.storage {
 
     // Profile photos — only the owner can read or write their own photo
     match /profile-photos/{filename} {
-      allow read: if request.auth != null && filename.matches(request.auth.uid + '.*');
-      allow write: if request.auth != null
-                   && filename.matches(request.auth.uid + '.*')
-                   && request.resource.size < 5 * 1024 * 1024  // max 5 MB
-                   && request.resource.contentType.matches('image/.*');
+      allow read: if request.auth != null && filename in [request.auth.uid + '.jpg', request.auth.uid + '.jpeg', request.auth.uid + '.png', request.auth.uid + '.webp'];
+      allow create, update: if request.auth != null
+                   && filename in [request.auth.uid + '.jpg', request.auth.uid + '.jpeg', request.auth.uid + '.png', request.auth.uid + '.webp']
+                   && !firestore.exists(/databases/(default)/documents/accountDeletionJobs/$(request.auth.uid))
+                   && request.resource.size <= 1024 * 1024
+                   && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+      allow delete: if request.auth != null && filename in [request.auth.uid + '.jpg', request.auth.uid + '.jpeg', request.auth.uid + '.png', request.auth.uid + '.webp'];
+    }
+
+    function isPro(uid) {
+      let profile = firestore.get(/databases/(default)/documents/users/$(uid)).data;
+      let billingPath = /databases/(default)/documents/users/$(uid)/billing/current;
+      return request.auth.token.get('flexoramindPro', false) == true ||
+             request.auth.token.get('isPro', false) == true ||
+             request.auth.token.get('billingPlan', '') == 'pro' ||
+             request.auth.token.get('plan', '') == 'pro' ||
+             profile.get('isDeveloper', false) == true ||
+             (firestore.exists(billingPath) && firestore.get(billingPath).data.plan == 'pro' &&
+              firestore.get(billingPath).data.status in ['active', 'trialing', 'lifetime']);
+    }
+
+    match /users/{uid}/themes/{themeId}/bg.webp {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && isPro(uid)
+                           && !firestore.exists(/databases/(default)/documents/accountDeletionJobs/$(uid))
+                           && themeId.size() <= 100 && request.resource.size <= 3 * 1024 * 1024
+                           && request.resource.contentType in ['image/webp', 'image/png'];
     }
   }
 }

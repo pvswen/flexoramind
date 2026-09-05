@@ -2,8 +2,8 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 
 // jsdom doesn't implement scrollTo
-Element.prototype.scrollTo = vi.fn() as any;
-window.scrollTo = vi.fn() as any;
+if (typeof Element !== 'undefined') Element.prototype.scrollTo = vi.fn();
+if (typeof window !== 'undefined') window.scrollTo = vi.fn();
 
 // jsdom doesn't implement IntersectionObserver
 (globalThis as any).IntersectionObserver = class IntersectionObserver {

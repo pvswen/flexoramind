@@ -1,0 +1,33 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
+import { initializeApp, deleteApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { randomUUID } from 'node:crypto';
+
+if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Emulator required');
+const app = initializeApp({ projectId: 'demo-flexoramind' }, 'migration-test');
+const db = getFirestore(app);
+after(async () => { await db.terminate(); await deleteApp(app); });
+const run = promisify(execFile);
+test('migration is dry by default, backs up data and round-trips newer records on rollback', async () => {
+  const uid = randomUUID();
+  const ref = db.doc(`users/${uid}`);
+  await ref.set({ name: 'Migration', diary: { day1: { text: 'keep' } }, dailyCheckins: { '2026-09-04': { steps: 12 } }, workoutHistory: [{ id: 'session1', date: '2026-09-04' }] });
+  const args = ['node_modules/tsx/dist/cli.mjs', 'scripts/migrateUserRecords.ts', '--project', 'demo-flexoramind', '--uid', uid];
+  await run(process.execPath, args);
+  assert.equal((await ref.get()).get('dataSchemaVersion'), undefined);
+  const applied = await run(process.execPath, [...args, '--apply']);
+  assert.match(applied.stdout, /Backup local:/);
+  assert.equal((await ref.get()).get('dataSchemaVersion'), 2);
+  assert.deepEqual((await ref.get()).get('diary'), {});
+  await ref.collection('records').doc('dailyCheckins~2026-09-04').update({ 'value.steps': 42 });
+  await run(process.execPath, [...args, '--rollback', '--apply']);
+  const rolledBack = await ref.get();
+  assert.equal(rolledBack.get('dataSchemaVersion'), 1);
+  assert.equal(rolledBack.get('dailyCheckins')['2026-09-04'].steps, 42);
+  assert.equal(rolledBack.get('diary').day1.text, 'keep');
+  assert.equal(rolledBack.get('dataMigrationLock'), undefined);
+  await db.recursiveDelete(ref);
+});

@@ -1,0 +1,92 @@
+name: Quality and platform builds
+on:
+  pull_request:
+  push:
+    branches: [main, app-mobile, 'codex/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web-firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_USE_FIREBASE_EMULATORS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm ci --prefix functions
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --prefix functions --omit=dev --audit-level=high
+      - run: npm run check
+      - run: npm --prefix functions run lint && npm --prefix functions test
+      - run: npm run test:firebase
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failures
+          path: playwright-report
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_USE_FIREBASE_EMULATORS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: npm ci && npm run build && npx cap sync android
+      - run: bash gradlew assembleDebug assembleRelease --no-daemon
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-qa-not-for-production
+          path: android/app/build/outputs/apk/**/*.apk
+          retention-days: 7
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      VITE_USE_FIREBASE_EMULATORS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Configure demo-only Firebase for native QA
+        run: node scripts/configureIosDemo.mjs
+      - run: npm run ios:sync
+      - name: Build Debug simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .runtime/ios-debug CODE_SIGNING_ALLOWED=NO build
+      - name: Build Release simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .runtime/ios-release CODE_SIGNING_ALLOWED=NO build
+      - name: Launch app in iOS simulator
+        run: node scripts/smokeIosSimulator.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-qa
+          path: .runtime/ios-smoke/
+          retention-days: 7

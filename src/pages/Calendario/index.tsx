@@ -1,3 +1,4 @@
+import { localDateKey } from '../../utils/dateKey';
 import { useAppContext, DayData, DiaryEntry } from '../../context/AppContext';
 import { WorkoutTimeline } from '../../components/WorkoutTimeline';
 import { MOOD_DATA, MOOD_EMOJIS, MODULES, TOTAL_TASKS } from '../../constants';
@@ -420,7 +421,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         const relKey = getRelativeDayKey(viewYear, viewMonth, d);
                                         const hasDiary = !!state.diary[relKey];
                                         const hasWorkout = (state.workouts[relKey] || []).length > 0;
-                                        const dateStr = new Date(viewYear, viewMonth, d).toISOString().split('T')[0];
+                                        const dateStr = localDateKey(new Date(viewYear, viewMonth, d));
                                         const hasSleep = !!state.dailyCheckins?.[dateStr]?.sleepHours;
                                         const isSelected = selectedDay === d;
                                         return (
@@ -478,8 +479,8 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                             <div className="relative z-10">
                                 <CheckinGrid
                                     hideSleep={true}
-                                    initialData={state.dailyCheckins?.[today.toISOString().split('T')[0]]}
-                                    onSave={(data) => saveCheckin({ date: today.toISOString().split('T')[0], ...data })}
+                                    initialData={state.dailyCheckins?.[localDateKey(today)]}
+                                    onSave={(data) => saveCheckin({ date: localDateKey(today), ...data })}
                                 />
                             </div>
                         </div>
@@ -639,7 +640,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             {dayCardTab === 'saude' && (
                                                 <motion.div key="dc-saude" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22, ease: softOut }}>
                                                     {(() => {
-                                                        const selDateStr = selectedDay ? new Date(viewYear, viewMonth, selectedDay).toISOString().split('T')[0] : '';
+                                                        const selDateStr = selectedDay ? localDateKey(new Date(viewYear, viewMonth, selectedDay)) : '';
                                                         const selCheckin = state.dailyCheckins?.[selDateStr];
                                                         const selRelKey = selectedDay ? getRelativeDayKey(viewYear, viewMonth, selectedDay) : '';
                                                         const selDiary = state.diary[selRelKey];
@@ -868,7 +869,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                                 {/* ── Suplementos ──────────────────────────── */}
                                 {(() => {
-                                    const todayStr = new Date().toISOString().split('T')[0];
+                                    const todayStr = localDateKey();
                                     const logs = state.supplementLogs?.[todayStr] || [];
                                     if (logs.length === 0) return null;
                                     return (

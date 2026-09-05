@@ -11,7 +11,12 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_UPDATE_CHANNEL__: JSON.stringify(process.env.VITE_MOBILE_UPDATE_CHANNEL || 'stable'),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: 'offline-precache',
+    generateBundle(_options, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'precache-manifest.json', source: JSON.stringify(Object.keys(bundle).filter(file => file.startsWith('assets/')).map(file => `/${file}`)) });
+    },
+  }],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),

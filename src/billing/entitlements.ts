@@ -92,11 +92,6 @@ export function hasActiveProAccess(snapshot: BillingSnapshot) {
     return true;
   }
 
-  if (snapshot.status === 'canceled' && snapshot.currentPeriodEnd) {
-    const periodEnd = new Date(snapshot.currentPeriodEnd).getTime();
-    return Number.isFinite(periodEnd) && periodEnd > Date.now();
-  }
-
   return false;
 }
 

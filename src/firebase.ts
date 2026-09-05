@@ -1,7 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
 import { initializeFirestore, getFirestore, persistentLocalCache, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, getDocFromServer, deleteField, serverTimestamp } from 'firebase/firestore';
-import { firebaseConfig } from './firebase-config';
+import { recordDiagnostic } from './services/diagnostics';
+import { firebaseConfig, useFirebaseEmulators } from './firebase-config';
+import { connectAuthEmulator } from 'firebase/auth';
+import { connectFirestoreEmulator } from 'firebase/firestore';
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 
 export const app = initializeApp(firebaseConfig);
 let auth: ReturnType<typeof getAuth>;
@@ -24,14 +28,16 @@ try {
   db = initializeFirestore(app, {
     // Single-tab cache — appropriate for Capacitor mobile (single WebView).
     localCache: persistentLocalCache(),
-    ...(firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
-      ? { databaseId: firebaseConfig.firestoreDatabaseId }
-      : {})
-  });
+  }, firebaseConfig.firestoreDatabaseId);
 } catch {
   db = getFirestore(app);
 }
 export { db };
+if (useFirebaseEmulators) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectFunctionsEmulator(getFunctions(app), '127.0.0.1', 5001);
+}
 
 export const googleProvider = new GoogleAuthProvider();
 
@@ -42,27 +48,6 @@ export enum OperationType {
   LIST = 'list',
   GET = 'get',
   WRITE = 'write',
-}
-
-export interface FirestoreErrorInfo {
-  error: string;
-  code?: string;
-  friendlyMessage: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId: string | undefined;
-    email: string | null | undefined;
-    emailVerified: boolean | undefined;
-    isAnonymous: boolean | undefined;
-    tenantId: string | null | undefined;
-    providerInfo: {
-      providerId: string;
-      displayName: string | null;
-      email: string | null;
-      photoUrl: string | null;
-    }[];
-  }
 }
 
 function getFirebaseErrorCode(error: unknown): string | undefined {
@@ -89,7 +74,7 @@ export function getFriendlyFirestoreErrorMessage(error: unknown, operationType: 
         ? 'Alguns dados privados não puderam ser sincronizados agora.'
         : 'A sincronização não pôde ser concluída neste momento.';
     default:
-      return error instanceof Error ? error.message : 'Ocorreu um erro inesperado na sincronização.';
+      return 'Ocorreu um erro inesperado na sincronização. Tente novamente.';
   }
 }
 
@@ -100,27 +85,7 @@ export function handleFirestoreError(
   options?: { suppressUserEvent?: boolean; messageOverride?: string }
 ) {
   const friendlyMessage = options?.messageOverride || getFriendlyFirestoreErrorMessage(error, operationType, path);
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    code: getFirebaseErrorCode(error),
-    friendlyMessage,
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData.map(provider => ({
-        providerId: provider.providerId,
-        displayName: provider.displayName,
-        email: provider.email,
-        photoUrl: provider.photoURL
-      })) || []
-    },
-    operationType,
-    path
-  }
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  recordDiagnostic(error);
   
   // Dispatch a custom event so AppContext can catch it and show a simple error message
   if (typeof window !== 'undefined' && !options?.suppressUserEvent) {

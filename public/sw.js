@@ -1,19 +1,20 @@
-const CACHE_NAME = 'flexoramind-pwa-v1';
-const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/logo.svg'];
+const CACHE_NAME = 'flexoramind-pwa-0.55.0-59';
+const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/logo.svg', '/pwa-icon-192.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_URLS))
-      .catch(() => undefined),
+    fetch('/precache-manifest.json', { cache: 'no-store' }).then(response => {
+      if (!response.ok) throw new Error('Precache unavailable');
+      return response.json();
+    }).then(assets => caches.open(CACHE_NAME).then(cache => cache.addAll([...SHELL_URLS, ...assets]))),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('flexoramind-pwa-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -29,8 +30,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          if (response.ok) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)));
+          }
           return response;
         })
         .catch(() => caches.match('/index.html')),
@@ -47,7 +50,9 @@ self.addEventListener('fetch', (event) => {
   if (!shouldRuntimeCache) return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    // These same-origin static assets are identical for every Origin header.
+    // Precache fetches and module/CSS requests otherwise differ under Vary: Origin.
+    caches.match(request, { ignoreVary: true }).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
         if (response.ok) {
@@ -58,4 +63,13 @@ self.addEventListener('fetch', (event) => {
       });
     }),
   );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clients => {
+    const client = clients.find(item => new URL(item.url).origin === self.location.origin);
+    if (client) return client.focus();
+    return self.clients.openWindow('/');
+  }));
 });

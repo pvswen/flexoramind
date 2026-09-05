@@ -1,4 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
+import { App as NativeApp } from '@capacitor/app';
 import { getIdTokenResult } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { app, db, doc, onSnapshot } from '../firebase';
@@ -48,12 +51,18 @@ function getReturnUrls() {
     };
   }
 
-  const base = `${window.location.origin}${window.location.pathname}`;
+  const base = import.meta.env.VITE_APP_BASE_URL || (Capacitor.isNativePlatform() ? '' : `${window.location.origin}${window.location.pathname}`);
+  if (!base || !/^https?:\/\//.test(base)) throw new Error('Configure VITE_APP_BASE_URL com o endereço público do aplicativo.');
   return {
     successUrl: `${base}?billing=success`,
     cancelUrl: `${base}?billing=cancelled`,
     returnUrl: base,
   };
+}
+
+async function openPaymentUrl(url: string) {
+  if (Capacitor.isNativePlatform()) await Browser.open({ url });
+  else window.location.assign(url);
 }
 
 async function callBillingUrlFunction(name: string, payload: Record<string, unknown>) {
@@ -80,6 +89,22 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [upgradeRequest, setUpgradeRequest] = useState<UpgradeRequest>(null);
+
+  useEffect(() => {
+    if (!user || !Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    let lastRefresh = 0;
+    const refresh = () => {
+      if (disposed || Date.now() - lastRefresh < 10_000) return;
+      lastRefresh = Date.now();
+      void callBillingActionFunction('refreshBillingStatus').catch(() => {
+        if (!disposed) setError('Não foi possível atualizar a assinatura. Tente novamente quando estiver conectado.');
+      });
+    };
+    const appListener = NativeApp.addListener('appStateChange', ({ isActive }) => { if (isActive) refresh(); });
+    const browserListener = Browser.addListener('browserFinished', refresh);
+    return () => { disposed = true; void appListener.then(listener => listener.remove()); void browserListener.then(listener => listener.remove()); };
+  }, [user?.uid]);
 
   useEffect(() => {
     if (!user?.uid) {
@@ -211,14 +236,14 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     }
 
     setError(null);
-    const { successUrl, cancelUrl } = getReturnUrls();
     try {
+      const { successUrl, cancelUrl } = getReturnUrls();
       const url = await callBillingUrlFunction('createCheckoutSession', {
         priceId: selectedPriceId,
         successUrl,
         cancelUrl,
       });
-      window.location.assign(url);
+      await openPaymentUrl(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o checkout.');
     }
@@ -236,10 +261,10 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     }
 
     setError(null);
-    const { returnUrl } = getReturnUrls();
     try {
+      const { returnUrl } = getReturnUrls();
       const url = await callBillingUrlFunction('createBillingPortalSession', { returnUrl });
-      window.location.assign(url);
+      await openPaymentUrl(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o portal de cobrança.');
     }

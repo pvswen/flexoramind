@@ -1,3 +1,5 @@
+import { localDateKey, calendarDayDifference, dateKeyFromTimestamp } from '../../utils/dateKey';
+import { NOTIFICATION_ICON } from './assets';
 export interface AppReminderLike {
   id: string;
   time: string;
@@ -59,7 +61,7 @@ function isSameClockMinute(time: string, now: Date) {
 }
 
 function formatDateKey(now: Date) {
-  return now.toISOString().split('T')[0];
+  return localDateKey(now);
 }
 
 function matchesFrequencyForToday(frequency: string[] | undefined, now: Date) {
@@ -74,11 +76,9 @@ function matchesFrequencyForToday(frequency: string[] | undefined, now: Date) {
 
 export function shouldTriggerComebackReminder(lastLoginDate: string | undefined, now: Date, minimumInactiveDays = 2) {
   if (!lastLoginDate) return false;
-  const lastLogin = new Date(lastLoginDate);
-  if (Number.isNaN(lastLogin.getTime())) return false;
-
-  const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
-  return diffDays >= minimumInactiveDays;
+  try {
+    return calendarDayDifference(localDateKey(now), dateKeyFromTimestamp(lastLoginDate)) >= minimumInactiveDays;
+  } catch { return false; }
 }
 
 interface CollectDueNotificationsInput {
@@ -98,13 +98,14 @@ export function collectDueDailyReminderNotifications({
 }: CollectDueNotificationsInput): DailyReminderNotification[] {
   const dateKey = formatDateKey(now);
   const dueNotifications: DailyReminderNotification[] = [];
+  if (!notificationsEnabled) return dueNotifications;
 
   if (hydrationRemindersEnabled && now.getMinutes() === 0 && HYDRATION_HOURS.includes(now.getHours())) {
     dueNotifications.push({
       key: `hydration:${dateKey}:${now.getHours()}`,
       title: 'Hora de beber agua!',
       body: 'Mantenha-se hidratado para bater sua meta do dia.',
-      icon: '/droplet-icon.png',
+      icon: NOTIFICATION_ICON,
     });
   }
 
@@ -122,7 +123,7 @@ export function collectDueDailyReminderNotifications({
       key: `custom:${reminder.id}:${dateKey}:${reminder.time}`,
       title: `Lembrete: ${label}`,
       body: `Agora e horario de ${label.toLowerCase()}.`,
-      icon: '/logo.svg',
+      icon: NOTIFICATION_ICON,
     });
   }
 
@@ -134,10 +135,9 @@ export function collectDueDailyReminderNotifications({
       key: `supplement:${supplement.id}:${dateKey}:${supplement.time}`,
       title: 'Hora do suplemento',
       body: `${supplement.name} esta agendado para agora.`,
-      icon: '/logo.svg',
+      icon: NOTIFICATION_ICON,
     });
   }
 
   return dueNotifications;
 }
-

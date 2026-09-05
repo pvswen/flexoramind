@@ -1,3 +1,4 @@
+import { deleteThemeBackground } from '../services/themeStorage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -287,7 +288,7 @@ const ThemeAppIcon = React.memo<{
 });
 
 export default function Customizacao() {
- const { state, updateCustomization, persistPublicState, user } = useAppContext();
+ const { state, updateCustomization, persistPublicState, user, setError } = useAppContext();
  const { playSound } = useSoundContext();
  const { entitlements, openUpgrade } = useBilling();
  const currentThemeId = state.customization?.themeId || 'default';
@@ -348,6 +349,10 @@ export default function Customizacao() {
 
  const deleteCustomTheme = useCallback(async (theme: CustomTheme) => {
  playSound('UI');
+ if (user?.uid && theme.bgImageUrl) {
+   try { await deleteThemeBackground(user.uid, theme.id); }
+   catch { setError('Não foi possível remover a imagem. Tente excluir o tema novamente.'); return; }
+ }
  const updated = customThemes.filter((t) => t.id !== theme.id);
  const nextThemeId = currentThemeId === theme.id ? 'default' : currentThemeId;
  syncCustomization({ customThemes: updated, themeId: nextThemeId as any });
@@ -781,5 +786,4 @@ export default function Customizacao() {
 </motion.div>
  );
 }
-
 

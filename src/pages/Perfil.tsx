@@ -7,7 +7,7 @@ import {
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
 import { auth, updateProfile as updateFirebaseProfile } from '../firebase';
-import { storage, storageRef, uploadBytes, getDownloadURL } from '../firebase-storage';
+import { uploadProfilePhoto } from '../services/profilePhoto';
 import { cn, glassCardClass } from '../lib/utils';
 import { pageTransition } from '../lib/motion';
 import { PageHero } from '../components/PageHero';
@@ -528,11 +528,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       return dataUrl;
     }
 
-    const blob = dataURLToBlob(dataUrl);
-    const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-    const photoRef = storageRef(storage, `profile-photos/${auth.currentUser.uid}.${ext}`);
-    await uploadBytes(photoRef, blob);
-    const url = await getDownloadURL(photoRef);
+    const url = await uploadProfilePhoto(auth.currentUser.uid, dataUrl);
 
     // Keep Auth and public profile in sync so Google users keep the app avatar.
     await updateFirebaseProfile(auth.currentUser, { photoURL: url });
@@ -593,7 +589,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       if (auth.currentUser) {
         await updateFirebaseProfile(auth.currentUser, {
           displayName: name,
-          photoURL: finalPhotoURL || null,
+          ...(finalPhotoURL ? { photoURL: finalPhotoURL } : {}),
         });
       }
 

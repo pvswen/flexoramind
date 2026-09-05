@@ -1,3 +1,4 @@
+import { useLocalDateKey } from '../hooks/useLocalDateKey';
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, Zap, Droplets, BookOpen, Dumbbell, Moon, Smile, Footprints, Scale, Trophy, type LucideIcon } from 'lucide-react';
@@ -117,7 +118,7 @@ export const DailyMissions = React.memo(({ currentDay }: DailyMissionsProps) => 
   const { state, completeDailyMission, awardXP } = useAppContext();
   const { playSound } = useSoundContext();
 
-  const todayDate = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayDate = useLocalDateKey();
   const todayKey = useMemo(() => String(currentDay), [currentDay]);
 
   const missions = useMemo(() => pickDailyMissions(todayDate), [todayDate]);

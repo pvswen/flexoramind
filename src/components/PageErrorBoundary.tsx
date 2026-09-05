@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { recordDiagnostic } from '../services/diagnostics';
 
 interface Props {
   children: ReactNode;
@@ -19,7 +20,7 @@ export class PageErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(`[PageErrorBoundary] ${this.props.pageName ?? 'page'} crashed:`, error, info);
+    recordDiagnostic(error);
   }
 
   private reset = () => this.setState({ hasError: false, error: null });

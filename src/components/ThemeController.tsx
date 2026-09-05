@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
+import { useBilling } from '../billing/BillingContext';
 import { THEMES } from '../data/themes';
 
 // Shared <style> element injected into <head> for batch CSS variable updates.
@@ -99,6 +100,7 @@ function resolveGlassDepthVars({
 
 export const ThemeController = () => {
   const { state } = useAppContext();
+  const { entitlements } = useBilling();
   const prevPropsRef = useRef<string>('');
 
   // Detectar preferência do sistema imediatamente
@@ -170,7 +172,7 @@ export const ThemeController = () => {
         appearance,
         isDefault: false,
         modeColors: resolveCustomThemeColors(customTheme, appearance),
-        bgImage: customTheme.bgImageUrl || '',
+        bgImage: entitlements.premiumThemes ? customTheme.bgImageUrl || '' : '',
       };
     }
 
@@ -187,7 +189,7 @@ export const ThemeController = () => {
       modeColors: (theme[appearance] || THEMES.default.light) as ThemeModeColors,
       bgImage,
     };
-  }, [themeId, settingsTheme, themeMode, state.customization?.customThemes, systemIsDark]);
+  }, [themeId, settingsTheme, themeMode, state.customization?.customThemes, systemIsDark, entitlements.premiumThemes]);
 
   useEffect(() => {
     if (prevPropsRef.current === propsKey) return;

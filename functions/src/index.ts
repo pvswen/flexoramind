@@ -1,14 +1,13 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
+import { claimBillingEvent, markBillingEventProcessed, markBillingEventFailed } from './billingEvents.js';
+import { db } from './admin.js';
+import { providerPlan, billingReturnUrl } from './billingPolicy.js';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import Stripe from 'stripe';
 
-if (!getApps().length) {
-  initializeApp();
-}
-
-const db = getFirestore();
+export { deleteAccount, deactivateAccount, reactivateAccount, processScheduledAccountDeletions } from './accountLifecycle.js';
+export { reportClientError } from './diagnostics.js';
 
 const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY');
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
@@ -59,14 +58,19 @@ function billingRef(uid: string) {
   return db.doc(`users/${uid}/billing/current`);
 }
 
-function billingEventRef(provider: BillingProviderName, eventId: string) {
-  return db.doc(`billingEvents/${provider}_${eventId}`);
+async function writeBillingIfAccountActive(uid: string, data: Record<string, unknown>): Promise<boolean> {
+  return db.runTransaction(async tx => {
+    const [profile, job] = await Promise.all([tx.get(db.doc(`users/${uid}`)), tx.get(db.doc(`accountDeletionJobs/${uid}`))]);
+    if (!profile.exists || job.exists) return false;
+    tx.set(billingRef(uid), data, { merge: true });
+    return true;
+  });
 }
 
 function normalizeUrl(value: unknown, fallback: string) {
   const candidate = typeof value === 'string' && value.trim() ? value.trim() : fallback;
   try {
-    return new URL(candidate).toString();
+    return billingReturnUrl(candidate, fallback);
   } catch {
     throw new HttpsError('invalid-argument', 'URL inválida para o fluxo de cobrança.');
   }
@@ -93,48 +97,7 @@ function normalizeStripeStatus(status: Stripe.Subscription.Status): NormalizedBi
 }
 
 function planForProviderStatus(status: NormalizedBillingStatus) {
-  return status === 'active' || status === 'trialing' || status === 'past_due' || status === 'incomplete'
-    ? 'pro'
-    : 'free';
-}
-
-async function claimBillingEvent(provider: BillingProviderName, eventId: string, type: string) {
-  const ref = billingEventRef(provider, eventId);
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const status = snap.exists ? snap.get('status') : null;
-    if (status === 'processed' || status === 'processing') return false;
-
-    tx.set(ref, {
-      provider,
-      providerEventId: eventId,
-      type,
-      status: 'processing',
-      attempts: (Number(snap.get('attempts')) || 0) + 1,
-      processingStartedAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-
-    return true;
-  });
-}
-
-async function markBillingEventProcessed(provider: BillingProviderName, eventId: string) {
-  await billingEventRef(provider, eventId).set({
-    status: 'processed',
-    processedAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-    lastError: FieldValue.delete(),
-  }, { merge: true });
-}
-
-async function markBillingEventFailed(provider: BillingProviderName, eventId: string, error: unknown) {
-  await billingEventRef(provider, eventId).set({
-    status: 'failed',
-    lastError: error instanceof Error ? error.message : String(error),
-    failedAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  return providerPlan(status);
 }
 
 class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
@@ -158,16 +121,20 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
       email: identity.email,
       name: identity.name,
       metadata: { firebaseUid: identity.uid },
-    });
+    }, { idempotencyKey: `flexoramind-customer-${identity.uid}` });
 
-    await billingRef(identity.uid).set({
+    const stored = await writeBillingIfAccountActive(identity.uid, {
       provider: this.name,
       plan: 'free',
       status: 'none',
       source: 'provider',
       customerId: customer.id,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    });
+    if (!stored) {
+      await this.getStripe().customers.del(customer.id);
+      throw new HttpsError('failed-precondition', 'Conta indisponível para cobrança.');
+    }
 
     return customer.id;
   }
@@ -201,13 +168,14 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
     const uid = fallbackUid || subscription.metadata.firebaseUid || await this.findUidByCustomer(customerId);
 
     if (!uid) return false;
+    if ((await db.doc(`accountDeletionJobs/${uid}`).get()).exists) return false;
 
     const status = normalizeStripeStatus(subscription.status);
-    const currentPeriodEnd = typeof (subscription as unknown as { current_period_end?: number }).current_period_end === 'number'
-      ? new Date((subscription as unknown as { current_period_end: number }).current_period_end * 1000).toISOString()
-      : null;
+    const legacyEnd = (subscription as unknown as { current_period_end?: number }).current_period_end;
+    const periodEnd = legacyEnd ?? subscription.items.data[0]?.current_period_end;
+    const currentPeriodEnd = typeof periodEnd === 'number' ? new Date(periodEnd * 1000).toISOString() : null;
 
-    await billingRef(uid).set({
+    return writeBillingIfAccountActive(uid, {
       provider: this.name,
       plan: planForProviderStatus(status),
       status,
@@ -220,9 +188,7 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
       currentPeriodEnd,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-
-    return true;
+    });
   }
 
   private async syncBillingFromCustomer(uid: string, customerId: string) {
@@ -243,7 +209,7 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
       return;
     }
 
-    await billingRef(uid).set({
+    await writeBillingIfAccountActive(uid, {
       provider: this.name,
       plan: 'free',
       status: 'none',
@@ -253,7 +219,7 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
       currentPeriodEnd: FieldValue.delete(),
       cancelAtPeriodEnd: false,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    });
   }
 
   async createCheckoutSession(identity: AuthIdentity, payload: CheckoutPayload) {
@@ -344,9 +310,8 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
 
     if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
       const invoice = event.data.object as Stripe.Invoice;
-      const subscriptionId = typeof (invoice as unknown as { subscription?: string }).subscription === 'string'
-        ? (invoice as unknown as { subscription: string }).subscription
-        : null;
+      const subscriptionValue = invoice.parent?.subscription_details?.subscription || (invoice as unknown as { subscription?: string }).subscription;
+      const subscriptionId = typeof subscriptionValue === 'string' ? subscriptionValue : subscriptionValue?.id;
 
       if (subscriptionId) {
         await this.updateBillingFromSubscription(subscriptionId);
@@ -388,7 +353,7 @@ export const refreshBillingStatus = onCall({ secrets: [stripeSecretKey] }, async
   return stripeProvider.refreshBillingStatus(uid);
 });
 
-export const stripeWebhook = onRequest({ secrets: [stripeSecretKey, stripeWebhookSecret] }, async (request, response) => {
+export const stripeWebhook = onRequest({ secrets: [stripeSecretKey, stripeWebhookSecret], timeoutSeconds: 120 }, async (request, response) => {
   const signature = request.header('stripe-signature');
   if (!signature) {
     response.status(400).send('Missing stripe-signature header');
@@ -409,19 +374,25 @@ export const stripeWebhook = onRequest({ secrets: [stripeSecretKey, stripeWebhoo
   const eventId = stripeProvider.getWebhookEventId(event);
   const eventType = stripeProvider.getWebhookEventType(event);
 
+  let claimToken = '';
   try {
-    const shouldProcess = await claimBillingEvent(stripeProvider.name, eventId, eventType);
-    if (!shouldProcess) {
+    const claim = await claimBillingEvent(stripeProvider.name, eventId, eventType);
+    if (claim.disposition === 'processed') {
       response.status(200).send('duplicate');
       return;
     }
+    if (claim.disposition === 'busy') {
+      response.status(503).send('Event is being processed; retry later');
+      return;
+    }
+    claimToken = claim.token;
 
     await stripeProvider.handleWebhookEvent(event);
-    await markBillingEventProcessed(stripeProvider.name, eventId);
+    await markBillingEventProcessed(stripeProvider.name, eventId, claimToken);
     response.status(200).send('ok');
   } catch (error) {
-    await markBillingEventFailed(stripeProvider.name, eventId, error);
-    console.error('[stripeWebhook] failed to process event', eventType, error);
+    if (claimToken) await markBillingEventFailed(stripeProvider.name, eventId, claimToken).catch(() => undefined);
+    console.error('[stripeWebhook] failed to process event', eventType);
     response.status(500).send('Webhook processing failed');
   }
 });

@@ -2535,9 +2535,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         {exerciseCatalogStats && (
                           <div className="mt-4 hidden grid-cols-3 gap-2">
                             {[
-                              { label: 'Total', value: exerciseCatalogStats.total },
-                              { label: 'Casa', value: exerciseCatalogStats.casa },
-                              { label: 'Academia', value: exerciseCatalogStats.academia },
+                              { label: 'Total', value: exerciseCatalogStats?.total ?? 0 },
+                              { label: 'Casa', value: exerciseCatalogStats?.casa ?? 0 },
+                              { label: 'Academia', value: exerciseCatalogStats?.academia ?? 0 },
                             ].map((stat) => (
                               <div key={stat.label} className="rounded-[16px] border border-black/6 bg-black/[0.025] px-3 py-2 dark:border-white/8 dark:bg-white/[0.03]">
                                 <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">{stat.label}</p>
@@ -2989,9 +2989,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       {exerciseCatalogStats && (
                         <div className="mt-4 grid grid-cols-3 gap-2">
                           {[
-                            { label: 'Total', value: exerciseCatalogStats.total },
-                            { label: 'Casa', value: exerciseCatalogStats.casa },
-                            { label: 'Academia', value: exerciseCatalogStats.academia },
+                            { label: 'Total', value: exerciseCatalogStats?.total ?? 0 },
+                            { label: 'Casa', value: exerciseCatalogStats?.casa ?? 0 },
+                            { label: 'Academia', value: exerciseCatalogStats?.academia ?? 0 },
                           ].map((stat) => (
                             <div
                               key={stat.label}
@@ -3066,13 +3066,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-black uppercase tracking-[0.16em] text-gd">Passo a passo selecionado</p>
-                              <p className="mt-1 text-sm font-black text-dk dark:text-white">{selectedCatalogEntry.presentation.displayName}</p>
+                              <p className="mt-1 text-sm font-black text-dk dark:text-white">{selectedCatalogEntry?.presentation.displayName}</p>
                               <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/50">
-                                Fonte: {selectedCatalogEntry.presentation.sourceName} • {selectedCatalogEntry.presentation.sourceInstructionCount} instruções originais • imagem FreeDB
+                                Fonte: {selectedCatalogEntry?.presentation.sourceName} • {selectedCatalogEntry?.presentation.sourceInstructionCount} instruções originais • imagem FreeDB
                               </p>
                               <ol className="mt-3 space-y-2">
-                                {selectedCatalogEntry.presentation.instructions.map((step, index) => (
-                                  <li key={`${selectedCatalogEntry.exercise.id}-step-${index}`} className="flex gap-2 text-xs font-medium text-gr dark:text-white/60">
+                                {selectedCatalogEntry?.presentation.instructions.map((step, index) => (
+                                  <li key={`${selectedCatalogEntry?.exercise.id}-step-${index}`} className="flex gap-2 text-xs font-medium text-gr dark:text-white/60">
                                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-gd dark:bg-white/10">
                                       {index + 1}
                                     </span>

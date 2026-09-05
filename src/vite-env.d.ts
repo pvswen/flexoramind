@@ -1,8 +1,9 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_GOOGLE_MAPS_API_KEY?: string;
-  readonly VITE_GOOGLE_MAPS_ANDROID_API_KEY?: string;
+  readonly VITE_APP_BASE_URL?: string;
+  readonly VITE_USE_FIREBASE_EMULATORS?: string;
+  readonly VITE_ERROR_REPORTING?: string;
   readonly VITE_GOOGLE_TRANSLATE_API_KEY?: string;
   readonly VITE_GOOGLE_TRANSLATE_ANDROID_PACKAGE?: string;
   readonly VITE_GOOGLE_TRANSLATE_ANDROID_SHA1?: string;
@@ -30,9 +31,3 @@ declare module "*.svg?url" {
 
 declare const __APP_VERSION__: string;
 declare const __APP_UPDATE_CHANNEL__: string;
-
-declare namespace JSX {
-  interface IntrinsicElements {
-    'capacitor-google-map': import('react').DetailedHTMLProps<import('react').HTMLAttributes<HTMLElement>, HTMLElement>;
-  }
-}

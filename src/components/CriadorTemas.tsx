@@ -6,10 +6,12 @@ import { cn, glassCardClass } from '../lib/utils';
 import { panelTransition, softSpring } from '../lib/motion';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
+import { useBilling } from '../billing/BillingContext';
+import { uploadThemeBackground, deleteThemeBackground } from '../services/themeStorage';
 
 type Mode = 'create' | 'edit';
 type Tab  = 'light' | 'dark';
-type FormState = Omit<CustomTheme, 'id' | 'createdAt' | 'bgImageUrl'>;
+type FormState = Omit<CustomTheme, 'id' | 'createdAt'>;
 
 function genId() {
   return `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -172,13 +174,17 @@ export default function CriadorTemas({
   editingTheme?: CustomTheme | null;
   onClose: () => void;
 }) {
-  const { state, updateCustomization, persistPublicState } = useAppContext();
+  const { state, user, persistPublicState } = useAppContext();
+  const { entitlements, openUpgrade } = useBilling();
+  const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+  const [themeId] = useState(() => editingTheme?.id ?? genId());
   const mode: Mode = editingTheme ? 'edit' : 'create';
 
   const [form, setForm] = useState<FormState>(() =>
     editingTheme
       ? {
           name:           editingTheme.name,
+          bgImageUrl:     editingTheme.bgImageUrl || '',
           primaryLight:   editingTheme.primaryLight,   secondaryLight: editingTheme.secondaryLight,   accentLight:  editingTheme.accentLight,
           bgLight:        editingTheme.bgLight,         cardLight:      editingTheme.cardLight,         textLight:    editingTheme.textLight,
           primaryDark:    editingTheme.primaryDark,     secondaryDark:  editingTheme.secondaryDark,     accentDark:   editingTheme.accentDark,
@@ -218,16 +224,22 @@ export default function CriadorTemas({
     if (!form.name.trim()) { setErr('Dê um nome ao seu tema para continuar.'); return; }
     setErr('');
     setSaving(true);
-    const now = new Date().toISOString();
-    const id  = editingTheme?.id ?? genId();
-    const newTheme: CustomTheme = { id, createdAt: editingTheme?.createdAt ?? now, ...form, name: form.name.trim() };
-    const existing = state.customization?.customThemes ?? [];
-    const updated  = editingTheme ? existing.map((t) => (t.id === id ? newTheme : t)) : [...existing, newTheme];
-    updateCustomization({ customThemes: updated });
-    try { await persistPublicState({ customization: { customThemes: updated } }); } catch { /* best-effort */ }
-    setSaving(false);
-    onClose();
-  }, [form, editingTheme, state.customization?.customThemes, updateCustomization, persistPublicState, onClose]);
+    try {
+      if (!user) throw new Error('Faça login para salvar seu tema.');
+      const existing = state.customization?.customThemes ?? [];
+      if (!editingTheme && existing.length >= entitlements.maxCustomThemes) throw new Error('Limite de temas atingido.');
+      if (backgroundFile && !entitlements.premiumThemes) throw new Error('Fundos personalizados precisam do plano PRO.');
+      let bgImageUrl = form.bgImageUrl || '';
+      if (backgroundFile) bgImageUrl = (await uploadThemeBackground(user.uid, themeId, backgroundFile)).url;
+      const newTheme: CustomTheme = { id: themeId, createdAt: editingTheme?.createdAt ?? new Date().toISOString(), ...form, bgImageUrl, name: form.name.trim() };
+      const updated = editingTheme ? existing.map(t => t.id === themeId ? newTheme : t) : [...existing, newTheme];
+      await persistPublicState({ customization: { customThemes: updated } });
+      if (!bgImageUrl && editingTheme?.bgImageUrl) await deleteThemeBackground(user.uid, themeId);
+      onClose();
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : 'Não foi possível salvar o tema.');
+    } finally { setSaving(false); }
+  }, [form, editingTheme, state.customization?.customThemes, persistPublicState, onClose, user, entitlements, backgroundFile, themeId]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -319,6 +331,17 @@ export default function CriadorTemas({
 
         {/* ── Desktop Grid / Mobile Tabs ──────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 pb-32 md:pb-6 relative z-0">
+          <div className="mb-6 rounded-2xl bg-white p-4 dark:bg-white/5">
+            <label className="block text-sm font-bold" htmlFor="theme-background">Imagem de fundo (PRO)</label>
+            {entitlements.premiumThemes ? <input id="theme-background" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} className="mt-2 block w-full text-sm" onChange={e => {
+              const file = e.target.files?.[0];
+              if (file && file.size > 3 * 1024 * 1024) { setErr('A imagem deve ter até 3 MB.'); e.target.value = ''; return; }
+              setBackgroundFile(file || null);
+              setErr('');
+            }} /> : <button type="button" className="mt-2 text-sm text-gd" onClick={() => openUpgrade('custom_themes', 'theme-background')}>Conhecer o PRO</button>}
+            {form.bgImageUrl && <img src={form.bgImageUrl} alt="Fundo atual do tema" className="mt-3 h-24 w-full rounded-xl object-cover" />}
+            {(form.bgImageUrl || backgroundFile) && <button type="button" disabled={saving} className="mt-2 text-sm text-red-500" onClick={() => { setBackgroundFile(null); set('bgImageUrl', ''); }}>Remover imagem de fundo</button>}
+          </div>
           
           {/* Mobile Tabs */}
           <div className="md:hidden flex justify-center mb-6">
@@ -358,7 +381,7 @@ export default function CriadorTemas({
                   key={r.key}
                   label={r.label}
                   colorKey={r.key}
-                  value={form[r.key as keyof FormState]}
+                  value={form[r.key as keyof FormState] || '#000000'}
                   onTap={(k, l) => setPicker({ key: k, label: l })}
                   index={i}
                 />
@@ -378,7 +401,7 @@ export default function CriadorTemas({
                   key={r.key}
                   label={r.label}
                   colorKey={r.key}
-                  value={form[r.key as keyof FormState]}
+                  value={form[r.key as keyof FormState] || '#000000'}
                   onTap={(k, l) => setPicker({ key: k, label: l })}
                   index={i}
                 />
@@ -437,7 +460,7 @@ export default function CriadorTemas({
           <ColorPicker
             key="picker"
             label={picker.label}
-            value={form[picker.key as keyof FormState]}
+            value={form[picker.key as keyof FormState] || '#000000'}
             onChange={(v) => set(picker.key, v)}
             onClose={() => setPicker(null)}
           />

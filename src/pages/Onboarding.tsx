@@ -1,5 +1,9 @@
+import { getAuthErrorMessage } from '../services/authMessages';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext, defaultState } from '../context/AppContext';
+import { writableUserDocument } from '../services/userDocument';
+import { uploadProfilePhoto } from '../services/profilePhoto';
+import { localDateKey } from '../utils/dateKey';
 import { motion, AnimatePresence } from 'motion/react';
 import { Capacitor } from '@capacitor/core';
 import { cn } from '../lib/utils';
@@ -10,7 +14,7 @@ import {
   sendPasswordResetEmail, db
 } from '../firebase';
 import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, runTransaction } from 'firebase/firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   Camera, Eye, EyeOff,
@@ -93,7 +97,6 @@ const LAST_SEEN_VERSION_KEY = 'flexoramind:last_seen_app_version';
 const LAST_SEEN_VERSION_KEY_LEGACY = 'zenfit:last_seen_app_version';
 const PENDING_RESTORE_VERSION_KEY = 'flexoramind:pending_google_restore_version';
 const PENDING_RESTORE_VERSION_KEY_LEGACY = 'zenfit:pending_google_restore_version';
-const SHOW_RAW_ONBOARDING_AUTH_ERRORS = true;
 
 type AuthAction = 'google' | 'login' | 'forgot' | 'signup';
 
@@ -160,47 +163,10 @@ const formatLockTime = (ms: number) => {
   return m > 0 ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`;
 };
 // Mensagens de erro amigáveis e conversacionais
-const USER_FRIENDLY_ERRORS: Record<string, string> = {
-  'auth/invalid-email': 'Hmm, esse email não parece correto. Pode verificar?',
-  'auth/network-request-failed': 'Parece que você está sem conexão. Verifique sua internet.',
-  'auth/too-many-requests': 'Muitas tentativas. Por segurança, aguarde um momento.',
-  'auth/wrong-password': 'Senha incorreta. Que tal recuperar sua senha?',
-  'auth/user-not-found': 'Não encontramos essa conta. Que tal criar uma?',
-  'auth/invalid-credential': 'Email ou senha não conferem. Tente novamente.',
-  'auth/email-already-in-use': 'Esse email já tem uma conta. Vamos fazer login?',
-  'auth/weak-password': 'Senha muito fraca. Use 8+ caracteres com letras e números.',
-  'native/google-token-missing': 'Não conseguimos conectar com Google. Tente novamente.',
-  'auth/popup-blocked': 'O navegador bloqueou o login. Permita popups e tente de novo.',
-  'auth/popup-closed-by-user': 'Login cancelado. Pode tentar novamente quando quiser.',
-  'auth/cancelled-popup-request': 'Login interrompido. Vamos tentar de novo?',
-  'auth/operation-not-supported-in-this-environment': 'Seu navegador não suporta esse tipo de login.',
-  'auth/unauthorized-domain': 'Este domínio não está autorizado. Entre em contato com suporte.',
-  'auth/operation-not-allowed': 'Login com Google está desabilitado temporariamente.',
-};
-
-const getAuthErrorMessage = (err: unknown, isMobile = false) => {
-  const code = (err as { code?: string })?.code;
-  if (!code) return 'Algo deu errado. Tente novamente ou entre em contato.';
-  return USER_FRIENDLY_ERRORS[code] || 'Ops, algo deu errado. Tente novamente.';
-};
 const isGoogleUserCancelledError = (err: unknown) => {
   const code = (err as { code?: string })?.code;
   return code === 'auth/popup-closed-by-user' || code === 'native/google-cancelled';
 };
-const getRawAuthErrorMessage = (err: unknown, fallback: string) => {
-  if (!err) return fallback;
-  if (typeof err === 'string') return err;
-  if (typeof err !== 'object') return fallback;
-
-  const code = (err as { code?: unknown }).code;
-  const message = (err as { message?: unknown }).message;
-  const details = [typeof code === 'string' ? code : '', typeof message === 'string' ? message : '']
-    .filter(Boolean)
-    .join(' - ');
-
-  return details || fallback;
-};
-
 function BrandLockup() {
   return (
     <div className="flex items-center gap-3">
@@ -276,17 +242,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [setErrorFeedback]);
 
   const handleAuthFailure = useCallback((action: AuthAction, err: unknown, fallback: string) => {
-    if (SHOW_RAW_ONBOARDING_AUTH_ERRORS) {
-      const rawMessage = getRawAuthErrorMessage(err, fallback);
-      console.error('[Onboarding][Auth][RAW]', { action, err });
-      setErrorFeedback(rawMessage);
-      return;
-    }
-
     // Google login can fail for popup/domain/browser reasons and should not trigger brute-force lockouts.
     const shouldApplyLock = action !== 'google';
     const lockTime = shouldApplyLock ? recordActionFailure(action) : 0;
-    const msg = getAuthErrorMessage(err, isNativePlatform);
+    const msg = getAuthErrorMessage(err);
     setErrorFeedback(lockTime ? `${msg} Aguarde ${formatLockTime(lockTime)}.` : msg || fallback);
   }, [isNativePlatform, setErrorFeedback]);
 
@@ -551,13 +510,13 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [email, clearMessages, setErrorFeedback, canAttempt, registerAuthSuccess, setInfoFeedback, handleAuthFailure]);
 
   const immediatelySaveProfile = useCallback(async (uid: string, partial: Record<string, unknown>) => {
-    try {
-      const merged = { ...state, ...partial };
-      await setDoc(doc(db, 'users', uid), merged, { merge: true });
-    } catch (err) {
-      console.error('[Onboarding] Immediate save failed:', err);
-    }
-  }, [state]);
+    const ref = doc(db, 'users', uid);
+    await runTransaction(db, async transaction => {
+      const current = await transaction.get(ref);
+      if (current.exists()) transaction.set(ref, writableUserDocument(partial), { merge: true });
+      else transaction.set(ref, writableUserDocument({ ...defaultState, ...partial }));
+    });
+  }, []);
 
   const handleSignupSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -630,10 +589,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         await createUserWithEmailAndPassword(auth, normEmail, password);
       }
 
-      const finalPhoto = isGoogleUser ? (auth.currentUser?.photoURL || '') : photoBase64;
-      await updateFirebaseProfile(auth.currentUser, {
+      const finalPhoto = await uploadProfilePhoto(auth.currentUser!.uid, photoBase64 || auth.currentUser?.photoURL || '');
+      await updateFirebaseProfile(auth.currentUser!, {
         displayName: normName,
-        photoURL: finalPhoto || null,
+        ...(finalPhoto ? { photoURL: finalPhoto } : {}),
       });
 
       const hMeters = h / 100;
@@ -648,11 +607,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         weight: w,
         weightGoal: tw,
         photoURL: finalPhoto || '',
-        startDate: new Date().toISOString().split('T')[0],
+        startDate: localDateKey(),
       };
 
-      updateState(profile);
       await immediatelySaveProfile(auth.currentUser!.uid, profile);
+      updateState(profile);
       registerAuthSuccess('signup');
       onComplete?.();
     } catch (err: any) {

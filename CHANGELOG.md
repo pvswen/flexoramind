@@ -5,6 +5,31 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.55.0] - 2026-09-05 - baseline de auditoria, build 59 (não publicado)
+
+### Segurança e integridade
+
+- Removido privilégio concedido por nome; campos de billing/admin/lifecycle protegidos no cliente e nas regras.
+- Exclusão backend com autenticação recente, retry, cancelamento de cobrança e limpeza de Auth, Firestore e Storage. Desativação processada por scheduler.
+- Fotos novas em Storage e migração gradual das fotos Base64 antigas.
+- Billing com lease e fencing token; URLs de retorno restritas à origem configurada e política `active`/`trialing` consistente.
+- Patches seletivos de dependências para alertas altos/críticos de produção, preservando as majors da stack. Auditoria de produção adicionada à CI; alertas remanescentes documentados na memória.
+
+### Dados e experiência
+
+- Utilitário de datas locais, rollover de passos e notificações unificadas para web/nativo.
+- Fila persistente com gravações parciais e suporte a registros em subcoleções; migração explícita com dry-run, backup e rollback.
+- Fundos personalizados com upload, remoção, persistência e autorização PRO no Storage.
+- Emergência acessível sem login e reabertura offline após precache; login com mensagens amigáveis e limitação local de tentativas restaurada.
+- Contexto separado por domínio, TypeScript estrito e telemetria agregada opt-in sem mensagens ou dados pessoais.
+
+### Plataforma e validação
+
+- Removidos resíduos Flutter/Maps do Android e artefatos gerados do versionamento.
+- Versões Android/iOS derivadas de `package.json`; projeto iOS Capacitor/SPM adicionado.
+- CI inclui frontend, Functions, regras Firebase, testes de navegador e builds Android/iOS.
+- Consulte `MEMORIA_IA.md` para resultados exatos e limitações: compilação iOS/dispositivo e homologação Stripe real ainda necessárias.
+
 ## [0.54.5] - 2026-05-17 - desktop builder, testes e busca responsiva
 
 ### Melhorias

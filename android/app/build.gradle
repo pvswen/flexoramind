@@ -1,35 +1,11 @@
 apply plugin: 'com.android.application'
 
-def localProps = new Properties()
-def localPropsFile = rootProject.file('local.properties')
-if (localPropsFile.exists()) {
-    localPropsFile.withInputStream { stream -> localProps.load(stream) }
-}
-
-def rootEnv = new Properties()
-def rootEnvFile = rootProject.file('../.env')
-if (rootEnvFile.exists()) {
-    rootEnvFile.withInputStream { stream -> rootEnv.load(stream) }
-}
+def appPackage = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
 
 def keystoreProps = new Properties()
 def keystorePropsFile = rootProject.file('keystore.properties')
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
-}
-
-def mapsApiKey = (project.findProperty("GOOGLE_MAPS_API_KEY")
-        ?: project.findProperty("VITE_GOOGLE_MAPS_API_KEY")
-        ?: System.getenv("GOOGLE_MAPS_API_KEY")
-        ?: System.getenv("VITE_GOOGLE_MAPS_API_KEY")
-        ?: rootEnv.getProperty("GOOGLE_MAPS_API_KEY")
-        ?: rootEnv.getProperty("VITE_GOOGLE_MAPS_API_KEY")
-        ?: localProps.getProperty("GOOGLE_MAPS_API_KEY")
-        ?: localProps.getProperty("VITE_GOOGLE_MAPS_API_KEY")
-        ?: "").toString().trim()
-
-if (!mapsApiKey) {
-    logger.warn("Google Maps API key is empty (GOOGLE_MAPS_API_KEY / VITE_GOOGLE_MAPS_API_KEY). Mapa nativo pode nao exibir localizacao.")
 }
 
 android {
@@ -39,11 +15,8 @@ android {
         applicationId "com.flexoramind.life"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 58
-        versionName "0.49.0"
-        manifestPlaceholders = [
-            GOOGLE_MAPS_API_KEY: mapsApiKey
-        ]
+        versionCode appPackage.buildNumber as int
+        versionName appPackage.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -67,7 +40,7 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (signingConfigs.release.storeFile != null) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
