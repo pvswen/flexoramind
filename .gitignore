@@ -12,6 +12,11 @@ ui-debug.log
 ios/App/App/GoogleService-Info.plist
 .npm-cache/
 build/
+android/.gradle/
+android/app/build/
+android/app/src/main/assets/
+android/capacitor-cordova-android-plugins/build/
+android/capacitor-cordova-android-plugins/src/main/libs/
 dist/
 coverage/
 functions/lib/
