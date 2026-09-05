@@ -4,6 +4,12 @@ on:
   push:
     branches: [main, app-mobile, 'codex/**']
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Validation scope (use ios only for simulator tooling changes)
+        type: choice
+        options: [all, ios]
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -11,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   web-firebase:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -42,6 +49,7 @@ jobs:
           name: browser-failures
           path: playwright-report
   android:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:

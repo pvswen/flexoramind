@@ -10,7 +10,12 @@ const devices = JSON.parse(run(['simctl', 'list', 'devices', 'available', '--jso
 const device = Object.values(devices).flat().find(item => item.name.startsWith('iPhone'));
 if (!device) throw new Error('No available iPhone simulator. Install an iOS simulator runtime in Xcode.');
 await mkdir('.runtime/ios-smoke', { recursive: true });
+// Compile before booting the simulator: first-use Swift module compilation
+// competes heavily with simulator startup on hosted macOS runners.
+console.log('Compiling screenshot recognition tool...');
+run(['swiftc', 'scripts/recognizeScreenshot.swift', '-o', '.runtime/recognize-screenshot']);
 try {
+  console.log(`Booting ${device.name}...`);
   if (device.state !== 'Booted') run(['simctl', 'boot', device.udid]);
   run(['simctl', 'bootstatus', device.udid, '-b']);
   run(['simctl', 'install', device.udid, '.runtime/ios-debug/Build/Products/Debug-iphonesimulator/App.app']);
@@ -20,7 +25,8 @@ try {
   for (let attempt = 0; attempt < 6; attempt++) {
     await setTimeout(5_000);
     run(['simctl', 'io', device.udid, 'screenshot', '.runtime/ios-smoke/startup.png']);
-    recognized = execFileSync('swift', ['scripts/recognizeScreenshot.swift', '.runtime/ios-smoke/startup.png'], { encoding: 'utf8', timeout: 60000 });
+    recognized = execFileSync('.runtime/recognize-screenshot', ['.runtime/ios-smoke/startup.png'], { encoding: 'utf8', timeout: 45000 });
+    console.log(`Screenshot attempt ${attempt + 1}: ${recognized.replaceAll('\n', ' | ').slice(0, 500)}`);
     if (/entrar|criar conta/i.test(recognized) && !/carregando/i.test(recognized)) { screenReady = true; break; }
   }
   const processes = run(['simctl', 'spawn', device.udid, 'launchctl', 'list']);
@@ -29,6 +35,10 @@ try {
   if (!alive) throw new Error('The iOS app exited during startup; inspect simulator diagnostics.');
   if (!screenReady) throw new Error('The sign-in screen did not render. A live process/loading screen is not sufficient.');
   console.log('iOS simulator sign-in screen rendered; screenshot and scope are recorded in artifacts.');
+} catch (error) {
+  await writeFile('.runtime/ios-smoke/failure.json', JSON.stringify({ message: error.message }, null, 2));
+  try { await writeFile('.runtime/ios-smoke/simulator.log', run(['simctl', 'spawn', device.udid, 'log', 'show', '--style', 'compact', '--last', '3m', '--predicate', 'process == "App"'])); } catch { /* Device may have failed to boot. */ }
+  throw error;
 } finally {
   try { run(['simctl', 'shutdown', device.udid]); } catch { /* Preserve the original test failure. */ }
 }
