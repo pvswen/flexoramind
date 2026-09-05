@@ -307,6 +307,8 @@ Para Google nativo, registre `com.flexoramind.life` no Firebase e forneça `ios/
 
 ### Última Manutenção Técnica (2026-09-05)
 
+Memória e evidências: [MEMORIA_IA.md](MEMORIA_IA.md). Credenciais, assinatura, publicação e homologação pelo mantenedor: [PENDENCIAS_MANUAIS.md](PENDENCIAS_MANUAIS.md).
+
 - Privilégios somente por identidade confiável do servidor, sem exceção por nome
 - Exclusão e desativação com autenticação recente, job durável e limpeza backend
 - Fotos em Storage; datas locais; sincronização parcial com fila persistente e migração v2 opt-in

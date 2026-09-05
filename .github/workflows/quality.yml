@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: quality-${{ github.ref }}
+  group: quality-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   web-firebase:
@@ -30,6 +30,8 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --prefix functions --omit=dev --audit-level=high
       - run: npm run check
+      - run: node --test scripts/releasePreflight.test.mjs
+      - run: node --check scripts/verifyStripeSandbox.mjs
       - run: npm --prefix functions run lint && npm --prefix functions test
       - run: npm run test:firebase
       - run: npx playwright install --with-deps chromium

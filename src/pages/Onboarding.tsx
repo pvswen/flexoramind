@@ -304,6 +304,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   }, [user, isDataLoaded, mode, state.name, name, photoBase64, email, isGoogleUser]);
 
   useEffect(() => {
+    if (isNativePlatform) return;
     let isMounted = true;
     const hadPending =
       readStorageWithLegacy(GOOGLE_REDIRECT_PENDING_KEY, GOOGLE_REDIRECT_PENDING_KEY_LEGACY) === '1';
@@ -335,7 +336,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
     handleGoogleRedirect();
     return () => { isMounted = false; };
-  }, [setErrorFeedback, handleAuthFailure]);
+  }, [isNativePlatform, setErrorFeedback, handleAuthFailure]);
 
   // If a native app update dropped the web Firebase session, try one silent Google restore.
   useEffect(() => {

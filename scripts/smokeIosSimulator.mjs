@@ -15,13 +15,20 @@ try {
   run(['simctl', 'bootstatus', device.udid, '-b']);
   run(['simctl', 'install', device.udid, '.runtime/ios-debug/Build/Products/Debug-iphonesimulator/App.app']);
   const launch = run(['simctl', 'launch', '--terminate-running-process', device.udid, 'com.flexoramind.life']);
-  await setTimeout(15_000);
+  let recognized = '';
+  let screenReady = false;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await setTimeout(5_000);
+    run(['simctl', 'io', device.udid, 'screenshot', '.runtime/ios-smoke/startup.png']);
+    recognized = execFileSync('swift', ['scripts/recognizeScreenshot.swift', '.runtime/ios-smoke/startup.png'], { encoding: 'utf8', timeout: 60000 });
+    if (/entrar|criar conta/i.test(recognized) && !/carregando/i.test(recognized)) { screenReady = true; break; }
+  }
   const processes = run(['simctl', 'spawn', device.udid, 'launchctl', 'list']);
   const alive = processes.split('\n').some(line => /^\d+\s/.test(line) && line.includes('com.flexoramind.life'));
-  await writeFile('.runtime/ios-smoke/result.json', JSON.stringify({ device: device.name, launch: launch.trim(), alive, scope: 'native startup only; demo Firebase; no Google login or real payments' }, null, 2));
-  run(['simctl', 'io', device.udid, 'screenshot', '.runtime/ios-smoke/startup.png']);
+  await writeFile('.runtime/ios-smoke/result.json', JSON.stringify({ device: device.name, launch: launch.trim(), alive, screenReady, recognized, scope: 'signed-out startup; demo Firebase; no Google login or real payments' }, null, 2));
   if (!alive) throw new Error('The iOS app exited during startup; inspect simulator diagnostics.');
-  console.log('iOS simulator startup passed; screenshot and scope are recorded in artifacts.');
+  if (!screenReady) throw new Error('The sign-in screen did not render. A live process/loading screen is not sufficient.');
+  console.log('iOS simulator sign-in screen rendered; screenshot and scope are recorded in artifacts.');
 } finally {
   try { run(['simctl', 'shutdown', device.udid]); } catch { /* Preserve the original test failure. */ }
 }

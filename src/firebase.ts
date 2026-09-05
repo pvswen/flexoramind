@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { Capacitor } from '@capacitor/core';
 import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
 import { initializeFirestore, getFirestore, persistentLocalCache, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, getDocFromServer, deleteField, serverTimestamp } from 'firebase/firestore';
 import { recordDiagnostic } from './services/diagnostics';
@@ -13,8 +14,9 @@ try {
   auth = initializeAuth(app, {
     // Explicit fallback chain to avoid in-memory auth sessions on some Android WebView updates.
     persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
-    // Required for signInWithPopup/signInWithRedirect when initializeAuth is used manually.
-    popupRedirectResolver: browserPopupRedirectResolver,
+    // Native Google login uses the Capacitor credential flow. The web resolver
+    // proactively loads a remote iframe on iOS, delaying even signed-out startup.
+    ...(Capacitor.isNativePlatform() ? {} : { popupRedirectResolver: browserPopupRedirectResolver }),
   });
 } catch {
   auth = getAuth(app);
