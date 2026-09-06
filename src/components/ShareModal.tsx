@@ -84,13 +84,9 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
     ctx.fillText('FLEXORAMIND', W / 2, 140);
     ctx.letterSpacing = '0px';
 
-    // Day Badge
-    const rw = 280, rh = 80, rr = 40;
-    const rx = W / 2 - rw / 2, ry = 200;
-    ctx.fillStyle = st.ac;
-    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, rr); ctx.fill();
-    ctx.font = 'bold 38px "DM Sans", sans-serif'; ctx.fillStyle = st.bg1;
-    ctx.fillText('DIA ' + currentDay, W / 2, ry + 52);
+    // Day context, without a reward-style seal.
+    ctx.font = '600 28px "DM Sans", sans-serif'; ctx.fillStyle = st.ac;
+    ctx.fillText('DIA ' + currentDay, W / 2, 250);
 
     // Main Progress Ring (Editorial Style)
     const cx = W / 2, cy = 750, r = 320;

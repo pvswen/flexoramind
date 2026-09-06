@@ -618,14 +618,9 @@ export function Compartilhar() {
 
         drawProgressBar(m + pad, panelY + 366, contentW - pad * 2, 18);
 
-        // Level badge
+        // Level context, without a reward seal
         const lvY = panelY + 414;
         const lvW = contentW - pad * 2;
-        const levelFill = ctx.createLinearGradient(m + pad, lvY, m + pad + lvW, lvY + 68);
-        levelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
-        levelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
-        drawRoundRect(ctx, m + pad, lvY, lvW, 68, 26, levelFill, border, 1);
-        drawInnerStroke(ctx, m + pad, lvY, lvW, 68, 26, innerStroke);
         ctx.textAlign = 'left';
         setCanvasFont(ctx, 800, 27);
         ctx.fillStyle = ac;
@@ -748,13 +743,8 @@ export function Compartilhar() {
         const sqBarW = sqRingCx - 124 - (m + pad) - 16;
         drawProgressBar(m + pad, panelY + 310, sqBarW, 18);
 
-        // Level badge (same width as bar)
+        // Optional level context, without a reward seal
         const sqLvY = panelY + 358;
-        const sqLvFill = ctx.createLinearGradient(m + pad, sqLvY, m + pad + sqBarW, sqLvY + 62);
-        sqLvFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
-        sqLvFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
-        drawRoundRect(ctx, m + pad, sqLvY, sqBarW, 62, 24, sqLvFill, border, 1.1);
-        drawInnerStroke(ctx, m + pad, sqLvY, sqBarW, 62, 24, innerStroke);
         ctx.textAlign = 'left';
         setCanvasFont(ctx, 800, 23);
         ctx.fillStyle = ac;

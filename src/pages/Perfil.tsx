@@ -11,8 +11,6 @@ import { uploadProfilePhoto } from '../services/profilePhoto';
 import { cn, glassCardClass } from '../lib/utils';
 import { pageTransition } from '../lib/motion';
 import { PageHero } from '../components/PageHero';
-import { MISSIONS } from '../constants';
-import { BADGES, type MissionBadgeId } from '../data/core/badges';
 import { BillingSettingsSection } from '../billing/BillingSettingsSection';
 import { useBilling } from '../billing/BillingContext';
 import { PlanComparison } from '../billing/PlanComparison';
@@ -375,7 +373,6 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const currentBadgeId = state.customization?.activeBadge || '';
   const { isPro, openCheckout, loading: billingLoading } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
@@ -436,76 +433,6 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         { label: 'TMB', value: healthMetrics.bmr, note: 'kcal base', valueClassName: 'text-white' },
       ]
     : [];
-
-  const missionMetaMap = useMemo(() => {
-    const byId = new Map<MissionBadgeId, MissionMeta>();
-    MISSIONS.forEach((mission) => {
-      byId.set(mission.id as MissionBadgeId, {
-        title: mission.title,
-        target: mission.target,
-      });
-    });
-    return byId;
-  }, []);
-
-  const missionProgress = useCallback((missionId: MissionBadgeId): number => {
-    if (missionId === 'w1') {
-      return Object.values(state.days || {}).filter((day) => day?.completed).length;
-    }
-    if (missionId === 'w2') {
-      return Object.values(state.days || {}).filter((day) => Number(day?.mood || 0) > 0).length;
-    }
-    if (missionId === 'w3') {
-      return Object.keys(state.diary || {}).length;
-    }
-    if (missionId === 'w4') {
-      return Object.values(state.days || {}).filter((day) => Boolean(day?.tasks?.[4])).length;
-    }
-    if (missionId === 'w5') {
-      return Object.values(state.dailyCheckins || {}).reduce((maxSteps, checkin) => {
-        const steps = Number(checkin?.steps || 0);
-        return Math.max(maxSteps, steps);
-      }, 0);
-    }
-    return 0;
-  }, [state.days, state.diary, state.dailyCheckins]);
-
-  const badgeStates = useMemo(() => {
-    return BADGES.map((badge) => {
-      const progress = Math.max(0, missionProgress(badge.missionId));
-      const unlockProgress = Math.min(progress, badge.unlockAt);
-      const missionMeta = missionMetaMap.get(badge.missionId);
-      return {
-        ...badge,
-        progress,
-        unlockProgress,
-        unlocked: progress >= badge.unlockAt,
-        missionTitle: missionMeta?.title || 'Missão',
-        missionTarget: missionMeta?.target ?? badge.unlockAt,
-      };
-    });
-  }, [missionMetaMap, missionProgress]);
-
-  const unlockedBadgeIds = useMemo(
-    () => new Set(badgeStates.filter((badge) => badge.unlocked).map((badge) => badge.id)),
-    [badgeStates]
-  );
-
-  const currentBadge = useMemo(
-    () => badgeStates.find((badge) => badge.id === currentBadgeId && badge.unlocked),
-    [badgeStates, currentBadgeId]
-  );
-  const profileBadgeTitle = currentBadge?.name || 'Membro FlexoraMind';
-  const unlockedBadgesCount = useMemo(
-    () => badgeStates.filter((badge) => badge.unlocked).length,
-    [badgeStates]
-  );
-
-  useEffect(() => {
-    if (currentBadgeId && !unlockedBadgeIds.has(currentBadgeId)) {
-      updateCustomization({ activeBadge: '' });
-    }
-  }, [currentBadgeId, unlockedBadgeIds, updateCustomization]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -683,14 +610,6 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                   )}
                 </div>
 
-                {currentBadge && (
-                  <div className="absolute -left-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-xl border border-gd/30 bg-sb text-gd shadow-md">
-                    <div className="h-3.5 w-3.5">
-                      {currentBadge.icon('currentColor')}
-                    </div>
-                  </div>
-                )}
-
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -731,7 +650,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     {name || 'Meu Perfil'}
                   </h1>
                   <p className="mt-0.5 text-xs sm:text-sm font-semibold text-gr dark:text-white/70 truncate">
-                    {profileBadgeTitle}
+                    Sua conta
                   </p>
                 </div>
                 <button
@@ -991,95 +910,6 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       </div>
 
       <ProReportsPanel />
-
-      {/* Badges */}
-      <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
-        <div className="flex items-start justify-between gap-3 border-b border-black/5 px-5 py-5 dark:border-white/5">
-          <SectionHeader icon={Award} label="Badges de Missão" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
-          <span className="rounded-full border border-gd/25 bg-gd/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-gd">
-            {unlockedBadgesCount}/{badgeStates.length}
-          </span>
-        </div>
-        <p className="px-5 pt-4 text-[11px] text-gr dark:text-white/55">
-          Cada badge é desbloqueado pelo progresso das missões da página de Progresso.
-        </p>
-
-        <div className="grid grid-cols-3 gap-2.5 p-5 sm:grid-cols-5">
-          {badgeStates.map((badge) => {
-            const isActive = currentBadgeId === badge.id && badge.unlocked;
-            const color = isActive
-              ? 'var(--theme-gd)'
-              : badge.unlocked
-                ? state.settings?.theme === 'dark'
-                  ? 'rgba(255,255,255,0.45)'
-                  : 'rgba(0,0,0,0.3)'
-                : state.settings?.theme === 'dark'
-                  ? 'rgba(255,255,255,0.2)'
-                  : 'rgba(0,0,0,0.18)';
-
-            return (
-              <button
-                key={badge.id}
-                type="button"
-                title={badge.desc}
-                disabled={!badge.unlocked}
-                onClick={() => {
-                  if (!badge.unlocked) return;
-                  playSound('UI');
-                  updateCustomization({ activeBadge: isActive ? '' : badge.id });
-                }}
-                className={cn(
-                  'relative flex min-h-[132px] flex-col items-center justify-start rounded-[18px] border px-2.5 py-3 text-center transition-all duration-200',
-                  badge.unlocked
-                    ? isActive
-                      ? 'bg-gd/10 border-gd shadow-sm scale-[1.02] z-10'
-                      : 'bg-cr dark:bg-white/[0.04] border-transparent hover:border-gd/25 hover:bg-gd/5'
-                    : 'bg-black/[0.03] dark:bg-white/[0.03] border-black/8 dark:border-white/10 opacity-80'
-                )}
-              >
-                <div className="h-8 w-8 flex items-center justify-center">
-                  {badge.icon(color)}
-                </div>
-
-                <span
-                  className={cn(
-                    'mt-2 line-clamp-2 min-h-[24px] text-[9px] font-black uppercase leading-tight tracking-tight',
-                    badge.unlocked ? (isActive ? 'text-gd' : 'text-gr') : 'text-gr/75'
-                  )}
-                >
-                  {badge.name}
-                </span>
-
-                <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.12em] text-gr/75 dark:text-white/45">
-                  Nível {badge.tier}
-                </span>
-
-                {badge.unlocked ? (
-                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gd/80">
-                    {badge.missionTitle}
-                  </span>
-                ) : (
-                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gr/85 dark:text-white/45">
-                    {badge.unlockProgress}/{badge.unlockAt} {badge.unitLabel}
-                  </span>
-                )}
-
-                {isActive && (
-                  <div className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-gd text-white shadow-sm">
-                    <Check size={8} strokeWidth={4} />
-                  </div>
-                )}
-
-                {!badge.unlocked && (
-                  <div className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/35 text-white/70 dark:bg-white/12">
-                    <Lock size={8} />
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       {/* Toast */}
       <AnimatePresence>

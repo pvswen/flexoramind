@@ -1,3 +1,4 @@
+import { NAV_TITLES } from './data/core/nav-items';
 import { shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
 import { localDateKey, dateKeyFromTimestamp, calendarDayDifference } from './utils/dateKey';
 import { send as sendNotification, start as startNotifications } from './services/notificationService';
@@ -23,7 +24,6 @@ import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
-import { BadgeToast } from './components/BadgeToast';
 import { ToastContainer } from './components/Toast';
 import { loadExercises } from './data/exercisesLoader';
 import { isNotificationGranted, requestNotificationPermissionIfDefault } from './utils/notificationPermission';
@@ -147,8 +147,6 @@ function prefetchExerciseCatalog() {
     .catch(() => undefined);
 }
 
-type ConfettiLauncher = (options?: any) => unknown;
-let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
 type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
 type ResolvedAnimationMode = 'full' | 'lite' | 'off';
 type DevicePerformanceHints = {
@@ -235,168 +233,33 @@ function resolveAdaptiveAnimationMode({
   return 'full';
 }
 
-function triggerLevelUpConfetti(liteMode = false) {
-  if (!confettiModulePromise) {
-    confettiModulePromise = import('canvas-confetti').then((mod: any) => (mod?.default ?? mod) as ConfettiLauncher);
-  }
-
-  void confettiModulePromise.then((confetti) => {
-    confetti({
-      particleCount: liteMode ? 70 : 150,
-      spread: 90,
-      origin: { y: 0.4 },
-      colors: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
-    });
-
-    setTimeout(() => {
-      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.2 } });
-      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.8 } });
-    }, 300);
-  }).catch(() => undefined);
-}
-
-
-// ──────────────────────────────────────────────────────────────
-// Level-Up Modal Component
-// Detects when XP crosses a level threshold and celebrates!
-// ──────────────────────────────────────────────────────────────
-
+// Progress feedback never interrupts an activity or takes focus.
 function LevelUpModal() {
-  const { state } = useAppContext();
-  const { playSound } = useSoundContext();
-  const [levelUpData, setLevelUpData] = useState<{ from: string; to: string; icon: React.ReactNode } | null>(null);
-  const prevLevelIdx = useRef<number | null>(null);
-
+  const { state, user } = useAppContext();
+  const previous = useRef<{ uid?: string; level: number } | null>(null);
+  const [message, setMessage] = useState('');
   useEffect(() => {
-    const xp = state.xp;
-    let newIdx = 0;
-    for (let i = LEVELS.length - 1; i >= 0; i--) {
-      if (xp >= LEVELS[i].min) { newIdx = i; break; }
+    const level = LEVELS.reduce((value, entry, index) => state.xp >= entry.min ? index : value, 0);
+    if (previous.current && previous.current.uid === user?.uid && level > previous.current.level) {
+      setMessage(`Seu progresso foi atualizado: ${LEVELS[level].name}.`);
     }
-
-    if (prevLevelIdx.current === null) {
-      prevLevelIdx.current = newIdx;
-      return;
-    }
-
-    if (newIdx > prevLevelIdx.current) {
-      // Level up!
-      triggerHaptic('success');
-      const fromLevel = LEVELS[prevLevelIdx.current];
-      const toLevel = LEVELS[newIdx];
-      setLevelUpData({
-        from: fromLevel.name,
-        to: toLevel.name,
-        icon: toLevel.icon
-      });
-      playSound('SUCCESS');
-      if (state.settings.allAnimations !== false && state.settings.animationProfile !== 'off') {
-        const liteMode =
-          state.settings.animationProfile === 'lite' ||
-          (typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite'));
-        triggerLevelUpConfetti(liteMode);
-      }
-    }
-
-    prevLevelIdx.current = newIdx;
-  }, [state.xp, playSound]);
-
-  if (!levelUpData) return null;
-
-  return (
-    <AnimatePresence>
-      <motion.div
-        key="level-up-overlay"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-500 flex items-center justify-center p-4 theme-overlay-backdrop"
-        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)' }}
-        onClick={() => setLevelUpData(null)}
-      >
-        <motion.div
-          key="level-up-card"
-          initial={{ scale: 0.6, opacity: 0, y: 40 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          transition={softSpring}
-          onClick={e => e.stopPropagation()}
-          className={cn(
-            glassCardClass,
-            "relative w-full max-w-sm p-8 flex flex-col items-center gap-4 text-center overflow-hidden"
-          )}
-        >
-          {/* Animated shimmer background */}
-          <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
-          <motion.div
-            animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-6xl"
-          >
-            {levelUpData.icon}
-          </motion.div>
-          <div>
-            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">Subiu de Nivel!</div>
-            <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
-            <p className="text-sm text-gr dark:text-white/60 mt-2">
-              Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
-              <strong className="text-gm">{levelUpData.to}</strong>.
-            </p>
-          </div>
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: '100%' }}
-            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
-            className="h-1.5 bg-linear-to-r from-gd to-gm rounded-full"
-          />
-          <button
-            onClick={() => setLevelUpData(null)}
-            className="mt-2 px-8 py-3 bg-linear-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
-          >
-            <Sparkles size={16} className="inline mr-2" />
-            Incrivel!
-          </button>
-          <button
-            onClick={() => setLevelUpData(null)}
-            aria-label="Fechar"
-            className="absolute top-4 right-4 text-gr hover:text-dk transition-colors"
-          >
-            <X size={18} />
-          </button>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
+    previous.current = { uid: user?.uid, level };
+  }, [state.xp, user?.uid]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(''), 6000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+  return message ? <div role="status" className="ui-progress-notice">
+    <span>{message}</span><button type="button" aria-label="Fechar aviso de progresso" onClick={() => setMessage('')}>×</button>
+  </div> : null;
 }
 
 const PageRouteFallback = () => (
   <div className="min-h-[180px] w-full" aria-hidden="true" />
 );
 
-const PTITLES: Record<string, string> = {
-  passos: 'Passos',
-  dashboard: 'Início',
-  checklist: 'Rotina',
-  metas: 'Metas',
-  xp: 'Progresso',
-  desafios: 'Desafios',
-  saude: 'Saúde',
-  mental: 'Mente',
-  diario: 'Diário de Humor',
-  meditacao: 'Meditação',
-  treinos: 'Treinos',
-  refeicoes: 'Refeições',
-  calendario: 'Agenda',
-  compartilhar: 'Compartilhar',
-  config: 'Config',
-  perfil: 'Perfil',
-  sobre: 'O que é o FlexoraMind?',
-  ajuda: 'Ajuda',
-  changelog: 'Notas de Atualização',
-  customizacao: 'Temas',
-  sono: 'Sono',
-  crise: 'Emergência',
-};
+const PTITLES = NAV_TITLES;
 
 
 
@@ -857,16 +720,16 @@ function AppContent() {
   }
 
   return (
-    <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "never"}>
+    <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "user"}>
     <div className="relative w-full min-h-screen overflow-x-hidden z-0">
+      <a className="ui-skip-link" href="#main-content">Pular para o conteúdo</a>
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       <SyncStatus />
       {!user && <a href="#/emergencia" className="fixed bottom-3 right-3 z-[100] rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-lg">Preciso de ajuda agora</a>}
       
       {/* Global Level-Up celebration modal */}
       <LevelUpModal />
-      {/* Global Badge unlock notification */}
-      <BadgeToast />
+
       {/* Global Toast notifications */}
       <ToastContainer />
 
@@ -881,7 +744,7 @@ function AppContent() {
           className="w-full h-screen"
         >
           <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
-            <Onboarding onComplete={() => setActiveTab('sobre')} />
+            <Onboarding onComplete={() => setActiveTab('dashboard')} />
           </Suspense>
         </motion.div>
       ) : (
@@ -903,7 +766,7 @@ function AppContent() {
             isCollapsed={isSidebarCollapsed} 
             toggleSidebar={toggleSidebar} 
           />
-          <main className={cn(
+          <main id="main-content" tabIndex={-1} className={cn(
             "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
             isSidebarCollapsed
               ? "min-[1180px]:ml-0 w-full"

@@ -18,22 +18,7 @@ export interface AppSettings {
   healthTipsAlerts?: boolean;
 }
 
-export type ThemeId =
-  | 'default'
-  | 'zen'
-  | 'vidro'
-  | 'frutiger-aero'
-  | 'y2k'
-  | 'moderno'
-  | 'minimalist'
-  | 'forest'
-  | 'dreamcore'
-  | 'gotico'
-  | 'cartoon'
-  | 'retro'
-  | 'cyber-samurai'
-  | 'solarpunk'
-  | 'deep-sea';
+export type ThemeId = keyof typeof import('../data/themes').THEMES;
 
 /** A theme fully created by the user. Colors sync via Firestore; bgImageUrl points to Firebase Storage. */
 export interface CustomTheme {
@@ -56,14 +41,18 @@ export interface CustomTheme {
   textDark: string;
   /** Firebase Storage download URL for the optional background image */
   bgImageUrl?: string;
+  /** Storage folder for the immutable background revision; legacy themes use id. */
+  bgStorageId?: string;
   createdAt: string;
 }
 
 export interface CustomizationState {
   themeId: ThemeId | string;   // string allows custom theme IDs
-  activeBadge: string;
+  /** Legacy data: retained for non-destructive synchronization, never rendered. */
+  activeBadge?: string;
   unlockedThemes: ThemeId[];
-  unlockedBadges: string[];
+  /** Legacy data: retained without granting new rewards. */
+  unlockedBadges?: string[];
   useThemeSounds: boolean;
   showThemeBackground: boolean;
   themeModes?: Record<string, 'light' | 'dark'>;
@@ -331,9 +320,7 @@ export const defaultState: AppState = {
   goals: [],
   customization: {
     themeId: 'default',
-    activeBadge: '',
     unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
-    unlockedBadges: [],
     useThemeSounds: false,
     showThemeBackground: false,
     themeModes: {},

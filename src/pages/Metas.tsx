@@ -106,7 +106,7 @@ export const Metas = React.memo(() => {
       <PageHero
         eyebrow="Metas"
         title="Objetivos claros"
-        description="Defina metas mensuráveis e acompanhe sua evolução. Complete para ganhar pontos de conquista."
+        description="Defina metas mensuráveis e acompanhe sua evolução. Cada conclusão registra seu progresso."
         icon={Target}
         metrics={[
           { icon: Target, label: 'Ativas', value: activeGoals.length, helper: 'em andamento' },

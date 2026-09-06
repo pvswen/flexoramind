@@ -293,3 +293,33 @@ Preparação operacional: `PENDENCIAS_MANUAIS.md`, `functions/.env.example`, `sc
 O código foi integrado diretamente na `main` no commit `8e7d61ed`, preservando a aplicação completa e os arquivos nativos necessários. O PR de preparação foi encerrado após a integração.
 
 Rodada após a correção: [CI 33983556236](https://github.com/pvswen/flexoramind/actions/runs/33983556236). Web/Firebase passou e Android passou; a etapa visual iOS falhou por timeout do compilador Swift OCR no runner, depois de os builds Debug/Release concluírem. O app foi integrado na `main` conforme solicitado para que a depuração continue pelo mantenedor. O commit final de documentação/publicação é `4f036b2a`. Na CI desse commit, [web/Firebase](https://github.com/pvswen/flexoramind/actions/runs/33984864821) e Android passaram; o iOS compilou Debug/Release, mas o smoke de abertura do simulador ficou preso e a execução foi cancelada para deixar a depuração ao mantenedor. O Vercel publicou `https://flexoramind.vercel.app`; o bundle de changelog servido contém `v0.55.1` e a nova descrição operacional. Firebase Hosting continua sem publicação por falta de configuração Web/CLI. A autorização não remove a exigência de backup/dry-run para dados reais nem substitui credenciais, assinatura e validação humana de pagamentos/dispositivos.
+
+## 17. Reformulação UI/UX — rodada local de 2026-09-06
+
+O usuário solicitou a execução do plano de reformulação. Esta rodada implementou a base visual e os fluxos de badges/temas no working tree, sem commit, push ou deploy. O plano completo permanece em `PLANO_REFORMULACAO_UI_UX.md`.
+
+### Entregue
+
+- Badges de conquista foram removidos da interface e da concessão: `BadgeToast`, catálogos de badge, títulos equipáveis, coleção de Perfil/Sobre/Desafios, ícones de badge na navegação e desbloqueios chamados por Treinos/Desafios.
+- `activeBadge` e `unlockedBadges` continuam opcionais no estado e são preservados quando já existem. A UI nova não os grava nem os remove; isso evita que `diffState` produza `deleteField()` acidental.
+- Feedback de evolução de nível tornou-se um aviso pequeno e não bloqueante. XP, níveis, missões, desafios e histórico foram mantidos.
+- Navegação foi centralizada em `src/data/core/nav-items.ts`; Sidebar, dock mobile, Topbar e busca usam a mesma fonte. A página de emergência mantém um atalho independente.
+- `src/components/ui`, `src/styles/interface.css` e `src/theme/appearance.ts` introduzem botões, superfícies, campos, diálogo, alertas, cabeçalho, tokens e resolução segura de aparência.
+- `ThemeController` aplica modo, cores, contraste, fallback, safe URL e fundos sem herdar uma imagem privada para uma tela pública. A tela `Customizacao` virou Aparência com prévia isolada, aplicar/cancelar, seis temas essenciais e seção PRO.
+- Editor de temas valida os dois modos, faz upload somente ao salvar, usa um identificador de objeto separado e agenda limpeza de fundo apenas depois da confirmação do servidor (`themeBackgroundCleanup.ts`).
+- Diário ganhou `useLocalDraft`, isolado por UID e dia, com indicação de rascunho/sincronização e proteção contra sobrescrita durante alterações remotas.
+- O compartilhamento não exibe mais o selo de dia; onboarding, carrossel e metas não prometem medalhas.
+
+### Evidências desta rodada
+
+- `npm run check`: passou com 152 testes Vitest, auditorias de exercícios/catálogo/mojibake, version check e build web.
+- `npm run typecheck`: passou.
+- `npm run test:e2e`: passou com 16 cenários em desktop e mobile via Firebase Emulator, incluindo aparência, cancelamento, aplicação, reload, legado de badges, navegação completa, offline e emergência.
+- `git diff --check`: passou. O build gerou `dist`, que continua artefato local ignorado.
+
+### Pendências antes de release
+
+- O working tree ainda não foi commitado nem publicado. O package continua `0.55.1`/build 60; criar a próxima versão somente junto de revisão, commit e autorização de release.
+- Ainda é necessária inspeção manual em Safari/PWA, VoiceOver/TalkBack, Android/iOS reais ou simuladores e revisão visual de participantes. E2E Chromium não substitui esses gates.
+- Testar em projeto Firebase/Storage real, com conta FREE/PRO real e backup/dry-run antes de executar qualquer limpeza ou alteração de dados de produção.
+- Revisar o diff inteiro, especialmente páginas grandes, antes de remover adaptadores ou aceitar a reformulação como release.

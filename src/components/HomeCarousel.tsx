@@ -84,7 +84,7 @@ const FEATURE_SLIDES: Slide[] = [
     tab: 'xp',
     eyebrow: 'Progresso',
     title: 'Progresso e missões',
-    desc: 'Evolua de nível, complete missões, desbloqueie conquistas e veja seu roadmap de crescimento.',
+    desc: 'Evolua de nível, complete missões e acompanhe seu roadmap de crescimento.',
     Icon: Trophy,
     gradient: 'from-[#f59e0b] via-[#e08d0a] to-[#b96d00]',
     pill: 'Ver progresso',

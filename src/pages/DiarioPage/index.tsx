@@ -1,3 +1,6 @@
+import { useLocalDraft } from '../../hooks/useLocalDraft';
+import { useLocalDateKey } from '../../hooks/useLocalDateKey';
+import { calendarDayDifference } from '../../utils/dateKey';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, Heart, PenLine, Trash2 } from 'lucide-react';
@@ -53,25 +56,24 @@ export const DiarioPage = React.memo(function DiarioPage({
   setActiveTab: (tab: string) => void;
   setActiveSubTab: (tab: string | null) => void;
 }) {
-  const { state, saveDiary, deleteDiary, awardXP } = useAppContext();
-  const dayKey = String(getJourneyDay(state.startDate));
+  const { state, user, syncStatus, saveDiary, deleteDiary, awardXP } = useAppContext();
+  const todayKey = useLocalDateKey();
+  let journeyDay = 1;
+  try { journeyDay = Math.max(1, calendarDayDifference(todayKey, state.startDate) + 1); } catch { /* Uninitialized date. */ }
+  const dayKey = String(journeyDay);
   const currentEntry = state.diary[dayKey];
   const currentEntryText = useMemo(() => splitDiaryText(currentEntry?.text), [currentEntry?.text]);
   const todayLabel = useMemo(() => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), []);
-  const [text, setText] = useState(currentEntryText.body);
-  const [mood, setMood] = useState(currentEntry?.mood ?? 0);
-  const [energy, setEnergy] = useState(currentEntry?.energy ?? 0);
-  const [gratitude, setGratitude] = useState(currentEntryText.gratitude);
+  const localDraft = useLocalDraft(`flexoramind:diary-draft:${user?.uid || 'public'}:${dayKey}`, { text: currentEntryText.body, gratitude: currentEntryText.gratitude, mood: currentEntry?.mood ?? 0, energy: currentEntry?.energy ?? 0 });
+  const { text, gratitude, mood, energy } = localDraft.draft;
+  const setText = (value: string) => localDraft.update({ text: value });
+  const setGratitude = (value: string) => localDraft.update({ gratitude: value });
+  const setMood = (value: number) => localDraft.update({ mood: value });
+  const setEnergy = (value: number) => localDraft.update({ energy: value });
   const [promptIndex, setPromptIndex] = useState(() => new Date().getDay() % PROMPTS.length);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setText(currentEntryText.body);
-    setGratitude(currentEntryText.gratitude);
-    setMood(currentEntry?.mood ?? 0);
-    setEnergy(currentEntry?.energy ?? 0);
-  }, [currentEntry?.mood, currentEntry?.energy, currentEntryText.body, currentEntryText.gratitude]);
 
   useEffect(() => {
     if (!saved) return;
@@ -129,11 +131,13 @@ export const DiarioPage = React.memo(function DiarioPage({
     setText(body);
     setGratitude(gratitudeText);
     setError('');
+    localDraft.clear();
     setSaved(true);
   };
 
   const handleDeleteToday = () => {
     deleteDiary(dayKey);
+    localDraft.clear();
     setText('');
     setMood(0);
     setEnergy(0);
@@ -149,6 +153,7 @@ export const DiarioPage = React.memo(function DiarioPage({
       transition={pageTransition}
       className="app-page-spacing app-page-stack overflow-x-hidden"
     >
+      <p role="status" className="ui-section-meta">{localDraft.error || (localDraft.dirty ? 'Rascunho neste dispositivo — ainda não enviado' : syncStatus === 'saved' ? 'Registros sincronizados' : 'Aguardando sincronização')}</p>
       <PageHero
         eyebrow="Diário"
         title="Registro do dia"

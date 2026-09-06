@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { pageTransition } from '../lib/motion';
 import { cn, glassCardClass } from '../lib/utils';
 import { useAppContext, DayData } from '../context/AppContext';
-import { BADGES } from '../data/core/badges';
 import { MISSIONS } from '../constants';
 import { PwaInstallButton } from '../components/PwaInstallPrompt';
 import { PlanComparison } from '../billing/PlanComparison';
@@ -271,17 +270,17 @@ const SECTIONS: FeatureSection[] = [
     id: 'conta',
     eyebrow: 'Progresso & Identidade',
     title: 'Seu app, do seu jeito',
-    subtitle: 'XP, badges, temas exclusivos, cards para redes sociais e configurações avançadas.',
+    subtitle: 'XP, paletas de cores, cards para redes sociais e configurações avançadas.',
     gradientFrom: '#f59e0b',
     gradientTo: '#ec4899',
     items: [
       {
         id: 'xp', tab: 'xp',
         label: 'Sistema de XP & Missões',
-        desc: 'Evolua de nível, complete missões, desbloqueie badges e visualize seu roadmap de crescimento.',
+        desc: 'Evolua de nível, complete missões e acompanhe seu histórico de atividades.',
         Icon: IcoTrophy,
         accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
-        chips: ['Níveis & XP', 'Missões', 'Badges', 'Roadmap'],
+        chips: ['Níveis & XP', 'Missões', 'Roadmap'],
         plan: 'free',
       },
       {
@@ -304,11 +303,11 @@ const SECTIONS: FeatureSection[] = [
       },
       {
         id: 'perfil', tab: 'perfil',
-        label: 'Perfil & badges',
-        desc: 'Edite dados corporais, foto e preferências. Colecione os 11 badges desbloqueáveis por missão.',
+        label: 'Perfil e preferências',
+        desc: 'Edite dados corporais, foto e preferências. Gerencie suas metas e preferências.',
         Icon: IcoUser,
         accent: 'text-rose-400 bg-rose-400/10 border-rose-400/20',
-        chips: ['Foto & dados', '11 badges', 'Metas pessoais', 'Preferências'],
+        chips: ['Foto & dados', 'Metas pessoais', 'Preferências'],
         plan: 'free',
       },
       {
@@ -331,12 +330,12 @@ const FLOW = [
   { num: '02', tab: 'checklist' as TabId, label: 'Rotina', desc: 'Execute seu checklist modular e ative o modo foco.', Icon: IcoChecklist, color: '#2EC4B6' },
   { num: '03', tab: 'treinos' as TabId, label: 'Treinos', desc: 'Faça sua sessão com timer e registre no histórico.', Icon: IcoDumbbell, color: '#7C63E8' },
   { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe pontos de mente.', Icon: IcoBook, color: '#f59e0b' },
-  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seus pontos, missões concluídas e badges desbloqueados.', Icon: IcoTrophy, color: '#ec4899' },
+  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seus pontos, missões concluídas e atividades registradas.', Icon: IcoTrophy, color: '#ec4899' },
 ];
 
 const FREE_HIGHLIGHTS = [
   'Emergência, apoio imediato e respiração básica sempre gratuitos.',
-  'Rotina diária, check-ins, diário, sono, pontos, badges e passos.',
+  'Rotina diária, check-ins, diário, sono, pontos e passos.',
   'Treinos base, refeições base e calendário simples para manter consistência.',
   'Limites iniciais para criar temas, treinos, refeições, lembretes e suplementos.',
 ];
@@ -451,12 +450,6 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
 
   const diaryEntries = useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
   const workoutSessions = useMemo(() => state.workoutHistory?.length || 0, [state.workoutHistory]);
-  const unlockedBadges = useMemo(() => BADGES.filter(b => {
-    const prog = getMissionProgress(state, b.missionId);
-    const target = MISSIONS.find(m => m.id === b.missionId)?.target ?? b.unlockAt;
-    return prog >= Math.min(b.unlockAt, target);
-  }).length, [state]);
-
   const totalFeatures = useMemo(() => SECTIONS.reduce((acc, s) => acc + s.items.length, 0), []);
 
   return (
@@ -499,7 +492,6 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <StatPill label="Sequência atual" value={streak} Icon={Zap} />
             <StatPill label="Entradas diário" value={diaryEntries} Icon={Book} />
             <StatPill label="Treinos logados" value={workoutSessions} Icon={Dumbbell} />
-            <StatPill label={`Badges (${BADGES.length} total)`} value={unlockedBadges} Icon={Star} />
           </div>
 
           {/* CTAs */}
@@ -620,7 +612,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 transition={{ delay: i * 0.06, duration: 0.2 }}
                 className="group flex items-center gap-4 p-3.5 rounded-[18px] border border-black/5 dark:border-white/6 bg-black/2 dark:bg-white/2 hover:border-[#3A86FF]/25 hover:bg-[#3A86FF]/4 transition-all text-left"
               >
-                {/* Number badge */}
+                {/* Number marker */}
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white text-[11px] font-black"
                   style={{ background: step.color }}
@@ -671,80 +663,6 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           </div>
         </section>
       ))}
-
-      {/* ── BADGES SHOWCASE ──────────────────────────────────────────────── */}
-      <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500 mb-1">
-              <IcoStar className="w-3 h-3" />
-              Conquistas
-            </div>
-            <h2 className="font-serif text-xl font-black tracking-tight text-dk dark:text-white">
-              {BADGES.length} badges para desbloquear
-            </h2>
-            <p className="text-[11px] text-gr dark:text-white/50 mt-0.5">
-              Você desbloqueou <strong className="text-amber-500">{unlockedBadges}</strong> de {BADGES.length} — continue evoluindo.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveTab('perfil')}
-            className="shrink-0 rounded-[14px] bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 hover:bg-amber-500/20 transition-all"
-          >
-            Ver perfil
-          </button>
-        </div>
-
-        {/* Progress bar */}
-        <div className="mb-5">
-          <div className="flex justify-between text-[10px] font-bold text-gr dark:text-white/40 mb-1.5">
-            <span>Progresso de badges</span>
-            <span>{Math.round((unlockedBadges / BADGES.length) * 100)}%</span>
-          </div>
-          <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: `${(unlockedBadges / BADGES.length) * 100}%` }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: 'easeOut', delay: 0.2 }}
-              className="h-full rounded-full bg-linear-to-r from-amber-400 to-amber-500"
-            />
-          </div>
-        </div>
-
-        {/* Badge icons grid */}
-        <div className="grid grid-cols-6 sm:grid-cols-11 gap-2">
-          {BADGES.map((badge, i) => {
-            const prog = getMissionProgress(state, badge.missionId);
-            const target = MISSIONS.find(m => m.id === badge.missionId)?.target ?? badge.unlockAt;
-            const unlocked = prog >= Math.min(badge.unlockAt, target);
-            return (
-              <motion.div
-                key={badge.id}
-                initial={{ opacity: 0, scale: 0.6 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ delay: i * 0.04, duration: 0.2 }}
-                title={badge.name}
-                className={cn(
-                  'aspect-square rounded-[12px] flex items-center justify-center border p-2 transition-all',
-                  unlocked
-                    ? 'border-amber-500/30 bg-amber-500/10'
-                    : 'border-black/5 dark:border-white/6 bg-black/3 dark:bg-white/3 opacity-35 grayscale',
-                )}
-              >
-                <div className={cn('w-full h-full', unlocked ? 'text-amber-500' : 'text-gr')}>
-                  {badge.icon(unlocked ? '#f59e0b' : '#9ca3af')}
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-        <p className="text-[10px] text-gr dark:text-white/30 text-center mt-3">
-          Passe o dedo sobre cada badge para ver o nome
-        </p>
-      </section>
 
       {/* ── ACCESS SHORTCUTS ─────────────────────────────────────────────── */}
       <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>

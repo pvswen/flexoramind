@@ -5,6 +5,30 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-09-06 - reformulação UI/UX
+
+### Interface
+
+- Reformulada a navegação com grupos consistentes, cabeçalho acessível, dock mobile e atalho permanente para apoio de emergência.
+- Removidos da experiência os badges de conquista, coleções, títulos equipáveis, avisos de desbloqueio e recompensas visuais. XP, níveis, metas, missões e históricos foram preservados.
+- Criada uma base de componentes para botões, superfícies, campos, diálogos, alertas, estados vazios e cabeçalhos.
+- Adicionados estados de progresso não bloqueantes e rascunho local por usuário para o Diário, sem sobrescrever texto durante sincronização.
+
+### Aparência e temas
+
+- Reformulada a tela Temas como Aparência, com prévia isolada, aplicar/cancelar e seis paletas essenciais gratuitas.
+- Unificados tokens de cor, contraste, modo claro/escuro, fallback de temas inválidos e preferência do sistema.
+- Editor de temas personalizados passou a validar cores, manter o fundo anterior até confirmação e limpar imagens somente após confirmar que não estão referenciadas.
+- Dados legados de badges continuam preservados e não recebem exclusões acidentais durante patches de aparência.
+
+### Validação
+
+- 152 testes unitários passaram, incluindo temas, contraste, rascunhos, limpeza de Storage e compatibilidade de dados.
+- 16 cenários E2E passaram em desktop e mobile com Firebase Emulator.
+- Typecheck, auditorias de conteúdo/encoding, verificação de versão e build web passaram.
+
+> A versão publicada continua `0.55.1`/build 60 até a criação de um release. Este bloco descreve alterações locais ainda não commitadas.
+
 ## [0.55.1] - 2026-09-05 - fechamento da auditoria, build 60
 
 ### Correções finais

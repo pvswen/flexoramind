@@ -50,11 +50,11 @@ const WELCOME_SLIDES = [
     feature: 'Saúde mental',
   },
   {
-    title: 'Conquistas que motivam',
-    subtitle: 'Ganhe pontos XP, desbloqueie medalhas e acompanhe sua sequência. Cada passo conta no seu progresso.',
+    title: 'Progresso no seu ritmo',
+    subtitle: 'Acompanhe suas atividades, metas e sequência. Retome de onde parou, no seu ritmo.',
     icon: TrendingUp,
     color: 'from-amber-500/40 to-orange-500/40',
-    feature: 'Gamificação',
+    feature: 'Seu progresso',
   },
   {
     title: 'Metas claras, resultados reais',

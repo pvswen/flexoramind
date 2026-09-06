@@ -41,8 +41,33 @@ const RELEASES: ReleaseNote[] = [
   {
     version: `v${__APP_VERSION__}`,
     date: '5 de setembro de 2026',
-    summary: 'Fechamento da auditoria com correção da inicialização nativa no iOS, validação de release, CI multiplataforma e documentação operacional. Build 60.',
+    summary: 'Atualização local de interface: navegação mais clara, temas v2, remoção de badges e preservação de dados. A versão publicada continua no build 60 até o próximo release.',
     changes: [
+      {
+        type: 'interface',
+        title: 'Reformulação de navegação e componentes',
+        description: 'Sidebar, dock mobile, cabeçalho, botões, superfícies, diálogos, alertas e estados vazios passaram a seguir uma base visual única, com foco visível e alvos de toque maiores.',
+      },
+      {
+        type: 'interface',
+        title: 'Badges de conquista removidos',
+        description: 'Medalhas, coleções, títulos equipáveis, toasts de desbloqueio e selos decorativos foram retirados dos fluxos. XP, níveis, metas, missões e históricos continuam disponíveis.',
+      },
+      {
+        type: 'interface',
+        title: 'Aparência e temas v2',
+        description: 'A antiga tela Temas foi reorganizada como Aparência, com seis paletas essenciais, prévia isolada, aplicar/cancelar, modo do sistema e fallback seguro para configurações antigas.',
+      },
+      {
+        type: 'correcao',
+        title: 'Dados preservados durante a reformulação',
+        description: 'Campos legados de badges não são apagados por patches de UI. O Diário mantém rascunho local por usuário e a limpeza de fundos espera confirmação do servidor.',
+      },
+      {
+        type: 'desempenho',
+        title: 'Validação desktop e mobile',
+        description: 'Foram validados 152 testes unitários, 16 cenários E2E em desktop/mobile, typecheck, auditorias de conteúdo e build web.',
+      },
       {
         type: 'correcao',
         title: 'iOS abre a tela de entrada sem atraso de OAuth web',

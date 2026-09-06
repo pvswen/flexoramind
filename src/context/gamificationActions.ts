@@ -1,40 +1,8 @@
 import React from 'react';
 import { localDateKey } from '../utils/dateKey';
 import type { AppState, Goal } from './appState';
-const _pendingBadgeDispatch = new Set<string>();
 
 export function useGamificationActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
-  const unlockBadge = React.useCallback((badgeId: string) => {
-    setState((prev) => {
-      const current = prev.customization?.unlockedBadges || [];
-      if (current.includes(badgeId)) return prev;
-      if (!_pendingBadgeDispatch.has(badgeId)) {
-        _pendingBadgeDispatch.add(badgeId);
-        queueMicrotask(() => {
-          _pendingBadgeDispatch.delete(badgeId);
-          window.dispatchEvent(new CustomEvent('badge-unlocked', { detail: { badgeId } }));
-        });
-      }
-      return {
-        ...prev,
-        customization: {
-          ...(prev.customization || {
-            themeId: 'default',
-            activeBadge: '',
-            unlockedThemes: ['default', 'vidro'],
-            unlockedBadges: [],
-            useThemeSounds: false,
-            showThemeBackground: false,
-            themeModes: {},
-            bgOpacity: 0.18,
-            glassBlur: 'soft'
-          }),
-          unlockedBadges: [...current, badgeId]
-        }
-      };
-    });
-  }, []);
-
   const completeTutorial = React.useCallback(() => {
     setState((prev) => ({ ...prev, tutorialCompleted: true }));
   }, []);
@@ -105,5 +73,5 @@ export function useGamificationActions(setState: React.Dispatch<React.SetStateAc
     }));
   }, []);
 
-  return { unlockBadge, completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress };
+  return { completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress };
 }

@@ -596,7 +596,7 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
 ExerciseCatalogItem.displayName = 'ExerciseCatalogItem';
 
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
-  const { state, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge, toggleFavoriteExercise } = useAppContext();
+  const { state, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, toggleFavoriteExercise } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
   const { playSound } = useSoundContext();
   const { entitlements, openUpgrade } = useBilling();
@@ -788,12 +788,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     // Award extra XP for finishing
     awardXP(100, 'Treino concluído com sucesso!', 'physical');
 
-    // Badge unlocks based on workout history milestones
-    const sessionCount = (state.workoutHistory?.length || 0) + 1;
-    if (sessionCount === 1) unlockBadge('iron_will');      // First workout
-    if (sessionCount === 5) unlockBadge('tita_forca');     // 5 sessions
-    if (sessionCount === 10) unlockBadge('power_lifter');  // 10 sessions
-    if (finalSession.totalVolume >= 1000) unlockBadge('fenix_treino'); // High volume
   };
 
   const addSet = (exerciseId: string) => {

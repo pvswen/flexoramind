@@ -658,44 +658,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
         {/* ── 3. Aparência ────────────────────────────────────────────────── */}
         <div>
-          <SectionLabel label="Ajuda" />
+          <SectionLabel label="Aparência e instalação" />
           <Card>
-            <Row
-              icon={state.settings.theme === 'dark' ? Moon : state.settings.theme === 'light' ? Sun : Monitor}
-              iconBg="bg-indigo-500/10"
-              iconColor="text-indigo-500"
-              label="Tema"
-              stacked
-            >
-              <div className="flex w-full flex-col items-start gap-1.5">
-                <p className="text-left text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
-                  Tema ativo: <span className="text-dk dark:text-white">{activeThemeName}</span>
-                </p>
-                <SegmentedControl
-                  options={[
-                    { value: 'light', label: 'Claro' },
-                    { value: 'system', label: 'Sistema' },
-                    { value: 'dark', label: 'Escuro' },
-                  ] as const}
-                  value={state.settings.theme}
-                  onChange={syncThemePreference}
-                  buttonClassName="flex items-center justify-center gap-1"
-                />
-              </div>
-            </Row>
-            <Row
-              icon={Palette}
-              iconBg="bg-gd/10"
-              iconColor="text-gd"
-              label="Personalizar Temas"
-            >
-              <button
-                type="button"
-                onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-gd/10 text-gd hover:bg-gd/15 transition-all"
-              >
-                Abrir <ChevronRight size={13} />
-              </button>
+            <Row icon={Palette} iconBg="bg-gd/10" iconColor="text-gd" label="Aparência">
+              <button type="button" className="ui-button ui-button--secondary" onClick={() => setActiveTab('customizacao')}>Escolher cores e modo</button>
             </Row>
             {pwaInstall.isWebsite && (
               <Row

@@ -105,7 +105,6 @@ interface AppContextType {
   // updatePomodoro: (pomodoro: Partial<PomodoroState>) => void;
   // updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
-  unlockBadge: (badgeId: string) => void;
   toggleFavoriteExercise: (exerciseId: string) => void;
   addGoal: (goal: Omit<Goal, 'id' | 'createdAt'>) => void;
   updateGoal: (id: string, updates: Partial<Goal>) => void;
@@ -447,9 +446,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       customization: {
         ...(prev.customization || {
           themeId: 'default',
-          activeBadge: '',
           unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k'],
-          unlockedBadges: [],
           useThemeSounds: false,
           showThemeBackground: false,
           themeModes: {},
@@ -639,7 +636,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const { addCustomWorkout, deleteCustomWorkout, addCustomMeal, deleteCustomMeal, updateCustomMeal, hideSuggestion, saveWorkoutSession, toggleFavoriteExercise } = useActivityActions(setState);
 
-  const { unlockBadge, completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
+  const { completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
 
   const logout = React.useCallback(() => {
     signOut(auth);
@@ -682,7 +679,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview
@@ -691,7 +688,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
     updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
     completeDailyMission, awardStreakShield, dismissWeeklyReview

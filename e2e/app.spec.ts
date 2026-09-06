@@ -34,9 +34,56 @@ async function login(page: Page) {
   await page.getByPlaceholder('seu@email.com').fill(email);
   await page.getByPlaceholder('Sua senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await page.getByRole('button', { name: 'Abrir início', exact: true }).click();
   await expect(page.locator('.app-content-frame[data-tab="dashboard"]')).toBeVisible();
 }
+
+async function navigateTo(page: Page, label: string, id: string) {
+  const sidebar = page.locator('.ui-sidebar');
+  if (await sidebar.isVisible()) await sidebar.getByRole('button', { name: label, exact: true }).first().click();
+  else {
+    await page.getByRole('button', { name: 'Mais', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
+  }
+  await expect(page.locator(`.app-content-frame[data-tab="${id}"]`)).toBeVisible();
+}
+
+test('redesign: preview, cancel, apply, reload and legacy rewards', async ({ page }, info) => {
+  await db.doc(`users/${uid}`).update({ customization: { themeId: 'default', activeBadge: 'iron_will', unlockedBadges: ['iron_will'], customThemes: [] } });
+  await login(page);
+  await navigateTo(page, 'Aparência', 'customizacao');
+  await expect(page.getByRole('heading', { name: 'Aparência', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Prévia do tema Sereno', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'default');
+  await page.getByRole('button', { name: 'Cancelar prévia' }).click();
+  expect((await db.doc(`users/${uid}`).get()).get('customization.themeId')).toBe('default');
+  await page.getByRole('button', { name: 'Prévia do tema Sereno', exact: true }).click();
+  await page.getByRole('button', { name: 'Escuro', exact: true }).click();
+  await page.getByRole('button', { name: 'Aplicar aparência' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'zen');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect.poll(async () => (await db.doc(`users/${uid}`).get()).get('customization.themeId')).toBe('zen');
+  await page.screenshot({ path: info.outputPath('appearance-dark.png'), fullPage: true });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'zen');
+  await expect(page.locator('.app-content-frame[data-tab="dashboard"]')).toBeVisible();
+  expect((await db.doc(`users/${uid}`).get()).get('customization.activeBadge')).toBe('iron_will');
+  expect((await db.doc(`users/${uid}`).get()).get('customization.unlockedBadges')).toEqual(['iron_will']);
+  await navigateTo(page, 'Perfil', 'perfil');
+  await expect(page.getByText('Badges de Missão', { exact: true })).toHaveCount(0);
+});
+
+test('redesign: every destination stays reachable without browser errors', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await login(page);
+  for (const [label, id] of [['Rotina','checklist'],['Agenda','calendario'],['Treinos','treinos'],['Refeições','refeicoes'],['Saúde','saude'],['Passos','passos'],['Sono','sono'],['Mente','mental'],['Diário','diario'],['Meditação','meditacao'],['Progresso','xp'],['Metas','metas'],['Desafios','desafios'],['Perfil','perfil'],['Configurações','config'],['Aparência','customizacao'],['Ajuda','ajuda'],['Sobre','sobre'],['Novidades','changelog'],['Compartilhar','compartilhar']] as const) {
+    await navigateTo(page, label, id);
+    await expect(page.getByText('Erro ao carregar esta página')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    if (['checklist','treinos','diario','customizacao'].includes(id)) await page.screenshot({ path: info.outputPath(`${id}-light.png`), fullPage: true });
+  }
+  expect(errors).toEqual([]);
+});
 
 test('email login, main screens, profile and persisted free plan', async ({ page }, info) => {
   const errors: string[] = [];

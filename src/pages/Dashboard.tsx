@@ -13,7 +13,7 @@ import { useAppContext, DayData } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { LEVELS, QUOTES, TOTAL_TASKS, AFFIRMATIONS, MODULES } from '../constants';
 import {
-  cn, glassCardClass, appSectionLabelClass, appIconBadgeClass,
+  cn, glassCardClass, appSectionLabelClass, appIconContainerClass,
   appInteractiveCardClass, appAccentLineClass, appSubtlePanelClass,
 } from '../lib/utils';
 import { pageTransition, panelTransition, softOut, softSpring } from '../lib/motion';
@@ -118,6 +118,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
   const suppsTaken = supplementsToday.filter((s: any) => s.taken).length;
   const suppsTotal = supplementsToday.length;
 
+  const [weeklyReviewOpen, setWeeklyReviewOpen] = useState(false);
   const showWeeklyReview = useMemo(() => {
     const day = new Date().getDay();
     return (day === 0 || day === 1) && state.lastWeeklyReviewDate !== todayDate;
@@ -212,7 +213,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
       {/* ── Weekly Review Modal ───────────────────────────────────────────── */}
       {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
-        {showWeeklyReview && (
+        {showWeeklyReview && weeklyReviewOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -308,7 +309,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <PageHero
         eyebrow={today.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}
-        title={`Olá, ${state.name || 'Guerreiro'}`}
+        title={`Olá, ${state.name || 'boas-vindas'}`}
         description="Veja seu progresso e registre o que importa para sua evolução."
         icon={Sparkles}
         metrics={heroMetrics}
@@ -409,7 +410,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-linear-to-b from-gd to-gm opacity-70" />
           <CardGlow />
           <div className="relative z-10 flex items-center gap-4">
-            <div className={appIconBadgeClass}><BookOpen size={24} /></div>
+            <div className={appIconContainerClass}><BookOpen size={24} /></div>
             <div>
               <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Momento de Descompressão</h3>
               <p className="text-sm text-gr dark:text-white/60">Como você está se sentindo hoje?</p>
@@ -440,7 +441,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                   <div className="text-[10px] font-black text-gd tracking-[2px] uppercase mb-1">Nível Atual</div>
                   <div className="text-xl font-serif font-black text-dk dark:text-white uppercase tracking-tight">{lv.name}</div>
                 </div>
-                <div className={cn(appIconBadgeClass, 'shadow-sm opacity-90 transition-transform duration-300 group-hover:scale-[1.04]')}>
+                <div className={cn(appIconContainerClass, 'shadow-sm opacity-90 transition-transform duration-300 group-hover:scale-[1.04]')}>
                   {lv.icon}
                 </div>
               </div>
@@ -546,7 +547,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             <CardGlow />
             <div className="flex items-start justify-between mb-4 relative z-10">
               <div className="flex items-center gap-3">
-                <div className={appIconBadgeClass}><card.icon size={24} /></div>
+                <div className={appIconContainerClass}><card.icon size={24} /></div>
                 <div>
                   <h3 className="text-sm font-bold text-dk dark:text-white">{card.title}</h3>
                   <p className="text-xs text-gr dark:text-white/60">{card.sub}</p>
@@ -569,7 +570,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
           <CardGlow />
           <div className="flex items-start justify-between mb-2 relative z-10">
             <div className="flex items-center gap-3">
-              <div className={appIconBadgeClass}><Moon size={24} /></div>
+              <div className={appIconContainerClass}><Moon size={24} /></div>
               <div>
                 <h3 className="text-sm font-bold text-dk dark:text-white">Sono Recente</h3>
                 <p className="text-xs text-gr dark:text-white/60">Noite Anterior</p>
@@ -611,7 +612,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             <div className={appAccentLineClass} style={{ opacity: 0.4 }} />
             <CardGlow />
             <div className="flex items-center gap-4 relative z-10">
-              <div className={appIconBadgeClass}><card.icon size={20} /></div>
+              <div className={appIconContainerClass}><card.icon size={20} /></div>
               <div>
                 <h3 className="text-sm font-bold text-dk dark:text-white">{card.title}</h3>
                 <p className="text-xs text-gr dark:text-white/60">{card.sub}</p>
@@ -734,61 +735,10 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         </div>
       </section>
 
-      {/* ── Notas de Atualização ──────────────────────────────────────────── */}
-      <section>
-        <SectionHeader icon={RefreshCw} label="Notas de Atualização" />
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={panelTransition}
-          className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}
-        >
-          <div className={appAccentLineClass} />
-          <div className="flex items-center justify-between mb-5 relative z-10">
-            <div className="flex items-center gap-2">
-              <Zap size={14} className="text-gd" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas atualizações</span>
-            </div>
-            <button
-              onClick={() => nav('changelog')}
-              className="text-[10px] font-bold text-gd flex items-center gap-1 hover:opacity-70 transition-opacity"
-            >
-              Ver tudo <ChevronRight size={12} />
-            </button>
-          </div>
-          <div className="space-y-3 relative z-10">
-            {RECENT_UPDATES.map((u, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 6 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ delay: i * 0.04, duration: 0.24, ease: softOut }}
-                className={cn(appSubtlePanelClass, 'flex gap-3 p-3.5 rounded-2xl transition-all')}
-              >
-                <div className={cn(
-                  'w-8 h-8 rounded-xl flex items-center justify-center shrink-0',
-                  u.type === 'feat' ? 'bg-gd/10 text-gd' : u.type === 'fix' ? 'bg-red-50 text-red-500' : 'bg-purple-50 text-purple-500',
-                )}>
-                  {u.type === 'feat' ? <Sparkles size={14} /> : u.type === 'fix' ? <Zap size={14} /> : <RefreshCw size={14} />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 bg-cr dark:bg-white/5 text-gr rounded-full">{u.v}</span>
-                    <span className={cn(
-                      'text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full',
-                      u.type === 'feat' ? 'bg-linear-to-r from-gd to-gm text-white' : u.type === 'fix' ? 'bg-red-500 text-white' : 'bg-purple-500 text-white',
-                    )}>{u.type === 'feat' ? 'Novo' : u.type === 'fix' ? 'Correção' : 'Desempenho'}</span>
-                  </div>
-                  <div className="text-[12px] font-bold text-dk dark:text-white">{u.t}</div>
-                  <div className="text-[11px] text-gr leading-tight mt-0.5">{u.d}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
+      <div className="ui-actions">
+        {showWeeklyReview && <button type="button" className="ui-button ui-button--secondary" onClick={() => setWeeklyReviewOpen(true)}>Ver resumo da semana</button>}
+        <button type="button" className="ui-button ui-button--secondary" onClick={() => nav('changelog')}>Novidades do aplicativo</button>
+      </div>
 
       {/* ── Quote Footer ──────────────────────────────────────────────────── */}
       <motion.div

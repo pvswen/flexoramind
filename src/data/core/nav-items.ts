@@ -21,8 +21,20 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'treinos', icon: 'Dumbbell', label: 'Treinos' },
   { id: 'refeicoes', icon: 'Utensils', label: 'Refeições' },
   { id: 'compartilhar', icon: 'Share2', label: 'Compartilhar' },
-  { id: 'customizacao', icon: 'Palette', label: 'Temas' },
+  { id: 'customizacao', icon: 'Palette', label: 'Aparência' },
   { id: 'ajuda', icon: 'HelpCircle', label: 'Ajuda' },
   { id: 'perfil', icon: 'User', label: 'Perfil' },
-  { id: 'config', icon: 'Settings', label: 'Config' },
+  { id: 'config', icon: 'Settings', label: 'Configurações' },
+  { id: 'sobre', icon: 'HelpCircle', label: 'Sobre' },
+  { id: 'changelog', icon: 'Book', label: 'Novidades' },
+];
+
+export const NAV_TITLES: Record<string, string> = Object.fromEntries(NAV_ITEMS.map(item => [item.id, item.label]));
+export const NAV_GROUPS = [
+  { title: 'Seu dia', ids: ['dashboard', 'checklist', 'calendario'] },
+  { title: 'Corpo', ids: ['treinos', 'refeicoes', 'saude', 'passos', 'sono'] },
+  { title: 'Mente', ids: ['mental', 'diario', 'meditacao'] },
+  { title: 'Progresso', ids: ['xp', 'metas', 'desafios'] },
+  { title: 'Conta e preferências', ids: ['perfil', 'config', 'customizacao'] },
+  { title: 'Suporte', ids: ['ajuda', 'sobre', 'changelog', 'compartilhar'] },
 ];
