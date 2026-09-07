@@ -256,7 +256,7 @@ function LevelUpModal() {
 }
 
 const PageRouteFallback = () => (
-  <div className="min-h-[180px] w-full" aria-hidden="true" />
+  <div className="ui-route-loading" role="status"><span className="ui-loading-spinner" aria-hidden="true" />Carregando área…</div>
 );
 
 const PTITLES = NAV_TITLES;
@@ -721,7 +721,8 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "user"}>
-    <div className="relative w-full min-h-screen overflow-x-hidden z-0">
+    <ThemeController />
+    <div className="relative w-full min-h-screen overflow-x-clip z-0">
       <a className="ui-skip-link" href="#main-content">Pular para o conteúdo</a>
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       <SyncStatus />
@@ -767,7 +768,7 @@ function AppContent() {
             toggleSidebar={toggleSidebar} 
           />
           <main id="main-content" tabIndex={-1} className={cn(
-            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
+            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-clip",
             isSidebarCollapsed
               ? "min-[1180px]:ml-0 w-full"
               : "min-[1180px]:ml-[210px] min-[1440px]:ml-[260px] min-[1180px]:w-[calc(100%-210px)] min-[1440px]:w-[calc(100%-260px)] w-full"
@@ -782,7 +783,7 @@ function AppContent() {
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
-                "app-content-frame flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
+                "app-content-frame flex-1 mx-auto w-full overflow-x-clip transition-all duration-300",
                 useDesktopPageLayout && "desktop-layout-frame",
                 activeTab === 'passos'
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
@@ -832,14 +833,13 @@ function AppContent() {
                 </div>
               )}
 
-              <ThemeController />
               <AnimatePresence mode="wait">
                 {/*
                   Native map screens are sensitive to parent translate animations while bounds are calculated.
                   Keep tab transition on opacity-only for passos to avoid map viewport drifting out of container.
                 */}
                 <motion.div
-                  key={activeTab + (animationsDisabled ? '-na' : '')}
+                  key={activeTab}
                   initial={
                     animationsDisabled
                       ? false
@@ -859,7 +859,7 @@ function AppContent() {
                           ? { opacity: 0, y: 0 }
                           : { opacity: 0, y: -6 }
                   }
-                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.07 : 0.12, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.14 : 0.24, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
                   className={cn(
                     "w-full app-page-shell",
                     useDesktopPageLayout && "desktop-layout-page",

@@ -40,9 +40,24 @@ type ReleaseNote = {
 const RELEASES: ReleaseNote[] = [
   {
     version: `v${__APP_VERSION__}`,
-    date: '5 de setembro de 2026',
-    summary: 'Atualização local de interface: navegação mais clara, temas v2, remoção de badges e preservação de dados. A versão publicada continua no build 60 até o próximo release.',
+    date: '6 de setembro de 2026',
+    summary: 'Um visual mais leve, com vidro líquido, movimentos suaves e um jeito mais simples de criar e personalizar seus temas.',
     changes: [
+      {
+        type: 'interface',
+        title: 'Vidro líquido e movimentos suaves',
+        description: 'Cartões e navegação ganharam transparência, reflexos e transições sutis. Escolha o acabamento em Aparência e ajuste as animações ao seu conforto.',
+      },
+      {
+        type: 'interface',
+        title: 'Crie um tema com prévia de verdade',
+        description: 'Comece com uma paleta pronta, escolha cores visualmente e confira os modos claro e escuro com seu fundo. O primeiro tema personalizado está incluído no Free.',
+      },
+      {
+        type: 'correcao',
+        title: 'Navegação e edição mais consistentes',
+        description: 'Busca sem acentos e sem resultados cortados, atalhos mais claros no celular e confirmação antes de descartar alterações de um tema.',
+      },
       {
         type: 'interface',
         title: 'Reformulação de navegação e componentes',

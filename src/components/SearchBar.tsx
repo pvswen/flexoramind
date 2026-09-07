@@ -23,9 +23,10 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
   };
 
   const filteredItems = React.useMemo(() => {
-    const normalized = deferredQuery.trim().toLowerCase();
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const normalized = normalize(deferredQuery.trim());
     if (!normalized) return NAV_ITEMS;
-    return NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(normalized));
+    return NAV_ITEMS.filter((item) => normalize(item.label).includes(normalized));
   }, [deferredQuery]);
 
   return (
@@ -53,6 +54,7 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Pesquisar"
+                aria-label="Pesquisar áreas da aplicação"
                 className={cn(
                   "flex-1 bg-transparent outline-none text-[15px] font-medium",
                   "placeholder:text-dk/40 dark:placeholder:text-white/40",
@@ -72,13 +74,14 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
           </div>
           
           <AnimatePresence>
-            {query && (
+            {(query || variant === 'overlay') && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 className={cn(
-                  "absolute top-full left-0 right-0 mt-4 backdrop-blur-2xl rounded-2xl shadow-2xl border p-2 z-[60] space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar theme-chrome-surface",
+                  "mt-4 rounded-2xl border p-2 space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar theme-chrome-surface",
+                  variant === 'overlay' ? "relative" : "absolute top-full left-0 right-0 z-[60] backdrop-blur-2xl shadow-2xl",
                   variant === 'default'
                     ? "bg-white/90 dark:bg-black/90 border-white/20 dark:border-white/10"
                     : "bg-sb border-cd dark:border-white/10"

@@ -47,6 +47,18 @@ export function validThemeColors(colors: ThemeModeColors): boolean {
 export function customColors(theme: CustomTheme, mode: AppearanceMode): ThemeModeColors {
   return mode === 'dark' ? { primary: theme.primaryDark, secondary: theme.secondaryDark, accent: theme.accentDark, bg: theme.bgDark, card: theme.cardDark, text: theme.textDark } : { primary: theme.primaryLight, secondary: theme.secondaryLight, accent: theme.accentLight, bg: theme.bgLight, card: theme.cardLight, text: theme.textLight };
 }
+/** The first saved custom palette is included in Free; extra palettes and image backgrounds remain Pro. */
+export function canUseCustomTheme(id: string, themes: CustomTheme[] | undefined, premium: boolean): boolean {
+  return !!themes?.some((theme, index) => theme.id === id && (premium || index === 0));
+}
+export function materialStyles(blur: CustomizationState['glassBlur'] = 'soft'): Record<string, string> {
+  const enabled = blur !== 'none';
+  return {
+    '--ui-glass-blur': enabled ? blur === 'strong' ? '24px' : '14px' : '0px',
+    '--ui-material': enabled ? `color-mix(in srgb, var(--ui-surface) ${blur === 'strong' ? 82 : 92}%, transparent)` : 'var(--ui-surface)',
+    '--ui-material-highlight': enabled ? 'linear-gradient(135deg, rgb(255 255 255 / .2), transparent 42%, rgb(255 255 255 / .04))' : 'linear-gradient(transparent, transparent)',
+  };
+}
 export function safeBackgroundUrl(value: string | undefined): string {
   if (!value) return '';
   if (/^\/(?!\/)[^\s"'<>\\]*$/.test(value)) return value;
@@ -76,11 +88,11 @@ export function resolveAppearance(settings: Pick<AppSettings, 'theme'>, customiz
   const mode: AppearanceMode = override === 'dark' || override === 'light' ? override : settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : systemDark ? 'dark' : 'light';
   const custom = customization.customThemes?.find(t => t.id === requestedId);
   const entry = getTheme(requestedId);
-  const allowed = (entry && (isEssentialTheme(requestedId) || premium)) || (custom && premium);
+  const allowed = (entry && (isEssentialTheme(requestedId) || premium)) || (custom && canUseCustomTheme(requestedId, customization.customThemes, premium));
   const colors = allowed ? custom ? customColors(custom, mode) : entry![mode] : THEMES.default[mode];
   const valid = validThemeColors(colors);
   const id = allowed && valid ? requestedId : 'default';
-  const image = id === requestedId ? custom?.bgImageUrl || (mode === 'dark' ? entry?.bgImageDark : entry?.bgImageLight) || entry?.bgImage : '';
+  const image = id === requestedId ? custom ? premium ? custom.bgImageUrl : '' : (mode === 'dark' ? entry?.bgImageDark : entry?.bgImageLight) || entry?.bgImage : '';
   return { id, requestedId, mode, fallback: id !== requestedId || !valid, tokens: createTokens(colors, mode), backgroundUrl: customization.showThemeBackground ? safeBackgroundUrl(image) : '' };
 }
 export function tokenStyles(tokens: AppearanceTokens): Record<string, string> {

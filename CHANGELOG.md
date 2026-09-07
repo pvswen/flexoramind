@@ -5,10 +5,14 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-09-06 - reformulação UI/UX
+## [main] - 2026-09-06 - reformulação UI/UX, vidro líquido e temas
 
 ### Interface
 
+- Adicionado acabamento de vidro líquido com reflexos, transparência e desfoque em cartões e navegação; opções de superfície sólida, vidro suave e vidro líquido em Aparência.
+- Adicionadas transições suaves entre áreas, abertura de diálogos, feedback de toque/hover e indicadores de carregamento, respeitando movimento reduzido.
+- Corrigidos resultados de busca cortados em diálogos, pesquisa sem acentos, indicação da área ativa no menu Mais e espaçamentos de cabeçalho/dock com safe areas.
+- Ajustado o aviso de sincronização para não cobrir as ações de aplicar/cancelar. A troca de preferência de animações não remonta a página em edição.
 - Reformulada a navegação com grupos consistentes, cabeçalho acessível, dock mobile e atalho permanente para apoio de emergência.
 - Removidos da experiência os badges de conquista, coleções, títulos equipáveis, avisos de desbloqueio e recompensas visuais. XP, níveis, metas, missões e históricos foram preservados.
 - Criada uma base de componentes para botões, superfícies, campos, diálogos, alertas, estados vazios e cabeçalhos.
@@ -16,6 +20,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ### Aparência e temas
 
+- Editor com seletores visuais de cores, paletas iniciais para claro/escuro, prévia com imagem e acabamento, confirmação de descarte e mensagens de upload em português.
+- A primeira paleta personalizada pode ser criada e usada no Free, conforme o plano já anunciado; paletas adicionais e imagens de fundo continuam PRO.
+- Corrigida a opção de animações para atualizar também o perfil de movimento; a indicação de modo reflete preferências antigas por tema.
+- Adicionadas proteção contra sobrescrita de um tema alterado durante a edição e limpeza de uploads abandonados ao cancelar/substituir uma imagem.
+- Seleção de temas com miniaturas, distinção entre tema em uso e prévia, painel lateral no desktop e acesso à prévia no mobile.
 - Reformulada a tela Temas como Aparência, com prévia isolada, aplicar/cancelar e seis paletas essenciais gratuitas.
 - Unificados tokens de cor, contraste, modo claro/escuro, fallback de temas inválidos e preferência do sistema.
 - Editor de temas personalizados passou a validar cores, manter o fundo anterior até confirmação e limpar imagens somente após confirmar que não estão referenciadas.
@@ -23,11 +32,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec
 
 ### Validação
 
+- Refinamento de vidro líquido e editor: `npm run typecheck` e `npm run build` passaram. A revisão visual e funcional fica com o mantenedor, conforme solicitado.
+- Os resultados abaixo pertencem à reformulação inicial, antes deste refinamento:
 - 152 testes unitários passaram, incluindo temas, contraste, rascunhos, limpeza de Storage e compatibilidade de dados.
 - 16 cenários E2E passaram em desktop e mobile com Firebase Emulator.
 - Typecheck, auditorias de conteúdo/encoding, verificação de versão e build web passaram.
 
-> A versão publicada continua `0.55.1`/build 60 até a criação de um release. Este bloco descreve alterações locais ainda não commitadas.
+> Entrega via commit e push na `main`, conforme solicitado pelo mantenedor, mantendo `0.55.1`/build 60. Inclui as notas da página de novidades da aplicação. A reformulação inicial está em `d6d06a54`; esta atualização acrescenta vidro líquido e melhorias no editor. O acompanhamento do Vercel não faz parte desta entrega.
 
 ## [0.55.1] - 2026-09-05 - fechamento da auditoria, build 60
 

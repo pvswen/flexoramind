@@ -6,6 +6,7 @@ export interface AppearanceDraft {
   showThemeBackground?: boolean;
   glassBlur?: CustomizationState['glassBlur'];
   allAnimations?: boolean;
+  animationProfile?: AppSettings['animationProfile'];
 }
 /** Only edited fields are included; legacy badges are never part of the patch. */
 export function appearancePatch(draft: AppearanceDraft) {
@@ -16,5 +17,6 @@ export function appearancePatch(draft: AppearanceDraft) {
   if (draft.showThemeBackground !== undefined) customization.showThemeBackground = draft.showThemeBackground;
   if (draft.glassBlur !== undefined) customization.glassBlur = draft.glassBlur;
   if (draft.allAnimations !== undefined) settings.allAnimations = draft.allAnimations;
+  if (draft.animationProfile !== undefined) settings.animationProfile = draft.animationProfile;
   return { settings, customization };
 }

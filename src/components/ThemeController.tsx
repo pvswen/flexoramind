@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useBilling } from '../billing/BillingContext';
-import { resolveAppearance, tokenStyles } from '../theme/appearance';
+import { materialStyles, resolveAppearance, tokenStyles } from '../theme/appearance';
 import { cleanupRetiredThemeBackgrounds } from '../services/themeBackgroundCleanup';
 
 function subscribeSystem(change: () => void) {
@@ -24,14 +24,15 @@ export function ThemeController() {
   const { tokens, mode, id, backgroundUrl } = appearance;
   const variables = JSON.stringify({
     ...tokenStyles(tokens),
+    ...materialStyles(user ? state.customization?.glassBlur : 'soft'),
     '--theme-gd': tokens.primary, '--theme-gm': tokens.secondary, '--theme-gl': tokens.accent,
     '--theme-gp': tokens.primary + '12', '--theme-gxp': tokens.primary,
     '--theme-bg-page': tokens.background, '--theme-bg-card': tokens.surface,
     '--theme-bg-sidebar': tokens.surface, '--theme-text-main': tokens.textPrimary,
     '--theme-glass-bg': tokens.surface, '--theme-glass-border': tokens.borderSubtle,
     '--color-sb': tokens.surface, '--color-phys': tokens.secondary,
-    '--glass-blur': '0px', '--glass-chrome-blur': '0px',
-    '--glass-opacity': '1', '--glass-card-shadow': 'none', '--glass-chrome-shadow': 'none',
+    '--glass-blur': 'var(--ui-glass-blur)', '--glass-chrome-blur': 'var(--ui-glass-blur)',
+    '--glass-opacity': '1', '--glass-card-shadow': 'var(--ui-shadow)', '--glass-chrome-shadow': 'var(--ui-shadow)',
     '--card-radius': '16px', '--bg-opacity': String(Math.min(.3, Math.max(0, state.customization?.bgOpacity ?? .18))),
   });
   useLayoutEffect(() => {

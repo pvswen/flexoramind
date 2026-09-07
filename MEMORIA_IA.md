@@ -323,3 +323,25 @@ O usuário solicitou a execução do plano de reformulação. Esta rodada implem
 - Ainda é necessária inspeção manual em Safari/PWA, VoiceOver/TalkBack, Android/iOS reais ou simuladores e revisão visual de participantes. E2E Chromium não substitui esses gates.
 - Testar em projeto Firebase/Storage real, com conta FREE/PRO real e backup/dry-run antes de executar qualquer limpeza ou alteração de dados de produção.
 - Revisar o diff inteiro, especialmente páginas grandes, antes de remover adaptadores ou aceitar a reformulação como release.
+
+## 18. Refinamento de vidro líquido e temas — 2026-09-06
+
+Contexto: a reformulação da seção 17 foi posteriormente commitada como `d6d06a54` e enviada para `main`; o Vercel publicou o site. Nesta nova rodada, o usuário solicitou animações, vidro líquido no padrão e correções de UX/UI, deixando a verificação funcional e visual para ele.
+
+Implementação desta rodada:
+
+- Superfícies compartilhadas e navegação usam `materialStyles` e o estilo global `interface.css`: reflexos estáticos, desfoque limitado, sombras suaves e fallback sólido sem suporte ou com transparência reduzida. `glassBlur` passa a controlar Sólido/Vidro suave/Vidro líquido de verdade.
+- Transições curtas em botões, navegação, páginas e diálogos. `prefers-reduced-motion` e o perfil de animações continuam respeitados. O toggle atualiza `allAnimations` e `animationProfile`; a página não remonta ao alternar animações.
+- `ThemeController` foi movido para o nível comum de App para atualizar também a aparência após logout. O fundo separa opacidade da imagem e iluminação ambiente.
+- Corrigidos padding de cabeçalho/safe area, acesso às ações no dock, overflow que impedia sticky, indicador do menu Mais e posição do aviso de sincronização.
+- A busca em diálogo usa resultados no fluxo do documento, mostra áreas antes de digitar e ignora acentos.
+- `ThemePreview` é compartilhado por Aparência e editor; mostra os mesmos tokens, acabamento e opacidade do fundo. Imagens locais são object URLs revogadas ao trocar/desmontar.
+- Aparência tem miniaturas, estado em uso versus prévia, painel lateral, barra de aplicar/cancelar e atalho de prévia mobile.
+- Criador de temas tem seletores de cor e entrada textual, paletas iniciais, claro/escuro, prévia, formulário bloqueado durante envio, confirmação de descarte, mensagens de erro legíveis e verificação de conflito com tema atualizado externamente.
+- A primeira paleta personalizada pode ser aplicada gratuitamente, alinhando o comportamento com `FREE_ENTITLEMENTS.maxCustomThemes = 1` e a comparação de planos existente. Temas PRO adicionais e upload/aplicação de fundos personalizados continuam premium. Dados antigos não foram migrados.
+- Uploads concluídos mas abandonados em falha/cancelamento entram na fila de limpeza exata já existente, com conferência de referências no servidor.
+- Changelog Markdown e página de novidades foram atualizados. Versão permanece `0.55.1`/build 60.
+
+Validação: `npm run typecheck` e `npm run build` passaram nesta rodada, conforme combinado. Não atribuir os 152 testes unitários, 16 E2E e 13 testes Firebase da rodada anterior a estas alterações. Revisão visual, funcional e em dispositivos fica com o mantenedor. Nenhuma migração de dados foi executada.
+
+Entrega solicitada em seguida pelo mantenedor: atualizar os changelogs e enviar todas estas alterações para `main`, sem acompanhar o Vercel. O commit de entrega usa a mensagem `feat: add liquid glass UI and improve theme editing`; inclui código, changelog Markdown, página de novidades e esta memória. Não implica publicação de Functions/regras Firebase nem criação de uma nova versão nativa.

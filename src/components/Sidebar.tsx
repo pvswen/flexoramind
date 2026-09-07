@@ -27,7 +27,7 @@ export const Sidebar = React.memo(function Sidebar({ activeTab, setActiveTab, is
     <nav aria-label="Navegação mobile" className="ui-mobile-dock">{['dashboard', 'checklist', 'treinos', 'mental'].map(id => {
       const item = getMenuItemById(id)!;
       return <button type="button" key={id} aria-current={activeTab === id && !open ? 'page' : undefined} onClick={() => navigate(id)}><item.icon size={20} aria-hidden="true" /><span>{item.label}</span></button>;
-    })}<button type="button" aria-expanded={open} onClick={() => setOpen(true)}><LayoutGrid size={20} /><span>Mais</span></button></nav>
+    })}<button type="button" aria-expanded={open} aria-haspopup="dialog" aria-current={!['dashboard', 'checklist', 'treinos', 'mental'].includes(activeTab) ? 'page' : undefined} onClick={() => setOpen(true)}><LayoutGrid size={20} aria-hidden="true" /><span>Mais</span></button></nav>
     {open && <Dialog title="Todas as áreas" onClose={() => setOpen(false)}><nav aria-label="Todas as áreas">{groups}<Button variant="secondary" onClick={logout}>Sair da conta</Button></nav></Dialog>}
   </>;
 });
