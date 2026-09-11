@@ -1,6 +1,6 @@
-import { collection, deleteField, doc, FieldPath, getDocFromServer, onSnapshot, setDoc, writeBatch, type DocumentSnapshot, type FirestoreError } from 'firebase/firestore';
+import { collection, deleteField, doc, FieldPath, getDocFromServer, onSnapshot, runTransaction, type DocumentSnapshot, type FirestoreError } from 'firebase/firestore';
 import { db } from '../firebase';
-import { applyStateChanges, diffState, type StateChange, type StateDocument } from './statePatch';
+import { applyStateChanges, rebaseStateChanges, diffState, type StateChange, type StateDocument } from './statePatch';
 import { joinUserRecords, splitUserRecords, type UserRecord } from './userRecords';
 
 export interface CloudSnapshot {
@@ -62,7 +62,7 @@ export class CloudStateQueue {
     this.retry();
   }
   mergePending(remote: StateDocument): StateDocument {
-    return this.patches.reduce((current, patch) => applyStateChanges(current, patch.changes), remote);
+    return this.patches.reduce((current, patch) => rebaseStateChanges(current, patch.changes, patch.before), remote);
   }
   enqueue(before: StateDocument, after: StateDocument, schemaVersion: number): void {
     const changes = diffState(before, after);
@@ -109,22 +109,34 @@ export class CloudStateQueue {
       const recordChanges = diffState(Object.fromEntries(before.records), Object.fromEntries(after.records));
       const ids = [...new Set(recordChanges.map(change => change.path[0]!))];
       for (let offset = 0; offset < ids.length; offset += 400) {
-        const batch = writeBatch(db);
-        for (const id of ids.slice(offset, offset + 400)) {
-          const ref = doc(db, 'users', this.uid, 'records', id);
-          const record = after.records.get(id);
-          if (record && before.records.has(id)) {
-            const delta = diffState(before.records.get(id) as unknown as StateDocument, record as unknown as StateDocument);
-            if (delta.length) batch.set(ref, patchBody(delta), { mergeFields: delta.map(change => new FieldPath(...change.path)) });
-          } else if (record) batch.set(ref, record);
-          else batch.delete(ref);
-        }
-        await batch.commit();
+        const group = ids.slice(offset, offset + 400);
+        await runTransaction(db, async transaction => {
+          const snapshots = await Promise.all(group.map(id => transaction.get(doc(db, 'users', this.uid, 'records', id))));
+          snapshots.forEach((snapshot, index) => {
+            const id = group[index]!;
+            const record = after.records.get(id);
+            const baseline = before.records.get(id);
+            if (!record) { transaction.delete(snapshot.ref); return; }
+            if (!snapshot.exists() && baseline) return;
+            const remote = snapshot.data() || {};
+            const delta = diffState((baseline || {}) as unknown as StateDocument, record as unknown as StateDocument);
+            const next = rebaseStateChanges(remote, delta, (baseline || {}) as unknown as StateDocument);
+            if (JSON.stringify(remote) !== JSON.stringify(next)) transaction.set(snapshot.ref, next);
+          });
+        });
       }
       changes = diffState(before.profile, after.profile);
     }
     if (!changes.length) return;
-    await setDoc(userRef, patchBody(changes), { mergeFields: changes.map(change => new FieldPath(...change.path)) });
+    await runTransaction(db, async transaction => {
+      const latest = await transaction.get(userRef);
+      if (!latest.exists() || latest.get('dataSchemaVersion') !== current.get('dataSchemaVersion')) throw new Error('Profile changed during synchronization');
+      const remote = latest.data();
+      const baseline = current.get('dataSchemaVersion') === 2 ? splitUserRecords(patch.before).profile : patch.before;
+      const next = rebaseStateChanges(remote, changes, baseline);
+      const delta = diffState(remote, next);
+      if (delta.length) transaction.set(userRef, patchBody(delta), { mergeFields: delta.map(change => new FieldPath(...change.path)) });
+    });
   }
   dispose(): void {
     this.disposed = true;

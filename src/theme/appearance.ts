@@ -3,6 +3,9 @@ import type { AppSettings, CustomizationState, CustomTheme } from '../context/ap
 
 export type AppearanceMode = 'light' | 'dark';
 export const ESSENTIAL_THEME_IDS = ['default', 'zen', 'vidro', 'moderno', 'forest', 'solarpunk'] as const;
+// Discovery and commercial access are separate: older free palettes stay free.
+export const FEATURED_THEME_IDS = ['default', 'zen', 'moderno'] as const;
+export const isFeaturedTheme = (id: string) => (FEATURED_THEME_IDS as readonly string[]).includes(id);
 export function isEssentialTheme(id: string): boolean { return (ESSENTIAL_THEME_IDS as readonly string[]).includes(id); }
 export function getTheme(id: string): ThemeEntry | undefined { return Object.hasOwn(THEMES, id) ? THEMES[id as keyof typeof THEMES] : undefined; }
 type RGB = [number, number, number];

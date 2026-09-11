@@ -129,7 +129,7 @@ const IcoStar = ({ className }: { className?: string }) => (
 type TabId =
   | 'dashboard' | 'checklist' | 'saude' | 'treinos' | 'refeicoes'
   | 'mental' | 'diario' | 'meditacao' | 'sono' | 'calendario'
-  | 'passos' | 'xp' | 'perfil' | 'compartilhar' | 'customizacao'
+  | 'passos' | 'evolucao' | 'perfil' | 'compartilhar' | 'customizacao'
   | 'config' | 'ajuda' | 'changelog';
 
 type FeatureItem = {
@@ -167,7 +167,7 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'treinos', tab: 'treinos',
         label: 'Treinos completos',
-        desc: 'Academia, casa ou personalizado. Tracker com timer, histórico de sessões e desafios progressivos.',
+        desc: 'Academia, casa ou personalizado. Tracker com timer e histórico de sessões.',
         Icon: Dumbbell,
         accent: 'text-[#2EC4B6] bg-[#2EC4B6]/10 border-[#2EC4B6]/20',
         chips: ['Casa & Academia', 'Timer integrado', 'Séries customizadas', 'Histórico'],
@@ -194,10 +194,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'passos', tab: 'passos',
         label: 'Passos e mapa ao vivo',
-        desc: 'Sensor nativo do celular para passos, rota GPS, distância, desafios diários e análise semanal.',
+        desc: 'Sensor nativo do celular para passos, rota GPS, distância e resumo semanal.',
         Icon: Footprints,
         accent: 'text-violet-500 bg-violet-500/10 border-violet-500/20',
-        chips: ['Sensor nativo', 'GPS ao vivo', 'Desafios', 'Gráfico semanal'],
+        chips: ['Sensor nativo', 'GPS ao vivo', 'Histórico', 'Resumo semanal'],
         plan: 'free',
       },
     ],
@@ -212,11 +212,11 @@ const SECTIONS: FeatureSection[] = [
     items: [
       {
         id: 'checklist', tab: 'checklist',
-        label: 'Rotina com modo foco',
-        desc: 'Hábitos organizados em módulos, pomodoro integrado e XP a cada tarefa concluída do dia.',
+        label: 'Minha rotina',
+        desc: 'Atividades do dia, visão da semana, calendário e metas em um só lugar.',
         Icon: CheckSquare,
         accent: 'text-[#3A86FF] bg-[#3A86FF]/10 border-[#3A86FF]/20',
-        chips: ['Módulos diários', 'Pomodoro', 'XP por tarefa', 'Sequência'],
+        chips: ['Hoje', 'Semana', 'Calendário', 'Metas'],
         plan: 'free',
       },
       {
@@ -231,10 +231,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'diario', tab: 'diario',
         label: 'Diário emocional',
-        desc: 'Registre humor, energia, tags e reflexões pessoais. Ganhe XP mental por cada entrada.',
+        desc: 'Registre humor, energia, tags e reflexões pessoais. Seu histórico permanece privado na conta.',
         Icon: Book,
         accent: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
-        chips: ['Humor & energia', 'Tags', 'XP mental', 'Revisão semanal'],
+        chips: ['Humor & energia', 'Tags', 'Histórico privado', 'Reflexão'],
         plan: 'free',
       },
       {
@@ -270,17 +270,17 @@ const SECTIONS: FeatureSection[] = [
     id: 'conta',
     eyebrow: 'Progresso & Identidade',
     title: 'Seu app, do seu jeito',
-    subtitle: 'XP, paletas de cores, cards para redes sociais e configurações avançadas.',
+    subtitle: 'Histórico, paletas de cores, resumos compartilháveis e preferências da conta.',
     gradientFrom: '#f59e0b',
     gradientTo: '#ec4899',
     items: [
       {
-        id: 'xp', tab: 'xp',
-        label: 'Sistema de XP & Missões',
-        desc: 'Evolua de nível, complete missões e acompanhe seu histórico de atividades.',
+        id: 'evolucao', tab: 'evolucao',
+        label: 'Evolução',
+        desc: 'Acompanhe registros de corpo e mente, sem pontuação ou competição.',
         Icon: IcoTrophy,
         accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
-        chips: ['Níveis & XP', 'Missões', 'Roadmap'],
+        chips: ['Histórico', 'Metas', 'Relatórios'],
         plan: 'free',
       },
       {
@@ -327,15 +327,15 @@ const SECTIONS: FeatureSection[] = [
 
 const FLOW = [
   { num: '01', tab: 'dashboard' as TabId, label: 'Início', desc: 'Veja seu resumo diário, pontos, hidratação e atalhos rápidos.', Icon: IcoZap, color: '#3A86FF' },
-  { num: '02', tab: 'checklist' as TabId, label: 'Rotina', desc: 'Execute seu checklist modular e ative o modo foco.', Icon: IcoChecklist, color: '#2EC4B6' },
+  { num: '02', tab: 'checklist' as TabId, label: 'Minha rotina', desc: 'Consulte atividades, semana, calendário e metas.', Icon: IcoChecklist, color: '#2EC4B6' },
   { num: '03', tab: 'treinos' as TabId, label: 'Treinos', desc: 'Faça sua sessão com timer e registre no histórico.', Icon: IcoDumbbell, color: '#7C63E8' },
   { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe pontos de mente.', Icon: IcoBook, color: '#f59e0b' },
-  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seus pontos, missões concluídas e atividades registradas.', Icon: IcoTrophy, color: '#ec4899' },
+  { num: '05', tab: 'evolucao' as TabId, label: 'Progresso', desc: 'Reveja seu histórico, metas e atividades registradas.', Icon: IcoTrophy, color: '#ec4899' },
 ];
 
 const FREE_HIGHLIGHTS = [
   'Emergência, apoio imediato e respiração básica sempre gratuitos.',
-  'Rotina diária, check-ins, diário, sono, pontos e passos.',
+  'Rotina diária, check-ins, diário, sono e passos.',
   'Treinos base, refeições base e calendário simples para manter consistência.',
   'Limites iniciais para criar temas, treinos, refeições, lembretes e suplementos.',
 ];
@@ -435,18 +435,6 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
     () => (Object.values(state.days || {}) as DayData[]).filter(d => d?.completed).length,
     [state.days],
   );
-  const streak = useMemo(() => {
-    const today = new Date();
-    const start = new Date(`${state.startDate}T00:00:00`);
-    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    const curr = Math.min(daysInMonth, Math.floor(Math.abs(today.getTime() - start.getTime()) / 86400000) + 1);
-    let s = 0;
-    for (let d = curr; d >= 1; d--) {
-      if (state.days?.[String(d)]?.completed) s++;
-      else break;
-    }
-    return s;
-  }, [state.days, state.startDate]);
 
   const diaryEntries = useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
   const workoutSessions = useMemo(() => state.workoutHistory?.length || 0, [state.workoutHistory]);
@@ -481,15 +469,14 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               {' '}em sincronia.
             </h1>
             <p className="mt-3 text-[13px] sm:text-sm leading-relaxed text-white/60 max-w-xl mx-auto">
-              FlexoraMind reúne {totalFeatures} módulos — treinos, nutrição, sono, mente, hábitos e gamificação —
-              em um único app que aprende com você todos os dias.
+              FlexoraMind reúne recursos de movimento, alimentação, sono, reflexão e autocuidado
+              em quatro áreas para apoiar seu bem-estar diário.
             </p>
           </div>
 
           {/* Live stats */}
           <div className="flex flex-wrap gap-2 justify-center mt-2 max-w-[340px] sm:max-w-none">
             <StatPill label="Dias completos" value={daysCompleted} Icon={CheckSquare} />
-            <StatPill label="Sequência atual" value={streak} Icon={Zap} />
             <StatPill label="Entradas diário" value={diaryEntries} Icon={Book} />
             <StatPill label="Treinos logados" value={workoutSessions} Icon={Dumbbell} />
           </div>
@@ -512,7 +499,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('xp')}
+              onClick={() => setActiveTab('evolucao')}
               className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12 transition-all active:scale-95"
             >
               Ver progresso <IcoTrophy className="w-3.5 h-3.5" />
@@ -714,7 +701,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             Pronto para evoluir?
           </h2>
           <p className="text-[13px] text-white/55 max-w-sm leading-relaxed">
-            Comece no Início, execute a Rotina e feche o dia revisando seu Progresso.
+            Comece em Hoje, organize Minha rotina, explore a Biblioteca e consulte sua Evolução.
           </p>
           <div className="flex flex-wrap gap-2.5 justify-center">
             <button

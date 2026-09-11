@@ -1,11 +1,14 @@
 import { localDateKey, calendarDayDifference, dateKeyFromTimestamp } from '../../utils/dateKey';
 import { NOTIFICATION_ICON } from './assets';
+import type { AppReminder } from '../../context/appState';
+import { routineOccurrencesForDay } from '../../lib/routineOccurrences';
 export interface AppReminderLike {
   id: string;
   time: string;
   frequency: string[];
   type: string;
   active: boolean;
+  routine?: AppReminder['routine'];
 }
 
 export interface SupplementReminderLike {
@@ -115,7 +118,10 @@ export function collectDueDailyReminderNotifications({
 
   for (const reminder of reminders || []) {
     if (!reminder || !reminder.active) continue;
-    if (!matchesFrequencyForToday(reminder.frequency, now)) continue;
+    if (reminder.routine && (!reminder.routine.notify || dateKey < reminder.routine.startsOn)) continue;
+    if (reminder.routine) {
+      if (!routineOccurrencesForDay([reminder], dateKey).some(occurrence => occurrence.status === 'pending')) continue;
+    } else if (!matchesFrequencyForToday(reminder.frequency, now)) continue;
     if (!isSameClockMinute(reminder.time, now)) continue;
 
     const label = (reminder.type || '').trim() || 'Atividade';

@@ -39,6 +39,31 @@ type ReleaseNote = {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: 'Em preparação — Partes 2 e 3',
+    date: '11 de setembro de 2026',
+    summary: 'Jornadas de corpo e mente integradas e persistência consolidada. Alterações ainda aguardam publicação e aceite manual.',
+    changes: [
+      { type: 'interface', title: 'Um ciclo de cuidado diário', description: 'Check-in compartilhado, atividades escolhidas na rotina, refeições com porção, escrita com rascunho e pausas com controles claros.' },
+      { type: 'treinos', title: 'Revisar antes de salvar', description: 'Acompanhamento simples ou avançado. Sessões salvas por ID, sem corte silencioso em 50 registros; perfis antigos grandes precisam de migração assistida.' },
+      { type: 'interface', title: 'Aparência consistente', description: 'Conteúdo sólido, vidro discreto na navegação, três paletas iniciais e personalização avançada preservada.' },
+      { type: 'correcao', title: 'Registros com contexto', description: 'Ocorrências reagendadas independentes, conclusão vinculada à atividade, datas locais e hidratação nova em ml, preservando valores antigos sem unidade definida.' },
+      { type: 'desempenho', title: 'Carregar quando precisar', description: 'Relatórios e editor sob demanda, sem carregar treinos antecipadamente ao abrir Hoje.' },
+      { type: 'privacidade', title: 'Conta e preferências claras', description: 'Medidas corporais opcionais, rascunho de perfil e ações distintas para gerenciar assinatura, desativar conta e excluir dados.' },
+    ],
+  },
+  {
+    version: 'Em preparação — Parte 1',
+    date: '7 de setembro de 2026',
+    summary: 'Registro da primeira etapa: corpo e mente organizados em quatro áreas.',
+    changes: [
+      { type: 'interface', title: 'Hoje, Minha rotina, Biblioteca e Evolução', description: 'Quatro destinos principais no computador e no celular. Atividades, semana, calendário e metas ficam na rotina; os recursos e ferramentas avançadas ficam na Biblioteca.' },
+      { type: 'interface', title: 'Bem-estar sem pontos ou competição', description: 'XP, níveis, missões, desafios, escudos e avisos de sequência saíram da experiência ativa. Seus registros e dados antigos foram preservados; os atalhos antigos abrem Evolução.' },
+      { type: 'interface', title: 'Conta e ajuda organizadas', description: 'Perfil, Configurações, Aparência e Ajuda ficam no menu da conta. Compartilhar resumo fica em Evolução. Emergência continua disponível sem login.' },
+      { type: 'privacidade', title: 'Ferramentas opcionais, sem recomendações automáticas de doses', description: 'Suplementos e medidas continuam disponíveis como registros manuais. Sugestões automáticas de doses e classificação geral de risco foram retiradas.' },
+      { type: 'premium', title: 'Planos preservados', description: 'Preços, limites Free/PRO, temas, exportações e históricos existentes não foram migrados nesta etapa.' },
+    ],
+  },
+  {
     version: `v${__APP_VERSION__}`,
     date: '6 de setembro de 2026',
     summary: 'Um visual mais leve, com vidro líquido, movimentos suaves e um jeito mais simples de criar e personalizar seus temas.',

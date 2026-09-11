@@ -1,5 +1,6 @@
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { useLocalDraft } from '../hooks/useLocalDraft';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock, Crown
@@ -355,15 +356,17 @@ function ProfileHighlightCard({
 }
 
 export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: string) => void; onGoToSettings?: () => void }) {
-  const { state, updateState, updateCustomization, persistPublicState } = useAppContext();
+  const { state, user, updateState, updateCustomization, persistPublicState } = useAppContext();
   const { playSound } = useSoundContext();
-  const [name, setName] = useState(state.name);
-  const [dob, setDob] = useState(state.dob);
-  const [height, setHeight] = useState(state.height.toString());
-  const [weight, setWeight] = useState(state.weight.toString());
-  const [weightGoal, setWeightGoal] = useState(state.weightGoal?.toString() || '');
-  const [gender, setGender] = useState(state.gender);
-  const [experienceLevel, setExperienceLevel] = useState(state.experienceLevel || 'beginner');
+  const profileDraft = useLocalDraft(`flexoramind:profile-draft:${user?.uid || 'public'}`, { name: state.name, dob: state.dob, height: state.height > 0 ? String(state.height <= 3 ? state.height * 100 : state.height) : '', weight: state.weight > 0 ? String(state.weight) : '', weightGoal: state.weightGoal ? String(state.weightGoal) : '', gender: state.gender, experienceLevel: state.experienceLevel || 'beginner' });
+  const { name, dob, height, weight, weightGoal, gender, experienceLevel } = profileDraft.draft;
+  const setName = (value: string) => profileDraft.update({ name: value });
+  const setDob = (value: string) => profileDraft.update({ dob: value });
+  const setHeight = (value: string) => profileDraft.update({ height: value });
+  const setWeight = (value: string) => profileDraft.update({ weight: value });
+  const setWeightGoal = (value: string) => profileDraft.update({ weightGoal: value });
+  const setGender = (value: typeof state.gender) => profileDraft.update({ gender: value });
+  const setExperienceLevel = (value: 'beginner' | 'intermediate' | 'advanced') => profileDraft.update({ experienceLevel: value });
   const [photoBase64, setPhotoBase64] = useState<string>(state.photoURL || '');
   
   const [message, setMessage] = useState('');
@@ -376,32 +379,20 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   const { isPro, openCheckout, loading: billingLoading } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
-  // Keep form state in sync with AppContext (handles Firestore updates from other devices)
+  // Keep unsaved text and an in-progress crop when remote snapshots change.
   useEffect(() => {
-    setName(state.name);
-    setDob(state.dob);
-    setHeight(state.height.toString());
-    setWeight(state.weight.toString());
-    setWeightGoal(state.weightGoal?.toString() || '');
-    setGender(state.gender);
-    setExperienceLevel(state.experienceLevel || 'beginner');
-    setPhotoBase64(state.photoURL || '');
-  }, [state.name, state.dob, state.height, state.weight, state.weightGoal, state.gender, state.experienceLevel, state.photoURL]);
+    setPhotoBase64(previous => previous.startsWith('data:') ? previous : state.photoURL || '');
+  }, [state.photoURL]);
 
   const healthMetrics = useMemo(() => {
     const rawH = parseFloat(height.replace(',', '.'));
     const w = parseFloat(weight.replace(',', '.'));
-    if (isNaN(rawH) || isNaN(w) || rawH === 0) return null;
+    if (!Number.isFinite(rawH) || !Number.isFinite(w) || rawH <= 0 || w <= 0) return null;
 
     const h = rawH > 3 ? rawH / 100 : rawH;
     const bmi = w / (h * h);
-    let bmiCategory = '';
-    let bmiColor = '';
-
-    if (bmi < 18.5) { bmiCategory = 'Abaixo do peso'; bmiColor = 'text-blue-500'; }
-    else if (bmi < 25) { bmiCategory = 'Peso normal'; bmiColor = 'text-gd'; }
-    else if (bmi < 30) { bmiCategory = 'Sobrepeso'; bmiColor = 'text-amber-500'; }
-    else { bmiCategory = 'Obesidade'; bmiColor = 'text-red-500'; }
+    const bmiCategory = 'Estimativa numérica, não diagnóstico';
+    const bmiColor = 'text-gd';
 
     if (!dob) return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: 0, age: 0 };
     
@@ -429,8 +420,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   const profileHighlights = healthMetrics
     ? [
         { label: 'IMC', value: healthMetrics.bmi, note: healthMetrics.bmiCategory, valueClassName: healthMetrics.bmiColor },
-        { label: 'Idade', value: healthMetrics.age, note: 'anos', valueClassName: 'text-white' },
-        { label: 'TMB', value: healthMetrics.bmr, note: 'kcal base', valueClassName: 'text-white' },
+        { label: 'Idade', value: healthMetrics.age || 'Não informado', note: 'anos', valueClassName: 'text-white' },
+        { label: 'TMB', value: healthMetrics.bmr || 'Não informado', note: 'kcal base', valueClassName: 'text-white' },
       ]
     : [];
 
@@ -539,6 +530,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
       // Write directly to Firestore for immediate persistence (don't rely solely on debounce)
       await persistPublicState({ ...profilePatch, weightGoal: nextWeightGoal });
+      profileDraft.clear();
 
       setMessage('Perfil atualizado com sucesso!');
       setTimeout(() => setMessage(''), 3000);
@@ -701,6 +693,8 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
         <SectionHeader icon={User} label="Dados Pessoais" />
         
         <form onSubmit={handleSaveProfile} className="mt-4 space-y-5">
+          {profileDraft.error && <p role="alert" className="ui-field-error">{profileDraft.error}</p>}
+          {profileDraft.dirty && <p role="status" className="product-status">Rascunho do perfil neste dispositivo. Revise e salve quando terminar.</p>}
           {/* Basic Info */}
           <div className="space-y-3">
             <div>
@@ -734,23 +728,21 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Altura (cm)</label>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Altura (cm) · opcional</label>
                 <input
                   type="text"
                   value={height}
                   onChange={e => setHeight(e.target.value.replace(/[^0-9.]/g, ''))}
                   className={profileFieldClass}
-                  required
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Peso (kg)</label>
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Peso (kg) · opcional</label>
                 <input
                   type="text"
                   value={weight}
                   onChange={e => setWeight(e.target.value.replace(/[^0-9.]/g, ''))}
                   className={profileFieldClass}
-                  required
                 />
               </div>
             </div>
@@ -906,7 +898,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           )}
         </div>
 
-        {isPro ? <BillingSettingsSection /> : null}
+        <BillingSettingsSection />
       </div>
 
       <ProReportsPanel />

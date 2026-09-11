@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { useAppContext, type AppSettings, type CustomizationState } from '../context/AppContext';
-import { DESKTOP_GROUPS } from '../components/Sidebar';
 import { THEMES } from '../constants';
 import { cn } from '../lib/utils';
 import { panelTransition, softSpring } from '../lib/motion';
@@ -19,6 +18,8 @@ import { PlanComparison } from '../billing/PlanComparison';
 import { ProReportsPanel } from '../billing/ProReportsPanel';
 import { triggerHaptic } from '../utils/haptic';
 import { PagePanel, PageSectionLabel } from '../components/PageScaffold';
+import { PageHero } from '../components/PageHero';
+import { WellbeingPreferences } from '../components/WellbeingPreferences';
 import { SegmentedControl, SettingsRow as Row, SettingsToggle as Toggle } from '../components/SettingsControls';
 import { PwaInstallButton } from '../components/PwaInstallPrompt';
 import { usePwaInstallPrompt } from '../hooks/usePwaInstallPrompt';
@@ -39,7 +40,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   } = useAppContext();
   // ── Local UI state ─────────────────────────────────────────────────────────
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
-  const [quickAccessOpen, setQuickAccessOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -181,14 +181,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     { value: 'strong', label: 'Forte', haptic: 'heavy' },
   ] as const;
   const activeThemeName = (THEMES as Record<string, { name?: string }>)[activeThemeId]?.name || 'Padrão';
-  const configurableNavItems = React.useMemo(
-    () => DESKTOP_GROUPS.flatMap((group) => group.items).filter((item) => item.id !== 'dashboard'),
-    [],
-  );
-  const navItemsById = React.useMemo(
-    () => new Map(configurableNavItems.map((item) => [item.id, item])),
-    [configurableNavItems],
-  );
   const syncThemePreference = React.useCallback((theme: AppSettings['theme']) => {
     const themeModes = {
       ...(state.customization?.themeModes || {}),
@@ -244,75 +236,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       </div>
       {children}
     </PagePanel>
-  );
-
-  const NavPreview = ({ ids, empty }: { ids: string[]; empty: string }) => {
-    const selectedItems = ids
-      .map((id) => navItemsById.get(id))
-      .filter(Boolean) as Array<NonNullable<ReturnType<typeof navItemsById.get>>>;
-
-    if (!selectedItems.length) {
-      return <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/40">{empty}</p>;
-    }
-
-    return (
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {selectedItems.map((item) => {
-          const ItemIcon = item.icon;
-          return (
-            <span key={item.id} className="inline-flex items-center gap-1 rounded-lg border border-gd/15 bg-gd/8 px-2 py-0.5 text-[10px] font-bold text-gd">
-              <ItemIcon size={10} />
-              {item.label.split(' ')[0]}
-            </span>
-          );
-        })}
-      </div>
-    );
-  };
-
-  const NavSelector = ({
-    selected,
-    max,
-    onChange,
-  }: {
-    selected: string[];
-    max?: number;
-    onChange: (next: string[]) => void;
-  }) => (
-    <div className="grid grid-cols-2 gap-2 pt-3">
-      {configurableNavItems.map((item) => {
-        const isSelected = selected.includes(item.id);
-        const isDisabled = Boolean(max && selected.length >= max && !isSelected);
-        const ItemIcon = item.icon;
-
-        return (
-          <button
-            key={item.id}
-            type="button"
-            disabled={isDisabled}
-            onClick={() => {
-              triggerHaptic('light');
-              if (isSelected) {
-                onChange(selected.filter((id) => id !== item.id));
-                return;
-              }
-              if (max && selected.length >= max) return;
-              onChange([...selected, item.id]);
-            }}
-            className={cn(
-              'flex min-h-[48px] items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[12px] font-bold transition-all',
-              isSelected
-                ? 'border-gd bg-gd/10 text-gd shadow-sm'
-                : 'border-transparent bg-cr text-gr hover:bg-black/5 dark:bg-white/5 dark:text-white/60 dark:hover:bg-white/10',
-              isDisabled && 'cursor-not-allowed opacity-45',
-            )}
-          >
-            <ItemIcon size={15} className="shrink-0" />
-            <span className="min-w-0 truncate">{item.label}</span>
-          </button>
-        );
-      })}
-    </div>
   );
 
   const AccountAction = ({
@@ -466,7 +389,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           iconBg="bg-gp"
           iconColor="text-gd"
           title="Desativar conta?"
-          body="Sua conta ficará inativa por 30 dias. Você poderá reativá-la fazendo login novamente."
+          body="Sua conta ficará inativa por 30 dias e será excluída após esse prazo. Para cancelar a desativação antes da exclusão, entre novamente. Para cancelar cobranças, use o portal da assinatura."
           confirmLabel="Sim, desativar agora"
           confirmClass="bg-gd text-white hover:opacity-90"
           onConfirm={handleDeactivateAccount}
@@ -575,91 +498,21 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         transition={panelTransition}
         className="app-page-spacing app-page-stack"
       >
+        <PageHero eyebrow="Sua conta" title="Configurações" description="Gerencie preferências, notificações, assinatura e dados em um só lugar." />
+        <nav aria-label="Seções das configurações" className="product-choice-row">
+          {[['preferences-section', 'Preferências'], ['notifications-section', 'Notificações'], ['subscription-section', 'Assinatura'], ['privacy-section', 'Privacidade e dados']].map(([id, label]) => <a key={id} className="ui-button ui-button--secondary" href={`#${id}`} onClick={event => { event.preventDefault(); const section = document.getElementById(id); section?.scrollIntoView({ behavior: 'auto', block: 'start' }); section?.focus({ preventScroll: true }); }}>{label}</a>)}
+          <button className="ui-button ui-button--secondary" onClick={() => setActiveTab('perfil')}>Editar perfil</button>
+        </nav>
         {/* ── 1. Profile hero ──────────────────────────────────────────────── */}
         <div className="grid gap-5 min-[1180px]:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)]">
           <div className="space-y-6">
-            {/* Navigation Settings */}
-            <div className="min-[1180px]:hidden">
-          <SectionLabel label="Navegação" />
-          <Card>
-            {/* Quick Access */}
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13.5px] font-semibold text-dk dark:text-white">Acesso Rápido</p>
-                  {(state.settings.quickAccess || []).length > 0 ? (
-                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                      {(state.settings.quickAccess || []).map((btnId) => {
-                        const item = DESKTOP_GROUPS.flatMap(g => g.items).find(i => i.id === btnId);
-                        if (!item) return null;
-                        const Icon = item.icon;
-                        return (
-                          <span key={btnId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gd/8 border border-gd/15 text-[10px] font-bold text-gd">
-                            <Icon size={10} />
-                            {item.label.split(' ')[0]}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Nenhum atalho selecionado</p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { triggerHaptic('light'); setQuickAccessOpen(!quickAccessOpen); }}
-                  className={cn(
-                    'shrink-0 px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all',
-                    quickAccessOpen
-                      ? 'bg-black/8 dark:bg-white/10 text-dk dark:text-white'
-                      : 'bg-gd/10 text-gd hover:bg-gd/15'
-                  )}
-                >
-                  {quickAccessOpen ? 'Fechar' : 'Editar'}
-                </button>
-              </div>
-              {quickAccessOpen && (
-                <div className="mt-4 space-y-2 pt-4 border-t border-black/5 dark:border-white/5">
-                  <p className="text-[10px] font-bold uppercase text-gr dark:text-white/40 tracking-wider">Atalhos visíveis no menu lateral:</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {DESKTOP_GROUPS.flatMap(g => g.items).filter(item => item.id !== 'dashboard').map((item) => {
-                      const isSelected = (state.settings.quickAccess || []).includes(item.id);
-                      const ItemIcon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic('light');
-                            const current = state.settings.quickAccess || [];
-                            const updated = isSelected
-                              ? current.filter(id => id !== item.id)
-                              : [...current, item.id];
-                            applySettingsPatch({ quickAccess: updated });
-                          }}
-                          className={cn(
-                            'p-3 rounded-xl text-[12px] font-semibold transition-all border-2 flex items-center gap-2',
-                            isSelected
-                              ? 'bg-gd/10 border-gd text-gd'
-                              : 'bg-cr dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10',
-                          )}
-                        >
-                          <ItemIcon size={14} />
-                          {item.label.split(' ')[0]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
+        {/* Navigation now has four fixed areas; legacy quickAccess preferences remain stored. */}
 
         {/* ── 3. Aparência ────────────────────────────────────────────────── */}
-        <div>
-          <SectionLabel label="Aparência e instalação" />
+        <div id="preferences-section" tabIndex={-1} className="product-anchor">
+          <SectionLabel label="Preferências" />
           <Card>
+            <WellbeingPreferences />
             <Row icon={Palette} iconBg="bg-gd/10" iconColor="text-gd" label="Aparência">
               <button type="button" className="ui-button ui-button--secondary" onClick={() => setActiveTab('customizacao')}>Escolher cores e modo</button>
             </Row>
@@ -679,7 +532,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
 
 
         {/* ── 4. Notificações ─────────────────────────────────────────────── */}
-        <div id="notifications-section">
+        <div id="notifications-section" tabIndex={-1} className="product-anchor">
           <SectionLabel label="Notificações" />
           <Card>
             {notifPermission === 'denied' && (
@@ -738,18 +591,6 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               <Toggle
                 value={state.settings?.smartGoalAlerts !== false}
                 onToggle={() => applySettingsPatch({ smartGoalAlerts: !(state.settings?.smartGoalAlerts !== false) })}
-              />
-            </Row>
-            <Row
-              icon={Bell}
-              iconBg="bg-amber-500/10"
-              iconColor="text-amber-500"
-              label="Streak em risco"
-              description="Lembrete antes de perder sequência"
-            >
-              <Toggle
-                value={state.settings?.streakRiskAlerts !== false}
-                onToggle={() => applySettingsPatch({ streakRiskAlerts: !(state.settings?.streakRiskAlerts !== false) })}
               />
             </Row>
             <Row
@@ -859,16 +700,11 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       {/* ── Right Column (Desktop) ─────────────────────────────────────── */}
       <div className="space-y-6 min-[1180px]:block">
         {/* Plano e assinatura */}
-        <div>
+        <div id="subscription-section" tabIndex={-1} className="product-anchor">
           <SectionLabel label="Plano e assinatura" />
           <Card>
             <BillingSettingsSection />
-            <div className="border-t border-black/5 p-4 dark:border-white/5">
-              <PlanComparison compact={false} showCta={false} />
-            </div>
-            <div className="border-t border-black/5 p-4 dark:border-white/5">
-              <ProReportsPanel />
-            </div>
+            <details className="border-t border-black/5 p-4 dark:border-white/5"><summary>Comparar os benefícios Free e PRO</summary><PlanComparison compact={false} showCta={false} /></details>
           </Card>
         </div>
 
@@ -892,9 +728,10 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         </div>
 
         {/* Conta */}
-        <div>
-          <SectionLabel label="Conta" />
+        <div id="privacy-section" tabIndex={-1} className="product-anchor">
+          <SectionLabel label="Privacidade e dados" />
           <Card>
+            <p className="product-muted p-4">Sair mantém seus dados. Desativar inicia o prazo de exclusão informado na confirmação. Excluir conta remove os dados definitivamente. Para encerrar cobranças, gerencie a assinatura antes.</p>
             {/* Sair da conta */}
             <button
               type="button"

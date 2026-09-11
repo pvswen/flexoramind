@@ -51,7 +51,7 @@ const WELCOME_SLIDES = [
   },
   {
     title: 'Progresso no seu ritmo',
-    subtitle: 'Acompanhe suas atividades, metas e sequência. Retome de onde parou, no seu ritmo.',
+    subtitle: 'Acompanhe seus registros e metas de corpo e mente. Retome de onde parou, no seu ritmo.',
     icon: TrendingUp,
     color: 'from-amber-500/40 to-orange-500/40',
     feature: 'Seu progresso',
@@ -186,6 +186,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
   const [mode, setMode] = useState<'welcome' | 'choice' | 'login' | 'signup' | 'forgot'>('welcome');
   const [step, setStep] = useState(1);
+  const [careGoals, setCareGoals] = useState<string[]>([]);
+  const [carePreferences, setCarePreferences] = useState<string[]>([]);
+  const [availableMinutes, setAvailableMinutes] = useState('10');
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -272,14 +275,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     }
   }, [state.name, registerAuthSuccess, setInfoFeedback, onComplete]);
 
-  // Auto-advance slides
-  useEffect(() => {
-    if (mode !== 'welcome' || isPaused) return;
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % WELCOME_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [mode, isPaused]);
+  // Slides advance only on request; no continuous decorative motion.
 
   // Mark one-time recovery window when the app version changes.
   useEffect(() => {
@@ -550,29 +546,6 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       setErrorFeedback('Nome deve ter pelo menos 2 caracteres.');
       return;
     }
-    if (!dob) {
-      setErrorFeedback('Data de nascimento obrigatória.');
-      return;
-    }
-    if (!height || !weight || !targetWeight) {
-      setErrorFeedback('Preencha altura, peso e meta de peso.');
-      return;
-    }
-    const h = parseFloat(height);
-    const w = parseFloat(weight);
-    const tw = parseFloat(targetWeight);
-    if (isNaN(h) || h < 50 || h > 280) {
-      setErrorFeedback('Altura deve estar entre 50 e 280 cm.');
-      return;
-    }
-    if (isNaN(w) || w < 20 || w > 400) {
-      setErrorFeedback('Peso deve estar entre 20 e 400 kg.');
-      return;
-    }
-    if (isNaN(tw) || tw < 20 || tw > 400) {
-      setErrorFeedback('Meta de peso deve estar entre 20 e 400 kg.');
-      return;
-    }
     if (!auth.currentUser && !PASSWORD_REGEX.test(password)) {
       setErrorFeedback('Senha não atende aos requisitos de segurança.');
       return;
@@ -596,19 +569,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
         ...(finalPhoto ? { photoURL: finalPhoto } : {}),
       });
 
-      const hMeters = h / 100;
-
       const profile = {
-        name: normName,
-        email: normEmail,
-        dob,
-        gender,
-        experienceLevel: level,
-        height: hMeters,
-        weight: w,
-        weightGoal: tw,
-        photoURL: finalPhoto || '',
-        startDate: localDateKey(),
+        name: normName, email: normEmail, photoURL: finalPhoto || '',
+        startDate: state.startDate || localDateKey(),
+        wellbeingPreferences: { goals: careGoals, activities: carePreferences, minutesPerDay: Number(availableMinutes) },
       };
 
       await immediatelySaveProfile(auth.currentUser!.uid, profile);
@@ -620,7 +584,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     } finally {
       setIsLoading(false);
     }
-  }, [securityTrap, signupStartedAt, email, password, confirmPassword, acceptedTerms, name, dob, height, weight, targetWeight, level, gender, photoBase64, isGoogleUser, clearMessages, setErrorFeedback, canAttempt, registerAuthSuccess, setInfoFeedback, updateState, immediatelySaveProfile, handleAuthFailure, onComplete]);
+  }, [securityTrap, signupStartedAt, email, password, confirmPassword, acceptedTerms, name, dob, height, weight, targetWeight, level, gender, photoBase64, careGoals, carePreferences, availableMinutes, state.startDate, isGoogleUser, clearMessages, setErrorFeedback, canAttempt, registerAuthSuccess, setInfoFeedback, updateState, immediatelySaveProfile, handleAuthFailure, onComplete]);
 
 
 
@@ -683,18 +647,6 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       const normName = normalizeName(name);
       if (!normName || normName.length < 2) errors.name = 'Nome deve ter pelo menos 2 caracteres.';
     }
-    if (targetStep === 3) {
-      if (!dob) errors.dob = 'Selecione sua data de nascimento.';
-    }
-    if (targetStep === 4) {
-      const h = parseFloat(height);
-      const w = parseFloat(weight);
-      const tw = parseFloat(targetWeight);
-      if (!height || isNaN(h) || h < 50 || h > 280) errors.height = 'Altura entre 50 e 280 cm.';
-      if (!weight || isNaN(w) || w < 20 || w > 400) errors.weight = 'Peso entre 20 e 400 kg.';
-      if (!targetWeight || isNaN(tw) || tw < 20 || tw > 400) errors.targetWeight = 'Meta entre 20 e 400 kg.';
-    }
-
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       const firstMsg = Object.values(errors)[0];
@@ -715,26 +667,26 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const stepTitleByNumber: Record<number, string> = {
     1: 'Quem é você?',
     2: 'Seu ponto de partida',
-    3: 'Sua data de nascimento',
-    4: 'Suas medidas',
-    5: 'Seu ritmo de treino',
+    3: 'O que você quer cuidar?',
+    4: 'O que combina com você?',
+    5: 'Quanto tempo cabe no seu dia?',
   };
 
   const stepDescriptionByNumber: Record<number, string> = {
-    1: 'Crie sua conta para começar sua jornada de transformação.',
+    1: 'Crie sua conta para reunir cuidados com corpo e mente.',
     2: 'Como devemos te chamar? Você pode adicionar uma foto depois.',
-    3: 'Isso nos ajuda a personalizar suas metas de saúde.',
-    4: 'Altura e peso atual para calcular seu progresso futuro.',
-    5: 'Comece onde você está. Vamos evoluir juntos!',
+    3: 'Escolha o que importa agora. Você pode mudar depois.',
+    4: 'Suas escolhas orientam a descoberta, sem criar atividades automaticamente.',
+    5: 'Uma preferência, não uma obrigação. Medidas corporais ficam nas ferramentas que precisam delas.',
   };
 
   const signupProgress = Math.min(100, Math.max(20, step * 20));
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#02030a]">
+    <div className="product-entry relative min-h-[100dvh] w-full overflow-hidden bg-[#02030a]">
 
       {/* ── ANIMATED BACKGROUND ─────────────────────────────────────────────── */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="product-entry-decoration absolute inset-0 overflow-hidden">
         <motion.div
           key="background-gradient"
           className="absolute inset-0 h-full w-full opacity-60"
@@ -797,7 +749,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
           {/* CTAs ancorados no rodapé / painel direito */}
           <div className="px-6 pb-12 pt-2 md:w-full md:max-w-[420px] md:p-0 md:shrink-0 md:relative md:z-20">
-            <div className="space-y-3 md:space-y-4 rounded-3xl md:rounded-[32px] border border-white/10 bg-black/35 md:bg-[#050a1a]/80 p-5 md:p-8 backdrop-blur-xl shadow-2xl md:shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
+            <div className="product-entry-panel space-y-3 md:space-y-4 rounded-3xl md:rounded-[32px] border border-white/10 bg-black/35 md:bg-[#050a1a]/80 p-5 md:p-8 backdrop-blur-xl shadow-2xl md:shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
               <motion.button
                 onClick={() => { clearMessages(); setMode('choice'); }}
                 animate={{ background: BTN_GRADIENTS[currentSlide] }}
@@ -825,7 +777,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
             initial={{ y: 56, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[480px] max-h-[93dvh] overflow-y-auto rounded-t-[32px] md:rounded-[32px] md:max-h-[85vh] border border-white/10 bg-[#050a1a]/90 px-6 pb-12 pt-7 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:px-9"
+            className="product-entry-panel w-full max-w-[480px] max-h-[93dvh] overflow-y-auto rounded-t-[32px] md:rounded-[32px] md:max-h-[85vh] border border-white/10 bg-[#050a1a]/90 px-6 pb-12 pt-7 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:px-9"
           >
             {/* Handle visual */}
             <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
@@ -1111,84 +1063,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   )}
 
                   {step === 3 && (
-                    <div className="space-y-4">
-                      <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Data de nascimento</label>
-                        <DatePicker value={dob} onChange={setDob} />
-                        {fieldErrors.dob && <p className="mt-1 text-xs text-red-400">{fieldErrors.dob}</p>}
-                      </div>
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-white/60">Sexo</label>
-                        <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-2">
-                          {([
-                            { value: 'male' as const, label: 'Masculino', emoji: '♂' },
-                            { value: 'female' as const, label: 'Feminino', emoji: '♀' },
-                            { value: 'other' as const, label: 'Outro', emoji: '⚧' },
-                          ]).map((g) => (
-                            <button key={g.value} type="button" onClick={() => setGender(g.value)} className={cn('flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-center text-[11px] font-bold transition', gender === g.value ? 'border-blue-400 bg-blue-400/20 text-white' : 'border-white/20 bg-white/5 text-white/60 hover:bg-white/10')}>
-                              <span className="text-lg">{g.emoji}</span>
-                              {g.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => setStep(2)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                        <button type="button" onClick={() => advanceStep(3, 4)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                      </div>
-                    </div>
+                    <div className="product-form"><fieldset className="product-field"><legend>Objetivos · opcionais</legend><div className="product-choice-row">{['Mais disposição', 'Cuidar da mente', 'Dormir melhor', 'Movimentar o corpo', 'Organizar minha rotina'].map(goal => <button type="button" className="ui-button ui-button--secondary" key={goal} aria-pressed={careGoals.includes(goal)} onClick={() => setCareGoals(previous => previous.includes(goal) ? previous.filter(item => item !== goal) : [...previous, goal])}>{goal}</button>)}</div></fieldset><div className="ui-actions"><button type="button" className="ui-button ui-button--secondary" onClick={() => setStep(2)}>Voltar</button><button type="button" className="ui-button ui-button--primary" onClick={() => setStep(4)}>Continuar</button><button type="button" className="ui-button ui-button--secondary" onClick={() => setStep(4)}>Pular por agora</button></div></div>
                   )}
 
                   {step === 4 && (
-                    <div className="space-y-4">
-                      <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Altura (cm)</label>
-                        <input type="text" inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="Ex: 175" className={cn(INPUT_CLASS, fieldErrors.height && 'border-red-500/60')} />
-                        {fieldErrors.height && <p className="mt-1 text-xs text-red-400">{fieldErrors.height}</p>}
-                      </div>
-                      <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Peso atual (kg)</label>
-                        <input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="Ex: 70" className={cn(INPUT_CLASS, fieldErrors.weight && 'border-red-500/60')} />
-                        {fieldErrors.weight && <p className="mt-1 text-xs text-red-400">{fieldErrors.weight}</p>}
-                      </div>
-                      <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-white/60">Seu objetivo (kg)</label>
-                        <input type="text" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value)} placeholder="Ex: 65" className={cn(INPUT_CLASS, fieldErrors.targetWeight && 'border-red-500/60')} />
-                        {fieldErrors.targetWeight && <p className="mt-1 text-xs text-red-400">{fieldErrors.targetWeight}</p>}
-                      </div>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => setStep(3)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                        <button type="button" onClick={() => advanceStep(4, 5)} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90', GRADIENT_COLOR)}>Próximo</button>
-                      </div>
-                    </div>
+                    <div className="product-form"><fieldset className="product-field"><legend>Preferências · opcionais</legend><div className="product-choice-row">{['Caminhada', 'Treinos em casa', 'Academia', 'Respiração', 'Escrita', 'Alimentação e descanso'].map(activity => <button type="button" className="ui-button ui-button--secondary" key={activity} aria-pressed={carePreferences.includes(activity)} onClick={() => setCarePreferences(previous => previous.includes(activity) ? previous.filter(item => item !== activity) : [...previous, activity])}>{activity}</button>)}</div></fieldset><div className="ui-actions"><button type="button" className="ui-button ui-button--secondary" onClick={() => setStep(3)}>Voltar</button><button type="button" className="ui-button ui-button--primary" onClick={() => setStep(5)}>Continuar</button><button type="button" className="ui-button ui-button--secondary" onClick={() => setStep(5)}>Pular por agora</button></div></div>
                   )}
 
                   {step === 5 && (
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        {([
-                          { value: 'beginner' as const, label: 'Iniciante', desc: 'Estou começando ou voltando a treinar' },
-                          { value: 'intermediate' as const, label: 'Intermediário', desc: 'Treino regularmente há alguns meses' },
-                          { value: 'advanced' as const, label: 'Avançado', desc: 'Treino consistentemente há mais de 1 ano' },
-                        ]).map((lv) => (
-                          <button
-                            key={lv.value}
-                            type="button"
-                            onClick={() => setLevel(lv.value)}
-                            className={cn('w-full rounded-2xl border p-4 text-left transition', level === lv.value ? 'border-blue-400/70 bg-blue-400/15 text-white' : 'border-white/15 bg-white/[0.03] text-white/60 hover:bg-white/[0.06] hover:border-white/25')}
-                          >
-                            <span className="block text-sm font-bold">{lv.label}</span>
-                            <span className="block text-xs text-white/50 mt-0.5">{lv.desc}</span>
-                          </button>
-                        ))}
-                      </div>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => setStep(4)} className={cn('flex-1 rounded-2xl', SECONDARY_BTN_CLASS)}>Voltar</button>
-                        <button type="submit" disabled={isLoading} className={cn('flex-1 rounded-2xl px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-black shadow-md transition hover:scale-[1.01] hover:opacity-90 disabled:opacity-60', GRADIENT_COLOR)}>
-                          {isLoading ? 'Finalizando...' : 'Finalizar'}
-                        </button>
-                      </div>
-                    </div>
+                    <div className="product-form"><label className="product-field">Disponibilidade inicial<select value={availableMinutes} onChange={e => setAvailableMinutes(e.target.value)}>{[['5', 'Até 5 minutos'], ['10', 'Até 10 minutos'], ['20', 'Até 20 minutos'], ['30', '30 minutos ou mais'], ['0', 'Prefiro decidir a cada dia']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="product-muted">Peso, altura, foto e meta corporal não são obrigatórios para começar. O aplicativo não prescreve treino ou alimentação com base nessas escolhas.</p><div className="ui-actions"><button type="button" className="ui-button ui-button--secondary" disabled={isLoading} onClick={() => setStep(4)}>Voltar</button><button type="submit" className="ui-button ui-button--primary" disabled={isLoading}>{isLoading ? 'Criando conta…' : 'Começar meu cuidado'}</button></div></div>
                   )}
                 </form>
               </motion.div>

@@ -65,7 +65,7 @@ export function BillingSettingsSection() {
               <Crown size={16} />
               Premium vitalício
             </button>
-          ) : isPro ? (
+          ) : isPro || snapshot.customerId || snapshot.stripeCustomerId ? (
             <button
               type="button"
               disabled={action === 'portal'}
@@ -77,7 +77,7 @@ export function BillingSettingsSection() {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-gd/20 transition-all hover:bg-gm disabled:opacity-60"
             >
               {action === 'portal' ? <Loader2 size={16} className="animate-spin" /> : <ExternalLink size={16} />}
-              Gerenciar
+              Gerenciar assinatura e cancelamento
             </button>
           ) : (
             <button
@@ -103,6 +103,8 @@ export function BillingSettingsSection() {
           Sua assinatura está marcada para cancelamento no fim do período.
         </div>
       )}
+
+      <p className="product-muted mt-4">O cancelamento da assinatura é feito no portal de cobrança e não exclui sua conta ou histórico. Desativação e exclusão de dados ficam em Privacidade e dados.</p>
 
       {error && (
         <div className="mt-4 flex items-start gap-2 rounded-2xl border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-500">

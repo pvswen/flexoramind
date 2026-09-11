@@ -7,6 +7,7 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import { registerPwaInstallPrompt } from './utils/pwaInstall';
 import { registerServiceWorker } from './utils/registerServiceWorker';
 import './index.css';
+import './styles/product.css';
 
 registerPwaInstallPrompt();
 configureDiagnostics(async diagnostic => {

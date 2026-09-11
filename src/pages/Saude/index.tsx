@@ -9,6 +9,7 @@ import { useBilling } from '../../billing/BillingContext';
 import { cn } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { PageHero } from '../../components/PageHero';
+import { Button, Surface } from '../../components/ui';
 import { Activity, Scale, Pill, Sparkles, X, Droplets } from 'lucide-react';
 import { canEnableNotificationSetting, ensureNotificationPermission } from '../../utils/notificationPermission';
 import { useSwipe } from '../../hooks/useSwipe';
@@ -17,6 +18,12 @@ import { SaudeDicas } from './SaudeDicas';
 import { SaudeCheckin } from './SaudeCheckin';
 import { SaudeMetricas } from './SaudeMetricas';
 import { SaudeSuplementos } from './SaudeSuplementos';
+
+const TAB_IDS = ['overview', 'metrics', 'supplements', 'tips'] as const;
+type HealthTab = typeof TAB_IDS[number];
+function resolveHealthTab(value: string | null): HealthTab {
+  return TAB_IDS.includes(value as HealthTab) ? value as HealthTab : 'overview';
+}
 
 export const Saude = React.memo(({
   activeSubTab,
@@ -45,25 +52,21 @@ export const Saude = React.memo(({
     setWeightGoal,
   } = useAppContext();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'supplements' | 'tips'>(
-    (activeSubTab as any) === 'sleep' ? 'overview' : (activeSubTab as any) || 'overview'
-  );
+  const [activeTab, setActiveTab] = useState<HealthTab>(() => resolveHealthTab(activeSubTab));
 
   const today = useLocalDateKey();
-  const todayCheckin = state.dailyCheckins?.[today] || {};
+  const todayCheckin = state.dailyCheckins?.[today] || { date: today };
 
   useEffect(() => {
-    if (activeSubTab && activeSubTab !== 'sleep') {
-      setActiveTab(activeSubTab as any);
-    }
+    setActiveTab(resolveHealthTab(activeSubTab));
   }, [activeSubTab]);
 
-  const TAB_IDS = ['overview', 'metrics', 'supplements', 'tips'] as const;
   const handleSetActiveTab = React.useCallback(
-    (tab: any) => {
-      playSound('UI');
-      setActiveTab(tab);
-      setActiveSubTab(tab);
+    (tab: string) => {
+        playSound('UI');
+        const target = resolveHealthTab(tab);
+        setActiveTab(target);
+        setActiveSubTab(target);
     },
     [playSound, setActiveSubTab]
   );
@@ -128,20 +131,20 @@ export const Saude = React.memo(({
     setPromptModal({
       isOpen: true,
       title: 'Defina sua meta de hidratação (em Litros):',
-      value: (state.hydrationGoal || state.weight * 0.035).toFixed(1),
+      value: state.hydrationGoalMl ? String(state.hydrationGoalMl / 1000) : '',
       onSubmit: (val: string) => {
         const newGoal = parseFloat(val);
         if (!isNaN(newGoal)) {
-          setHydrationGoal(newGoal);
+          setHydrationGoal(newGoal * 1000);
           setSaveMessage('Meta de hidratação salva em agenda');
         }
       },
     });
-  }, [state.hydrationGoal, state.weight, setHydrationGoal]);
+  }, [state.hydrationGoalMl, setHydrationGoal]);
 
   // --- Calculations ---
   const calculateAge = (dob: string) => {
-    if (!dob) return 25;
+    if (!dob) return Number.NaN;
     const birthDate = new Date(dob);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
@@ -150,15 +153,9 @@ export const Saude = React.memo(({
     return age;
   };
   const age = calculateAge(state.dob);
+  const hasBodyProfile = state.weight > 0 && state.height > 0 && Number.isFinite(age) && age > 0 && state.gender !== 'other';
   const h = state.height > 3 ? state.height / 100 : state.height;
   const bmi = state.weight / Math.pow(h, 2);
-  const getBMICategory = (val: number) => {
-    if (val < 18.5) return { label: 'Abaixo do peso', color: 'text-gm', risk: 'Baixo (mas risco de deficiências)' };
-    if (val < 25) return { label: 'Peso normal', color: 'text-gd', risk: 'Mínimo' };
-    if (val < 30) return { label: 'Sobrepeso', color: 'text-gm', risk: 'Moderado' };
-    return { label: 'Obesidade', color: 'text-red-500', risk: 'Alto' };
-  };
-  const bmiInfo = getBMICategory(bmi);
   const bmr =
     state.gender === 'male'
       ? 10 * state.weight + 6.25 * (h * 100) - 5 * age + 5
@@ -167,6 +164,7 @@ export const Saude = React.memo(({
   const tdee = Math.round(bmr * (latestMetrics?.activityLevel || 1.2));
 
   const handleSaveMetrics = (existingDate?: string) => {
+    if (!hasBodyProfile || !Number.isFinite(metricForm.weight) || !Number.isFinite(metricForm.height) || metricForm.weight <= 0 || metricForm.height <= 0) return;
     const newMetrics: HealthMetrics = {
       date: existingDate || new Date().toISOString(),
       weight: metricForm.weight,
@@ -252,8 +250,8 @@ export const Saude = React.memo(({
     }
     return totalCount > 0 ? `${Math.round((takenCount / totalCount) * 100)}%` : '0%';
   }, [supplementWeekSummary]);
-  const hydrationGoal = state.hydrationGoal || state.weight * 0.035;
-  const hydrationToday = (todayCheckin as any).hydration || 0;
+  const hydrationGoal = (state.hydrationGoalMl || 0) / 1000;
+  const hydrationToday = (todayCheckin.hydrationMl || 0) / 1000;
   const supplementsTakenToday = dailyLogs.filter((log: SupplementLog) => log.taken).length;
   const canAddSupplementProtocol = dailyLogs.length < entitlements.maxSupplementProtocols;
   const requestAddSupplement = useCallback(() => {
@@ -265,23 +263,6 @@ export const Saude = React.memo(({
     setShowSuppModal(true);
   }, [canAddSupplementProtocol, openUpgrade]);
 
-  const supplementRecommendations = useMemo(() => {
-    const recs = [
-      { name: 'Creatina', reason: 'Melhora performance e força muscular.', dose: '5g/dia' },
-      { name: 'Multivitamínico', reason: 'Garante o aporte de micronutrientes essenciais.', dose: '1 cápsula no café' },
-    ];
-    if (state.weight > 80) {
-      recs.push({ name: 'Whey Protein', reason: 'Praticidade para bater meta proteica elevada.', dose: '45g pós-treino' });
-    } else {
-      recs.push({ name: 'Whey Protein', reason: 'Auxilia na recuperação muscular.', dose: '30g pós-treino' });
-    }
-    if (age > 40) {
-      recs.push({ name: 'Colágeno', reason: 'Saúde articular e elasticidade da pele.', dose: '10g/dia' });
-    } else {
-      recs.push({ name: 'Ômega 3', reason: 'Saúde cardiovascular e anti-inflamatório.', dose: '2 caps/dia' });
-    }
-    return recs;
-  }, [state.weight, age]);
 
   const TABS = [
     { id: 'overview', label: 'Início', icon: Activity },
@@ -311,12 +292,12 @@ export const Saude = React.memo(({
     >
       <PageHero
         eyebrow="Saúde"
-        title="Painel físico"
-        description="Acompanhe métricas corporais, hidratação e suplementos em um único resumo antes de navegar pelas abas."
+        title="Ferramentas avançadas"
+        description="Registros opcionais de medidas, hidratação e suplementos. Não substituem avaliação profissional."
         icon={Activity}
         metrics={[
-          { icon: Activity, label: 'IMC', value: bmi.toFixed(1), helper: bmiInfo.label },
-          { icon: Scale, label: 'TDEE', value: tdee, helper: 'kcal/dia' },
+          { icon: Activity, label: 'IMC', value: state.weight > 0 && state.height > 0 ? bmi.toFixed(1) : 'Não informado', helper: 'Estimativa numérica' },
+          { icon: Scale, label: 'TDEE', value: hasBodyProfile ? tdee : 'Não informado', helper: 'kcal/dia' },
           { icon: Droplets, label: 'Hidratação', value: `${hydrationToday.toFixed(1)}L`, helper: `meta ${hydrationGoal.toFixed(1)}L` },
           { icon: Pill, label: 'Suplementos', value: `${supplementsTakenToday}/${dailyLogs.length}`, helper: `semana ${weeklyAdherence}` },
         ]}
@@ -340,6 +321,7 @@ export const Saude = React.memo(({
       </div>
 
       {/* Tab Content */}
+      {!hasBodyProfile && <Surface><h2>Medidas são opcionais</h2><p>Para usar estimativas corporais, informe peso, altura, nascimento e os dados necessários no perfil. Os outros registros continuam disponíveis.</p><Button variant="secondary" className="mt-4" onClick={() => setGlobalActiveTab('perfil')}>Completar dados para esta ferramenta</Button></Surface>}
       <AnimatePresence mode="wait">
         {activeTab === 'tips' && (
           <SaudeDicas key="tips" handleSetActiveTab={handleSetActiveTab} />
@@ -349,8 +331,7 @@ export const Saude = React.memo(({
           <SaudeCheckin
             key="overview"
             bmi={bmi}
-            bmiInfo={bmiInfo}
-            tdee={tdee}
+            tdee={hasBodyProfile ? tdee : Number.NaN}
             state={state}
             todayCheckin={todayCheckin}
             today={today}
@@ -368,7 +349,7 @@ export const Saude = React.memo(({
           />
         )}
 
-        {activeTab === 'metrics' && (
+        {activeTab === 'metrics' && hasBodyProfile && (
           <SaudeMetricas
             key="metrics"
             setShowMetricModal={setShowMetricModal}
@@ -384,7 +365,6 @@ export const Saude = React.memo(({
           <SaudeSuplementos
             key="supplements"
             dailyLogs={dailyLogs}
-            supplementRecommendations={supplementRecommendations}
             showSuppModal={showSuppModal}
             setShowSuppModal={setShowSuppModal}
             editingSupplement={editingSupplement}

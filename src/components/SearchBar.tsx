@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Search, X, Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings } from 'lucide-react';
+import { Search, X, Home, CheckSquare, TrendingUp, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { NAV_ITEMS } from '../data/core/nav-items';
+import { NAV_ITEMS, navigationArea, NAV_TITLES } from '../data/core/nav-items';
 import { cn } from '../lib/utils';
 
 const ICON_MAP: Record<string, React.ElementType> = {
-  Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
+  Home, CheckSquare, TrendingUp, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
 };
 
 export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default' }: { setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
@@ -26,7 +26,7 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
     const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const normalized = normalize(deferredQuery.trim());
     if (!normalized) return NAV_ITEMS;
-    return NAV_ITEMS.filter((item) => normalize(item.label).includes(normalized));
+    return NAV_ITEMS.filter((item) => normalize(`${item.label} ${NAV_TITLES[navigationArea(item.id)] || ''}`).includes(normalized));
   }, [deferredQuery]);
 
   return (

@@ -345,3 +345,29 @@ Implementação desta rodada:
 Validação: `npm run typecheck` e `npm run build` passaram nesta rodada, conforme combinado. Não atribuir os 152 testes unitários, 16 E2E e 13 testes Firebase da rodada anterior a estas alterações. Revisão visual, funcional e em dispositivos fica com o mantenedor. Nenhuma migração de dados foi executada.
 
 Entrega solicitada em seguida pelo mantenedor: atualizar os changelogs e enviar todas estas alterações para `main`, sem acompanhar o Vercel. O commit de entrega usa a mensagem `feat: add liquid glass UI and improve theme editing`; inclui código, changelog Markdown, página de novidades e esta memória. Não implica publicação de Functions/regras Firebase nem criação de uma nova versão nativa.
+
+## 19. Reformulação do produto — somente Parte 1 — 2026-09-07
+
+Instrução vigente: implementar **apenas a primeira parte** e aguardar comando para a segunda e terceira. Não confundir esta entrega com a reformulação visual anterior ou com autorização para deploy. O checkout está em `main`, sem commit/push nesta tarefa, mantendo `0.55.1`/build 60.
+
+Registro detalhado e limites: `REFORMULACAO_PARTE_1.md`.
+
+Implementado:
+
+- Quatro destinos compartilhados por sidebar e dock: Hoje (`dashboard`), Minha rotina (`checklist`), Biblioteca (`biblioteca`) e Evolução (`evolucao`). Rotina tem Hoje/Semana/Calendário/Metas; conta agrupa Perfil/Configurações/Aparência/Ajuda. Ajuda inclui Sobre/Novidades.
+- `ProductAreas.tsx` cria Biblioteca, Evolução e visão semanal somente de leitura. Reutiliza páginas e relatórios existentes, não cria modelo novo de check-in/planejamento.
+- Dashboard e Checklist simplificados. Recursos de treino, refeições, diário, check-in, pausas, sono, passos, água e ferramentas avançadas permanecem acessíveis.
+- Aliases `xp` e `desafios` abrem Evolução. Hashes de rota são reconhecidos sem tratar a âncora de acessibilidade `#main-content` como uma rota.
+- Removidas concessões de XP, ações de desafios/missões/escudos, aviso de nível, alerta de sequência e Pomodoro. Temporizadores de treino e autocuidado mantidos. `useGamificationActions` conserva o nome legado, mas só contém ações de metas/tutorial/revisão, sem recompensas.
+- Removidos componentes não consumidos: XPPage, Desafios, DailyMissions, XpStreakSwitcher, HomeCarousel, ShareModal e ShareProgressCard. Recuperáveis no Git; não são dados de usuários.
+- Relatórios e compartilhamento usam contagens de registros em vez de XP/níveis/streak. Saíram sugestão automática de doses e classificação geral de risco por IMC; registros manuais continuam.
+- Removido editor antigo de atalhos que não tem efeito na navegação fixa; `settings.quickAccess` continua preservado. Ferramentas avançadas agora validam a subaba recebida para não abrir vazias após visitar históricos de outras áreas.
+- README, CHANGELOG.md e a página Novidades documentam esta entrega como ainda não publicada.
+
+Preservação: `xp`, `xpPhysical`, `xpMental`, `challenges`, `dailyMissions`, `streakShields`, `activeBadge` e `unlockedBadges` permanecem no estado/hidratação/sincronização. Não excluir esses campos nem executar migração como continuação implícita. Preços, limites e autorização Free/PRO não foram alterados. Não houve escrita em produção, alteração de regras, Functions, Stripe ou projetos nativos.
+
+Validação nesta rodada: typecheck e 175 testes Vitest passaram; auditorias de exercícios/catálogo, mojibake, versão e build web passaram. A suíte E2E foi atualizada para usar as quatro áreas, menu da conta e busca, esperar o conteúdo lazy e conferir preservação de XP antigo/aliases. Resultado E2E final será registrado no fechamento abaixo.
+
+Observações dos testes: o cadastro publicava nome antes do perfil completo; o teste agora aguarda altura/peso e demais campos em vez de ler imediatamente após o nome. O fluxo de autenticação não foi alterado. A espera de navegação usa um heading de conteúdo (Configurações utiliza h2), não apenas o contêiner da rota ou a suposição de h1 em todas as telas.
+
+**Atualização em 11/09/2026:** as Partes 2 e 3 foram autorizadas e implementadas localmente após este registro histórico. Consulte `REFORMULACAO_PARTES_2_3.md` antes de continuar. Foram acrescentados check-in compartilhado, rotina por ocorrência e vínculo de atividade, jornadas simples, revisão de treino, gravação por ID sem corte em 50, novas datas/unidades explícitas e merge por entidade. Dados legados não foram migrados em produção; limites do esquema 1 e unidades antigas ainda exigem tratamento controlado. Conta, visual e plataformas nativas permanecem sob aceite do mantenedor. Nenhum commit/push/deploy nesta rodada. `npm run check` final passou: tipagem, 186 testes (12 arquivos), auditorias, mojibake, versão e build web. E2E/Emulator/nativos não executados nesta rodada.

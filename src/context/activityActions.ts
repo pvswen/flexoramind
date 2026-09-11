@@ -1,4 +1,5 @@
 import React from 'react';
+import { upsertById } from '../domain/product';
 import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroState, SelfCareTimerState, WorkoutTimerState, CustomMeal, AppState, HealthMetrics, SupplementLog, AppReminder, Goal, CustomWorkout, WorkoutSet, WorkoutSession, DayData, DiaryEntry } from './appState';
 
 export function useActivityActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
@@ -22,15 +23,16 @@ export function useActivityActions(setState: React.Dispatch<React.SetStateAction
     }));
   }, []);
 
-  const addCustomMeal = React.useCallback((day: string, meal: Omit<CustomMeal, 'id'>) => {
+  const addCustomMeal = React.useCallback((day: string, meal: Omit<CustomMeal, 'id'> & { id?: string }) => {
+    const id = meal.id || crypto.randomUUID();
     setState((prev) => {
-      const newMeal = { ...meal, id: `meal_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}` };
+      const newMeal = { ...meal, id };
       const currentDayMeals = prev.customMeals?.[day] || [];
       return {
         ...prev,
         customMeals: {
           ...(prev.customMeals || {}),
-          [day]: [...currentDayMeals, newMeal]
+          [day]: upsertById(currentDayMeals, newMeal)
         }
       };
     });
@@ -75,9 +77,7 @@ export function useActivityActions(setState: React.Dispatch<React.SetStateAction
   const saveWorkoutSession = React.useCallback((session: WorkoutSession) => {
     setState((prev) => ({
       ...prev,
-      workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
-      xp: prev.xp + 50,
-      xpPhysical: (prev.xpPhysical || 0) + 50
+      workoutHistory: upsertById(prev.workoutHistory || [], session),
     }));
   }, []);
 

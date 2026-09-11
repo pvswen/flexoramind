@@ -7,20 +7,7 @@ export function useGamificationActions(setState: React.Dispatch<React.SetStateAc
     setState((prev) => ({ ...prev, tutorialCompleted: true }));
   }, []);
 
-  const completeDailyMission = React.useCallback((missionId: string) => {
-    const todayDate = localDateKey();
-    setState((prev) => {
-      const dm = prev.dailyMissions || { date: '', completedIds: [] };
-      const isToday = dm.date === todayDate;
-      const currentIds = isToday ? dm.completedIds : [];
-      if (currentIds.includes(missionId)) return prev;
-      return { ...prev, dailyMissions: { date: todayDate, completedIds: [...currentIds, missionId] } };
-    });
-  }, []);
 
-  const awardStreakShield = React.useCallback(() => {
-    setState((prev) => ({ ...prev, streakShields: Math.min(3, (prev.streakShields ?? 0) + 1) }));
-  }, []);
 
   const dismissWeeklyReview = React.useCallback(() => {
     const today = localDateKey();
@@ -73,5 +60,5 @@ export function useGamificationActions(setState: React.Dispatch<React.SetStateAc
     }));
   }, []);
 
-  return { completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress };
+  return { completeTutorial, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress };
 }

@@ -1,4 +1,5 @@
-import { NAV_TITLES } from './data/core/nav-items';
+import { NAV_TITLES, resolveNavigationId } from './data/core/nav-items';
+import { AreaNavigation } from './components/AreaNavigation';
 import { shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
 import { localDateKey, dateKeyFromTimestamp, calendarDayDifference } from './utils/dateKey';
 import { send as sendNotification, start as startNotifications } from './services/notificationService';
@@ -18,7 +19,6 @@ import { softSpring } from './lib/motion';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
-import { LEVELS } from './data/core/levels';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -31,8 +31,9 @@ import { isNotificationGranted, requestNotificationPermissionIfDefault } from '.
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
 const loadMetas = () => import('./pages/Metas').then(m => ({ default: m.Metas }));
-const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage }));
-const loadDesafios = () => import('./pages/Desafios').then(m => ({ default: m.Desafios }));
+const loadBiblioteca = () => import('./pages/ProductAreas').then(m => ({ default: m.Biblioteca }));
+const loadEvolucao = () => import('./pages/ProductAreas').then(m => ({ default: m.Evolucao }));
+const loadSemana = () => import('./pages/ProductAreas').then(m => ({ default: m.RoutineWeek }));
 const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
 const loadPassos = () => import('./pages/Passos').then(m => ({ default: m.Passos }));
 const loadMentalPage = () => import('./pages/MentalPage').then(m => ({ default: m.MentalPage }));
@@ -56,8 +57,9 @@ const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m =>
 const Dashboard = lazy(loadDashboard);
 const Checklist = lazy(loadChecklist);
 const Metas = lazy(loadMetas);
-const XPPage = lazy(loadXPPage);
-const Desafios = lazy(loadDesafios);
+const Biblioteca = lazy(loadBiblioteca);
+const Evolucao = lazy(loadEvolucao);
+const Semana = lazy(loadSemana);
 const Saude = lazy(loadSaude);
 const Passos = lazy(loadPassos);
 const MentalPage = lazy(loadMentalPage);
@@ -80,8 +82,10 @@ const SleepTrackerPage = lazy(loadSleepTrackerPage);
 const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   dashboard: loadDashboard,
   checklist: loadChecklist,
-  xp: loadXPPage,
-  desafios: loadDesafios,
+  biblioteca: loadBiblioteca,
+  evolucao: loadEvolucao,
+  semana: loadSemana,
+  metas: loadMetas,
   saude: loadSaude,
   mental: loadMentalPage,
   diario: loadDiarioPage,
@@ -100,13 +104,7 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   customizacao: loadCustomizacao,
 };
 
-const IDLE_PREFETCHERS = [
-  loadSaude,
-  loadTreinos,
-  loadChecklist,
-  loadXPPage,
-  loadRefeicoes,
-];
+const IDLE_PREFETCHERS = [loadChecklist];
 
 const DESKTOP_LAYOUT_TABS = new Set([
   'dashboard',
@@ -121,8 +119,10 @@ const DESKTOP_LAYOUT_TABS = new Set([
   'meditacao',
   'sono',
   'crise',
-  'xp',
-  'desafios',
+  'biblioteca',
+  'evolucao',
+  'semana',
+  'metas',
   'perfil',
   'config',
   'customizacao',
@@ -233,28 +233,6 @@ function resolveAdaptiveAnimationMode({
   return 'full';
 }
 
-// Progress feedback never interrupts an activity or takes focus.
-function LevelUpModal() {
-  const { state, user } = useAppContext();
-  const previous = useRef<{ uid?: string; level: number } | null>(null);
-  const [message, setMessage] = useState('');
-  useEffect(() => {
-    const level = LEVELS.reduce((value, entry, index) => state.xp >= entry.min ? index : value, 0);
-    if (previous.current && previous.current.uid === user?.uid && level > previous.current.level) {
-      setMessage(`Seu progresso foi atualizado: ${LEVELS[level].name}.`);
-    }
-    previous.current = { uid: user?.uid, level };
-  }, [state.xp, user?.uid]);
-  useEffect(() => {
-    if (!message) return;
-    const timer = window.setTimeout(() => setMessage(''), 6000);
-    return () => window.clearTimeout(timer);
-  }, [message]);
-  return message ? <div role="status" className="ui-progress-notice">
-    <span>{message}</span><button type="button" aria-label="Fechar aviso de progresso" onClick={() => setMessage('')}>×</button>
-  </div> : null;
-}
-
 const PageRouteFallback = () => (
   <div className="ui-route-loading" role="status"><span className="ui-loading-spinner" aria-hidden="true" />Carregando área…</div>
 );
@@ -267,10 +245,15 @@ const PTITLES = NAV_TITLES;
 function AppContent() {
   const { state, isDataLoaded, isAuthReady, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => resolveNavigationId(window.location.hash.replace(/^#\//, '')));
   const [emergencyAccess, setEmergencyAccess] = useState(() => window.location.hash === '#/emergencia');
   useEffect(() => {
-    const update = () => setEmergencyAccess(window.location.hash === '#/emergencia');
+    const update = () => {
+      setEmergencyAccess(window.location.hash === '#/emergencia');
+      if (window.location.hash.startsWith('#/') && window.location.hash !== '#/emergencia') {
+        setActiveTab(resolveNavigationId(window.location.hash.slice(2)));
+      }
+    };
     window.addEventListener('hashchange', update);
     // Load the emergency module while online so it remains usable offline.
     void loadCrisisModePage().catch(() => undefined);
@@ -346,6 +329,7 @@ function AppContent() {
   }, [state.settings.hapticsEnabled]);
 
   const navigateToTab = useCallback((tab: string) => {
+    tab = resolveNavigationId(tab);
     if (tab === activeTabRef.current) return;
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
@@ -355,6 +339,7 @@ function AppContent() {
   }, []);
 
   const handleSetActiveTab = useCallback((tab: string) => {
+    tab = resolveNavigationId(tab);
     if (tab === activeTabRef.current) return;
     playSound('UI');
     tabHistoryRef.current.push(activeTabRef.current);
@@ -550,11 +535,7 @@ function AppContent() {
       cancelers.push(cancelIdle);
     });
 
-    // Pre-load exercises.json during idle time (821 KB, out of main bundle).
-    const cancelExerciseLoad = runWhenIdle(() => {
-      if (!cancelled) prefetchExerciseCatalog();
-    });
-    cancelers.push(cancelExerciseLoad);
+    // The exercise catalogue is loaded by the workout route, not by Today.
 
     return () => {
       cancelled = true;
@@ -709,7 +690,7 @@ function AppContent() {
 
   const useDesktopPageLayout = DESKTOP_LAYOUT_TABS.has(activeTab);
 
-  if (emergencyAccess) return <div className="min-h-screen bg-cr p-4">
+  if (emergencyAccess) return <div className="product-emergency min-h-screen bg-cr p-4">
     <a href="#" className="mb-4 inline-block rounded-xl border px-4 py-2">Voltar ao aplicativo</a>
     <PageErrorBoundary pageName="crise"><Suspense fallback={<PageRouteFallback />}><CrisisModePage /></Suspense></PageErrorBoundary>
   </div>;
@@ -729,7 +710,6 @@ function AppContent() {
       {!user && <a href="#/emergencia" className="fixed bottom-3 right-3 z-[100] rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-lg">Preciso de ajuda agora</a>}
       
       {/* Global Level-Up celebration modal */}
-      <LevelUpModal />
 
       {/* Global Toast notifications */}
       <ToastContainer />
@@ -869,18 +849,20 @@ function AppContent() {
                   data-desktop-layout={useDesktopPageLayout ? 'true' : undefined}
                 >
                   <PageErrorBoundary pageName={activeTab}>
+                  <AreaNavigation activeTab={activeTab} navigate={handleSetActiveTab} />
                   <Suspense fallback={<PageRouteFallback />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'metas' && <Metas />}
-                    {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
-                    {activeTab === 'desafios' && <Desafios />}
+                    {activeTab === 'biblioteca' && <Biblioteca setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'evolucao' && <Evolucao setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'semana' && <Semana setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'passos' && <Passos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'mental' && <MentalPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'diario' && <DiarioPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'meditacao' && <MeditacaoPage />}
-                    {activeTab === 'crise' && <CrisisModePage />}
+                    {activeTab === 'crise' && <div className="product-emergency"><CrisisModePage /></div>}
                     {activeTab === 'sono' && <SleepTrackerPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}

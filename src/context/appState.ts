@@ -90,9 +90,13 @@ export interface CustomMeal {
   carbs?: number;
   fat?: number;
   ings: string[];
+  portion?: string;
+  loggedOn?: string;
+  caloriesProvided?: boolean;
 }
 
 export interface AppState {
+  wellbeingPreferences?: { goals: string[]; activities: string[]; minutesPerDay: number };
   name: string;
   email: string;
   role: 'student';
@@ -121,6 +125,8 @@ export interface AppState {
   scheduledDeletionDate?: string;
   weightGoal?: number;
   hydrationGoal?: number;
+  /** Explicit units for new writes; ambiguous legacy values are preserved separately. */
+  hydrationGoalMl?: number;
   weightHistory?: { date: string; weight: number }[];
   reminders?: AppReminder[];
   evolutionPhase?: number;
@@ -137,7 +143,8 @@ export interface AppState {
     sleepQuality?: number; 
     sleepNotes?: string; 
     mood?: number; 
-    hydration?: number; 
+    hydration?: number;
+    hydrationMl?: number;
     energy?: number; 
     gratitude?: string;
     steps?: number;
@@ -186,6 +193,13 @@ export interface AppReminder {
   active: boolean;
   createdAt?: string;
   updatedAt?: string;
+  /** Optional journey metadata over the existing reminder store; no legacy migration. */
+  routine?: {
+    destination: string;
+    notify: boolean;
+    startsOn: string;
+    occurrences?: Record<string, { status: 'done' | 'skipped' | 'rescheduled'; at: string; movedTo?: string; activity?: import('../domain/product').ActivityReference }>;
+  };
 }
 
 export interface Goal {
@@ -235,6 +249,7 @@ export interface WorkoutSet {
 }
 
 export interface WorkoutSession {
+  startedAt?: string;
   id: string;
   date: string;
   workoutTitle: string;
@@ -259,6 +274,8 @@ export interface DayData {
 }
 
 export interface DiaryEntry {
+  /** Stable IDs prevent a restored pause from being recorded twice. */
+  practiceIds?: string[];
   text: string;
   mood: number;
   energy: number;

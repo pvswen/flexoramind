@@ -57,7 +57,7 @@ const GOAL_TEMPLATES = [
 ];
 
 export const Metas = React.memo(() => {
-  const { state, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress, awardXP } = useAppContext();
+  const { state, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useAppContext();
   const { entitlements, isPro } = useBilling();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
@@ -80,9 +80,6 @@ export const Metas = React.memo(() => {
 
   const handleUpdateProgress = (goal: Goal, newValue: number) => {
     updateGoalProgress(goal.id, Math.max(0, newValue));
-    if (newValue >= goal.targetValue && !goal.completedAt) {
-      awardXP(50, 'Meta concluída!', 'mental');
-    }
   };
 
   const handleDelete = (id: string) => {

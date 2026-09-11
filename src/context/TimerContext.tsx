@@ -1,15 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-
-export interface PomodoroState {
-  running: boolean;
-  time: number;
-  phase: 'focus' | 'break';
-  taskName: string;
-}
+import { useAppContext } from './AppContext';
 
 export interface SelfCareTimerState {
   running: boolean;
   time: number;
+  duration?: number;
+  practiceId?: string;
+  breathingId?: string;
+  recordId?: string;
+  recorded?: boolean;
 }
 
 export interface WorkoutTimerState {
@@ -19,10 +18,8 @@ export interface WorkoutTimerState {
 }
 
 interface TimerContextType {
-  pomodoro: PomodoroState;
   selfCareTimer: SelfCareTimerState;
   workoutTimer: WorkoutTimerState;
-  updatePomodoro: (pomodoro: Partial<PomodoroState>) => void;
   updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
   updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
 }
@@ -30,9 +27,31 @@ interface TimerContextType {
 const TimerContext = createContext<TimerContextType | undefined>(undefined);
 
 export function TimerProvider({ children }: { children: React.ReactNode }) {
-  const [pomodoro, setPomodoro] = useState<PomodoroState>({ running: false, time: 25 * 60, phase: 'focus', taskName: '' });
-  const [selfCareTimer, setSelfCareTimer] = useState<SelfCareTimerState>({ running: false, time: 0 });
-  const [workoutTimer, setWorkoutTimer] = useState<WorkoutTimerState>({ running: false, time: 0 });
+  const { user } = useAppContext();
+  return <TimerSessionProvider uid={user?.uid || 'public'}>{children}</TimerSessionProvider>;
+}
+
+function TimerSessionProvider({ children, uid }: { children: React.ReactNode; uid: string }) {
+  const storageKey = `flexoramind:timers:${uid}`;
+  const read = <T extends { running: boolean; time: number }>(field: string, fallback: T): T => {
+    try {
+      const item = JSON.parse(sessionStorage.getItem(storageKey) || '{}')[field];
+      if (item && Number.isFinite(item.time) && item.time >= 0) return { ...item, running: false } as T;
+    } catch { /* Restore safely paused; malformed timers are ignored. */ }
+    return fallback;
+  };
+  const [selfCareTimer, setSelfCareTimer] = useState<SelfCareTimerState>(() => read('selfCareTimer', { running: false, time: 0 }));
+  const [workoutTimer, setWorkoutTimer] = useState<WorkoutTimerState>(() => read('workoutTimer', { running: false, time: 0 }));
+  const [loadedUid, setLoadedUid] = useState(uid);
+  useEffect(() => {
+    setSelfCareTimer(read('selfCareTimer', { running: false, time: 0 }));
+    setWorkoutTimer(read('workoutTimer', { running: false, time: 0 }));
+    setLoadedUid(uid);
+  }, [uid]);
+  useEffect(() => {
+    if (loadedUid !== uid) return;
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ selfCareTimer, workoutTimer })); } catch { /* Current session stays in memory. */ }
+  }, [storageKey, selfCareTimer, workoutTimer, loadedUid, uid]);
 
   // Delta Time ref — stores the last tick timestamp to compensate for browser throttling.
   // When a browser tab is inactive or the phone locks the screen, setTimeout/setInterval
@@ -48,21 +67,6 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       lastTickRef.current = now;
       // Cap at 60s to avoid huge jumps when resuming from a long background suspension
       const safeD = Math.min(Math.max(deltaSecs, 1), 60);
-
-      // Pomodoro (countdown)
-      setPomodoro(prev => {
-        if (!prev.running) return prev;
-        const newTime = prev.time - safeD;
-        if (newTime > 0) {
-          return { ...prev, time: newTime };
-        } else {
-          if (prev.phase === 'focus') {
-            return { ...prev, running: false, time: 5 * 60, phase: 'break' };
-          } else {
-            return { ...prev, running: false, time: 25 * 60, phase: 'focus' };
-          }
-        }
-      });
 
       // Self Care (countdown)
       setSelfCareTimer(prev => {
@@ -94,12 +98,6 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, []);
 
-  const updatePomodoro = React.useCallback((updates: Partial<PomodoroState>) => {
-    // Reset delta on manual update so the first tick after an action is clean
-    lastTickRef.current = Date.now();
-    setPomodoro(prev => ({ ...prev, ...updates }));
-  }, []);
-
   const updateSelfCareTimer = React.useCallback((updates: Partial<SelfCareTimerState>) => {
     lastTickRef.current = Date.now();
     setSelfCareTimer(prev => ({ ...prev, ...updates }));
@@ -111,8 +109,8 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const contextValue = React.useMemo(() => ({ 
-    pomodoro, selfCareTimer, workoutTimer, updatePomodoro, updateSelfCareTimer, updateWorkoutTimer 
-  }), [pomodoro, selfCareTimer, workoutTimer, updatePomodoro, updateSelfCareTimer, updateWorkoutTimer]);
+    selfCareTimer, workoutTimer, updateSelfCareTimer, updateWorkoutTimer
+  }), [selfCareTimer, workoutTimer, updateSelfCareTimer, updateWorkoutTimer]);
 
   return (
     <TimerContext.Provider value={contextValue}>

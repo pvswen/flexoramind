@@ -14,6 +14,8 @@ import { useAppContext, CustomMeal } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
 import { useBilling } from '../billing/BillingContext';
+import { MealJournal } from './MealJournal';
+import { Button } from '../components/ui';
 
 // ── Accent tokens ──────────────────────────────────────────────
 const accent = {
@@ -249,7 +251,7 @@ const MealCard = React.memo(function MealCard({ meal, isSuggestion, onDelete, on
           </div>
           <div className="flex flex-col items-end gap-1 shrink-0">
             <span className={cn('text-[10px] font-black px-2 py-0.5 rounded-full', meta.bg, meta.color)}>
-              ~{meal.kcal} kcal
+              {'caloriesProvided' in meal && meal.caloriesProvided === false ? 'Calorias não informadas' : `~${meal.kcal} kcal`}
             </span>
             <div className={cn('flex items-center gap-1 transition-transform', expanded && 'rotate-180')}>
               {isSuggestion ? (
@@ -451,78 +453,7 @@ const ShoppingList = React.memo(function ShoppingList() {
 // Nutritional Goal Banner
 // ══════════════════════════════════════════════════════════════
 const NutritionalGoal = React.memo(function NutritionalGoal() {
-  const { state } = useAppContext();
-
-  const age = useMemo(() => {
-    const bd = new Date(state.dob);
-    const today = new Date();
-    let a = today.getFullYear() - bd.getFullYear();
-    const m = today.getMonth() - bd.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) a--;
-    return a;
-  }, [state.dob]);
-
-  const { tdee } = useMemo(() => {
-    const h = state.height > 3 ? state.height / 100 : state.height;
-    const b = state.gender === 'male'
-      ? (10 * state.weight) + (6.25 * (h * 100)) - (5 * age) + 5
-      : (10 * state.weight) + (6.25 * (h * 100)) - (5 * age) - 161;
-    const t = isNaN(b) ? 0 : Math.round(b * 1.2);
-    return { bmr: b, tdee: t };
-  }, [state.weight, state.height, state.gender, age]);
-
-  const isLosing  = state.weightGoal && state.weightGoal < state.weight;
-  const isGaining = state.weightGoal && state.weightGoal > state.weight;
-  const targetKcal = isLosing ? tdee - 500 : isGaining ? tdee + 300 : tdee;
-
-  const goalMeta = isLosing
-    ? { label: 'Déficit calórico', desc: 'Foco em perda de gordura corporal com preservação muscular.', color: 'text-blue-500', bg: 'bg-blue-500/10', border: 'border-blue-500/25', icon: Flame }
-    : isGaining
-    ? { label: 'Superávit calórico', desc: 'Foco em ganho de massa muscular com nutrição adequada.', color: 'text-green-500', bg: 'bg-green-500/10', border: 'border-green-500/25', icon: Dumbbell }
-    : { label: 'Manutenção', desc: 'Equilíbrio nutricional para saúde e bem-estar geral.', color: 'text-amber-500', bg: 'bg-amber-500/10', border: 'border-amber-500/25', icon: Star };
-
-  const GoalIcon = goalMeta.icon;
-
-  return (
-    <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
-      <div className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${accent.grad}`} />
-      <CardGlow />
-      <div className="relative z-10">
-        <SectionHeader icon={Target} label="Direcionamento Nutricional" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-
-          {/* Goal */}
-          <div className={cn('p-4 rounded-2xl border flex flex-col gap-2', goalMeta.bg, goalMeta.border)}>
-            <div className="flex items-center gap-2">
-              <GoalIcon size={16} className={goalMeta.color} />
-              <span className={cn('text-[9px] font-bold uppercase tracking-wider', goalMeta.color)}>{goalMeta.label}</span>
-            </div>
-            <p className="text-xs text-gr dark:text-white/60 leading-relaxed">{goalMeta.desc}</p>
-          </div>
-
-          {/* Kcal target */}
-          <div className="p-4 rounded-2xl border bg-gd/8 border-gd/20 flex flex-col gap-1 justify-center">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-gr dark:text-white/50">Meta Calórica Diária</div>
-            <div className="text-2xl font-black text-dk dark:text-white">{targetKcal > 0 ? targetKcal.toLocaleString('pt-BR') : '—'}</div>
-            <div className="text-[9px] font-bold text-gd tracking-wider">kcal por dia</div>
-          </div>
-
-          {/* Tips */}
-          <div className="p-4 rounded-2xl border bg-black/3 dark:bg-white/3 border-white/10 flex flex-col gap-2">
-            <div className="flex items-center gap-2 mb-1">
-              <Info size={14} className="text-gd" />
-              <span className="text-[9px] font-bold uppercase tracking-wider text-gd">Dicas Nutricionais</span>
-            </div>
-            <ul className="text-[10.5px] text-gr dark:text-white/60 space-y-1.5">
-              <li className="flex items-start gap-1.5"><span className="text-gd font-black mt-0.5">•</span> Priorize proteínas em todas as refeições.</li>
-              <li className="flex items-start gap-1.5"><span className="text-gd font-black mt-0.5">•</span> Beba 35ml de água por kg de peso corporal.</li>
-              <li className="flex items-start gap-1.5"><span className="text-gd font-black mt-0.5">•</span> Evite ultraprocessados e açúcares refinados.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <section className="ui-surface"><h2>Planejamento alimentar</h2><p>O cardápio é uma referência de planejamento, não um registro de consumo. Calorias e macros são opcionais; metas alimentares individuais devem ser definidas com orientação profissional.</p></section>;
 });
 
 // ══════════════════════════════════════════════════════════════
@@ -533,7 +464,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
   const { playSound } = useSoundContext();
   const [type, setType] = useState(editMeal?.type || 'Café da Manhã');
   const [name, setName] = useState(editMeal?.name || '');
-  const [kcal, setKcal] = useState(editMeal?.kcal?.toString() || '');
+  const [kcal, setKcal] = useState(editMeal?.caloriesProvided === false ? '' : editMeal?.kcal?.toString() || '');
   const [protein, setProtein] = useState(editMeal?.protein?.toString() || '');
   const [carbs, setCarbs] = useState(editMeal?.carbs?.toString() || '');
   const [fat, setFat] = useState(editMeal?.fat?.toString() || '');
@@ -545,12 +476,14 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!name.trim() || [kcal, protein, carbs, fat].some(value => value !== '' && (!Number.isFinite(Number(value)) || Number(value) < 0))) return;
     playSound('SUCCESS');
     const finalType = isCustomType ? (customType.trim() || 'Refeição') : type;
     const mealData = {
       type: finalType,
       name: name.trim(),
       kcal: Number(kcal),
+      caloriesProvided: kcal.trim() !== '',
       protein: protein ? Number(protein) : undefined,
       carbs: carbs ? Number(carbs) : undefined,
       fat: fat ? Number(fat) : undefined,
@@ -558,7 +491,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
     };
 
     if (editMeal) {
-      updateCustomMeal(day, { ...mealData, id: editMeal.id });
+      updateCustomMeal(day, { ...editMeal, ...mealData, id: editMeal.id });
     } else {
       addCustomMeal(day, mealData);
     }
@@ -696,7 +629,7 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
 
         <button
           type="submit"
-          disabled={!name.trim() || !kcal}
+          disabled={!name.trim()}
           className="w-full py-4 bg-linear-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-xl shadow-gd/30 hover:opacity-90 transition-all disabled:opacity-50 disabled:grayscale"
         >
           {editMeal ? 'Salvar Alterações' : 'Adicionar Refeição'}
@@ -722,7 +655,7 @@ const DayTotalsBar = React.memo(function DayTotalsBar({ dayIndex }: { dayIndex: 
     <div className="flex flex-wrap items-center gap-3 px-1 mb-2">
       <div className="flex items-center gap-1.5 text-[10px] font-bold text-gr dark:text-white/50">
         <Flame size={11} className="text-orange-400" />
-        <span className="text-dk dark:text-white font-black">{totalKcal} kcal</span> total do dia
+        <span className="text-dk dark:text-white font-black">{totalKcal} kcal</span> informadas no planejamento
       </div>
       <div className="h-3 w-px bg-black/10 dark:bg-white/10" />
       <div className="flex items-center gap-1.5 text-[10px] font-bold text-gr dark:text-white/50">
@@ -741,7 +674,12 @@ const DayTotalsBar = React.memo(function DayTotalsBar({ dayIndex }: { dayIndex: 
 // ══════════════════════════════════════════════════════════════
 // Main Page
 // ══════════════════════════════════════════════════════════════
-export const Refeicoes = React.memo(() => {
+export function Refeicoes() {
+  const [advanced, setAdvanced] = useState(false);
+  return advanced ? <div className="app-page-stack"><Button className="self-start" variant="secondary" onClick={() => setAdvanced(false)}>Voltar às refeições de hoje</Button><RefeicoesPlanner /></div> : <MealJournal onOpenPlanning={() => setAdvanced(true)} />;
+}
+
+const RefeicoesPlanner = React.memo(() => {
   const { playSound } = useSoundContext();
   const { entitlements, openUpgrade } = useBilling();
 

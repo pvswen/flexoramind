@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { useAppContext } from '../context/AppContext';
+import { useLocalDraft } from '../hooks/useLocalDraft';
+import { Alert, Button } from './ui';
+
+export function WellbeingPreferences() {
+  const { state, user, updateState, syncStatus } = useAppContext();
+  const local = useLocalDraft(`flexoramind:care-preferences:${user?.uid || 'public'}`, { goals: (state.wellbeingPreferences?.goals || []).join(', '), activities: (state.wellbeingPreferences?.activities || []).join(', '), minutes: String(state.wellbeingPreferences?.minutesPerDay ?? 0) });
+  const [saved, setSaved] = useState(false);
+  return <details className="p-4"><summary>Objetivos, interesses e disponibilidade</summary><div className="product-form mt-4"><label className="product-field">O que você quer cuidar?<input maxLength={300} value={local.draft.goals} placeholder="Ex.: disposição, sono, bem-estar" onChange={event => { setSaved(false); local.update({ goals: event.target.value }); }} /></label><label className="product-field">Atividades de que você gosta<input maxLength={300} value={local.draft.activities} placeholder="Ex.: caminhada, respiração, escrita" onChange={event => { setSaved(false); local.update({ activities: event.target.value }); }} /></label><label className="product-field">Disponibilidade por dia<select value={local.draft.minutes} onChange={event => { setSaved(false); local.update({ minutes: event.target.value }); }}>{[0,5,10,20,30].map(value => <option value={value} key={value}>{value ? `${value} minutos` : 'Decidir a cada dia'}</option>)}</select></label><p className="product-muted">Preferências organizacionais: não geram prescrições nem atividades obrigatórias.</p><Button onClick={() => { updateState({ wellbeingPreferences: { goals: local.draft.goals.split(',').map(value => value.trim()).filter(Boolean), activities: local.draft.activities.split(',').map(value => value.trim()).filter(Boolean), minutesPerDay: Number(local.draft.minutes) } }); local.clear(); setSaved(true); }}>Salvar preferências</Button>{local.error && <Alert tone="error">{local.error}</Alert>}{saved && <p role="status" className="product-status">{syncStatus === 'saved' ? 'Preferências sincronizadas.' : 'Preferências salvas localmente; sincronização pendente.'}</p>}</div></details>;
+}

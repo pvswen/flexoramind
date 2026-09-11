@@ -20,26 +20,6 @@ import { PageHero } from '../components/PageHero';
 const DAILY_GOAL = 6000;
 const ACTIVE_STREAK_THRESHOLD = 2000;
 
-const CHALLENGES = [
-  {
-    id: 'start',
-    title: 'Passo de Entrada',
-    description: 'Meta leve para manter consistência no dia.',
-    target: 3000,
-  },
-  {
-    id: 'core',
-    title: 'Meta FlexoraMind',
-    description: 'Volume equilibrado para saúde e condicionamento.',
-    target: 6000,
-  },
-  {
-    id: 'boost',
-    title: 'Desafio Turbo',
-    description: 'Meta avançada para aumentar gasto calórico e resistência.',
-    target: 9000,
-  },
-];
 
 function getTodayKey() {
   const now = new Date();
@@ -106,50 +86,12 @@ export const Passos = React.memo(({
     () => weekData.filter((day) => day.steps >= ACTIVE_STREAK_THRESHOLD).length,
     [weekData],
   );
-  const streak = React.useMemo(() => {
-    let count = 0;
-
-    for (let offset = 0; offset < 60; offset += 1) {
-      const date = new Date();
-      date.setDate(date.getDate() - offset);
-      const key = toLocalDateKey(date);
-      const steps = mergedCheckins?.[key]?.steps || 0;
-
-      if (steps >= ACTIVE_STREAK_THRESHOLD) {
-        count += 1;
-      } else {
-        break;
-      }
-    }
-
-    return count;
-  }, [mergedCheckins]);
+  const recordedDays = weekData.filter(day => mergedCheckins?.[day.key]?.steps !== undefined).length;
   const bestDay = React.useMemo(() => {
     if (weekData.length === 0) return { label: '--', steps: 0 };
     return weekData.reduce((best, day) => (day.steps > best.steps ? day : best), weekData[0]);
   }, [weekData]);
   const goalProgress = Math.min(100, Math.round((todaySteps / DAILY_GOAL) * 100));
-  const recommendedTarget = React.useMemo(() => {
-    if (weeklyAverage < 2500) return 3000;
-    if (weeklyAverage < 5500) return 6000;
-    return 9000;
-  }, [weeklyAverage]);
-
-  const challengeItems = React.useMemo(
-    () =>
-      CHALLENGES.map((challenge) => {
-        const progress = Math.min(100, Math.round((todaySteps / challenge.target) * 100));
-
-        return {
-          ...challenge,
-          progress,
-          completed: todaySteps >= challenge.target,
-          remaining: Math.max(0, challenge.target - todaySteps),
-          isRecommended: challenge.target === recommendedTarget,
-        };
-      }),
-    [recommendedTarget, todaySteps],
-  );
   const openAgendaHistory = () => {
     setActiveSubTab('passos-historico');
     setActiveTab('calendario');
@@ -173,11 +115,11 @@ export const Passos = React.memo(({
         description: 'Use lembretes a cada hora para levantar e caminhar um pouco.',
       },
       {
-        title: 'Meta sugerida',
-        description: `Com média semanal de ${weeklyAverage.toLocaleString('pt-BR')} passos, sua meta recomendada hoje é ${recommendedTarget.toLocaleString('pt-BR')} passos.`,
+        title: 'No seu ritmo',
+        description: 'A referência de passos não é uma prescrição individual. Adapte suas atividades às suas possibilidades.',
       },
     ];
-  }, [recommendedTarget, todaySteps, weeklyAverage]);
+  }, [todaySteps]);
 
   return (
     <div className="passos-page-shell passos-theme-page w-full">
@@ -186,7 +128,7 @@ export const Passos = React.memo(({
           <PageHero
             eyebrow="Passos"
             title="Painel de movimento"
-            description="Acompanhe o volume do dia, a consistência semanal e a meta recomendada sem perder o ritmo da rotina."
+            description="Consulte os passos do dia e os registros da semana, sem desafios ou sequências obrigatórias."
             icon={Footprints}
             metrics={[
               {
@@ -203,15 +145,15 @@ export const Passos = React.memo(({
               },
               {
                 icon: Flame,
-                label: 'Sequencia',
-                value: streak,
-                helper: 'dias ativos',
+                label: 'Dias registrados',
+                value: recordedDays,
+                helper: 'nesta semana',
               },
               {
                 icon: Target,
-                label: 'Meta ideal',
-                value: recommendedTarget.toLocaleString('pt-BR'),
-                helper: 'sugestao de hoje',
+                label: 'Referência',
+                value: DAILY_GOAL.toLocaleString('pt-BR'),
+                helper: 'não personalizada',
               },
             ]}
           >
@@ -353,17 +295,17 @@ export const Passos = React.memo(({
               <p className="mt-1.5 text-xs font-semibold text-gr">dias acima de {ACTIVE_STREAK_THRESHOLD.toLocaleString('pt-BR')}</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sequência</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Dias registrados</p>
               <div className="mt-2.5 flex items-end gap-1.5">
-                <p className="text-[36px] font-black leading-none text-dk">{streak}</p>
+                <p className="text-[36px] font-black leading-none text-dk">{recordedDays}</p>
                 <Flame className="mb-1 text-orange-400" size={22} />
               </div>
-              <p className="mt-1.5 text-xs font-semibold text-gr">dias seguidos ativos</p>
+              <p className="mt-1.5 text-xs font-semibold text-gr">dias com passos registrados na semana</p>
             </div>
           </section>
 
           {/* ── Chart + Challenges ── */}
-          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
+          <section className="grid grid-cols-1 gap-4">
             <div className={cn(glassCardClass, 'p-5 md:p-6')}>
               <div className="flex h-full flex-col justify-between gap-5">
                 <div>
@@ -386,46 +328,6 @@ export const Passos = React.memo(({
               </div>
             </div>
 
-            <div className={cn(glassCardClass, 'p-5 md:p-6')}>
-              <h3 className="flex items-center gap-2 font-serif text-lg font-black text-dk">
-                <Target size={17} className="text-gd" />
-                Desafios do dia
-              </h3>
-              <div className="mt-4 space-y-3">
-                {challengeItems.map((challenge) => (
-                  <div
-                    key={challenge.id}
-                    className={cn(
-                      'rounded-2xl border p-4',
-                      challenge.isRecommended
-                        ? 'border-gd/30 bg-gd/10'
-                        : 'border-black/8 bg-black/4 dark:border-white/8 dark:bg-white/4',
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-bold text-dk">{challenge.title}</span>
-                          {challenge.completed && <Trophy size={13} className="shrink-0 text-gd" />}
-                        </div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-gr">{challenge.description}</p>
-                      </div>
-                      <span className="shrink-0 text-sm font-black text-dk">{challenge.target.toLocaleString('pt-BR')}</span>
-                    </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/8 dark:bg-white/8">
-                      <div
-                        className={cn('h-full rounded-full transition-all duration-500', challenge.completed ? 'bg-linear-to-r from-emerald-400 to-emerald-500' : 'bg-linear-to-r from-blue-500 to-cyan-400')}
-                        style={{ width: `${challenge.progress}%` }}
-                      />
-                    </div>
-                    <div className="mt-2 flex justify-between text-[11px] font-semibold text-gr">
-                      <span>{challenge.progress}%</span>
-                      <span>faltam {challenge.remaining.toLocaleString('pt-BR')}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </section>
 
           {/* ── Extra stats ── */}

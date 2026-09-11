@@ -38,13 +38,22 @@ async function login(page: Page) {
 }
 
 async function navigateTo(page: Page, label: string, id: string) {
-  const sidebar = page.locator('.ui-sidebar');
-  if (await sidebar.isVisible()) await sidebar.getByRole('button', { name: label, exact: true }).first().click();
-  else {
-    await page.getByRole('button', { name: 'Mais', exact: true }).click();
+  if (['dashboard', 'checklist', 'biblioteca', 'evolucao'].includes(id)) {
+    const sidebar = page.locator('.ui-sidebar');
+    const nav = await sidebar.isVisible() ? sidebar : page.getByRole('navigation', { name: 'Navegação mobile' });
+    await nav.getByRole('button', { name: label, exact: true }).first().click();
+  } else if (['perfil', 'config', 'customizacao', 'ajuda'].includes(id)) {
+    await page.getByRole('button', { name: 'Conta e preferências', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
+  } else if (id === 'compartilhar') {
+    await navigateTo(page, 'Evolução', 'evolucao');
+    await page.getByRole('button', { name: 'Compartilhar resumo', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Pesquisar', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: label, exact: true }).click();
   }
   await expect(page.locator(`.app-content-frame[data-tab="${id}"]`)).toBeVisible();
+  await expect(page.locator(`.app-page-shell[data-tab="${id}"]`).getByRole('heading').first()).toBeVisible();
 }
 
 test('redesign: preview, cancel, apply, reload and legacy rewards', async ({ page }, info) => {
@@ -76,13 +85,28 @@ test('redesign: every destination stays reachable without browser errors', async
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await login(page);
-  for (const [label, id] of [['Rotina','checklist'],['Agenda','calendario'],['Treinos','treinos'],['Refeições','refeicoes'],['Saúde','saude'],['Passos','passos'],['Sono','sono'],['Mente','mental'],['Diário','diario'],['Meditação','meditacao'],['Progresso','xp'],['Metas','metas'],['Desafios','desafios'],['Perfil','perfil'],['Configurações','config'],['Aparência','customizacao'],['Ajuda','ajuda'],['Sobre','sobre'],['Novidades','changelog'],['Compartilhar','compartilhar']] as const) {
+  for (const [label, id] of [['Minha rotina','checklist'],['Semana','semana'],['Calendário','calendario'],['Biblioteca','biblioteca'],['Treinos','treinos'],['Refeições','refeicoes'],['Ferramentas avançadas','saude'],['Passos','passos'],['Sono','sono'],['Check-in de bem-estar','mental'],['Diário','diario'],['Pausas','meditacao'],['Evolução','evolucao'],['Metas','metas'],['Perfil','perfil'],['Configurações','config'],['Aparência','customizacao'],['Ajuda e informações','ajuda'],['Sobre','sobre'],['Novidades','changelog'],['Compartilhar resumo','compartilhar']] as const) {
     await navigateTo(page, label, id);
     await expect(page.getByText('Erro ao carregar esta página')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    if (['checklist','treinos','diario','customizacao'].includes(id)) await page.screenshot({ path: info.outputPath(`${id}-light.png`), fullPage: true });
+    if (['checklist','semana','biblioteca','evolucao','treinos','diario','customizacao'].includes(id)) await page.screenshot({ path: info.outputPath(`${id}-light.png`), fullPage: true });
   }
   expect(errors).toEqual([]);
+});
+
+test('part 1: routine actions preserve legacy rewards and retired shortcuts resolve', async ({ page }) => {
+  await db.doc(`users/${uid}`).update({ xp: 2100, xpPhysical: 1200, xpMental: 900, streakShields: 2, challenges: { legacy: true } });
+  await login(page);
+  await navigateTo(page, 'Minha rotina', 'checklist');
+  await page.getByText('Lista de autocuidado anterior', { exact: true }).click();
+  await page.getByRole('checkbox').first().check();
+  await expect.poll(async () => Object.values((await db.doc(`users/${uid}`).get()).get('days') || {}).some((day: any) => day.tasks?.[0] === true)).toBe(true);
+  expect((await db.doc(`users/${uid}`).get()).data()).toMatchObject({ xp: 2100, xpPhysical: 1200, xpMental: 900, streakShields: 2, challenges: { legacy: true } });
+  for (const alias of ['xp', 'desafios']) {
+    await page.goto(`/#/${alias}`);
+    await expect(page.locator('.app-content-frame[data-tab="evolucao"]')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Evolução', exact: true })).toBeVisible();
+  }
 });
 
 test('email login, main screens, profile and persisted free plan', async ({ page }, info) => {
@@ -90,13 +114,12 @@ test('email login, main screens, profile and persisted free plan', async ({ page
   page.on('pageerror', error => errors.push(error.message));
   await login(page);
   if (info.project.name === 'desktop') {
-    const nav = page.locator('aside');
-    for (const [label, tab] of [['Treinos', 'treinos'], ['Refeições', 'refeicoes'], ['Agenda', 'calendario'], ['Saúde', 'saude']] as const) {
-      await nav.getByRole('button', { name: label, exact: true }).first().click();
+    for (const [label, tab] of [['Treinos', 'treinos'], ['Refeições', 'refeicoes'], ['Calendário', 'calendario'], ['Ferramentas avançadas', 'saude']] as const) {
+      await navigateTo(page, label, tab);
       await expect(page.locator(`.app-content-frame[data-tab="${tab}"]`)).toBeVisible();
       await expect(page.getByText('Erro ao carregar esta página')).toHaveCount(0);
     }
-    await nav.getByRole('button', { name: 'Perfil', exact: true }).first().click();
+    await navigateTo(page, 'Perfil', 'perfil');
     await page.getByPlaceholder('Seu nome', { exact: true }).fill('Pedro Vinicius');
     await page.getByRole('button', { name: 'Salvar perfil', exact: true }).click();
     await expect.poll(async () => (await db.doc(`users/${uid}`).get()).get('name')).toBe('Pedro Vinicius').catch(async error => {
@@ -124,23 +147,19 @@ test('new email onboarding persists a complete non-privileged profile without a 
   await page.getByRole('button', { name: 'Próximo', exact: true }).click();
   await page.getByPlaceholder('Seu nome', { exact: true }).fill('Cadastro novo');
   await page.getByRole('button', { name: 'Próximo', exact: true }).click();
-  await page.getByRole('button', { name: 'Selecionar data', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
-  await page.getByPlaceholder('Ex: 175').fill('175');
-  await page.getByPlaceholder('Ex: 70').fill('70');
-  await page.getByPlaceholder('Ex: 65').fill('68');
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
+  await page.getByRole('button', { name: 'Pular por agora', exact: true }).click();
+  await page.getByRole('button', { name: 'Pular por agora', exact: true }).click();
   // Respect the existing 2.5-second signup anti-automation guard.
   await expect.poll(() => Date.now() - signupStarted).toBeGreaterThanOrEqual(2600);
-  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
+  await page.getByRole('button', { name: 'Começar meu cuidado', exact: true }).click();
   await expect.poll(async () => {
     const created = await getAuth(app).getUserByEmail(email).catch(() => null);
     return created ? (await db.doc(`users/${created.uid}`).get()).get('name') : null;
   }, { timeout: 15_000 }).toBe('Cadastro novo');
   const created = await getAuth(app).getUserByEmail(email);
+  // Auth/displayName can arrive before the complete profile write. Wait for the actual contract, not just the name.
+  await expect.poll(async () => (await db.doc(`users/${created.uid}`).get()).data(), { timeout: 15_000 }).toMatchObject({ photoURL: '', role: 'student', xp: 0, wellbeingPreferences: { goals: [], activities: [], minutesPerDay: 10 } });
   const profile = (await db.doc(`users/${created.uid}`).get()).data()!;
-  expect(profile).toMatchObject({ photoURL: '', height: 1.75, weight: 70, role: 'student', xp: 0 });
   expect(profile.isDeveloper).toBeUndefined();
   expect(profile.settings).toBeDefined();
 });
@@ -155,7 +174,7 @@ for (const schema of [1, 2]) test(`daily check-in survives offline reload and me
   const checkinRef = schema === 2 ? db.doc(`users/${uid}/records/dailyCheckins~${day}`) : db.doc(`users/${uid}`);
   const hydration = async () => {
     const data = (await checkinRef.get()).data();
-    return schema === 2 ? data?.value?.hydration : data?.dailyCheckins?.[day]?.hydration;
+    return schema === 2 ? data?.value?.hydrationMl : data?.dailyCheckins?.[day]?.hydrationMl;
   };
   await page.getByRole('button', { name: 'Adicionar 250ml de água', exact: true }).click();
   await expect.poll(hydration).toBe(250);

@@ -34,7 +34,6 @@ interface SuppFormState {
 
 interface SaudeSuplementosProps {
   dailyLogs: SupplementLog[];
-  supplementRecommendations: { name: string; reason: string; dose: string }[];
   showSuppModal: boolean;
   setShowSuppModal: (v: boolean) => void;
   editingSupplement: SupplementLog | null;
@@ -72,7 +71,6 @@ const formatTodayLabel = (today: string) => {
 
 export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
   dailyLogs,
-  supplementRecommendations,
   setShowSuppModal,
   setEditingSupplement,
   suppForm,
@@ -319,54 +317,6 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
         </section>
 
         <div className="space-y-5">
-          <section className={cn(glassCardClass, 'relative overflow-hidden p-5 space-y-3')}>
-            <CardGlow />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <h4 className="font-serif text-base font-black text-dk dark:text-white">Sugestões inteligentes</h4>
-              <Sparkles size={15} className="text-gd" />
-            </div>
-
-            <div className="relative z-10 space-y-2.5">
-              {supplementRecommendations.length === 0 ? (
-                <p className="text-[11px] text-gr dark:text-white/60">Nenhuma sugestão disponível agora.</p>
-              ) : (
-                supplementRecommendations.map((recommendation, index) => (
-                  <article key={`${recommendation.name}-${index}`} className="rounded-xl border border-white/10 bg-black/5 dark:bg-white/5 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h5 className="text-sm font-black text-dk dark:text-white truncate">{recommendation.name}</h5>
-                        <p className="text-[10px] text-gr dark:text-white/60 mt-0.5 leading-relaxed">
-                          {recommendation.reason}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          playSound('UI');
-                          if (!canAddSupplementProtocol) {
-                            onAddSupplementRequest();
-                            return;
-                          }
-                          setEditingSupplement(null);
-                          setSuppForm({ ...suppForm, name: recommendation.name, dosage: recommendation.dose });
-                          setShowSuppModal(true);
-                        }}
-                        className={cn(
-                          "shrink-0 rounded-lg border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-bold text-gd hover:bg-gd/22 transition-colors",
-                          !canAddSupplementProtocol && "border-white/15 bg-black/5 text-gr dark:text-white/55"
-                        )}
-                      >
-                        {canAddSupplementProtocol ? 'Usar' : <Lock size={12} />}
-                      </button>
-                    </div>
-                    <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2 py-1 text-[10px] font-bold text-gr dark:text-white/60">
-                      <Pill size={10} />
-                      {recommendation.dose}
-                    </div>
-                  </article>
-                ))
-              )}
-            </div>
-          </section>
 
           <section className={cn(glassCardClass, 'relative overflow-hidden p-5 space-y-3')}>
             <CardGlow />

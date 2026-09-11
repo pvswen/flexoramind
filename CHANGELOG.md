@@ -5,6 +5,33 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [Não publicado] - 2026-09-11 - reformulação, Partes 2 e 3
+
+- Jornada integrada: check-in compartilhado, rotina por ocorrência, semana, refeições simples, diário com rascunho, pausas e revisão do treino antes de salvar.
+- Onboarding sem medidas obrigatórias; configurações organizadas; distinção entre cancelamento, desativação e exclusão.
+- Superfícies sólidas, vidro discreto na navegação e três paletas iniciais, preservando editor, fundos e temas avançados.
+- Contratos de leitura diária e vínculo entre ocorrência e atividade. Treinos e refeições salvos por ID; removido o corte silencioso em 50 sessões.
+- Sincronização conciliada por campos/IDs em transações; preservação de registros de outros dispositivos e retry seguro.
+- Refeições novas com data local explícita. Hidratação nova em ml, sem reinterpretar valores antigos ambíguos. Relatórios distinguem ausência e zero.
+- Carregamento sob demanda de relatórios e editor; removido prefetch de treinos na abertura de Hoje.
+- Testes de regressão e documentação em `REFORMULACAO_PARTES_2_3.md`. Conta, experiência visual e plataformas nativas aguardam aceite do mantenedor.
+- Nenhum deploy ou migração de produção nesta etapa. Versão mantida em `0.55.1`/build 60.
+
+## [Não publicado] - 2026-09-07 - reformulação do produto, Parte 1
+
+- Quatro áreas principais no desktop e mobile: Hoje, Minha rotina, Biblioteca e Evolução.
+- Minha rotina reúne atividades de Hoje, visão da Semana, Calendário e Metas; Biblioteca reúne recursos existentes de movimento, alimentação, pausas e sono, com ferramentas avançadas recolhidas.
+- Menu da conta para Perfil, Configurações, Aparência e Ajuda. Compartilhamento acessível por Evolução; emergência independente e sem login preservada.
+- Início simplificado, sem carrossel promocional, missões, ranking ou avisos de sequência.
+- Retirados XP, níveis, desafios, escudos, missões e Pomodoro da experiência ativa e removida a concessão de pontos em atividades. Temporizadores de treino e autocuidado preservados.
+- Campos legados de recompensas e históricos mantidos no estado/sincronização, sem migração ou exclusão de dados. Atalhos `xp` e `desafios` direcionam para Evolução.
+- Relatórios e imagens compartilháveis deixam de mostrar XP, níveis e sequências; exibem registros factuais. Permanecem os gates e limites Free/PRO.
+- Removidas sugestões automáticas de doses de suplementos e classificação geral de risco por IMC. Registros manuais e protocolos existentes continuam disponíveis.
+- Busca, ajuda, onboarding, README e página de novidades alinhados à nova organização.
+- Adicionados testes de navegação, compatibilidade e preservação de recompensas antigas; testes E2E ajustados aos novos acessos.
+
+Esta entrada registra a entrega da Parte 1 em 07/09. As Partes 2 e 3 foram autorizadas posteriormente e estão documentadas acima. Não representa publicação.
+
 ## [main] - 2026-09-06 - reformulação UI/UX, vidro líquido e temas
 
 ### Interface
