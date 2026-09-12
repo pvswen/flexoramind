@@ -593,6 +593,21 @@ export const BADGES = [
       <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
       <line x1="6" y1="17" x2="18" y2="17"/>
     </svg>
+  )},
+  { id: 'primeiro_treino', name: 'Primeiro Treino', desc: 'Completou sua primeira sessão de treino. O início da sua jornada de superação.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+      <line x1="6" y1="1" x2="6" y2="4"/>
+      <line x1="10" y1="1" x2="10" y2="4"/>
+      <line x1="14" y1="1" x2="14" y2="4"/>
+    </svg>
+  )},
+  { id: 'primeira_meditacao', name: 'Primeira Meditação', desc: 'Concluiu sua primeira prática de respiração e foco guiado.', icon: (color: string) => (
+    <svg viewBox="0 0 24 24" fill="none" className="w-full h-full" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5"/>
+      <circle cx="12" cy="12" r="1.5" fill={color}/>
+    </svg>
   )}
 ];
 

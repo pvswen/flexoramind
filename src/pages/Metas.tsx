@@ -178,17 +178,27 @@ export const Metas = React.memo(() => {
                         <p className="text-[11px] text-gr dark:text-white/55">
                           {CATEGORY_LABELS[goal.category]} • {TargetInfo?.label}
                         </p>
+                        {/* Countdown de prazo — Fase 6.3 */}
+                        {goal.deadline && (() => {
+                          const daysLeft = Math.max(0, Math.round((new Date(goal.deadline).getTime() - Date.now()) / 86400000));
+                          const urgency = daysLeft === 0 ? 'text-red-500 bg-red-500/10' : daysLeft <= 3 ? 'text-orange-400 bg-orange-400/10' : daysLeft <= 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-gd bg-gd/10';
+                          return (
+                            <span className={cn('inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-black', urgency)}>
+                              {daysLeft === 0 ? '🔥 Vence hoje!' : daysLeft === 1 ? '⚡ Amanhã' : `📅 ${daysLeft} dias`}
+                            </span>
+                          );
+                        })()}
                       </div>
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => setEditingGoal(goal)}
-                          className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-dk dark:hover:text-white transition-colors"
+                          className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-dk dark:hover:text-white transition-colors active:scale-95 select-none"
                         >
                           <Edit2 size={14} />
                         </button>
                         <button
                           onClick={() => handleDelete(goal.id)}
-                          className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-red-500 transition-colors"
+                          className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-red-500 transition-colors active:scale-95 select-none"
                         >
                           <Trash2 size={14} />
                         </button>

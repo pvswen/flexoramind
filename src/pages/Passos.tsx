@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   BarChart3,
@@ -6,16 +7,21 @@ import {
   Flame,
   Footprints,
   Lightbulb,
+  MapPin,
   Play,
   RefreshCw,
+  Sparkles,
   Square,
   Target,
   Trophy,
+  Zap,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useDeviceSteps } from '../hooks/useDeviceSteps';
 import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
+import { CardGlow } from '../components/CardGlow';
+import { triggerHaptic } from '../utils/haptic';
 
 const DAILY_GOAL = 6000;
 const ACTIVE_STREAK_THRESHOLD = 2000;
@@ -81,13 +87,23 @@ export const Passos = React.memo(({
   setActiveTab: (tab: string) => void;
   setActiveSubTab: (tab: string | null) => void;
 }) => {
-  const { state } = useAppContext();
+  const { state, awardXP } = useAppContext();
   const stepTracking = useDeviceSteps();
   const { isMobileWeb, isTracking, statusText, startTracking, stopTracking, resetSteps } = stepTracking;
 
   const todayKey = React.useMemo(() => getTodayKey(), []);
   const savedTodaySteps = state.dailyCheckins?.[todayKey]?.steps || 0;
   const todaySteps = Math.max(savedTodaySteps, stepTracking.steps);
+  const xpAwardedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (todaySteps >= DAILY_GOAL && !xpAwardedRef.current) {
+      xpAwardedRef.current = true;
+      triggerHaptic('success');
+      awardXP(20, 'Meta de passos atingida (6.000 passos)', 'physical');
+    }
+  }, [todaySteps, awardXP]);
+
   const mergedCheckins = React.useMemo(
     () => ({
       ...(state.dailyCheckins || {}),
@@ -266,72 +282,76 @@ export const Passos = React.memo(({
             </div>
           </PageHero>
 
-          {/* ── Step counter hero ── */}
-          <section className={cn(glassCardClass, 'hidden overflow-hidden rounded-3xl')}>
-            <div className="p-6 sm:p-8 flex flex-col items-center gap-4 text-center">
-              <div className="flex size-20 items-center justify-center rounded-full bg-gd/10">
-                <Footprints size={36} className="text-gd" />
-              </div>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-gr">Hoje</p>
-                <p className="mt-1 text-[64px] font-black leading-none text-dk">{todaySteps.toLocaleString('pt-BR')}</p>
-                <p className="mt-1.5 text-sm font-semibold text-gr">passos registrados</p>
-              </div>
-
-              {/* Progress bar */}
-              <div className="w-full space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-gr">
-                  <span>{goalProgress}% da meta</span>
-                  <span>{DAILY_GOAL.toLocaleString('pt-BR')} passos</span>
-                </div>
-                <div className="h-3 overflow-hidden rounded-full bg-black/6 dark:bg-white/6">
-                  <div
-                    className="h-full rounded-full bg-linear-to-r from-blue-500 via-blue-400 to-cyan-400 transition-all duration-500"
-                    style={{ width: `${goalProgress}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Status text */}
-              {isMobileWeb && (
-                <p className="text-sm font-semibold text-gr">
-                  {statusText}
+          {/* ── Anel Circular SVG e Stat Cards — Fases 7.1 e 7.4 ── */}
+          <section className={cn(glassCardClass, 'relative overflow-hidden p-6 sm:p-7')}>
+            <CardGlow />
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="flex flex-col items-center sm:items-start text-center sm:text-left flex-1">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gd/10 border border-gd/20 text-[10px] font-black uppercase tracking-[2px] text-gd mb-2">
+                  <Footprints size={12} /> Movimento Diário
+                </span>
+                <h2 className="text-2xl font-black text-dk dark:text-white">Progresso de Passos</h2>
+                <p className="text-xs text-gr dark:text-white/60 mt-1 max-w-sm">
+                  {goalProgress >= 100
+                    ? '🎉 Meta diária batida com sucesso! Você conquistou seus 20 XP Físicos.'
+                    : 'Mantenha o ritmo ao longo do dia para atingir a meta recomendada.'}
                 </p>
-              )}
 
-              {/* Controls — mobile web only */}
-              {isMobileWeb && (
-                <div className="flex w-full items-center gap-2">
-                  {!isTracking ? (
-                    <button
-                      type="button"
-                      onClick={() => startTracking()}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.97]"
-                    >
-                      <Play size={15} />
-                      Iniciar rastreio
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => stopTracking()}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-500 py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.97]"
-                    >
-                      <Square size={15} />
-                      Parar rastreio
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => resetSteps()}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/8 bg-black/4 text-gr transition-all active:scale-90 dark:border-white/8 dark:bg-white/4 dark:text-white/60"
-                    title="Zerar passos"
-                  >
-                    <RefreshCw size={14} />
-                  </button>
+                {/* 3 Stat cards compactos — Fase 7.4 */}
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mt-4">
+                  <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Calorias</span>
+                    <p className="text-sm font-black text-orange-400 flex items-center gap-1">
+                      <Flame size={13} /> {Math.round(todaySteps * 0.04)} kcal
+                    </p>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Distância</span>
+                    <p className="text-sm font-black text-gd flex items-center gap-1">
+                      <MapPin size={13} /> {(todaySteps * 0.00075).toFixed(1)} km
+                    </p>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Meta</span>
+                    <p className="text-sm font-black text-emerald-400 flex items-center gap-1">
+                      <Target size={13} /> {goalProgress}%
+                    </p>
+                  </div>
                 </div>
-              )}
+              </div>
 
+              {/* Anel SVG Circular — Fase 7.1 */}
+              <div className="relative w-44 h-44 flex items-center justify-center shrink-0 select-none">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
+                  <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" strokeWidth="12" className="text-black/6 dark:text-white/8" />
+                  <motion.circle
+                    cx="80"
+                    cy="80"
+                    r="66"
+                    fill="none"
+                    stroke="url(#stepsRingGrad)"
+                    strokeWidth="12"
+                    strokeDasharray={2 * Math.PI * 66}
+                    initial={{ strokeDashoffset: 2 * Math.PI * 66 }}
+                    animate={{ strokeDashoffset: 2 * Math.PI * 66 * (1 - Math.min(goalProgress, 100) / 100) }}
+                    transition={{ duration: 1.2, ease: 'easeOut' }}
+                    strokeLinecap="round"
+                  />
+                  <defs>
+                    <linearGradient id="stepsRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="var(--theme-gd)" />
+                      <stop offset="100%" stopColor="var(--theme-gm)" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <Footprints size={20} className="text-gd mb-1 opacity-80" />
+                  <p className="text-2xl font-black text-dk dark:text-white leading-none">{todaySteps.toLocaleString('pt-BR')}</p>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-gr dark:text-white/50 mt-1">
+                    de {DAILY_GOAL.toLocaleString('pt-BR')}
+                  </span>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -364,24 +384,71 @@ export const Passos = React.memo(({
 
           {/* ── Chart + Challenges ── */}
           <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
-            <div className={cn(glassCardClass, 'p-5 md:p-6')}>
-              <div className="flex h-full flex-col justify-between gap-5">
-                <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
-                    <CalendarDays size={18} />
+            <div className={cn(glassCardClass, 'p-5 md:p-6 flex flex-col justify-between gap-5 relative overflow-hidden')}>
+              <CardGlow />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gd/20 bg-gd/10 text-gd">
+                      <BarChart3 size={16} />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-base font-black text-dk dark:text-white">Últimos 7 Dias</h3>
+                      <p className="text-[11px] text-gr dark:text-white/50">Média de {weeklyAverage.toLocaleString('pt-BR')} passos/dia</p>
+                    </div>
                   </div>
-                  <h3 className="mt-4 font-serif text-lg font-black text-dk">Histórico na Agenda</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-gr">
-                    Passos registrados ficam junto dos check-ins de saúde na Agenda.
-                  </p>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-gd/10 text-gd border border-gd/20">
+                    {activeDays}d ativos
+                  </span>
                 </div>
+
+                {/* Barras dos 7 dias — Fase 7.2 */}
+                <div className="grid grid-cols-7 gap-2 items-end h-32 pt-6 pb-2 px-1">
+                  {weekData.map((d) => {
+                    const isToday = d.key === todayKey;
+                    const maxSteps = Math.max(DAILY_GOAL, ...weekData.map((w) => w.steps));
+                    const heightPct = Math.min(100, Math.max(8, Math.round((d.steps / maxSteps) * 100)));
+                    return (
+                      <div key={d.key} className="flex flex-col items-center gap-1.5 h-full justify-end group">
+                        <span className="text-[9px] font-black tabular-nums text-gr dark:text-white/40 group-hover:text-gd transition-colors">
+                          {d.steps > 0 ? (d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps) : '0'}
+                        </span>
+                        <div className="w-full max-w-[28px] h-full flex items-end justify-center rounded-lg bg-black/4 dark:bg-white/4 p-0.5">
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: `${heightPct}%` }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className={cn(
+                              'w-full rounded-md transition-all',
+                              isToday
+                                ? 'bg-linear-to-t from-gd to-gm shadow-md shadow-gd/30'
+                                : d.steps >= DAILY_GOAL
+                                  ? 'bg-emerald-500/80 dark:bg-emerald-400/80'
+                                  : 'bg-black/15 dark:bg-white/15'
+                            )}
+                          />
+                        </div>
+                        <span className={cn(
+                          'text-[10px] font-bold uppercase transition-colors',
+                          isToday ? 'text-gd font-black' : 'text-gr/60 dark:text-white/40'
+                        )}>
+                          {d.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="relative z-10 pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
+                <p className="text-xs text-gr dark:text-white/50">Detalhes completos na Agenda</p>
                 <button
                   type="button"
                   onClick={openAgendaHistory}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-3 text-sm font-black text-white shadow-lg shadow-gd/20 transition hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gd/10 hover:bg-gd/20 text-gd px-3.5 py-2 text-xs font-black transition active:scale-95 select-none"
                 >
                   Abrir Agenda
-                  <ArrowRight size={16} />
+                  <ArrowRight size={14} />
                 </button>
               </div>
             </div>

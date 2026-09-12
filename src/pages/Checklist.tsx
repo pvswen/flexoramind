@@ -23,6 +23,7 @@ import { useSoundContext } from '../context/SoundContext';
 import { MODULES, TOTAL_TASKS } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
+import { triggerHaptic } from '../utils/haptic';
 
 type RoutineTask = {
   text: string;
@@ -150,10 +151,12 @@ export const Checklist = React.memo(function Checklist({
     const wasDone = Boolean(dayData.tasks[idx]);
     toggleTask(currentDay, idx);
     if (wasDone) {
+      triggerHaptic('light');
       playSound('UI');
       awardXP(-10, 'Tarefa desmarcada');
       return;
     }
+    triggerHaptic('light');
     playSound('SUCCESS');
     awardXP(10, 'Tarefa concluída');
   };
@@ -190,6 +193,34 @@ export const Checklist = React.memo(function Checklist({
       transition={pageTransition}
       className={cn('phys-page', !isEmbedded && 'app-page-spacing app-page-stack')}
     >
+      {/* Banner Pomodoro Ativo — Fase 2.4 */}
+      <AnimatePresence>
+        {pomodoro.running && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center gap-3 rounded-2xl border border-gd/30 bg-gd/10 px-4 py-3"
+          >
+            <div className="relative shrink-0">
+              <div className="w-2.5 h-2.5 rounded-full bg-gd animate-pulse" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">Foco ativo — {timerText}</p>
+              <p className="text-[11px] text-gr dark:text-white/60 truncate">{pomodoro.taskName || 'Pomodoro em andamento'}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => updatePomodoro({ running: !pomodoro.running })}
+              className="shrink-0 rounded-xl border border-gd/25 bg-gd/10 px-3 py-1.5 text-[11px] font-black text-gd hover:bg-gd/20 transition-colors select-none active:scale-95"
+            >
+              {pomodoro.running ? 'Pausar' : 'Retomar'}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
         <CardGlow />
         <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-75" />
@@ -210,11 +241,34 @@ export const Checklist = React.memo(function Checklist({
             </div>
           </div>
 
-          <div className="h-3 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-linear-to-r from-gd via-gl to-gm transition-all duration-700"
-              style={{ width: `${pct}%` }}
-            />
+          {/* Barra de Energia do Dia — Fase 2.1 */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/50">Energia do dia</span>
+              <span className={cn(
+                'text-[10px] font-black',
+                pct === 100 ? 'text-gd' : pct >= 67 ? 'text-emerald-400' : pct >= 34 ? 'text-yellow-400' : 'text-orange-400'
+              )}>
+                {pct === 100 ? '🎉 Rotina completa!' : pct >= 67 ? '⚡ Quase lá!' : pct >= 34 ? '🔥 Bom ritmo!' : '💪 Começando...'}
+              </span>
+            </div>
+            <div className="h-3.5 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden relative">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${pct}%` }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
+                className={cn(
+                  'h-full rounded-full transition-colors',
+                  pct === 100
+                    ? 'bg-linear-to-r from-gd via-gm to-gl'
+                    : pct >= 67
+                      ? 'bg-linear-to-r from-emerald-500 to-gd'
+                      : pct >= 34
+                        ? 'bg-linear-to-r from-yellow-400 to-gd'
+                        : 'bg-linear-to-r from-orange-400 to-gd/70'
+                )}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -389,6 +443,33 @@ export const Checklist = React.memo(function Checklist({
                 );
               })}
             </div>
+
+            {/* Painel festivo ao completar módulo — Fase 2.5 */}
+            <AnimatePresence>
+              {activeModulePct === 100 && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="mt-3 flex items-center gap-3 rounded-2xl border border-gd/30 bg-gd/10 px-4 py-3"
+                >
+                  <span className="text-xl">🎉</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-black text-gd">{activeModule.title} concluído!</p>
+                    <p className="text-[11px] text-gr dark:text-white/55">Módulo 100% completo. Bora pro próximo!</p>
+                  </div>
+                  {activeModuleIdx < ROUTINE_MODULES.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => { playSound('UI'); setActiveModuleIdx(activeModuleIdx + 1); }}
+                      className="shrink-0 rounded-xl bg-gd px-3 py-1.5 text-[11px] font-black text-white shadow-sm active:scale-95 select-none"
+                    >
+                      Próximo
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 

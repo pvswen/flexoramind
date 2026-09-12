@@ -1,9 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
-import { LEVELS, MISSIONS, TOTAL_TASKS } from '../constants';
+import { LEVELS, MISSIONS, TOTAL_TASKS, BADGES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Trophy,
   Flame,
@@ -19,6 +19,8 @@ import {
   Target,
   Footprints,
   Shield,
+  Info,
+  Award,
 } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { useSoundContext } from '../context/SoundContext';
@@ -51,7 +53,13 @@ export const XPPage = React.memo(({
 }) => {
   const { state, awardStreakShield } = useAppContext();
   const { playSound } = useSoundContext();
+  const [showShieldInfo, setShowShieldInfo] = useState(false);
   const shields = Math.min(3, state.streakShields ?? 0);
+
+  const unlockedBadges = state.customization?.unlockedBadges || [];
+  const nextBadgeToUnlock = useMemo(() => {
+    return BADGES.find((b) => !unlockedBadges.includes(b.id)) || null;
+  }, [unlockedBadges]);
 
   const handleRedeemShield = () => {
     triggerHaptic('success');
@@ -216,7 +224,17 @@ export const XPPage = React.memo(({
               </p>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-black/5 dark:bg-white/5 p-4 sm:p-5">
+            <div className={cn(
+              'rounded-3xl border p-4 sm:p-5 transition-all relative overflow-hidden',
+              xpPct >= 85 && xpNeed > 0
+                ? 'border-gd/60 bg-gd/[0.08] shadow-lg shadow-gd/15 ring-2 ring-gd/40 animate-pulse'
+                : 'border-white/10 bg-black/5 dark:bg-white/5'
+            )}>
+              {xpPct >= 85 && xpNeed > 0 && (
+                <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-gd text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
+                  ⚡ Quase lá!
+                </span>
+              )}
               <div className="flex items-start gap-4">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-gd/35 bg-gd/12 text-gd">
                   {renderLevelIcon(lv.icon, 44)}
@@ -303,7 +321,7 @@ export const XPPage = React.memo(({
         </div>
       </motion.section>
 
-      {/* Streak Shields */}
+      {/* Streak Shields — Fase 8.3 */}
       <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden app-card-compact')}>
         <CardGlow />
         <div className="relative z-10">
@@ -313,14 +331,41 @@ export const XPPage = React.memo(({
                 <Shield size={16} />
               </div>
               <div>
-                <h3 className="font-serif text-base font-black text-dk dark:text-white">Escudos de Sequência</h3>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-serif text-base font-black text-dk dark:text-white">Escudos de Sequência</h3>
+                  <button
+                    type="button"
+                    onClick={() => { triggerHaptic('light'); setShowShieldInfo((v) => !v); }}
+                    className="p-1 rounded-lg text-gr/60 hover:text-gd transition-colors"
+                    aria-label="Como funcionam os escudos"
+                  >
+                    <Info size={14} />
+                  </button>
+                </div>
                 <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
                   Protege contra dias perdidos
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-black text-gd bg-gd/10 px-2 py-1 rounded-full">{shields}/3</span>
+            <span className="text-[10px] font-black text-gd bg-gd/10 px-2.5 py-1 rounded-full">{shields}/3</span>
           </div>
+
+          {/* Popover Explicativo de Escudos — Fase 8.3 */}
+          <AnimatePresence>
+            {showShieldInfo && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-4 overflow-hidden rounded-2xl border border-gd/25 bg-gd/8 p-3.5 space-y-2 text-[11px] text-gr dark:text-white/65"
+              >
+                <p className="font-bold text-gd text-xs">🛡️ Como funcionam os Escudos de Sequência:</p>
+                <p>• <strong>Proteção Automática:</strong> Se você não registrar atividade em um dia, 1 escudo é consumido e sua sequência não zera.</p>
+                <p>• <strong>Conquista Contínua:</strong> Você ganha 1 escudo a cada 7 dias de sequência ininterrupta.</p>
+                <p>• <strong>Limite Máximo:</strong> Você pode acumular até 3 escudos simultâneos.</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="flex items-center gap-3 mb-4">
             {[0, 1, 2].map((i) => (
@@ -356,6 +401,32 @@ export const XPPage = React.memo(({
           )}
         </div>
       </motion.section>
+
+      {/* Próximo Badge a Desbloquear — Fase 8.2 */}
+      {nextBadgeToUnlock && (
+        <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
+          <CardGlow />
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center shrink-0 opacity-60">
+                {nextBadgeToUnlock.icon('#888')}
+              </div>
+              <div>
+                <span className="text-[9px] font-black uppercase tracking-[2px] text-gd">Próxima Conquista</span>
+                <h4 className="text-sm font-black text-dk dark:text-white">{nextBadgeToUnlock.name}</h4>
+                <p className="text-xs text-gr dark:text-white/55 mt-0.5">{nextBadgeToUnlock.desc}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setActiveTab('perfil')}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gd/10 hover:bg-gd/15 text-gd text-xs font-black transition-all active:scale-95 select-none shrink-0"
+            >
+              <Award size={14} />
+              Ver Badges
+            </button>
+          </div>
+        </motion.section>
+      )}
 
       <motion.section variants={itemVariants} className="grid grid-cols-1 xl:grid-cols-[1.35fr_1fr] gap-5">
         <div className={cn(glassCardClass, 'relative overflow-hidden app-card-default')}>

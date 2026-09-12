@@ -20,8 +20,12 @@ import {
   TrendingUp,
   ShieldCheck,
   Lock,
+  Sun,
+  Sunset,
+  Moon,
 } from 'lucide-react';
 import type { SupplementLog } from '../../context/AppContext';
+import { triggerHaptic } from '../../utils/haptic';
 
 interface SuppFormState {
   name: string;
@@ -101,6 +105,32 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
     return [...dailyLogs]
       .filter((item) => !item.taken)
       .sort((a, b) => a.time.localeCompare(b.time))[0] || null;
+  }, [dailyLogs]);
+
+  // Agrupamento por período do dia — Fase 5.3
+  const groupedSupplements = useMemo(() => {
+    const morning: SupplementLog[] = [];
+    const afternoon: SupplementLog[] = [];
+    const night: SupplementLog[] = [];
+
+    dailyLogs.forEach((item) => {
+      const t = (item.time || '').toLowerCase();
+      const hour = parseInt(t.split(':')[0], 10);
+
+      if (t.includes('noite') || (!Number.isNaN(hour) && hour >= 18)) {
+        night.push(item);
+      } else if (t.includes('tarde') || (!Number.isNaN(hour) && hour >= 12 && hour < 18)) {
+        afternoon.push(item);
+      } else {
+        morning.push(item);
+      }
+    });
+
+    return [
+      { key: 'morning', label: 'Manhã', icon: Sun, items: morning, color: 'text-amber-400 bg-amber-400/10 border-amber-400/20' },
+      { key: 'afternoon', label: 'Tarde', icon: Sunset, items: afternoon, color: 'text-orange-400 bg-orange-400/10 border-orange-400/20' },
+      { key: 'night', label: 'Noite', icon: Moon, items: night, color: 'text-indigo-400 bg-indigo-400/10 border-indigo-400/20' },
+    ].filter((group) => group.items.length > 0);
   }, [dailyLogs]);
 
   const todayLabel = formatTodayLabel(today);
@@ -213,105 +243,138 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
               </button>
             </div>
           ) : (
-            <div className="relative z-10 space-y-3">
-              {dailyLogs.map((supplement) => {
-                const meta = getSupplementMeta(supplement);
+            <div className="relative z-10 space-y-5">
+              {groupedSupplements.map((group) => {
+                const GroupIcon = group.icon;
+                const groupCompleted = group.items.filter((s) => s.taken).length;
 
                 return (
-                  <article
-                    key={supplement.id}
-                    className={cn(
-                      'rounded-2xl border p-4 transition-all',
-                      supplement.taken
-                        ? 'bg-gd/10 border-gd/30'
-                        : 'bg-black/5 dark:bg-white/5 border-white/10 hover:border-gd/30'
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      <button
-                        onClick={() => {
-                          playSound('UI');
-                          toggleSupplement(today, supplement.id);
-                        }}
-                        className={cn(
-                          'mt-0.5 h-8 w-8 rounded-full border flex items-center justify-center transition-colors shrink-0',
-                          supplement.taken
-                            ? 'bg-gd border-gd text-white'
-                            : 'bg-black/5 dark:bg-white/5 border-white/15 text-gr dark:text-white/55 hover:border-gd/40'
-                        )}
-                        title={supplement.taken ? 'Marcar como pendente' : 'Marcar como tomado'}
-                      >
-                        {supplement.taken ? <CheckCircle2 size={16} /> : <Circle size={16} />}
-                      </button>
-
-                      <div className="min-w-0 flex-1 space-y-2.5">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <h5 className="text-sm font-black text-dk dark:text-white">{supplement.name}</h5>
-                            <p className="text-[10px] text-gr dark:text-white/55 uppercase tracking-[0.14em] mt-0.5">
-                              {meta.type} - {meta.frequency}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => {
-                                playSound('UI');
-                                setEditingSupplement(supplement);
-                                setSuppForm({
-                                  name: supplement.name,
-                                  dosage: supplement.dosage,
-                                  time: supplement.time,
-                                  frequency: meta.frequency,
-                                  type: meta.type,
-                                  notes: meta.notes,
-                                });
-                                setShowSuppModal(true);
-                              }}
-                              className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-gd transition-colors"
-                              title="Editar suplemento"
-                            >
-                              <PencilLine size={13} />
-                            </button>
-                            <button
-                              onClick={() => {
-                                playSound('UI');
-                                setShowDeleteConfirm({ show: true, id: supplement.id, name: supplement.name });
-                              }}
-                              className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-red-500 transition-colors"
-                              title="Excluir suplemento"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
-                            <Clock3 size={11} />
-                            {supplement.time}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
-                            <Pill size={11} />
-                            {supplement.dosage || 'Sem dose'}
-                          </span>
-                        </div>
-
-                        {meta.notes && (
-                          <p className="rounded-xl border border-white/10 bg-black/4 dark:bg-white/4 px-3 py-2 text-[10px] leading-relaxed text-gr dark:text-white/60">
-                            {meta.notes}
-                          </p>
-                        )}
-
-                        {supplement.taken && (
-                          <p className="inline-flex items-center gap-1 rounded-full border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
-                            <ShieldCheck size={11} />
-                            Concluído hoje
-                          </p>
-                        )}
+                  <div key={group.key} className="space-y-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <div className="flex items-center gap-2">
+                        <span className={cn('p-1.5 rounded-lg border', group.color)}>
+                          <GroupIcon size={14} />
+                        </span>
+                        <h5 className="text-xs font-black uppercase tracking-wider text-dk dark:text-white">
+                          {group.label}
+                        </h5>
                       </div>
+                      <span className="text-[10px] font-bold text-gr dark:text-white/50">
+                        {groupCompleted}/{group.items.length} tomados
+                      </span>
                     </div>
-                  </article>
+
+                    <div className="space-y-2.5">
+                      {group.items.map((supplement) => {
+                        const meta = getSupplementMeta(supplement);
+
+                        return (
+                          <article
+                            key={supplement.id}
+                            className={cn(
+                              'rounded-2xl border p-4 transition-all',
+                              supplement.taken
+                                ? 'bg-gd/10 border-gd/30'
+                                : 'bg-black/5 dark:bg-white/5 border-white/10 hover:border-gd/30'
+                            )}
+                          >
+                            <div className="flex items-start gap-3">
+                              <button
+                                onClick={() => {
+                                  if (!supplement.taken) {
+                                    triggerHaptic('success');
+                                    playSound('SUCCESS');
+                                  } else {
+                                    triggerHaptic('light');
+                                    playSound('UI');
+                                  }
+                                  toggleSupplement(today, supplement.id);
+                                }}
+                                className={cn(
+                                  'mt-0.5 h-8 w-8 rounded-full border flex items-center justify-center transition-all shrink-0 active:scale-90 select-none',
+                                  supplement.taken
+                                    ? 'bg-gd border-gd text-white shadow-sm'
+                                    : 'bg-black/5 dark:bg-white/5 border-white/15 text-gr dark:text-white/55 hover:border-gd/40'
+                                )}
+                                title={supplement.taken ? 'Marcar como pendente' : 'Marcar como tomado'}
+                              >
+                                {supplement.taken ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+                              </button>
+
+                              <div className="min-w-0 flex-1 space-y-2.5">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div>
+                                    <h5 className="text-sm font-black text-dk dark:text-white">{supplement.name}</h5>
+                                    <p className="text-[10px] text-gr dark:text-white/55 uppercase tracking-[0.14em] mt-0.5">
+                                      {meta.type} - {meta.frequency}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      onClick={() => {
+                                        playSound('UI');
+                                        triggerHaptic('light');
+                                        setEditingSupplement(supplement);
+                                        setSuppForm({
+                                          name: supplement.name,
+                                          dosage: supplement.dosage,
+                                          time: supplement.time,
+                                          frequency: meta.frequency,
+                                          type: meta.type,
+                                          notes: meta.notes,
+                                        });
+                                        setShowSuppModal(true);
+                                      }}
+                                      className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-gd transition-colors active:scale-95 select-none"
+                                      title="Editar suplemento"
+                                    >
+                                      <PencilLine size={13} />
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        playSound('UI');
+                                        triggerHaptic('warning');
+                                        setShowDeleteConfirm({ show: true, id: supplement.id, name: supplement.name });
+                                      }}
+                                      className="rounded-lg border border-white/15 bg-black/5 dark:bg-white/5 p-2 text-gr dark:text-white/65 hover:text-red-500 transition-colors active:scale-95 select-none"
+                                      title="Excluir suplemento"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                                    <Clock3 size={11} />
+                                    {supplement.time}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                                    <Pill size={11} />
+                                    {supplement.dosage || 'Sem dose'}
+                                  </span>
+                                </div>
+
+                                {meta.notes && (
+                                  <p className="rounded-xl border border-white/10 bg-black/4 dark:bg-white/4 px-3 py-2 text-[10px] leading-relaxed text-gr dark:text-white/60">
+                                    {meta.notes}
+                                  </p>
+                                )}
+
+                                {supplement.taken && (
+                                  <p className="inline-flex items-center gap-1 rounded-full border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                                    <ShieldCheck size={11} />
+                                    Concluído hoje
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>

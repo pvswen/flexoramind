@@ -73,12 +73,32 @@ export function useActivityActions(setState: React.Dispatch<React.SetStateAction
   }, []);
 
   const saveWorkoutSession = React.useCallback((session: WorkoutSession) => {
-    setState((prev) => ({
-      ...prev,
-      workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
-      xp: prev.xp + 50,
-      xpPhysical: (prev.xpPhysical || 0) + 50
-    }));
+    setState((prev) => {
+      const currentBadges = prev.customization?.unlockedBadges || [];
+      const hasPrimeiroTreino = currentBadges.includes('primeiro_treino');
+      const nextBadges = hasPrimeiroTreino ? currentBadges : [...currentBadges, 'primeiro_treino'];
+
+      return {
+        ...prev,
+        workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
+        xp: prev.xp + 50,
+        xpPhysical: (prev.xpPhysical || 0) + 50,
+        customization: {
+          ...(prev.customization || {
+            themeId: 'default',
+            activeBadge: '',
+            unlockedThemes: ['default', 'vidro'],
+            unlockedBadges: [],
+            useThemeSounds: false,
+            showThemeBackground: false,
+            themeModes: {},
+            bgOpacity: 0.18,
+            glassBlur: 'soft',
+          }),
+          unlockedBadges: nextBadges,
+        },
+      };
+    });
   }, []);
 
   const toggleFavoriteExercise = React.useCallback((exerciseId: string) => {

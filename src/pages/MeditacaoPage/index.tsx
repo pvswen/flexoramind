@@ -15,6 +15,13 @@ const SESSIONS = [
   { id: 'rest', title: 'Descanso guiado', seconds: 300, helper: 'pausa mais longa' },
 ];
 
+const GUIDED_JOURNEYS = [
+  { id: 'morning', title: 'Foco Matinal', emoji: '🌅', seconds: 300, breathingId: 'calm', desc: 'Clareza e intenção para começar bem o dia' },
+  { id: 'balance', title: 'Equilíbrio Zen', emoji: '🧘', seconds: 180, breathingId: 'equal', desc: 'Respiração cadenciada para aliviar a tensão' },
+  { id: 'night', title: 'Desaceleração Noturna', emoji: '🌙', seconds: 420, breathingId: 'calm', desc: 'Prepara o corpo e a mente para o repouso' },
+  { id: 'crisis', title: 'Alívio Imediato', emoji: '🆘', seconds: 120, breathingId: 'quick', desc: 'Acalma os batimentos em momentos de pico' },
+];
+
 const BREATHING = [
   { id: 'calm', title: 'Calma 4-6', inhale: 4, exhale: 6 },
   { id: 'equal', title: 'Equilibrada 5-5', inhale: 5, exhale: 5 },
@@ -54,7 +61,7 @@ function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; 
 }
 
 export const MeditacaoPage = React.memo(function MeditacaoPage() {
-  const { state, saveDiary, awardXP } = useAppContext();
+  const { state, saveDiary, awardXP, unlockBadge } = useAppContext();
   const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
   const [selectedSessionId, setSelectedSessionId] = useState(SESSIONS[0].id);
   const [selectedBreathingId, setSelectedBreathingId] = useState(BREATHING[0].id);
@@ -97,6 +104,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
       ts: Date.now(),
     });
     awardXP(completed ? 15 : 8, completed ? 'Meditação concluída' : 'Meditação registrada', 'mental');
+    unlockBadge('primeira_meditacao');
     recordedForRun.current = true;
     setSaved(true);
   };
@@ -121,6 +129,16 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     recordedForRun.current = false;
     setSaved(false);
     updateSelfCareTimer({ running: false, time: session.seconds });
+  };
+
+  const prepareGuidedJourney = (journey: typeof GUIDED_JOURNEYS[0]) => {
+    triggerHaptic('medium');
+    setSelectedSessionId(journey.id);
+    setSelectedBreathingId(journey.breathingId);
+    setActiveDuration(journey.seconds);
+    recordedForRun.current = false;
+    setSaved(false);
+    updateSelfCareTimer({ running: false, time: journey.seconds });
   };
 
   const toggleTimer = () => {
@@ -171,19 +189,54 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
         ]}
       />
 
+      {/* Sessões Guiadas Temáticas — Fase 4.3 */}
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
         <CardGlow />
         <div className="relative z-10">
-          <SectionTitle icon={Clock} title="Duração" helper="Selecione uma sessão simples antes de iniciar." />
+          <SectionTitle icon={Sparkles} title="Sessões Guiadas Temáticas" helper="Programas desenvolvidos para diferentes momentos do seu dia." />
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {GUIDED_JOURNEYS.map((j) => {
+              const isSelected = selectedSessionId === j.id;
+              return (
+                <button
+                  key={j.id}
+                  type="button"
+                  onClick={() => prepareGuidedJourney(j)}
+                  className={cn(
+                    'flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all select-none active:scale-95',
+                    isSelected
+                      ? 'border-gd bg-gd/12 shadow-sm shadow-gd/10 ring-1 ring-gd/30'
+                      : 'border-black/5 bg-black/[0.025] hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03]'
+                  )}
+                >
+                  <span className="text-2xl mt-0.5">{j.emoji}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-black text-dk dark:text-white truncate">{j.title}</p>
+                      <span className="text-[11px] font-black text-gd shrink-0">{formatTime(j.seconds)}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-gr dark:text-white/55 leading-snug">{j.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <CardGlow />
+        <div className="relative z-10">
+          <SectionTitle icon={Clock} title="Duração Personalizada" helper="Selecione uma sessão simples antes de iniciar." />
           <div className="grid gap-2 sm:grid-cols-3">
             {SESSIONS.map((session) => (
               <button
                 key={session.id}
                 type="button"
-                onClick={() => prepareSession(session.id)}
+                onClick={() => { triggerHaptic('light'); prepareSession(session.id); }}
                 className={cn(
-                  'rounded-2xl border p-4 text-left transition-all',
+                  'rounded-2xl border p-4 text-left transition-all select-none active:scale-95',
                   selectedSessionId === session.id
                     ? 'border-gd bg-gd/10 shadow-sm'
                     : 'border-black/5 bg-black/[0.025] hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03]',
@@ -283,24 +336,24 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
             <div className="flex w-full gap-2">
               <button
                 type="button"
-                onClick={toggleTimer}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 active:scale-[0.98]"
+                onClick={() => { triggerHaptic('light'); toggleTimer(); }}
+                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 active:scale-95 select-none"
               >
                 {selfCareTimer.running ? <Pause size={18} /> : <Play size={18} />}
                 {selfCareTimer.running ? 'Pausar' : selfCareTimer.time > 0 ? 'Continuar' : 'Iniciar'}
               </button>
               <button
                 type="button"
-                onClick={stopTimer}
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-500 text-white transition hover:opacity-90"
+                onClick={() => { triggerHaptic('warning'); stopTimer(); }}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-500 text-white transition hover:opacity-90 active:scale-95 select-none"
                 aria-label="Parar e registrar"
               >
                 <Square size={18} />
               </button>
               <button
                 type="button"
-                onClick={resetTimer}
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-black/8 bg-black/[0.04] text-gr transition hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55"
+                onClick={() => { triggerHaptic('light'); resetTimer(); }}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-black/8 bg-black/[0.04] text-gr transition hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55 active:scale-95 select-none"
                 aria-label="Reiniciar"
               >
                 <RotateCcw size={18} />

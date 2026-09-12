@@ -314,6 +314,79 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         metrics={heroMetrics}
       />
 
+      {/* ── Painel dos 4 Pilares — Fase 1.2 ─────────────────────────────── */}
+      <section>
+        <div className="grid grid-cols-4 gap-2">
+          {([
+            {
+              id: 'checklist', icon: CheckCircle2,
+              label: 'Físico',
+              value: `${todayPct}%`,
+              color: 'text-gd bg-gd/10 border-gd/20',
+              activeColor: 'bg-gd/15 border-gd/30',
+            },
+            {
+              id: 'mental', icon: Brain,
+              label: 'Mental',
+              value: todayCheckin?.mood ? ['😞','😕','😐','😊','🤩'][todayCheckin.mood - 1] : '—',
+              color: 'text-violet-400 bg-violet-400/10 border-violet-400/20',
+              activeColor: 'bg-violet-400/15 border-violet-400/30',
+            },
+            {
+              id: 'refeicoes', icon: Star,
+              label: 'Nutrição',
+              value: `${hydrationPct}%💧`,
+              color: 'text-orange-400 bg-orange-400/10 border-orange-400/20',
+              activeColor: 'bg-orange-400/15 border-orange-400/30',
+            },
+            {
+              id: 'sono', icon: Moon,
+              label: 'Sono',
+              value: todayCheckin?.sleepHours ? `${todayCheckin.sleepHours}h` : '—',
+              color: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
+              activeColor: 'bg-slate-400/15 border-slate-400/30',
+            },
+          ] as const).map((p) => (
+            <motion.button
+              key={p.id}
+              onClick={() => nav(p.id)}
+              whileTap={{ scale: 0.94 }}
+              className={cn(
+                'flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition-all select-none active:scale-95',
+                p.color
+              )}
+            >
+              <p.icon size={16} />
+              <span className="text-[9px] font-black uppercase tracking-[1.5px] opacity-70">{p.label}</span>
+              <span className="text-[11px] font-black">{p.value}</span>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Hoje no FlexoraMind — Fase 1.5 ───────────────────────────────── */}
+      {(() => {
+        const events: { emoji: string; label: string }[] = [];
+        if (todayCheckin?.mood) events.push({ emoji: '😊', label: 'Check-in mental' });
+        if ((state.workoutHistory || []).some((s: any) => s.date?.startsWith(todayDate))) events.push({ emoji: '🏋️', label: 'Treino' });
+        if (suppsTaken > 0) events.push({ emoji: '💊', label: `${suppsTaken} supl.` });
+        if (hydrationPct >= 100) events.push({ emoji: '💧', label: 'Hidratado!' });
+        if (todayCheckin?.sleepHours) events.push({ emoji: '😴', label: `${todayCheckin.sleepHours}h sono` });
+        if (events.length === 0) return null;
+        return (
+          <section>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-black uppercase tracking-[2px] text-gr dark:text-white/45">Hoje:</span>
+              {events.map((ev, i) => (
+                <span key={i} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gd/8 border border-gd/15 text-[11px] font-bold text-gd">
+                  {ev.emoji} {ev.label}
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       {/* ── Quick Log ─────────────────────────────────────────────────────── */}
       <section>
         <div className={cn(glassCardClass, 'relative overflow-hidden px-4 py-3.5')}>
@@ -417,6 +490,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         <HomeCarousel setActiveTab={setActiveTab} />
         <PwaInstallCard />
       </section>
+
 
       {/* ── CTA: O Que Fazer Agora ────────────────────────────────────────── */}
       <section>
@@ -756,61 +830,83 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         </div>
       </section>
 
-      {/* ── Notas de Atualização ──────────────────────────────────────────── */}
+      {/* ── Notas de Atualização ─── compacto com link (Fase 1.6) ─────────── */}
       <section>
-        <SectionHeader icon={RefreshCw} label="Notas de Atualização" />
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={panelTransition}
-          className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}
+        <motion.button
+          onClick={() => nav('changelog')}
+          whileTap={{ scale: 0.97 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className={cn(glassCardClass, 'relative overflow-hidden w-full flex items-center justify-between px-4 py-3 text-left active:scale-[0.99] select-none')}
         >
-          <div className={appAccentLineClass} />
-          <div className="flex items-center justify-between mb-5 relative z-10">
-            <div className="flex items-center gap-2">
-              <Zap size={14} className="text-gd" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gr">Últimas atualizações</span>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gd/10 text-gd flex items-center justify-center">
+              <RefreshCw size={14} />
             </div>
-            <button
-              onClick={() => nav('changelog')}
-              className="text-[10px] font-bold text-gd flex items-center gap-1 hover:opacity-70 transition-opacity"
-            >
-              Ver tudo <ChevronRight size={12} />
-            </button>
+            <div>
+              <p className="text-[11px] font-black text-dk dark:text-white">Novidades do app</p>
+              <p className="text-[10px] text-gr dark:text-white/55">{RECENT_UPDATES[0]?.t} · {RECENT_UPDATES[0]?.v}</p>
+            </div>
           </div>
-          <div className="space-y-3 relative z-10">
-            {RECENT_UPDATES.map((u, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 6 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ delay: i * 0.04, duration: 0.24, ease: softOut }}
-                className={cn(appSubtlePanelClass, 'flex gap-3 p-3.5 rounded-2xl transition-all')}
-              >
-                <div className={cn(
-                  'w-8 h-8 rounded-xl flex items-center justify-center shrink-0',
-                  u.type === 'feat' ? 'bg-gd/10 text-gd' : u.type === 'fix' ? 'bg-red-50 text-red-500' : 'bg-purple-50 text-purple-500',
-                )}>
-                  {u.type === 'feat' ? <Sparkles size={14} /> : u.type === 'fix' ? <Zap size={14} /> : <RefreshCw size={14} />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 bg-cr dark:bg-white/5 text-gr rounded-full">{u.v}</span>
-                    <span className={cn(
-                      'text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full',
-                      u.type === 'feat' ? 'bg-linear-to-r from-gd to-gm text-white' : u.type === 'fix' ? 'bg-red-500 text-white' : 'bg-purple-500 text-white',
-                    )}>{u.type === 'feat' ? 'Novo' : u.type === 'fix' ? 'Correção' : 'Desempenho'}</span>
-                  </div>
-                  <div className="text-[12px] font-bold text-dk dark:text-white">{u.t}</div>
-                  <div className="text-[11px] text-gr leading-tight mt-0.5">{u.d}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+          <ChevronRight size={14} className="text-gr" />
+        </motion.button>
       </section>
+
+      {/* ── Metas Ativas no Dashboard — Fase 6.1 ─────────────────────────── */}
+      {(() => {
+        const activeGoals = (state.goals || []).filter((g: any) => g.isActive && !g.completedAt);
+        if (activeGoals.length === 0) return null;
+        const topGoals = activeGoals.slice(0, 2);
+        return (
+          <section>
+            <SectionHeader icon={Target} label="Minhas Metas" />
+            <div className={cn(glassCardClass, 'relative overflow-hidden p-4')}>
+              <CardGlow />
+              <div className="relative z-10 space-y-3">
+                {topGoals.map((goal: any) => {
+                  const pct = Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100));
+                  const deadlineDays = goal.deadline
+                    ? Math.max(0, Math.round((new Date(goal.deadline).getTime() - Date.now()) / 86400000))
+                    : null;
+                  return (
+                    <div key={goal.id} className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-dk dark:text-white truncate max-w-[60%]">{goal.title}</span>
+                        <div className="flex items-center gap-2">
+                          {deadlineDays !== null && (
+                            <span className={cn(
+                              'text-[10px] font-black px-1.5 py-0.5 rounded-full',
+                              deadlineDays > 14 ? 'text-gd bg-gd/10' : deadlineDays > 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-red-400 bg-red-400/10'
+                            )}>
+                              {deadlineDays}d
+                            </span>
+                          )}
+                          <span className="text-[11px] font-black text-gd">{pct}%</span>
+                        </div>
+                      </div>
+                      <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${pct}%` }}
+                          transition={{ duration: 0.6, ease: 'easeOut' }}
+                          className="h-full rounded-full bg-linear-to-r from-gd to-gm"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+                <button
+                  onClick={() => nav('metas')}
+                  className="w-full text-[11px] font-bold text-gd flex items-center justify-center gap-1 pt-1 hover:opacity-70 transition-opacity"
+                >
+                  Ver todas as metas <ChevronRight size={12} />
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ── Quote Footer ──────────────────────────────────────────────────── */}
       <motion.div
@@ -823,6 +919,14 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         <p className="font-serif text-[13px] italic text-gr dark:text-white/40 leading-relaxed font-medium px-4">
           &ldquo;{QUOTES[Math.min(currentDay - 1, 29)]}&rdquo;
         </p>
+        {/* Botão de Emergência discreto — Fase 12.2 */}
+        <button
+          onClick={() => nav('crise')}
+          className="mt-6 inline-flex items-center gap-1.5 text-[10px] text-gr/40 hover:text-red-400/60 transition-colors font-medium"
+          aria-label="Modo de Emergência"
+        >
+          <span>🛡️</span> Emergência
+        </button>
       </motion.div>
 
     </motion.div>

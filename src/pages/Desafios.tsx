@@ -1,10 +1,13 @@
 import { useAppContext } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { CHALLENGES, BADGES } from '../constants';
-import { cn } from '../lib/utils';
-import { Lock, Target, Zap, CheckCircle2, ChevronRight, Award } from 'lucide-react';
+import { cn, glassCardClass } from '../lib/utils';
+import { Lock, Target, Zap, CheckCircle2, ChevronRight, Award, Flame, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
+import { triggerHaptic } from '../utils/haptic';
+import { PageHero } from '../components/PageHero';
+import { CardGlow } from '../components/CardGlow';
 
 // Badge to unlock per challenge day
 const CHALLENGE_BADGE_MAP: Record<string, string> = {
@@ -13,6 +16,9 @@ const CHALLENGE_BADGE_MAP: Record<string, string> = {
   '21': 'cerebro_ativo',
   '28': 'yoga_flow',
 };
+
+// Timeline milestone days
+const MILESTONE_DAYS = ['7', '14', '21', '28'] as const;
 
 export function Desafios() {
   const { state, toggleChallenge, awardXP, isDeveloper, unlockBadge } = useAppContext();
@@ -24,12 +30,16 @@ export function Desafios() {
   const diffTime = Math.abs(today.getTime() - startDate.getTime());
   const currentDay = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
+  const completedCount = Object.values(state.challenges || {}).filter(Boolean).length;
+  const totalChallenges = Object.keys(CHALLENGES).length;
+
   const earnedBadges = (state.customization?.unlockedBadges || [])
     .map(id => BADGES.find(b => b.id === id))
     .filter(Boolean) as typeof BADGES;
 
   const handleComplete = (day: string, xp: number) => {
     if (state.challenges[day]) return;
+    triggerHaptic('success');
     playSound('SUCCESS');
     toggleChallenge(day);
     awardXP(xp, `Desafio Dia ${day}`, 'physical');
@@ -41,12 +51,91 @@ export function Desafios() {
   return (
     <div id="desafios-section" className="space-y-4">
 
+      {/* PageHero */}
+      <PageHero
+        eyebrow="Desafios"
+        title="Jornada de 28 dias"
+        description="Complete os desafios progressivos e desbloqueie badges exclusivos. Cada marco é uma vitória."
+        icon={Trophy}
+        metrics={[
+          { icon: Target, label: 'Completos', value: completedCount, helper: `de ${totalChallenges}` },
+          { icon: Flame, label: 'Dia atual', value: Math.min(currentDay, 28), helper: 'na jornada' },
+          { icon: Award, label: 'Badges', value: earnedBadges.length, helper: 'conquistados' },
+        ]}
+      />
+
+      {/* Timeline de marcos */}
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <CardGlow />
+        <div className="relative z-10">
+          <p className="text-[10px] font-black uppercase tracking-[2px] text-gr dark:text-white/50 mb-4">Linha do tempo</p>
+          <div className="flex items-center gap-0">
+            {MILESTONE_DAYS.map((mDay, idx) => {
+              const isDone = Boolean(state.challenges[mDay]);
+              const isReachable = currentDay >= Number(mDay) || isDeveloper;
+              const isActive = !isDone && isReachable;
+              const badge = CHALLENGE_BADGE_MAP[mDay] ? BADGES.find(b => b.id === CHALLENGE_BADGE_MAP[mDay]) : null;
+              return (
+                <div key={mDay} className="flex-1 flex flex-col items-center relative">
+                  {/* connector line */}
+                  {idx < MILESTONE_DAYS.length - 1 && (
+                    <div className={cn(
+                      'absolute top-[18px] left-1/2 w-full h-0.5 transition-all',
+                      isDone ? 'bg-gd/60' : 'bg-black/10 dark:bg-white/10'
+                    )} />
+                  )}
+                  {/* dot */}
+                  <div className={cn(
+                    'w-9 h-9 rounded-full border-2 flex items-center justify-center text-[11px] font-black z-10 transition-all',
+                    isDone
+                      ? 'bg-gd border-gd text-white shadow-md shadow-gd/30'
+                      : isActive
+                        ? 'bg-gd/10 border-gd/50 text-gd animate-pulse'
+                        : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-gr/50'
+                  )}>
+                    {isDone ? <CheckCircle2 size={16} /> : mDay}
+                  </div>
+                  {/* label + badge preview */}
+                  <p className={cn('text-[9px] font-bold mt-1.5 text-center', isDone ? 'text-gd' : 'text-gr/60')}>
+                    Dia {mDay}
+                  </p>
+                  {badge && (
+                    <div className={cn('w-5 h-5 mt-0.5 transition-all', isDone ? 'opacity-100' : 'opacity-25 grayscale')}>
+                      {badge.icon(isDone ? '#2EC4B6' : '#888')}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Badge "Desafio ativo" quando entre dia 1 e 7 */}
+      {currentDay < 7 && !state.challenges['7'] && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-gd/25 bg-gd/8"
+        >
+          <div className="w-8 h-8 rounded-xl bg-gd/15 flex items-center justify-center text-gd flex-shrink-0">
+            <Flame size={16} />
+          </div>
+          <div>
+            <p className="text-xs font-black text-gd">Desafio ativo!</p>
+            <p className="text-[10px] text-gr dark:text-white/55">
+              Faltam <strong className="text-gd">{7 - currentDay}</strong> dia{7 - currentDay !== 1 ? 's' : ''} para o primeiro marco
+            </p>
+          </div>
+        </motion.div>
+      )}
+
       {/* Badges earned panel */}
       {earnedBadges.length > 0 && (
         <div className="space-y-2">
           <button
             onClick={() => setShowBadges(v => !v)}
-            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[2.5px] text-gd w-full"
+            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[2.5px] text-gd w-full select-none active:scale-95 transition-transform"
           >
             <Award size={14} />
             <span>Badges Conquistados ({earnedBadges.length})</span>
