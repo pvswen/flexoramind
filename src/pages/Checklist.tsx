@@ -24,6 +24,8 @@ import { MODULES, TOTAL_TASKS } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { triggerHaptic } from '../utils/haptic';
+import { getJourneyDay } from '../utils/journey';
+import { calculateStreak, calculateTaskProgress } from '../utils/gamification';
 
 type RoutineTask = {
   text: string;
@@ -66,17 +68,7 @@ export const Checklist = React.memo(function Checklist({
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
   const [selectedTask, setSelectedTask] = useState<SelectedTask | null>(null);
 
-  const today = useMemo(() => new Date(), []);
-  const daysInMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), [today]);
-  const startDate = useMemo(
-    () => new Date(state.startDate ? `${state.startDate}T00:00:00` : today.toISOString()),
-    [state.startDate, today]
-  );
-
-  const currentDay = useMemo(() => {
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    return Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
-  }, [today, startDate, daysInMonth]);
+  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
 
   const dayKey = String(currentDay);
   const dayData = useMemo(
@@ -85,16 +77,9 @@ export const Checklist = React.memo(function Checklist({
   );
 
   const doneCount = useMemo(() => dayData.tasks.filter(Boolean).length, [dayData.tasks]);
-  const pct = useMemo(() => (TOTAL_TASKS > 0 ? Math.round((doneCount / TOTAL_TASKS) * 100) : 0), [doneCount]);
+  const pct = useMemo(() => calculateTaskProgress(dayData.tasks), [dayData.tasks]);
 
-  const streak = useMemo(() => {
-    let value = 0;
-    for (let day = currentDay; day >= 1; day--) {
-      if (state.days[String(day)]?.completed) value += 1;
-      else break;
-    }
-    return value;
-  }, [currentDay, state.days]);
+  const streak = useMemo(() => calculateStreak(state.days, currentDay), [currentDay, state.days]);
 
   const activeModule = ROUTINE_MODULES[activeModuleIdx] || ROUTINE_MODULES[0];
 

@@ -8,6 +8,9 @@ import { useTimerContext } from '../../context/TimerContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { triggerHaptic } from '../../utils/haptic';
+import { formatTime } from '../../utils/formatTime';
+import { getJourneyDay } from '../../utils/journey';
+import { countWords } from '../../utils/healthCalculations';
 
 const SESSIONS = [
   { id: 'pause', title: 'Pausa curta', seconds: 60, helper: 'para desacelerar agora' },
@@ -27,24 +30,6 @@ const BREATHING = [
   { id: 'equal', title: 'Equilibrada 5-5', inhale: 5, exhale: 5 },
   { id: 'quick', title: 'Leve 3-5', inhale: 3, exhale: 5 },
 ];
-
-function getJourneyDay(startDate: string) {
-  const start = new Date(`${startDate}T00:00:00`);
-  const today = new Date();
-  if (Number.isNaN(start.getTime())) return 1;
-  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.max(1, Math.floor((currentDay.getTime() - startDay.getTime()) / 86400000) + 1);
-}
-
-function formatTime(seconds: number) {
-  const safe = Math.max(0, seconds);
-  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
-}
-
-function countWords(value: string) {
-  return value.trim() ? value.trim().split(/\s+/).length : 0;
-}
 
 function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
   return (

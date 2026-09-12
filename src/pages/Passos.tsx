@@ -22,6 +22,8 @@ import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
 import { CardGlow } from '../components/CardGlow';
 import { triggerHaptic } from '../utils/haptic';
+import { localDateKey } from '../utils/dateKey';
+import { stepsToCalories, stepsToDistanceKm } from '../utils/healthCalculations';
 
 const DAILY_GOAL = 6000;
 const ACTIVE_STREAK_THRESHOLD = 2000;
@@ -47,28 +49,13 @@ const CHALLENGES = [
   },
 ];
 
-function getTodayKey() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function toLocalDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 function getWeekData(dailyCheckins?: Record<string, { steps?: number }>) {
   const data: { key: string; label: string; steps: number }[] = [];
 
   for (let offset = 6; offset >= 0; offset -= 1) {
     const date = new Date();
     date.setDate(date.getDate() - offset);
-    const key = toLocalDateKey(date);
+    const key = localDateKey(date);
     const label = date
       .toLocaleDateString('pt-BR', { weekday: 'short' })
       .replace('.', '')
@@ -91,7 +78,7 @@ export const Passos = React.memo(({
   const stepTracking = useDeviceSteps();
   const { isMobileWeb, isTracking, statusText, startTracking, stopTracking, resetSteps } = stepTracking;
 
-  const todayKey = React.useMemo(() => getTodayKey(), []);
+  const todayKey = React.useMemo(() => localDateKey(), []);
   const savedTodaySteps = state.dailyCheckins?.[todayKey]?.steps || 0;
   const todaySteps = Math.max(savedTodaySteps, stepTracking.steps);
   const xpAwardedRef = React.useRef(false);
@@ -128,7 +115,7 @@ export const Passos = React.memo(({
     for (let offset = 0; offset < 60; offset += 1) {
       const date = new Date();
       date.setDate(date.getDate() - offset);
-      const key = toLocalDateKey(date);
+      const key = localDateKey(date);
       const steps = mergedCheckins?.[key]?.steps || 0;
 
       if (steps >= ACTIVE_STREAK_THRESHOLD) {
@@ -302,13 +289,13 @@ export const Passos = React.memo(({
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
                     <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Calorias</span>
                     <p className="text-sm font-black text-orange-400 flex items-center gap-1">
-                      <Flame size={13} /> {Math.round(todaySteps * 0.04)} kcal
+                       <Flame size={13} /> {stepsToCalories(todaySteps)} kcal
                     </p>
                   </div>
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
                     <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Distância</span>
                     <p className="text-sm font-black text-gd flex items-center gap-1">
-                      <MapPin size={13} /> {(todaySteps * 0.00075).toFixed(1)} km
+                       <MapPin size={13} /> {stepsToDistanceKm(todaySteps)} km
                     </p>
                   </div>
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">

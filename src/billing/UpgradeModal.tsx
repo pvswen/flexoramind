@@ -5,14 +5,14 @@ import { Crown, Loader2, Sparkles, X, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { panelTransition } from '../lib/motion';
 import { getFeatureDefinition } from '../features/registry';
-import { useBilling } from './BillingContext';
+import { useBilling, TEMPORARY_TEST_FULL_ACCESS } from './BillingContext';
 import { PlanComparison } from './PlanComparison';
 
 export function UpgradeModal() {
   const { upgradeRequest, closeUpgrade, openCheckout, error, isPaymentConfigured } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
-  if (typeof document === 'undefined') return null;
+  if (TEMPORARY_TEST_FULL_ACCESS || typeof document === 'undefined') return null;
 
   const definition = upgradeRequest ? getFeatureDefinition(upgradeRequest.feature) : null;
 

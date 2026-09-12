@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, MISSIONS, TOTAL_TASKS, BADGES } from '../constants';
+import { getJourneyDay } from '../utils/journey';
+import { getLevelInfo, calculateStreak, calculateTaskProgress } from '../utils/gamification';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { motion, AnimatePresence } from 'motion/react';
@@ -71,38 +73,11 @@ export const XPPage = React.memo(({
   const xpPhysical = state.xpPhysical || 0;
   const xpMental = state.xpMental || 0;
 
-  const lIdx = useMemo(() => {
-    for (let i = LEVELS.length - 1; i >= 0; i--) {
-      if (totalXP >= LEVELS[i].min) return i;
-    }
-    return 0;
-  }, [totalXP]);
+  const { lIdx, lv, lN, xpIn, xpNeed, xpPct } = useMemo(() => getLevelInfo(totalXP), [totalXP]);
 
-  const lv = LEVELS[lIdx];
-  const lN = LEVELS[Math.min(lIdx + 1, LEVELS.length - 1)];
-  const xpIn = totalXP - lv.min;
-  const xpNeed = lN.min - lv.min;
-  const xpPct = xpNeed > 0 ? Math.min(100, Math.round((xpIn / xpNeed) * 100)) : 100;
+  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
 
-  const today = useMemo(() => new Date(), []);
-  const startDate = useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
-  const daysInMonth = useMemo(
-    () => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(),
-    [today]
-  );
-  const currentDay = useMemo(() => {
-    const diff = Math.abs(today.getTime() - startDate.getTime());
-    return Math.min(daysInMonth, Math.floor(diff / 86400000) + 1);
-  }, [today, startDate, daysInMonth]);
-
-  const streak = useMemo(() => {
-    let currentStreak = 0;
-    for (let d = currentDay; d >= 1; d--) {
-      if (state.days[String(d)]?.completed) currentStreak++;
-      else break;
-    }
-    return currentStreak;
-  }, [currentDay, state.days]);
+  const streak = useMemo(() => calculateStreak(state.days, currentDay), [currentDay, state.days]);
 
   const dayData = useMemo(
     () =>
@@ -113,10 +88,7 @@ export const XPPage = React.memo(({
     [state.days, currentDay]
   );
 
-  const todayPct = useMemo(
-    () => Math.round((dayData.tasks.filter(Boolean).length / TOTAL_TASKS) * 100),
-    [dayData.tasks]
-  );
+  const todayPct = useMemo(() => calculateTaskProgress(dayData.tasks), [dayData.tasks]);
 
   const totalDaysCompleted = useMemo(
     () => (Object.values(state.days) as DayData[]).filter((day) => day.completed).length,

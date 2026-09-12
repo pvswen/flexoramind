@@ -38,6 +38,7 @@ import {
   matchesExerciseCatalogSearch,
 } from '../../services/exerciseCatalog';
 import { triggerHaptic } from '../../utils/haptic';
+import { getJourneyDay } from '../../utils/journey';
 
 
 
@@ -914,14 +915,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return false;
   }, [state.experienceLevel, totalWorkoutsCompleted]);
 
-  const today = useMemo(() => new Date(), []);
-
-  const daysInMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), [today]);
-  const startDate = useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
-  const currentDay = useMemo(() => {
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    return Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
-  }, [today, startDate, daysInMonth]);
+  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
 
   const completedExercises = useMemo(() => state.workouts[currentDay] || [], [state.workouts, currentDay]);
 

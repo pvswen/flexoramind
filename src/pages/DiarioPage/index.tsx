@@ -8,6 +8,7 @@ import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { composeDiaryText, countDiaryWords, splitDiaryText } from '../../lib/diary';
 import { triggerHaptic } from '../../utils/haptic';
+import { getJourneyDay } from '../../utils/journey';
 
 const MOODS = [
   { value: 1, label: 'Muito baixo', emoji: '😞' },
@@ -23,15 +24,6 @@ const PROMPTS = [
   'O que você quer deixar registrado para o seu eu de amanhã?',
   'Que cuidado simples faria diferenca agora?',
 ];
-
-function getJourneyDay(startDate: string) {
-  const start = new Date(`${startDate}T00:00:00`);
-  const today = new Date();
-  if (Number.isNaN(start.getTime())) return 1;
-  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.max(1, Math.floor((currentDay.getTime() - startDay.getTime()) / 86400000) + 1);
-}
 
 function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
   return (

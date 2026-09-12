@@ -17,6 +17,12 @@ import {
 import type { Entitlements } from './entitlements';
 import type { FeatureId } from '../features/registry';
 
+/**
+ * Flag temporária para habilitar testes completos de todas as funcionalidades da aplicação
+ * sem travas, paywalls ou modais de cobrança.
+ */
+export const TEMPORARY_TEST_FULL_ACCESS = true;
+
 type UpgradeRequest = {
   feature: FeatureId;
   source?: string;
@@ -191,10 +197,10 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user?.uid]);
 
-  // Developer bypass: if the Firestore user document has isDeveloper: true the
-  // account always receives lifetime PRO without requiring a payment provider.
+  // Developer bypass & Test Mode bypass: if TEMPORARY_TEST_FULL_ACCESS is true or the user document has isDeveloper: true,
+  // the account receives lifetime PRO entitlements without paywalls.
   const effectiveSnapshot = useMemo<BillingSnapshot>(() => {
-    if (isDeveloper) {
+    if (TEMPORARY_TEST_FULL_ACCESS || isDeveloper) {
       return {
         plan: 'pro',
         status: 'lifetime',
@@ -208,10 +214,10 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   }, [claimSnapshot, isDeveloper, snapshot]);
 
   const entitlements = useMemo(
-    () => (isDeveloper ? PRO_ENTITLEMENTS : getEntitlementsForBilling(effectiveSnapshot)),
+    () => ((TEMPORARY_TEST_FULL_ACCESS || isDeveloper) ? PRO_ENTITLEMENTS : getEntitlementsForBilling(effectiveSnapshot)),
     [effectiveSnapshot, isDeveloper],
   );
-  const isPro = useMemo(() => hasActiveProAccess(effectiveSnapshot), [effectiveSnapshot]);
+  const isPro = useMemo(() => (TEMPORARY_TEST_FULL_ACCESS || hasActiveProAccess(effectiveSnapshot)), [effectiveSnapshot]);
 
   const isPaymentConfigured = useMemo(
     () => Boolean(import.meta.env.VITE_STRIPE_PRICE_PRO_MONTHLY),
@@ -235,44 +241,46 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    setLoading(true);
     setError(null);
     try {
-      const { successUrl, cancelUrl } = getReturnUrls();
+      const urls = getReturnUrls();
       const url = await callBillingUrlFunction('createCheckoutSession', {
         priceId: selectedPriceId,
-        successUrl,
-        cancelUrl,
+        successUrl: urls.successUrl,
+        cancelUrl: urls.cancelUrl,
       });
       await openPaymentUrl(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível abrir o checkout.');
+      setError(err instanceof Error ? err.message : 'Não foi possível iniciar o checkout.');
+    } finally {
+      setLoading(false);
     }
   }, [effectiveSnapshot.status, user?.uid]);
 
   const openBillingPortal = useCallback(async () => {
-    if (effectiveSnapshot.status === 'lifetime') {
-      setError('Premium vitalício ativo. Não há cobrança para gerenciar neste perfil.');
-      return;
-    }
-
     if (!user?.uid) {
-      setError('Faça login para gerenciar sua assinatura.');
+      setError('Faça login para gerenciar a assinatura.');
       return;
     }
 
+    setLoading(true);
     setError(null);
     try {
-      const { returnUrl } = getReturnUrls();
-      const url = await callBillingUrlFunction('createBillingPortalSession', { returnUrl });
+      const urls = getReturnUrls();
+      const url = await callBillingUrlFunction('createCustomerPortalSession', {
+        returnUrl: urls.returnUrl,
+      });
       await openPaymentUrl(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o portal de cobrança.');
+    } finally {
+      setLoading(false);
     }
-  }, [effectiveSnapshot.status, user?.uid]);
+  }, [user?.uid]);
 
   const openUpgrade = useCallback((feature: FeatureId, source?: string) => {
-    // Never open the upgrade modal for PRO users (including the developer).
-    if (hasActiveProAccess(effectiveSnapshot)) return;
+    if (TEMPORARY_TEST_FULL_ACCESS || hasActiveProAccess(effectiveSnapshot)) return;
     setError(null);
     setUpgradeRequest({ feature, source });
   }, [effectiveSnapshot]);

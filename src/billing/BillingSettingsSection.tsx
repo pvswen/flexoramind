@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, CheckCircle2, CreditCard, Crown, ExternalLink, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { formatEntitlementLimit } from './entitlements';
-import { useBilling } from './BillingContext';
+import { useBilling, TEMPORARY_TEST_FULL_ACCESS } from './BillingContext';
 
 function formatBillingDate(value?: string) {
   if (!value) return null;
@@ -24,8 +24,9 @@ export function BillingSettingsSection() {
   const [action, setAction] = useState<'checkout' | 'portal' | null>(null);
   const periodEnd = formatBillingDate(snapshot.currentPeriodEnd);
 
-  const statusLabel =
-    snapshot.status === 'active' ? 'Ativo' :
+  const statusLabel = TEMPORARY_TEST_FULL_ACCESS
+    ? 'Modo de Testes Completo'
+    : snapshot.status === 'active' ? 'Ativo' :
     snapshot.status === 'trialing' ? 'Teste ativo' :
     snapshot.status === 'lifetime' ? 'Vitalício' :
     snapshot.status === 'past_due' ? 'Pagamento pendente' :
@@ -46,17 +47,24 @@ export function BillingSettingsSection() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/60 dark:text-white/35">Plano atual</p>
             <h3 className="mt-0.5 text-base font-black text-dk dark:text-white">
-              {isPro ? 'FlexoraMind Pro' : 'FlexoraMind Free'}
+              {TEMPORARY_TEST_FULL_ACCESS ? 'FlexoraMind Pro (Ambiente de Testes)' : isPro ? 'FlexoraMind Pro' : 'FlexoraMind Free'}
             </h3>
             <p className="mt-1 text-xs font-semibold text-gr dark:text-white/50">
-              {loading ? 'Sincronizando assinatura...' : statusLabel}
-              {periodEnd ? ` • período até ${periodEnd}` : ''}
+              {TEMPORARY_TEST_FULL_ACCESS
+                ? 'Todos os recursos e limites Pro desbloqueados temporariamente para testes'
+                : loading ? 'Sincronizando assinatura...' : statusLabel}
+              {!TEMPORARY_TEST_FULL_ACCESS && periodEnd ? ` • período até ${periodEnd}` : ''}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-2 sm:min-w-[190px]">
-          {isPro && snapshot.status === 'lifetime' ? (
+          {TEMPORARY_TEST_FULL_ACCESS ? (
+            <div className="inline-flex items-center justify-center gap-2 rounded-2xl border border-gd/30 bg-gd/10 px-4 py-2.5 text-xs font-black text-gd shadow-sm">
+              <Crown size={15} />
+              Acesso Total Liberado
+            </div>
+          ) : isPro && snapshot.status === 'lifetime' ? (
             <button
               type="button"
               disabled

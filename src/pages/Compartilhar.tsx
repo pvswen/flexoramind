@@ -5,6 +5,8 @@ import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
 import { useBilling } from '../billing/BillingContext';
 import { triggerHaptic } from '../utils/haptic';
+import { getDaysInCurrentMonth, getJourneyDay } from '../utils/journey';
+import { getLevelInfo } from '../utils/gamification';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon, Lock } from 'lucide-react';
@@ -382,16 +384,12 @@ export function Compartilhar() {
 
   // ── Derived stats ────────────────────────────────────────────────────
   const stats = useMemo(() => {
-    const today = new Date();
-    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    const startDate = new Date(state.startDate + 'T00:00:00');
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    const currentDay = Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
+    const daysInMonth = getDaysInCurrentMonth();
+    const currentDay = getJourneyDay(state.startDate);
     const overallCompleted = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
     const overallPct = Math.round((overallCompleted / daysInMonth) * 100);
     const streak = computeStreak(state.days);
-    const lIdx = (() => { for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i; return 0; })();
-    const lv = LEVELS[lIdx];
+    const { lIdx, lv } = getLevelInfo(state.xp);
     const workoutCount = state.workoutHistory?.length ?? 0;
     const diaryCount = Object.keys(state.diary || {}).length;
     return { currentDay, daysInMonth, overallCompleted, overallPct, streak, lIdx, lv, workoutCount, diaryCount };

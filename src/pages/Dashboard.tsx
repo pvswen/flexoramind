@@ -1,5 +1,7 @@
 import { localDateKey } from '../utils/dateKey';
 import { useLocalDateKey } from '../hooks/useLocalDateKey';
+import { getJourneyDay } from '../utils/journey';
+import { getLevelInfo, calculateStreak, calculateTaskProgress } from '../utils/gamification';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -72,38 +74,18 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
   const todayCheckin = state.dailyCheckins?.[todayDate];
 
   const today = useMemo(() => new Date(), []);
-  const daysInMonth = useMemo(() => new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), [today]);
-  const startDate = useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
-  const currentDay = useMemo(() => {
-    const diff = Math.abs(today.getTime() - startDate.getTime());
-    return Math.min(daysInMonth, Math.floor(diff / 86_400_000) + 1);
-  }, [today, startDate, daysInMonth]);
+  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
 
   const dayKey = String(currentDay);
   const dayData = useMemo(
     () => (state.days[dayKey] as DayData) || { tasks: new Array(24).fill(false), completed: false },
     [state.days, dayKey],
   );
-  const todayPct = useMemo(() => Math.round((dayData.tasks.filter(Boolean).length / TOTAL_TASKS) * 100), [dayData.tasks]);
+  const todayPct = useMemo(() => calculateTaskProgress(dayData.tasks), [dayData.tasks]);
 
-  const lIdx = useMemo(() => {
-    for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i;
-    return 0;
-  }, [state.xp]);
-  const lv = LEVELS[lIdx];
-  const lN = LEVELS[Math.min(lIdx + 1, LEVELS.length - 1)];
-  const xpIn = state.xp - lv.min;
-  const xpNeed = lN.min - lv.min;
-  const xpPct = xpNeed > 0 ? Math.min(100, Math.round((xpIn / xpNeed) * 100)) : 100;
+  const { lIdx, lv, lN, xpIn, xpNeed, xpPct } = useMemo(() => getLevelInfo(state.xp), [state.xp]);
 
-  const streak = useMemo(() => {
-    let s = 0;
-    for (let d = currentDay; d >= 1; d--) {
-      if (state.days[String(d)]?.completed) s++;
-      else break;
-    }
-    return s;
-  }, [currentDay, state.days]);
+  const streak = useMemo(() => calculateStreak(state.days, currentDay), [currentDay, state.days]);
 
   const hydrationGoal = state.hydrationGoal || 2000;
   const todayHydration = todayCheckin?.hydration || 0;
