@@ -7,6 +7,7 @@ import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
+import { triggerHaptic } from '../../utils/haptic';
 
 const SESSIONS = [
   { id: 'pause', title: 'Pausa curta', seconds: 60, helper: 'para desacelerar agora' },
@@ -74,6 +75,12 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     const step = elapsed % cycle;
     return step < selectedBreathing.inhale ? 'Inspire' : 'Expire';
   }, [elapsed, selectedBreathing, selfCareTimer.running]);
+
+  useEffect(() => {
+    if (selfCareTimer.running && (currentBreathCue === 'Inspire' || currentBreathCue === 'Expire')) {
+      triggerHaptic('light');
+    }
+  }, [currentBreathCue, selfCareTimer.running]);
 
   const recordPractice = (completed: boolean) => {
     if (recordedForRun.current) return;
@@ -214,21 +221,58 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
           </div>
 
           <div className="flex flex-col items-center gap-5">
-            <div className="relative flex h-56 w-56 items-center justify-center">
+            <div className="relative flex h-60 w-60 items-center justify-center select-none">
+              {/* Outer pulsating ripple */}
               <motion.div
-                className="absolute inset-4 rounded-full border-4 border-gd/15"
-                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.18 : 0.92 }}
-                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
+                className="absolute inset-2 rounded-full border-2 border-gd/20"
+                animate={{
+                  scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.22 : 0.9,
+                  opacity: selfCareTimer.running ? 0.75 : 0.25,
+                }}
+                transition={{
+                  duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale,
+                  ease: [0.37, 0, 0.2, 1],
+                }}
               />
+              {/* Middle ambient glow */}
               <motion.div
-                className="h-28 w-28 rounded-full bg-linear-to-br from-gd to-gm opacity-75 blur-sm"
-                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.2 : 0.86 }}
-                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
+                className="absolute inset-8 rounded-full border border-gd/30 bg-gd/10 backdrop-blur-xs"
+                animate={{
+                  scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.15 : 0.92,
+                }}
+                transition={{
+                  duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale,
+                  ease: [0.37, 0, 0.2, 1],
+                }}
               />
+              {/* Inner glowing pulsating orb */}
+              <motion.div
+                className="h-32 w-32 rounded-full bg-linear-to-br from-gd via-gm to-cyan-400 opacity-80 shadow-[0_0_40px_rgba(37,99,235,0.3)] blur-[1px]"
+                animate={{
+                  scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.25 : 0.85,
+                  filter: selfCareTimer.running && currentBreathCue === 'Inspire' ? 'brightness(1.18)' : 'brightness(0.92)',
+                }}
+                transition={{
+                  duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale,
+                  ease: [0.37, 0, 0.2, 1],
+                }}
+              />
+              {/* Central text overlay */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <p className="text-4xl font-black tabular-nums text-dk dark:text-white">{formatTime(selfCareTimer.time)}</p>
-                <p className="mt-1 text-sm font-black text-gd">{currentBreathCue}</p>
-                <p className="mt-1 text-[10px] font-bold text-gr dark:text-white/45">{Math.round(progress)}% concluido</p>
+                <p className="text-4xl font-black tabular-nums text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                  {formatTime(selfCareTimer.time)}
+                </p>
+                <motion.p
+                  key={currentBreathCue}
+                  initial={{ opacity: 0.7, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="mt-1 text-sm font-black uppercase tracking-wider text-cyan-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
+                >
+                  {currentBreathCue}
+                </motion.p>
+                <p className="mt-1 text-[10px] font-bold text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+                  {Math.round(progress)}% concluído
+                </p>
               </div>
             </div>
 

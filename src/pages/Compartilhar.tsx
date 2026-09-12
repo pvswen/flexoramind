@@ -4,6 +4,7 @@ import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
 import { useBilling } from '../billing/BillingContext';
+import { triggerHaptic } from '../utils/haptic';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon, Lock } from 'lucide-react';
@@ -912,14 +913,14 @@ export function Compartilhar() {
           {/* Action buttons */}
           <div className="flex w-full max-w-[380px] gap-2.5 mt-5">
             <button
-              onClick={() => { playSound('SUCCESS'); download(); }}
-              className="flex-1 bg-cd border border-gl/20 hover:border-gd text-dk dark:text-white font-bold py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 text-sm active:scale-95"
+              onClick={() => { triggerHaptic('medium'); playSound('SUCCESS'); download(); }}
+              className="flex-1 bg-cd border border-gl/20 hover:border-gd text-dk dark:text-white font-bold py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 text-sm active:scale-95 select-none"
             >
               <Download size={18} className="text-gm" /> Baixar
             </button>
             <button
-              onClick={() => { playSound('UI'); share(); }}
-              className="flex-[1.6] bg-linear-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5"
+              onClick={() => { triggerHaptic('success'); playSound('UI'); share(); }}
+              className="flex-[1.6] bg-linear-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5 select-none"
             >
               <Share2 size={18} /> Compartilhar
             </button>

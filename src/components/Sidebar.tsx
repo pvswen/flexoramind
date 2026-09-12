@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, LayoutGrid, X, LogOut, ChevronRight, AlertCircle, Target } from 'lucide-react';
+import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, BicepsFlexed, Wind, Brain, Palette, HelpCircle, Moon, CheckSquare, Footprints, LayoutGrid, X, LogOut, ChevronRight, AlertCircle, Target, Flame } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
@@ -91,7 +91,9 @@ export const MOBILE_DRAWER_GROUPS = [
     title: 'Progresso',
     color: 'gd',
     items: [
+      { id: 'metas', icon: Target, label: 'Metas' },
       { id: 'xp', icon: Trophy, label: 'XP' },
+      { id: 'desafios', icon: Flame, label: 'Desafios' },
       { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
     ],
   },
@@ -201,7 +203,7 @@ export const Sidebar = React.memo(({
       key={id}
       onClick={onClick}
       className={cn(
-        'mobile-dock-button group relative flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-[22px] px-1.5 py-1.5 transition-all duration-200',
+        'mobile-dock-button group relative flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-[22px] px-1.5 py-1.5 transition-all duration-200 active:scale-95 select-none',
         isActive
           ? 'mobile-dock-button-active -translate-y-[1px] text-gd'
           : 'text-gr/70 hover:text-dk dark:text-white/45 dark:hover:text-white/80',
@@ -384,7 +386,7 @@ export const Sidebar = React.memo(({
                 opacity: { duration: 0.14 },
                 scale: { duration: 0.18, ease: 'easeOut' },
               }}
-              className="fixed bottom-0 left-0 w-full max-h-[62vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 origin-bottom transform-gpu will-change-transform"
+              className="fixed bottom-0 left-0 w-full max-h-[85vh] bg-sb z-[120] min-[1180px]:hidden rounded-t-[32px] shadow-[0_-20px_60px_rgba(0,0,0,0.18)] flex flex-col overflow-hidden border-t border-black/5 dark:border-white/10 origin-bottom transform-gpu will-change-transform pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
               {/* Drag handle */}
               <div className="flex justify-center pt-3 pb-0 shrink-0">

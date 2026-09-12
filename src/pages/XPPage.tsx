@@ -21,6 +21,8 @@ import {
   Shield,
 } from 'lucide-react';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
+import { useSoundContext } from '../context/SoundContext';
+import { triggerHaptic } from '../utils/haptic';
 
 type MissionItem = {
   id: string;
@@ -48,7 +50,14 @@ export const XPPage = React.memo(({
   setActiveSubTab: (id: string | null) => void;
 }) => {
   const { state, awardStreakShield } = useAppContext();
+  const { playSound } = useSoundContext();
   const shields = Math.min(3, state.streakShields ?? 0);
+
+  const handleRedeemShield = () => {
+    triggerHaptic('success');
+    playSound('SUCCESS');
+    awardStreakShield();
+  };
 
   const totalXP = state.xp || 0;
   const xpPhysical = state.xpPhysical || 0;
@@ -275,8 +284,8 @@ export const XPPage = React.memo(({
                 onClick={stat.onClick}
                 className={cn(
                   glassCardClass,
-                  'relative overflow-hidden p-4 text-left transition-all',
-                  stat.onClick ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg' : 'cursor-default'
+                  'relative overflow-hidden p-4 text-left transition-all select-none',
+                  stat.onClick ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg active:scale-95' : 'cursor-default'
                 )}
               >
                 <CardGlow />
@@ -339,8 +348,8 @@ export const XPPage = React.memo(({
 
           {streak >= 7 && shields < 3 && (
             <button
-              onClick={awardStreakShield}
-              className="mt-3 w-full py-2.5 rounded-xl bg-linear-to-r from-gd to-gm text-white text-xs font-black"
+              onClick={handleRedeemShield}
+              className="mt-3 w-full py-2.5 rounded-xl bg-linear-to-r from-gd to-gm text-white text-xs font-black shadow-md shadow-gd/20 active:scale-95 transition-all select-none hover:opacity-95"
             >
               ✨ Resgatar escudo de sequência ({streak} dias)
             </button>

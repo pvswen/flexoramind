@@ -7,6 +7,7 @@ import { PageHero } from './PageHero';
 import { useAppContext } from '../context/AppContext';
 import { cn, glassCardClass } from '../lib/utils';
 import { pageTransition } from '../lib/motion';
+import { triggerHaptic } from '../utils/haptic';
 
 const QUALITY_LABELS: Record<number, string> = {
   1: 'Muito ruim',
@@ -32,6 +33,13 @@ function scoreLabel(score: number) {
   if (score >= 55) return 'Regular';
   if (score >= 40) return 'Ruim';
   return 'Muito ruim';
+}
+
+function getScoreBadgeClass(score: number) {
+  if (score >= 80) return 'text-emerald-500 bg-emerald-500/10 border-emerald-500/25';
+  if (score >= 65) return 'text-blue-500 bg-blue-500/10 border-blue-500/25';
+  if (score >= 50) return 'text-amber-500 bg-amber-500/10 border-amber-500/25';
+  return 'text-rose-500 bg-rose-500/10 border-rose-500/25';
 }
 
 function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
@@ -112,6 +120,7 @@ export const SleepTracker = React.memo(function SleepTracker({
   };
 
   const handleSave = () => {
+    triggerHaptic('success');
     const alreadyHadSleep = Boolean(todayCheckin?.sleepHours || todayCheckin?.sleepQuality);
     saveCheckin({
       date: today,
@@ -148,7 +157,13 @@ export const SleepTracker = React.memo(function SleepTracker({
         <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
         <CardGlow />
         <div className="relative z-10">
-          <SectionTitle icon={Bed} title="Registro de hoje" helper={recommendation} />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <SectionTitle icon={Bed} title="Registro de hoje" helper={recommendation} />
+            <div className={cn('self-start sm:self-center px-3 py-1.5 rounded-full text-xs font-black border flex items-center gap-1.5 shrink-0 select-none shadow-xs', getScoreBadgeClass(score))}>
+              <Star size={13} fill="currentColor" />
+              <span>Score {score}/100 • {scoreLabel(score)}</span>
+            </div>
+          </div>
 
           <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
             <div className="mb-3 flex items-center justify-between">
@@ -162,12 +177,12 @@ export const SleepTracker = React.memo(function SleepTracker({
               step="0.5"
               value={sleepHours}
               onChange={(event) => setSleepHours(Number(event.target.value))}
-              className="w-full accent-gd"
+              className="w-full accent-gd cursor-pointer"
               aria-label="Horas dormidas"
             />
-            <div className="mt-2 flex justify-between text-[10px] font-bold text-gr dark:text-white/35">
+            <div className="mt-2 flex justify-between text-[10px] font-bold text-gr dark:text-white/35 select-none">
               <span>4h</span>
-              <span>8h</span>
+              <span>8h (recomendado)</span>
               <span>12h</span>
             </div>
           </div>
@@ -182,11 +197,11 @@ export const SleepTracker = React.memo(function SleepTracker({
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setSleepQuality(value)}
+                  onClick={() => { triggerHaptic('light'); setSleepQuality(value); }}
                   className={cn(
-                    'rounded-2xl border py-3 text-center transition-all',
+                    'rounded-2xl border py-3 text-center transition-all select-none active:scale-95',
                     sleepQuality === value
-                      ? 'border-gd bg-gd text-white shadow-lg shadow-gd/20'
+                      ? 'border-gd bg-gd text-white shadow-lg shadow-gd/20 scale-[1.02]'
                       : 'border-black/5 bg-white/45 text-gr hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55',
                   )}
                 >
@@ -210,12 +225,12 @@ export const SleepTracker = React.memo(function SleepTracker({
             type="button"
             onClick={handleSave}
             className={cn(
-              'mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition-all',
-              saved ? 'bg-emerald-500 text-white' : 'bg-gd text-white shadow-lg shadow-gd/25 hover:opacity-90 active:scale-[0.98]',
+              'mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black transition-all select-none',
+              saved ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'bg-gd text-white shadow-lg shadow-gd/25 hover:opacity-90 active:scale-95',
             )}
           >
             <CheckCircle2 size={17} />
-            {saved ? 'Sono salvo' : 'Salvar sono'}
+            {saved ? 'Sono salvo com sucesso!' : 'Salvar sono'}
           </button>
         </div>
       </section>

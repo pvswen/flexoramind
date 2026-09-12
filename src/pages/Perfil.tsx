@@ -17,6 +17,7 @@ import { BillingSettingsSection } from '../billing/BillingSettingsSection';
 import { useBilling } from '../billing/BillingContext';
 import { PlanComparison } from '../billing/PlanComparison';
 import { ProReportsPanel } from '../billing/ProReportsPanel';
+import { triggerHaptic } from '../utils/haptic';
 
 const CROP_MAX_SIZE = 280;
 const CROP_MIN_SIZE = 220;
@@ -1025,14 +1026,15 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 disabled={!badge.unlocked}
                 onClick={() => {
                   if (!badge.unlocked) return;
+                  triggerHaptic('light');
                   playSound('UI');
                   updateCustomization({ activeBadge: isActive ? '' : badge.id });
                 }}
                 className={cn(
-                  'relative flex min-h-[132px] flex-col items-center justify-start rounded-[18px] border px-2.5 py-3 text-center transition-all duration-200',
+                  'relative flex min-h-[132px] flex-col items-center justify-start rounded-[18px] border px-2.5 py-3 text-center transition-all duration-200 select-none active:scale-95',
                   badge.unlocked
                     ? isActive
-                      ? 'bg-gd/10 border-gd shadow-sm scale-[1.02] z-10'
+                      ? 'bg-gd/10 border-gd shadow-md shadow-gd/20 ring-1 ring-gd/40 scale-[1.03] z-10'
                       : 'bg-cr dark:bg-white/[0.04] border-transparent hover:border-gd/25 hover:bg-gd/5'
                     : 'bg-black/[0.03] dark:bg-white/[0.03] border-black/8 dark:border-white/10 opacity-80'
                 )}

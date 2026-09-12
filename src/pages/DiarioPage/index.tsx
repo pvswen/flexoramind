@@ -7,13 +7,14 @@ import { useAppContext } from '../../context/AppContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { composeDiaryText, countDiaryWords, splitDiaryText } from '../../lib/diary';
+import { triggerHaptic } from '../../utils/haptic';
 
 const MOODS = [
-  { value: 1, label: 'Muito baixo' },
-  { value: 2, label: 'Baixo' },
-  { value: 3, label: 'Neutro' },
-  { value: 4, label: 'Bom' },
-  { value: 5, label: 'Otimo' },
+  { value: 1, label: 'Muito baixo', emoji: '😞' },
+  { value: 2, label: 'Baixo', emoji: '😕' },
+  { value: 3, label: 'Neutro', emoji: '😐' },
+  { value: 4, label: 'Bom', emoji: '🙂' },
+  { value: 5, label: 'Ótimo', emoji: '😄' },
 ];
 
 const PROMPTS = [
@@ -125,7 +126,8 @@ export const DiarioPage = React.memo(function DiarioPage({
       wc: countDiaryWords(finalText),
       ts: Date.now(),
     });
-    if (isNew) awardXP(20, 'Entrada no diario', 'mental');
+    if (isNew) awardXP(20, 'Entrada no diário', 'mental');
+    triggerHaptic('success');
     setText(body);
     setGratitude(gratitudeText);
     setError('');
@@ -133,6 +135,7 @@ export const DiarioPage = React.memo(function DiarioPage({
   };
 
   const handleDeleteToday = () => {
+    triggerHaptic('light');
     deleteDiary(dayKey);
     setText('');
     setMood(0);
@@ -206,16 +209,20 @@ export const DiarioPage = React.memo(function DiarioPage({
                   <button
                     key={item.value}
                     type="button"
-                    onClick={() => setMood(item.value)}
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setMood(item.value);
+                    }}
                     title={item.label}
                     className={cn(
-                      'rounded-xl border py-2 text-sm font-black transition-all',
+                      'rounded-xl border py-2 text-xs font-black transition-all flex flex-col items-center justify-center gap-0.5 active:scale-95 select-none',
                       mood === item.value
-                        ? 'border-gd bg-gd text-white'
+                        ? 'border-gd bg-gd text-white shadow-md shadow-gd/20 scale-[1.03]'
                         : 'border-black/5 bg-white/40 text-gr hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55',
                     )}
                   >
-                    {item.value}
+                    <span className="text-base">{item.emoji}</span>
+                    <span className="text-[10px]">{item.value}</span>
                   </button>
                 ))}
               </div>

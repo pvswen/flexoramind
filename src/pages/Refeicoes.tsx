@@ -14,6 +14,7 @@ import { useAppContext, CustomMeal } from '../context/AppContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
 import { useBilling } from '../billing/BillingContext';
+import { triggerHaptic } from '../utils/haptic';
 
 // ── Accent tokens ──────────────────────────────────────────────
 const accent = {
@@ -119,11 +120,11 @@ const FastingTracker = React.memo(function FastingTracker() {
             <button
               key={p.id}
               disabled={!!fastingStart && protocol.id !== p.id}
-              onClick={() => { if (!fastingStart) { playSound('UI'); setProtocol(p); } }}
+              onClick={() => { if (!fastingStart) { triggerHaptic('light'); playSound('UI'); setProtocol(p); } }}
               className={cn(
-                'py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all text-center',
+                'py-2.5 px-2 rounded-2xl text-xs font-bold border transition-all text-center select-none active:scale-95',
                 protocol.id === p.id
-                  ? 'bg-linear-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25'
+                  ? 'bg-linear-to-br from-gd to-gm text-white border-gd shadow-lg shadow-gd/25 scale-[1.02]'
                   : 'bg-black/3 dark:bg-white/3 text-gr dark:text-white/60 border-white/10 hover:border-gd/30',
                 fastingStart && protocol.id !== p.id && 'opacity-30 cursor-not-allowed pointer-events-none'
               )}
@@ -162,7 +163,7 @@ const FastingTracker = React.memo(function FastingTracker() {
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               {fastingStart ? (
                 <>
-                  <span className="text-2xl font-black text-dk dark:text-white tabular-nums">
+                  <span className="text-2xl font-black text-dk dark:text-white tabular-nums tracking-tight">
                     {String(hours).padStart(2,'0')}:{String(mins).padStart(2,'0')}:{String(secs).padStart(2,'0')}
                   </span>
                   <span className="text-[9px] font-bold text-gr dark:text-white/50 uppercase tracking-widest mt-1">
@@ -172,7 +173,7 @@ const FastingTracker = React.memo(function FastingTracker() {
                 </>
               ) : (
                 <>
-                  <Timer size={30} className="text-gd opacity-40" />
+                  <Timer size={30} className="text-gd opacity-40 animate-pulse" />
                   <span className="text-[10px] text-gr dark:text-white/40 mt-1 font-bold">{protocol.fastHours}h meta</span>
                 </>
               )}
@@ -182,12 +183,12 @@ const FastingTracker = React.memo(function FastingTracker() {
           {/* Side stats + buttons */}
           <div className="flex flex-col gap-3 flex-1 w-full">
             <div className="grid grid-cols-2 gap-3">
-              <div className={cn('p-3.5 rounded-2xl border text-center transition-all', fastingStart ? 'bg-gd/10 border-gd/30' : 'bg-black/3 dark:bg-white/3 border-white/10')}>
+              <div className={cn('p-3.5 rounded-2xl border text-center transition-all', fastingStart ? 'bg-gd/10 border-gd/30 shadow-sm' : 'bg-black/3 dark:bg-white/3 border-white/10')}>
                 <div className="text-[9px] font-bold text-gr uppercase mb-1 tracking-wider">Janela de Jejum</div>
                 <div className="text-2xl font-black text-dk dark:text-white">{protocol.fastHours}h</div>
                 <div className="text-[9px] text-gr dark:text-white/40 mt-0.5">sem ingestão</div>
               </div>
-              <div className={cn('p-3.5 rounded-2xl border text-center transition-all', !fastingStart ? 'bg-gm/10 border-gm/30' : 'bg-black/3 dark:bg-white/3 border-white/10')}>
+              <div className={cn('p-3.5 rounded-2xl border text-center transition-all', !fastingStart ? 'bg-gm/10 border-gm/30 shadow-sm' : 'bg-black/3 dark:bg-white/3 border-white/10')}>
                 <div className="text-[9px] font-bold text-gr uppercase mb-1 tracking-wider">Janela Alimentar</div>
                 <div className="text-2xl font-black text-dk dark:text-white">{protocol.eatHours}h</div>
                 <div className="text-[9px] text-gr dark:text-white/40 mt-0.5">para comer</div>
@@ -196,15 +197,15 @@ const FastingTracker = React.memo(function FastingTracker() {
 
             {!fastingStart ? (
               <button
-                onClick={() => { playSound('SUCCESS'); setFastingStart(Date.now()); setElapsed(0); }}
-                className="flex items-center justify-center gap-2 py-3.5 bg-linear-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-lg shadow-gd/30 hover:shadow-gd/50 transition-all hover:-translate-y-0.5"
+                onClick={() => { triggerHaptic('success'); playSound('SUCCESS'); setFastingStart(Date.now()); setElapsed(0); }}
+                className="flex items-center justify-center gap-2 py-3.5 bg-linear-to-r from-gd to-gm text-white rounded-2xl font-black text-sm shadow-lg shadow-gd/30 hover:shadow-gd/50 transition-all hover:-translate-y-0.5 active:scale-95 select-none"
               >
                 <Play size={18} /> Iniciar Jejum
               </button>
             ) : (
               <button
-                onClick={() => { playSound('UI'); setFastingStart(null); setElapsed(0); sessionStorage.removeItem('fasting_start'); }}
-                className="flex items-center justify-center gap-2 py-3.5 bg-red-500/90 text-white rounded-2xl font-black text-sm shadow-lg hover:opacity-90 transition-all"
+                onClick={() => { triggerHaptic('medium'); playSound('UI'); setFastingStart(null); setElapsed(0); sessionStorage.removeItem('fasting_start'); }}
+                className="flex items-center justify-center gap-2 py-3.5 bg-red-500/90 text-white rounded-2xl font-black text-sm shadow-lg hover:opacity-90 transition-all active:scale-95 select-none"
               >
                 <Square size={18} /> Encerrar Jejum
               </button>

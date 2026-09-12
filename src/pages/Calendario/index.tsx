@@ -15,6 +15,7 @@ import React, { useState, useEffect } from 'react';
 import { Book, BookOpen, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints, NotebookPen, Quote, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { countDiaryWords, splitDiaryText } from '../../lib/diary';
+import { triggerHaptic } from '../../utils/haptic';
 
 
 
@@ -422,14 +423,16 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         const hasDiary = !!state.diary[relKey];
                                         const hasWorkout = (state.workouts[relKey] || []).length > 0;
                                         const dateStr = localDateKey(new Date(viewYear, viewMonth, d));
-                                        const hasSleep = !!state.dailyCheckins?.[dateStr]?.sleepHours;
+                                        const dayCheckin = state.dailyCheckins?.[dateStr];
+                                        const hasSleep = !!dayCheckin?.sleepHours;
+                                        const hasHydration = (dayCheckin?.hydration ?? 0) >= (state.hydrationGoal || 2000);
                                         const isSelected = selectedDay === d;
                                         return (
                                             <button
                                                 key={d}
-                                                onClick={() => { playSound('UI'); setSelectedDay(d); setDayCardTab('diario'); }}
+                                                onClick={() => { triggerHaptic('light'); playSound('UI'); setSelectedDay(d); setDayCardTab('diario'); }}
                                                 className={cn(
-                                                    "aspect-square rounded-xl flex flex-col items-center justify-center text-[13px] font-bold transition-all relative",
+                                                    "aspect-square rounded-xl flex flex-col items-center justify-center text-[13px] font-bold transition-all relative select-none active:scale-95",
                                                     status === 'completed'
                                                         ? "bg-gd/15 border border-gd/50 text-gd"
                                                         : status === 'partial'
@@ -447,9 +450,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     <CheckCircle2 size={8} className="absolute top-0.5 right-0.5 text-gd" />
                                                 )}
                                                 <div className="absolute bottom-0.5 flex gap-0.5">
-                                                    {hasDiary && <div className="w-1 h-1 rounded-full bg-blue-400" />}
-                                                    {hasWorkout && <div className="w-1 h-1 rounded-full bg-gm" />}
-                                                    {hasSleep && <div className="w-1 h-1 rounded-full bg-indigo-400" />}
+                                                    {hasDiary && <div className="w-1 h-1 rounded-full bg-blue-400" title="Diário" />}
+                                                    {hasWorkout && <div className="w-1 h-1 rounded-full bg-gm" title="Treino" />}
+                                                    {hasSleep && <div className="w-1 h-1 rounded-full bg-indigo-400" title="Sono" />}
+                                                    {hasHydration && <div className="w-1 h-1 rounded-full bg-cyan-400" title="Meta de água" />}
                                                 </div>
                                             </button>
                                         );
@@ -468,7 +472,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             <span className="text-[10px] text-gr font-medium">{l.label}</span>
                                         </div>
                                     ))}
-                                    <div className="flex items-center gap-1.5"><div className="flex gap-0.5"><div className="w-1.5 h-1.5 rounded-full bg-blue-400" /><div className="w-1.5 h-1.5 rounded-full bg-gm" /></div><span className="text-[10px] text-gr font-medium">Diário · Treino</span></div>
+                                    <div className="flex items-center gap-1.5"><div className="flex gap-0.5"><div className="w-1.5 h-1.5 rounded-full bg-blue-400" /><div className="w-1.5 h-1.5 rounded-full bg-gm" /><div className="w-1.5 h-1.5 rounded-full bg-indigo-400" /><div className="w-1.5 h-1.5 rounded-full bg-cyan-400" /></div><span className="text-[10px] text-gr font-medium">Diário · Treino · Sono · Água</span></div>
                                 </div>
                             </div>
                         </div>

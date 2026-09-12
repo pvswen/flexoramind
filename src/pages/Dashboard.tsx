@@ -167,10 +167,10 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
     saveCheckin({ date: todayDate, mood });
   }, [playSound, saveCheckin, todayDate]);
 
-  const handleQuickHydration = useCallback(() => {
+  const handleQuickHydration = useCallback((amount = 250) => {
     playSound('UI');
     triggerHaptic('light');
-    updateHydration(todayDate, 250);
+    updateHydration(todayDate, amount);
   }, [playSound, updateHydration, todayDate]);
 
   const handleQuickWeight = useCallback(() => {
@@ -324,17 +324,30 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             <span className="text-[10px] font-black uppercase tracking-[2px] text-gr">Registro Rápido</span>
           </div>
 
-          <div className="flex items-center gap-2 mb-2">
-            <button
-              onClick={handleQuickHydration}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold hover:bg-blue-500/20 active:scale-95 transition-all shrink-0"
-              aria-label="Adicionar 250ml de água"
-            >
-              <Droplets size={13} />
-              <span>+250ml</span>
-              {todayHydration > 0 && <span className="text-[9px] text-blue-300/60 font-medium">{todayHydration}ml</span>}
-            </button>
-            <div className="w-px h-5 bg-black/8 dark:bg-white/8 shrink-0" />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => handleQuickHydration(250)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold hover:bg-blue-500/20 active:scale-95 transition-all select-none"
+                aria-label="Adicionar 250ml de água"
+              >
+                <Droplets size={13} />
+                <span>+250ml</span>
+              </button>
+              <button
+                onClick={() => handleQuickHydration(500)}
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold hover:bg-blue-500/20 active:scale-95 transition-all select-none"
+                aria-label="Adicionar 500ml de água"
+              >
+                <span>+500ml</span>
+              </button>
+              {todayHydration > 0 && (
+                <span className="text-[11px] text-blue-400 font-bold ml-1">
+                  {todayHydration} <span className="text-[9px] text-blue-300/60 font-medium">/ {hydrationGoal}ml</span>
+                </span>
+              )}
+            </div>
+            <div className="hidden sm:block w-px h-5 bg-black/8 dark:bg-white/8 shrink-0" />
             <div className="flex items-center gap-1.5 flex-1 justify-between">
               {MOOD_OPTIONS.map(({ mood, Icon, label, color, active: activeCls }) => {
                 const isActive = todayCheckin?.mood === mood;
@@ -343,7 +356,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                     key={mood}
                     onClick={() => handleQuickMood(mood)}
                     className={cn(
-                      'flex-1 flex items-center justify-center py-2 rounded-xl border transition-all active:scale-95',
+                      'flex-1 flex items-center justify-center py-2 rounded-xl border transition-all active:scale-95 select-none',
                       isActive ? cn(activeCls, 'scale-105') : 'bg-black/3 dark:bg-white/3 border-black/5 dark:border-white/8 hover:bg-black/6',
                     )}
                     aria-label={label}
@@ -355,6 +368,15 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               })}
             </div>
           </div>
+
+          {todayHydration > 0 && (
+            <div className="mb-2.5 h-1.5 w-full rounded-full bg-blue-500/10 overflow-hidden">
+              <div
+                className="h-full bg-linear-to-r from-blue-500 to-cyan-400 rounded-full transition-all duration-700"
+                style={{ width: `${hydrationPct}%` }}
+              />
+            </div>
+          )}
 
           {quickLogWeightFocus ? (
             <div className="flex items-center gap-2">
