@@ -23,21 +23,17 @@ interface AjudaProps {
 }
 
 const FAQS = [
-  { question: 'Preciso repetir humor e sono no diário?', answer: 'Não. Hoje, Check-in e Sono compartilham o mesmo registro diário. O diário abre na escrita e preserva o rascunho neste dispositivo.' },
-  { question: 'Como planejar e concluir uma atividade?', answer: 'Em Minha rotina, adicione uma atividade e escolha os dias. Realizar abre o recurso; salvar o registro conclui a ocorrência escolhida. Desfazer marcação não apaga treinos, refeições ou diário. Você também pode reagendar, pular ou pausar o planejamento.' },
-  { question: 'Onde estão meus temas anteriores?', answer: 'Aparência começa com três paletas e opções de modo e movimento. Abra Personalização avançada para os outros temas, fundos e editor. Salvar um tema na coleção não o aplica automaticamente.' },
-  { question: 'Por que há um valor antigo de água separado?', answer: 'Versões anteriores usaram unidades diferentes. O valor original foi preservado, sem conversão por suposição. Os novos registros usam mililitros e ficam identificados; o valor anterior não entra nas novas médias.' },
   {
-    question: 'Como acompanho minha evolução?',
-    answer: 'Abra Evolução para consultar registros e relatórios de corpo e mente. Pontos, níveis e desafios não fazem mais parte da experiência; os dados antigos foram preservados.',
+    question: 'Como o XP é calculado?',
+    answer: 'Você ganha XP ao concluir hábitos, registrar treinos, fazer check-ins e manter consistência. O objetivo é medir presença, não perfeição.',
   },
   {
     question: 'Consigo usar o app sem internet?',
-    answer: 'Registros já carregados e rascunhos podem continuar disponíveis no aparelho. A sincronização depende de conexão e de sessão válida; consulte o indicador de salvamento. Não limpe os dados do navegador com alterações pendentes.',
+    answer: 'Sim. Os registros principais continuam disponíveis no aparelho e são sincronizados quando a conexão volta.',
   },
   {
     question: 'Onde altero minhas metas?',
-    answer: 'Suas metas ficam em Minha rotina → Metas. Perfil e preferências ficam no botão da conta, no topo.',
+    answer: 'Ajustes de peso, perfil, notificações e preferências ficam em Configurações e Meu Perfil.',
   },
   {
     question: 'Posso apagar meus dados?',

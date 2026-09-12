@@ -1,5 +1,15 @@
 # FlexoraMind — memória técnica da implementação
 
+## Estado vigente — reversão em 2026-09-12
+
+- Pedido: retornar à aplicação anterior à reformulação. Base restaurada: `dfd6d27c`, imediatamente anterior à primeira reformulação UI/UX (`d6d06a54`). Também foram desfeitos o vidro líquido (`6c8d3cbc`) e a reformulação integrada (`b41a5fc1`). As seções históricas abaixo não descrevem mais a interface vigente.
+- Código, regras e testes retornaram à base auditada `0.55.1`/build 60. A única diferença em código frente à base é a nota de reversão em `src/pages/Changelog.tsx`. Badges, XP, missões, desafios e temas anteriores retornaram.
+- Havia uma tentativa interrompida de reverter apenas o commit de documentação `dfd6d27c`, com conflito neste arquivo. A operação foi encerrada sem criar commit; a memória de HEAD foi preservada e o conflito removido. A alteração previamente preparada em `PENDENCIAS_MANUAIS.md` foi mantida.
+- Recuperação: branch local `codex/backup-before-rollback-20260912` aponta para `b41a5fc1`. Cópias da memória conflitada, pendências, índice Git e metadados da reversão estão em `.runtime/rollback-20260912/` (ignorado pelo Git). Os arquivos exclusivos das reformulações foram retirados do checkout, mas continuam recuperáveis nesse commit, inclusive seus planos e testes.
+- Nenhum commit, push, deploy, acesso a contas ou migração de produção executado nesta reversão. Alterações preparadas para revisão e commit pelo mantenedor.
+- Atenção: dados e rascunhos criados com os novos contratos não foram convertidos de volta. O código antigo não interpreta necessariamente preferências, ocorrências ou hidratação em ml introduzidas na reformulação; validar com conta de teste antes de publicar, sem limpar dados reais.
+- Validação desta reversão: `npm run check` passou (typecheck, 85 testes em 7 arquivos, auditorias de exercícios/catálogo, mojibake, versão e build web). Não executados E2E/Emulator, testes de conta ou builds nativos. `git diff --check` do rollback completo aponta espaços em branco já presentes na base restaurada; não foram alterados para manter o código idêntico à base. Não há arquivos em conflito. Frente a `dfd6d27c`, apenas changelogs, esta memória e a alteração local preservada em `PENDENCIAS_MANUAIS.md` diferem.
+
 Atualização: 2026-09-05. Workspace: `E:\flexoramind`. Branch atual: `codex/finalize-audit`; base: `app-mobile`. As seções 16 em diante atualizam o estado da entrega inicial.
 
 ## 1. Pedido, escopo e estado da entrega

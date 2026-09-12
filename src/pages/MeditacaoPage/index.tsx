@@ -1,52 +1,274 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Brain, CheckCircle2, Clock, Pause, Play, RotateCcw, Sparkles, Square, Wind } from 'lucide-react';
+import { CardGlow } from '../../components/CardGlow';
+import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
 import { useTimerContext } from '../../context/TimerContext';
-import { dailyOverview } from '../../domain/product';
-import { localDateKey } from '../../utils/dateKey';
-import { composeDiaryText, countDiaryWords, splitDiaryText } from '../../lib/diary';
-import { PageHero } from '../../components/PageHero';
-import { Button, Dialog, Surface } from '../../components/ui';
+import { cn, glassCardClass } from '../../lib/utils';
+import { pageTransition } from '../../lib/motion';
 
-const PRACTICES = [{ id: 'pause', title: 'Pausa curta', seconds: 60 }, { id: 'focus', title: 'Retomar foco', seconds: 180 }, { id: 'rest', title: 'Descanso guiado', seconds: 300 }];
-const RHYTHMS = [{ id: 'calm', title: 'Calma 4–6', inhale: 4, exhale: 6 }, { id: 'equal', title: 'Equilibrada 5–5', inhale: 5, exhale: 5 }, { id: 'quick', title: 'Leve 3–5', inhale: 3, exhale: 5 }];
-const format = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+const SESSIONS = [
+  { id: 'pause', title: 'Pausa curta', seconds: 60, helper: 'para desacelerar agora' },
+  { id: 'focus', title: 'Retomar foco', seconds: 180, helper: 'respiração com atenção' },
+  { id: 'rest', title: 'Descanso guiado', seconds: 300, helper: 'pausa mais longa' },
+];
 
-export function MeditacaoPage() {
-  const { state, saveDiary, completeRoutineActivity, syncStatus } = useAppContext();
-  const { selfCareTimer: timer, updateSelfCareTimer: update } = useTimerContext();
-  const practice = PRACTICES.find(item => item.id === timer.practiceId) || PRACTICES[0];
-  const rhythm = RHYTHMS.find(item => item.id === timer.breathingId) || RHYTHMS[0];
-  const duration = timer.duration || practice.seconds;
-  const active = !!timer.recordId && !timer.recorded;
-  const elapsed = active ? Math.max(0, duration - timer.time) : 0;
-  const inhale = elapsed % (rhythm.inhale + rhythm.exhale) < rhythm.inhale;
-  const [message, setMessage] = useState('');
-  const [discarding, setDiscarding] = useState(false);
-  const savedId = useRef('');
-  const record = () => {
-    if (!active || !timer.recordId || savedId.current === timer.recordId) return;
-    if (elapsed > 0) {
-      const day = localDateKey();
-      const overview = dailyOverview(state, day);
-      const key = state.diary[day] ? day : overview.legacyKey && state.diary[overview.legacyKey] ? overview.legacyKey : day;
-      const entry = state.diary[key];
-      const ids = entry?.practiceIds || [];
-      if (!ids.includes(timer.recordId)) {
-        const parsed = splitDiaryText(entry?.text);
-        const text = composeDiaryText([parsed.body, ...parsed.activityLines, `[Meditação: ${practice.title} - ${format(elapsed)}]`].filter(Boolean).join('\n\n'), parsed.gratitude);
-        saveDiary(key, { text, mood: entry?.mood || 0, energy: entry?.energy || 0, tags: entry?.tags || [], wc: countDiaryWords(text), ts: Date.now(), practiceIds: [...ids, timer.recordId] });
-      }
-      completeRoutineActivity({ kind: 'pause', id: timer.recordId, date: day });
-      setMessage('Prática registrada no diário.');
-    } else setMessage('Sessão encerrada sem tempo realizado. Nenhum registro foi criado.');
-    savedId.current = timer.recordId;
-    update({ running: false, time: 0, recorded: true });
-  };
-  useEffect(() => { if (active && !timer.running && timer.time === 0) record(); }, [active, timer.running, timer.time, timer.recordId]);
+const BREATHING = [
+  { id: 'calm', title: 'Calma 4-6', inhale: 4, exhale: 6 },
+  { id: 'equal', title: 'Equilibrada 5-5', inhale: 5, exhale: 5 },
+  { id: 'quick', title: 'Leve 3-5', inhale: 3, exhale: 5 },
+];
 
-  return <div className="app-page-spacing app-page-stack"><PageHero eyebrow="Pausas" title="Um momento para você" description="Escolha uma duração e acompanhe as instruções. Ajuste o ritmo ao seu conforto; pare se precisar." />
-    <Surface><h2>Preparar a prática</h2><div className="product-choice-row mt-4">{PRACTICES.map(item => <Button key={item.id} variant="secondary" disabled={active} aria-pressed={practice.id === item.id} onClick={() => update({ practiceId: item.id, duration: item.seconds, time: 0 })}>{item.title} · {item.seconds / 60} min</Button>)}</div><div className="product-choice-row mt-4" aria-label="Ritmo da respiração">{RHYTHMS.map(item => <Button key={item.id} variant="secondary" disabled={active} aria-pressed={rhythm.id === item.id} onClick={() => update({ breathingId: item.id })}>{item.title}</Button>)}</div>{active && <p className="product-muted mt-4">Finalize ou descarte esta sessão antes de escolher outra prática.</p>}</Surface>
-    <Surface><div className="product-pause-guide" data-inhale={timer.running && inhale}><strong>{format(active ? timer.time : duration)}</strong><p aria-live="off">{timer.running ? inhale ? `Inspire por ${rhythm.inhale} segundos` : `Expire por ${rhythm.exhale} segundos` : active ? 'Sessão pausada' : 'Respire no seu ritmo'}</p></div><div className="ui-actions mt-4"><Button onClick={() => { setMessage(''); if (active) update({ running: !timer.running }); else update({ running: true, time: duration, duration, practiceId: practice.id, breathingId: rhythm.id, recordId: crypto.randomUUID(), recorded: false }); }}>{timer.running ? 'Pausar' : active ? 'Continuar' : 'Iniciar prática'}</Button>{active && <><Button variant="secondary" onClick={record}>Finalizar e registrar</Button><Button variant="secondary" onClick={() => { update({ running: false }); setDiscarding(true); }}>Descartar sessão</Button></>}</div><p className="product-status mt-4" role="status">{message ? `${message} ${syncStatus === 'saved' ? 'Sincronizado.' : 'Sincronização pendente.'}` : 'O registro é feito ao finalizar. Após recarregar a página, a sessão é restaurada pausada.'}</p></Surface>
-    {discarding && <Dialog title="Descartar esta sessão?" onClose={() => setDiscarding(false)}><p>O tempo desta sessão não será registrado. As práticas anteriores permanecem.</p><div className="ui-actions mt-4"><Button variant="danger" onClick={() => { update({ running: false, time: 0, recorded: true }); setDiscarding(false); }}>Descartar</Button><Button variant="secondary" onClick={() => setDiscarding(false)}>Manter pausada</Button></div></Dialog>}
-  </div>;
+function getJourneyDay(startDate: string) {
+  const start = new Date(`${startDate}T00:00:00`);
+  const today = new Date();
+  if (Number.isNaN(start.getTime())) return 1;
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const currentDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.max(1, Math.floor((currentDay.getTime() - startDay.getTime()) / 86400000) + 1);
 }
+
+function formatTime(seconds: number) {
+  const safe = Math.max(0, seconds);
+  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+}
+
+function countWords(value: string) {
+  return value.trim() ? value.trim().split(/\s+/).length : 0;
+}
+
+function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-gd/20 bg-gd/10 text-gd">
+        <Icon size={18} />
+      </div>
+      <div>
+        <h2 className="text-base font-black text-dk dark:text-white">{title}</h2>
+        {helper ? <p className="mt-1 text-xs leading-relaxed text-gr dark:text-white/55">{helper}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+export const MeditacaoPage = React.memo(function MeditacaoPage() {
+  const { state, saveDiary, awardXP } = useAppContext();
+  const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
+  const [selectedSessionId, setSelectedSessionId] = useState(SESSIONS[0].id);
+  const [selectedBreathingId, setSelectedBreathingId] = useState(BREATHING[0].id);
+  const [activeDuration, setActiveDuration] = useState(SESSIONS[0].seconds);
+  const [saved, setSaved] = useState(false);
+  const previousRunning = useRef(false);
+  const recordedForRun = useRef(false);
+
+  const selectedSession = SESSIONS.find((session) => session.id === selectedSessionId) || SESSIONS[0];
+  const selectedBreathing = BREATHING.find((item) => item.id === selectedBreathingId) || BREATHING[0];
+  const dayKey = String(getJourneyDay(state.startDate));
+  const elapsed = Math.max(0, activeDuration - selfCareTimer.time);
+  const progress = activeDuration > 0 ? Math.min(100, (elapsed / activeDuration) * 100) : 0;
+
+  const currentBreathCue = useMemo(() => {
+    if (!selfCareTimer.running) return 'Preparar';
+    const cycle = selectedBreathing.inhale + selectedBreathing.exhale;
+    const step = elapsed % cycle;
+    return step < selectedBreathing.inhale ? 'Inspire' : 'Expire';
+  }, [elapsed, selectedBreathing, selfCareTimer.running]);
+
+  const recordPractice = (completed: boolean) => {
+    if (recordedForRun.current) return;
+    const practiced = completed ? activeDuration : elapsed;
+    if (practiced < 20) return;
+
+    const currentEntry = state.diary[dayKey] || { text: '', mood: 0, energy: 0, tags: [], wc: 0, ts: Date.now() };
+    const marker = `[Meditação: ${selectedSession.title} - ${formatTime(practiced)}${completed ? ' concluída' : ''}]`;
+    const nextText = currentEntry.text ? `${currentEntry.text}\n\n${marker}` : marker;
+    saveDiary(dayKey, {
+      ...currentEntry,
+      text: nextText,
+      wc: countWords(nextText),
+      ts: Date.now(),
+    });
+    awardXP(completed ? 15 : 8, completed ? 'Meditação concluída' : 'Meditação registrada', 'mental');
+    recordedForRun.current = true;
+    setSaved(true);
+  };
+
+  useEffect(() => {
+    if (previousRunning.current && !selfCareTimer.running && selfCareTimer.time === 0) {
+      recordPractice(true);
+    }
+    previousRunning.current = selfCareTimer.running;
+  }, [selfCareTimer.running, selfCareTimer.time]);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
+
+  const prepareSession = (sessionId: string) => {
+    const session = SESSIONS.find((item) => item.id === sessionId) || SESSIONS[0];
+    setSelectedSessionId(session.id);
+    setActiveDuration(session.seconds);
+    recordedForRun.current = false;
+    setSaved(false);
+    updateSelfCareTimer({ running: false, time: session.seconds });
+  };
+
+  const toggleTimer = () => {
+    if (selfCareTimer.running) {
+      updateSelfCareTimer({ running: false });
+      return;
+    }
+
+    const time = selfCareTimer.time > 0 ? selfCareTimer.time : selectedSession.seconds;
+    if (selfCareTimer.time <= 0) {
+      setActiveDuration(selectedSession.seconds);
+      recordedForRun.current = false;
+    }
+    setSaved(false);
+    updateSelfCareTimer({ running: true, time });
+  };
+
+  const stopTimer = () => {
+    recordPractice(false);
+    updateSelfCareTimer({ running: false, time: 0 });
+  };
+
+  const resetTimer = () => {
+    recordedForRun.current = false;
+    setSaved(false);
+    updateSelfCareTimer({ running: false, time: selectedSession.seconds });
+    setActiveDuration(selectedSession.seconds);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={pageTransition}
+      className="app-page-spacing app-page-stack overflow-x-hidden"
+    >
+      <PageHero
+        eyebrow="Meditação"
+        title="Respiração guiada"
+        description="Escolha uma duração, acompanhe o ritmo e registre a prática quando terminar."
+        icon={Sparkles}
+        metrics={[
+          { icon: Clock, label: 'Tempo', value: formatTime(selfCareTimer.time || selectedSession.seconds), helper: selfCareTimer.running ? 'em andamento' : selectedSession.title },
+          { icon: Wind, label: 'Ritmo', value: selectedBreathing.title, helper: `${selectedBreathing.inhale}s / ${selectedBreathing.exhale}s` },
+          { icon: Brain, label: 'Cue', value: currentBreathCue, helper: 'proximo passo' },
+          { icon: CheckCircle2, label: 'Registro', value: saved ? 'Salvo' : 'Pendente', helper: `dia ${dayKey}` },
+        ]}
+      />
+
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
+        <CardGlow />
+        <div className="relative z-10">
+          <SectionTitle icon={Clock} title="Duração" helper="Selecione uma sessão simples antes de iniciar." />
+          <div className="grid gap-2 sm:grid-cols-3">
+            {SESSIONS.map((session) => (
+              <button
+                key={session.id}
+                type="button"
+                onClick={() => prepareSession(session.id)}
+                className={cn(
+                  'rounded-2xl border p-4 text-left transition-all',
+                  selectedSessionId === session.id
+                    ? 'border-gd bg-gd/10 shadow-sm'
+                    : 'border-black/5 bg-black/[0.025] hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03]',
+                )}
+              >
+                <p className="text-sm font-black text-dk dark:text-white">{session.title}</p>
+                <p className="mt-1 text-xs text-gr dark:text-white/55">{session.helper}</p>
+                <p className="mt-3 text-xs font-black text-gd">{formatTime(session.seconds)}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
+        <CardGlow />
+        <div className="relative z-10">
+          <SectionTitle icon={Wind} title="Ritmo de respiração" helper="Use apenas como guia visual. Pule qualquer pausa que desconforte." />
+          <div className="mb-5 grid gap-2 sm:grid-cols-3">
+            {BREATHING.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedBreathingId(item.id)}
+                className={cn(
+                  'rounded-2xl border px-3 py-2.5 text-center text-xs font-black transition-all',
+                  selectedBreathingId === item.id
+                    ? 'border-gd bg-gd text-white'
+                    : 'border-black/5 bg-black/[0.025] text-gr hover:border-gd/25 dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55',
+                )}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col items-center gap-5">
+            <div className="relative flex h-56 w-56 items-center justify-center">
+              <motion.div
+                className="absolute inset-4 rounded-full border-4 border-gd/15"
+                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.18 : 0.92 }}
+                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
+              />
+              <motion.div
+                className="h-28 w-28 rounded-full bg-linear-to-br from-gd to-gm opacity-75 blur-sm"
+                animate={{ scale: selfCareTimer.running && currentBreathCue === 'Inspire' ? 1.2 : 0.86 }}
+                transition={{ duration: currentBreathCue === 'Inspire' ? selectedBreathing.inhale : selectedBreathing.exhale, ease: [0.37, 0, 0.2, 1] }}
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <p className="text-4xl font-black tabular-nums text-dk dark:text-white">{formatTime(selfCareTimer.time)}</p>
+                <p className="mt-1 text-sm font-black text-gd">{currentBreathCue}</p>
+                <p className="mt-1 text-[10px] font-bold text-gr dark:text-white/45">{Math.round(progress)}% concluido</p>
+              </div>
+            </div>
+
+            <div className="w-full max-w-md overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+              <div className="h-2 rounded-full bg-linear-to-r from-gd to-gm transition-all" style={{ width: `${progress}%` }} />
+            </div>
+
+            <div className="flex w-full gap-2">
+              <button
+                type="button"
+                onClick={toggleTimer}
+                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 active:scale-[0.98]"
+              >
+                {selfCareTimer.running ? <Pause size={18} /> : <Play size={18} />}
+                {selfCareTimer.running ? 'Pausar' : selfCareTimer.time > 0 ? 'Continuar' : 'Iniciar'}
+              </button>
+              <button
+                type="button"
+                onClick={stopTimer}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-500 text-white transition hover:opacity-90"
+                aria-label="Parar e registrar"
+              >
+                <Square size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={resetTimer}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-black/8 bg-black/[0.04] text-gr transition hover:text-gd dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55"
+                aria-label="Reiniciar"
+              >
+                <RotateCcw size={18} />
+              </button>
+            </div>
+
+            <p className="text-center text-xs leading-relaxed text-gr dark:text-white/55">
+              {saved ? 'Prática registrada no Diário.' : 'Ao finalizar pelo timer ou pelo botão parar, práticas acima de 20s são registradas no Diário.'}
+            </p>
+          </div>
+        </div>
+      </section>
+    </motion.div>
+  );
+});

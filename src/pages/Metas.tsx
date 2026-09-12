@@ -57,7 +57,7 @@ const GOAL_TEMPLATES = [
 ];
 
 export const Metas = React.memo(() => {
-  const { state, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useAppContext();
+  const { state, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress, awardXP } = useAppContext();
   const { entitlements, isPro } = useBilling();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
@@ -80,6 +80,9 @@ export const Metas = React.memo(() => {
 
   const handleUpdateProgress = (goal: Goal, newValue: number) => {
     updateGoalProgress(goal.id, Math.max(0, newValue));
+    if (newValue >= goal.targetValue && !goal.completedAt) {
+      awardXP(50, 'Meta concluída!', 'mental');
+    }
   };
 
   const handleDelete = (id: string) => {
@@ -103,7 +106,7 @@ export const Metas = React.memo(() => {
       <PageHero
         eyebrow="Metas"
         title="Objetivos claros"
-        description="Defina metas mensuráveis e acompanhe sua evolução. Cada conclusão registra seu progresso."
+        description="Defina metas mensuráveis e acompanhe sua evolução. Complete para ganhar pontos de conquista."
         icon={Target}
         metrics={[
           { icon: Target, label: 'Ativas', value: activeGoals.length, helper: 'em andamento' },

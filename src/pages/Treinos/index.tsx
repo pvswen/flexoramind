@@ -8,8 +8,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition, panelTransition, softSpring } from '../../lib/motion';
 import { PageHero } from '../../components/PageHero';
-import { localDateKey } from '../../utils/dateKey';
-import { Button, Dialog, Surface } from '../../components/ui';
 import { CardGlow } from '../../components/CardGlow';
 import {
   GymAdvancedLevelIcon,
@@ -598,7 +596,7 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
 ExerciseCatalogItem.displayName = 'ExerciseCatalogItem';
 
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
-  const { state, user, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, toggleFavoriteExercise, completeRoutineActivity } = useAppContext();
+  const { state, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge, toggleFavoriteExercise } = useAppContext();
   const { workoutTimer, updateWorkoutTimer } = useTimerContext();
   const { playSound } = useSoundContext();
   const { entitlements, openUpgrade } = useBilling();
@@ -632,8 +630,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [pendingWorkoutData, setPendingWorkoutData] = useState<any>(null);
   const [showWorkoutSuccess, setShowWorkoutSuccess] = useState(false);
-  const [advancedTracking, setAdvancedTracking] = useState(false);
-  const [reviewingWorkout, setReviewingWorkout] = useState(false);
   const [treinosTab, setTreinosTab] = useState<'biblioteca' | 'ativo'>('biblioteca');
   const [selectedExercise, setSelectedExercise] = useState<SelectedExercise | null>(null);
   const [customTitle, setCustomTitle] = useState('');
@@ -669,22 +665,18 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   }, [customWorkoutTotal, entitlements.maxCustomWorkouts, openUpgrade, playSound]);
 
   // Workout Tracker State
-  const workoutStorageKey = `flexoramind:workout-session:${user?.uid || 'public'}`;
   const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
   const [pendingSession, setPendingSession] = useState<WorkoutSession | null>(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(workoutStorageKey) || 'null');
-      return saved && typeof saved.id === 'string' && Array.isArray(saved.exercises) && saved.exercises.every((exercise: { sets?: unknown }) => Array.isArray(exercise?.sets)) ? saved : null;
-    } catch { return null; }
+    const saved = sessionStorage.getItem('fitness_pendingWorkoutSession');
+    return saved ? JSON.parse(saved) : null;
   });
 
   useEffect(() => {
     if (activeSession) {
-      const snapshot = { ...activeSession, duration: workoutTimer.time };
-      try { sessionStorage.setItem(workoutStorageKey, JSON.stringify(snapshot)); } catch { /* Keep the in-memory session usable. */ }
-      setPendingSession(snapshot);
+      sessionStorage.setItem('fitness_pendingWorkoutSession', JSON.stringify(activeSession));
+      setPendingSession(activeSession);
     }
-  }, [activeSession, workoutTimer.time, workoutStorageKey]);
+  }, [activeSession]);
 
   const [restTimer, setRestTimer] = useState<number>(0);
   const [isResting, setIsResting] = useState(false);
@@ -782,21 +774,26 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
     const finalSession = {
       ...activeSession,
-      startedAt: activeSession.date,
-      date: new Date().toISOString(),
       duration: workoutTimer.time
     };
 
     saveWorkoutSession(finalSession);
-    completeRoutineActivity({ kind: 'workout', id: finalSession.id, date: localDateKey() });
-    setReviewingWorkout(false);
     setActiveSession(null);
-    try { sessionStorage.removeItem(workoutStorageKey); } catch { /* Saved session remains retry-safe by ID. */ }
+    sessionStorage.removeItem('fitness_pendingWorkoutSession');
     setPendingSession(null);
-    updateWorkoutTimer({ running: false, time: 0 });
+    updateWorkoutTimer({ running: false });
     setShowWorkoutSuccess(true);
     setTreinosTab('biblioteca');
 
+    // Award extra XP for finishing
+    awardXP(100, 'Treino concluído com sucesso!', 'physical');
+
+    // Badge unlocks based on workout history milestones
+    const sessionCount = (state.workoutHistory?.length || 0) + 1;
+    if (sessionCount === 1) unlockBadge('iron_will');      // First workout
+    if (sessionCount === 5) unlockBadge('tita_forca');     // 5 sessions
+    if (sessionCount === 10) unlockBadge('power_lifter');  // 10 sessions
+    if (finalSession.totalVolume >= 1000) unlockBadge('fenix_treino'); // High volume
   };
 
   const addSet = (exerciseId: string) => {
@@ -816,19 +813,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       });
       setActiveSession(newSession);
     }
-  };
-
-  const toggleExerciseCompletion = (exerciseId: string) => {
-    setActiveSession(previous => {
-      if (!previous) return previous;
-      const exercises = previous.exercises.map(exercise => {
-        if (exercise.exerciseId !== exerciseId) return exercise;
-        const completed = !exercise.sets.every(set => set.completed);
-        return { ...exercise, sets: exercise.sets.map(set => ({ ...set, completed })) };
-      });
-      const completed = exercises.flatMap(exercise => exercise.sets).filter(set => set.completed);
-      return { ...previous, exercises, totalSets: completed.length, totalVolume: completed.reduce((volume, set) => volume + (set.weight || 0) * (set.reps || 0), 0) };
-    });
   };
 
   const updateSet = (exerciseId: string, setId: string, updates: Partial<WorkoutSet>) => {
@@ -1359,8 +1343,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       {treinosTab === 'biblioteca' ? (
         <PageHero
           eyebrow="Treinos"
-          title="Escolha seu movimento"
-          description="Explore os exercícios, escolha uma sessão ou monte seu treino. Você decide quando começar."
+          title="Painel de treino"
+          description="Escolha o ambiente, acompanhe o plano do dia e retome sessões com o mesmo ritmo visual do progresso."
           icon={Dumbbell}
           metrics={[
             {
@@ -1393,7 +1377,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         <PageHero
           eyebrow="Sessão ativa"
           title={activeSession ? activeSession.workoutTitle : 'Nenhum treino ativo'}
-          description={activeSession ? 'Marque os exercícios, faça pausas e revise a sessão antes de salvar. Cargas e séries detalhadas são opcionais.' : 'Escolha um treino na biblioteca para iniciar uma sessão.'}
+          description={activeSession ? 'Registre séries, descanso e volume sem perder a visão geral da sessão.' : 'Escolha um treino na biblioteca para iniciar uma sessão.'}
           icon={Activity}
           metrics={[
             {
@@ -1408,7 +1392,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               value: activeSession ? `${trackerCompletedExercises}/${activeSession.exercises.length}` : '0/0',
               helper: 'concluídos',
             },
-            ...(advancedTracking ? [{
+            {
               icon: Weight,
               label: 'Volume',
               value: activeSession ? `${activeSession.totalVolume}kg` : '0kg',
@@ -1419,16 +1403,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               label: 'Series',
               value: activeSession?.totalSets ?? 0,
               helper: 'registradas',
-            }] : []),
+            },
           ]}
         />
       )}
 
-      <Surface><label className="ui-setting-row"><span>Acompanhamento avançado<small className="product-muted">Exibir carga, volume e detalhes por série. Os dados existentes são preservados.</small></span><input type="checkbox" checked={advancedTracking} onChange={event => setAdvancedTracking(event.target.checked)} /></label></Surface>
-      {reviewingWorkout && activeSession && <Dialog title="Revisar e salvar treino" onClose={() => setReviewingWorkout(false)}><div className="product-form"><h3>{activeSession.workoutTitle}</h3><p>Duração: {formatTime(workoutTimer.time)} · {trackerCompletedExercises} de {activeSession.exercises.length} exercícios concluídos.</p><p className="product-muted">A sessão está pausada. Você pode voltar para ajustar os registros ou salvar o que realizou.</p><ul className="product-record-list">{activeSession.exercises.map(exercise => <li key={exercise.exerciseId}><span>{exercise.name}</span><span>{exercise.sets.filter(set => set.completed).length}/{exercise.sets.length} séries concluídas</span></li>)}</ul><div className="ui-actions"><Button onClick={finishWorkout}>Salvar sessão</Button><Button variant="secondary" onClick={() => setReviewingWorkout(false)}>Voltar à sessão</Button></div></div></Dialog>}
-
       {/* Progression Suggestion Banner */}
-      {advancedTracking && treinosTab === 'biblioteca' && showProgressionSuggestion && (
+      {treinosTab === 'biblioteca' && showProgressionSuggestion && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
@@ -1558,9 +1539,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
       {/* Top Section: Evolution & Level/Timer */}
       {treinosTab === 'biblioteca' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {/* Related routine and workout history */}
+          {/* New: Quick Link to Desafios & Reminder */}
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button onClick={() => { playSound('UI'); setActiveTab('checklist'); }} className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border border-gm/30 flex items-center justify-between overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-300 bg-dk dark:bg-white/5 text-left w-full">
+            <button onClick={() => { playSound('UI'); setActiveTab('desafios'); }} className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border border-gm/30 flex items-center justify-between overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-300 bg-dk dark:bg-white/5 text-left w-full">
               {/* Glows */}
               <div className="absolute inset-0 bg-linear-to-br from-gm/20 via-transparent to-gd/10 pointer-events-none" />
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gm/45 to-transparent" />
@@ -1569,12 +1550,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   <div className="bg-gm/20 p-1.5 rounded-lg border border-gm/30">
                     <Target size={12} className="text-gm" />
                   </div>
-                  <span className="text-[10px] font-black text-gm uppercase tracking-[3px]">Seu dia</span>
+                  <span className="text-[10px] font-black text-gm uppercase tracking-[3px]">Missões</span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Minha rotina</h3>
+                <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Desafios Diários</h3>
                 <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
                   <Zap size={10} className="text-gm" />
-                  Organize movimento e autocuidado
+                  Complete e ganhe XP extra
                 </p>
               </div>
               <div className="relative z-10">
@@ -1880,15 +1861,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </div>
 
                   <button
-                    onClick={() => { updateWorkoutTimer({ running: false }); setReviewingWorkout(true); }}
+                    onClick={finishWorkout}
                     className="inline-flex shrink-0 items-center gap-2 rounded-[20px] bg-gd px-4 py-3 text-xs font-black text-white shadow-[0_16px_32px_rgba(37,99,235,0.24)] transition-all hover:opacity-90 active:scale-[0.98] lg:px-5 lg:text-sm"
                   >
                     <Flag size={14} />
-                    <span>Revisar</span>
+                    <span>Finalizar</span>
                   </button>
                 </div>
 
-                {advancedTracking && <div className="mt-5 grid grid-cols-3 gap-3">
+                <div className="mt-5 grid grid-cols-3 gap-3">
                   <div className="rounded-[20px] border border-gd/18 bg-gd/[0.07] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-gd/16 dark:bg-gd/[0.10]">
                     <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
                       <Timer size={11} className="text-gd" />
@@ -1917,7 +1898,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </div>
                 </div>
 
-                }
                 <div className="mt-4 rounded-[26px] border border-black/6 bg-white/55 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:border-white/8 dark:bg-white/[0.04]">
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -2099,8 +2079,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </div>
 
                   {/* Sets Table */}
-                  {!advancedTracking && <div className="px-4 pb-4"><Button variant="secondary" aria-pressed={allDone} onClick={() => toggleExerciseCompletion(ex.exerciseId)}>{allDone ? 'Desfazer exercício concluído' : 'Marcar exercício concluído'}</Button></div>}
-                  <div hidden={!advancedTracking} className="px-4 sm:px-5 pt-3 pb-4 sm:pb-5">
+                  <div className="px-4 sm:px-5 pt-3 pb-4 sm:pb-5">
                     <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-3 lg:p-4 dark:border-white/8 dark:bg-white/[0.03]">
                       {/* Column headers */}
                       <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 px-1.5 mb-3 text-[9px] lg:text-[10px] font-bold uppercase tracking-widest text-gr">
@@ -2310,7 +2289,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   <button
                     onClick={() => {
                       playSound('UI');
-                      try { sessionStorage.removeItem(workoutStorageKey); } catch { /* Storage unavailable. */ }
+                      sessionStorage.removeItem('fitness_pendingWorkoutSession');
                       setPendingSession(null);
                       updateWorkoutTimer({ running: false, time: 0 });
                     }}
@@ -2322,8 +2301,6 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     onClick={() => {
                       playSound('UI');
                       setActiveSession(pendingSession);
-                      setTreinosTab('ativo');
-                      updateWorkoutTimer({ time: pendingSession.duration || 0, running: false });
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className="flex-1 sm:flex-none px-6 py-3 rounded-2xl text-xs font-black bg-gd text-white shadow-lg shadow-gd/20 transition-all hover:bg-gm flex items-center justify-center gap-2"
@@ -3478,7 +3455,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         playSound('UI');
                         setActiveSession(null);
                         setTreinosTab('biblioteca');
-                        try { sessionStorage.removeItem(workoutStorageKey); } catch { /* Storage unavailable. */ }
+                        sessionStorage.removeItem('fitness_pendingWorkoutSession');
                         setPendingSession(null);
                         updateWorkoutTimer({ running: false });
                         setShowCancelModal(false);

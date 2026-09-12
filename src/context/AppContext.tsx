@@ -1,6 +1,4 @@
 import { useAuthIdentity } from './useAuthIdentity';
-import { useRoutineJourney } from './routineJourney';
-import type { ActivityReference, RoutineLink } from '../domain/product';
 import { useGamificationActions } from './gamificationActions';
 import { buildHydratedState, readBootstrapState, writeBootstrapState } from './profileCache';
 import { reminderSortScore, normalizeRemindersCollection, normalizeReminderEntry, buildReminderFingerprint, createReminderId, normalizeReminderTime, normalizeReminderFrequency, normalizeReminderType } from './reminders';
@@ -61,8 +59,6 @@ function isSyncMessage(message: string) {
 }
 
 interface AppContextType {
-  beginRoutineActivity: (link: RoutineLink) => void;
-  completeRoutineActivity: (activity: ActivityReference) => void;
   state: AppState;
   updateState: (updates: Partial<AppState>) => void;
   updateProfile: (updates: { name: string; dob: string; height: number; weight: number; gender: 'male' | 'female' | 'other'; photoURL: string }) => void;
@@ -71,6 +67,7 @@ interface AppContextType {
   updateDailyCheckin: (date: string, data: Partial<NonNullable<AppState['dailyCheckins']>[string]>) => void;
   updateCustomization: (updates: Partial<CustomizationState>) => void;
   toggleTask: (day: number, taskIdx: number) => void;
+  toggleChallenge: (challengeId: string) => void;
   saveDiary: (day: string | number, entry: DiaryEntry) => void;
   deleteDiary: (dayKey: string) => void;
   toggleWorkout: (day: number, exerciseId: string) => void;
@@ -78,14 +75,13 @@ interface AppContextType {
   addShoppingItem: (item: string) => void;
   clearShopping: () => void;
   clearHistory: () => void;
+  awardXP: (amt: number, reason: string, type?: 'physical' | 'mental') => void;
   setGuiaPage: (page: number) => void;
   updateWeight: (weight: number) => void;
   setWeightGoal: (goal: number) => void;
   setHydrationGoal: (goal: number) => void;
   resetHydration: (date: string) => void;
-  addReminder: (reminder: { time: string; frequency: string[]; type: string; routine?: AppReminder['routine'] }) => void;
-  updateReminder: (id: string, patch: Partial<Pick<AppReminder, 'time' | 'frequency' | 'type' | 'active'>>) => void;
-  setRoutineOccurrence: (id: string, day: string, status: 'done' | 'skipped' | 'rescheduled' | 'pending', movedTo?: string) => void;
+  addReminder: (reminder: { time: string; frequency: string[]; type: string }) => void;
   toggleReminder: (id: string) => void;
   deleteReminder: (id: string) => void;
   saveCheckin: (checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number; steps?: number }) => void;
@@ -101,7 +97,7 @@ interface AppContextType {
   setEvolutionPhase: (phase: number) => void;
   addCustomWorkout: (type: 'casa' | 'academia', workout: CustomWorkout) => void;
   deleteCustomWorkout: (type: 'casa' | 'academia', id: string) => void;
-  addCustomMeal: (day: string, meal: Omit<CustomMeal, 'id'> & { id?: string }) => void;
+  addCustomMeal: (day: string, meal: Omit<CustomMeal, 'id'>) => void;
   updateCustomMeal: (day: string, meal: CustomMeal) => void;
   deleteCustomMeal: (day: string, mealId: string) => void;
   hideSuggestion: (day: string, suggestionId: string) => void;
@@ -109,6 +105,7 @@ interface AppContextType {
   // updatePomodoro: (pomodoro: Partial<PomodoroState>) => void;
   // updateSelfCareTimer: (timer: Partial<SelfCareTimerState>) => void;
   // updateWorkoutTimer: (timer: Partial<WorkoutTimerState>) => void;
+  unlockBadge: (badgeId: string) => void;
   toggleFavoriteExercise: (exerciseId: string) => void;
   addGoal: (goal: Omit<Goal, 'id' | 'createdAt'>) => void;
   updateGoal: (id: string, updates: Partial<Goal>) => void;
@@ -126,6 +123,8 @@ interface AppContextType {
   deleteAccount: () => Promise<void>;
   deactivateAccount: (days: number) => Promise<void>;
   completeTutorial: () => void;
+  completeDailyMission: (missionId: string) => void;
+  awardStreakShield: () => void;
   dismissWeeklyReview: () => void;
 }
 
@@ -184,7 +183,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [showUserError]);
 
   const [state, setState] = useState<AppState>(defaultState);
-  const { beginRoutineActivity, completeRoutineActivity } = useRoutineJourney(user?.uid, setState);
   const loadedUid = React.useRef<string | null>(null);
   useLegacyPhotoMigration(user && loadedUid.current === user.uid && !isDeletingAccount.current ? user : null, state.photoURL, showUserError);
   const lastSavedSnapshotRef = React.useRef('');
@@ -449,7 +447,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       customization: {
         ...(prev.customization || {
           themeId: 'default',
+          activeBadge: '',
           unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k'],
+          unlockedBadges: [],
           useThemeSounds: false,
           showThemeBackground: false,
           themeModes: {},
@@ -461,6 +461,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const awardXP = React.useCallback((amt: number, _reason: string, type: 'physical' | 'mental' = 'physical') => {
+    setState((prev) => ({ 
+      ...prev, 
+      xp: prev.xp + amt,
+      xpPhysical: type === 'physical' ? (prev.xpPhysical || 0) + amt : (prev.xpPhysical || 0),
+      xpMental: type === 'mental' ? (prev.xpMental || 0) + amt : (prev.xpMental || 0)
+    }));
+  }, []);
 
 
   const toggleTask = React.useCallback((day: number, taskIdx: number) => {
@@ -483,12 +491,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const toggleChallenge = React.useCallback((challengeId: string) => {
+    setState((prev) => ({
+      ...prev,
+      challenges: { ...prev.challenges, [challengeId]: !prev.challenges[challengeId] },
+    }));
+  }, []);
 
   const saveDiary = React.useCallback((day: string | number, entry: DiaryEntry) => {
     const dayKey = String(day);
     setState((prev) => ({
       ...prev,
       diary: { ...prev.diary, [dayKey]: entry },
+      days: {
+        ...prev.days,
+        [dayKey]: { ...(prev.days[dayKey] || { tasks: new Array(TOTAL_TASKS).fill(false), completed: false }), mood: entry.mood, energy: entry.energy },
+      },
     }));
   }, []);
 
@@ -509,9 +527,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ? [...currentWorkouts, exerciseId]
         : currentWorkouts.filter(id => id !== exerciseId);
       
+      const amt = isAdding ? 15 : -15;
 
       return {
         ...prev,
+        xp: prev.xp + amt,
+        xpPhysical: (prev.xpPhysical || 0) + amt,
         workouts: {
           ...prev.workouts,
           [dayKey]: newWorkouts,
@@ -553,7 +574,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const { updateWeight, setWeightGoal, setHydrationGoal, resetHydration } = useWeightActions(setState);
 
-  const addReminder = React.useCallback((reminder: { time: string; frequency: string[]; type: string; routine?: AppReminder['routine'] }) => {
+  const addReminder = React.useCallback((reminder: { time: string; frequency: string[]; type: string }) => {
     setState((prev) => {
       const nowIso = new Date().toISOString();
       const normalizedReminder: AppReminder = {
@@ -564,12 +585,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         active: true,
         createdAt: nowIso,
         updatedAt: nowIso,
-        ...(reminder.routine ? { routine: reminder.routine } : {}),
       };
 
       const currentReminders = prev.reminders || [];
       const fingerprint = buildReminderFingerprint(normalizedReminder);
-      const duplicate = currentReminders.find((item) => !item.routine && !reminder.routine && buildReminderFingerprint(item) === fingerprint);
+      const duplicate = currentReminders.find((item) => buildReminderFingerprint(item) === fingerprint);
 
       if (duplicate) {
         return {
@@ -608,23 +628,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const updateReminder = React.useCallback((id: string, patch: Partial<Pick<AppReminder, 'time' | 'frequency' | 'type' | 'active'>>) => {
-    setState(prev => ({ ...prev, reminders: (prev.reminders || []).map(item => item.id === id ? { ...item, ...patch, updatedAt: new Date().toISOString() } : item) }));
-  }, []);
-
-  const setRoutineOccurrence = React.useCallback((id: string, day: string, status: 'done' | 'skipped' | 'rescheduled' | 'pending', movedTo?: string) => {
-    setState(prev => ({ ...prev, reminders: (prev.reminders || []).map(item => {
-      if (item.id !== id || !item.routine) return item;
-      const occurrences = { ...item.routine.occurrences };
-      const target = movedTo || occurrences[day]?.movedTo;
-      if (status === 'pending') {
-        if (movedTo) occurrences[day] = { status: 'rescheduled', at: new Date().toISOString(), movedTo };
-        else delete occurrences[day];
-      } else occurrences[day] = { status, at: new Date().toISOString(), ...(target ? { movedTo: target } : {}) };
-      return { ...item, routine: { ...item.routine, occurrences }, updatedAt: new Date().toISOString() };
-    }) }));
-  }, []);
-
   const deleteReminder = React.useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
@@ -636,7 +639,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const { addCustomWorkout, deleteCustomWorkout, addCustomMeal, deleteCustomMeal, updateCustomMeal, hideSuggestion, saveWorkoutSession, toggleFavoriteExercise } = useActivityActions(setState);
 
-  const { completeTutorial, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
+  const { unlockBadge, completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
 
   const logout = React.useCallback(() => {
     signOut(auth);
@@ -675,23 +678,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user, logout]);
 
   const contextValue = React.useMemo(() => ({ 
-    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask,
-    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, setGuiaPage,
-    updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, updateReminder, setRoutineOccurrence, toggleReminder, deleteReminder, beginRoutineActivity, completeRoutineActivity,
+    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
+    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage,
+    updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, toggleFavoriteExercise,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
-    dismissWeeklyReview
+    completeDailyMission, awardStreakShield, dismissWeeklyReview
   }), [
-    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask,
-    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, setGuiaPage,
-    updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, updateReminder, setRoutineOccurrence, toggleReminder, deleteReminder, beginRoutineActivity, completeRoutineActivity,
+    state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
+    saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
+    updateWeight, setWeightGoal, setHydrationGoal, resetHydration, addReminder, toggleReminder, deleteReminder, 
     saveCheckin, updateSleep, updateHydration, addHealthMetrics, editHealthMetric, logSupplement, toggleSupplement, deleteSupplement, editSupplement, setExperienceLevel, setEvolutionPhase,
-    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, toggleFavoriteExercise,
+    addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
-    dismissWeeklyReview
+    completeDailyMission, awardStreakShield, dismissWeeklyReview
   ]);
 
   return (

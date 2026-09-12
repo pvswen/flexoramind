@@ -18,7 +18,22 @@ export interface AppSettings {
   healthTipsAlerts?: boolean;
 }
 
-export type ThemeId = keyof typeof import('../data/themes').THEMES;
+export type ThemeId =
+  | 'default'
+  | 'zen'
+  | 'vidro'
+  | 'frutiger-aero'
+  | 'y2k'
+  | 'moderno'
+  | 'minimalist'
+  | 'forest'
+  | 'dreamcore'
+  | 'gotico'
+  | 'cartoon'
+  | 'retro'
+  | 'cyber-samurai'
+  | 'solarpunk'
+  | 'deep-sea';
 
 /** A theme fully created by the user. Colors sync via Firestore; bgImageUrl points to Firebase Storage. */
 export interface CustomTheme {
@@ -41,18 +56,14 @@ export interface CustomTheme {
   textDark: string;
   /** Firebase Storage download URL for the optional background image */
   bgImageUrl?: string;
-  /** Storage folder for the immutable background revision; legacy themes use id. */
-  bgStorageId?: string;
   createdAt: string;
 }
 
 export interface CustomizationState {
   themeId: ThemeId | string;   // string allows custom theme IDs
-  /** Legacy data: retained for non-destructive synchronization, never rendered. */
-  activeBadge?: string;
+  activeBadge: string;
   unlockedThemes: ThemeId[];
-  /** Legacy data: retained without granting new rewards. */
-  unlockedBadges?: string[];
+  unlockedBadges: string[];
   useThemeSounds: boolean;
   showThemeBackground: boolean;
   themeModes?: Record<string, 'light' | 'dark'>;
@@ -90,13 +101,9 @@ export interface CustomMeal {
   carbs?: number;
   fat?: number;
   ings: string[];
-  portion?: string;
-  loggedOn?: string;
-  caloriesProvided?: boolean;
 }
 
 export interface AppState {
-  wellbeingPreferences?: { goals: string[]; activities: string[]; minutesPerDay: number };
   name: string;
   email: string;
   role: 'student';
@@ -125,8 +132,6 @@ export interface AppState {
   scheduledDeletionDate?: string;
   weightGoal?: number;
   hydrationGoal?: number;
-  /** Explicit units for new writes; ambiguous legacy values are preserved separately. */
-  hydrationGoalMl?: number;
   weightHistory?: { date: string; weight: number }[];
   reminders?: AppReminder[];
   evolutionPhase?: number;
@@ -143,8 +148,7 @@ export interface AppState {
     sleepQuality?: number; 
     sleepNotes?: string; 
     mood?: number; 
-    hydration?: number;
-    hydrationMl?: number;
+    hydration?: number; 
     energy?: number; 
     gratitude?: string;
     steps?: number;
@@ -193,13 +197,6 @@ export interface AppReminder {
   active: boolean;
   createdAt?: string;
   updatedAt?: string;
-  /** Optional journey metadata over the existing reminder store; no legacy migration. */
-  routine?: {
-    destination: string;
-    notify: boolean;
-    startsOn: string;
-    occurrences?: Record<string, { status: 'done' | 'skipped' | 'rescheduled'; at: string; movedTo?: string; activity?: import('../domain/product').ActivityReference }>;
-  };
 }
 
 export interface Goal {
@@ -249,7 +246,6 @@ export interface WorkoutSet {
 }
 
 export interface WorkoutSession {
-  startedAt?: string;
   id: string;
   date: string;
   workoutTitle: string;
@@ -274,8 +270,6 @@ export interface DayData {
 }
 
 export interface DiaryEntry {
-  /** Stable IDs prevent a restored pause from being recorded twice. */
-  practiceIds?: string[];
   text: string;
   mood: number;
   energy: number;
@@ -337,7 +331,9 @@ export const defaultState: AppState = {
   goals: [],
   customization: {
     themeId: 'default',
+    activeBadge: '',
     unlockedThemes: ['default', 'zen', 'vidro', 'frutiger-aero', 'y2k', 'moderno', 'minimalist', 'forest'],
+    unlockedBadges: [],
     useThemeSounds: false,
     showThemeBackground: false,
     themeModes: {},

@@ -17,7 +17,7 @@ export type ThemeEntry = {
   bgImageDark?: string;
 };
 
-export const THEMES = {
+export const THEMES: Record<string, ThemeEntry> = {
   default: {
     id: 'default',
     name: 'Padrão',
@@ -207,4 +207,4 @@ export const THEMES = {
     dark: { primary: '#9ca3af', secondary: '#d1d5db', accent: '#6b7280', bg: '#101214', card: 'rgba(22,24,28,0.92)', text: '#F3F4F6' },
     bgImage: ''
   },
-} satisfies Record<string, ThemeEntry>;
+};

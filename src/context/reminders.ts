@@ -75,7 +75,6 @@ export function normalizeReminderEntry(reminder: Partial<AppReminder> | null | u
   if (!reminder) return null;
 
   const normalized: AppReminder = {
-    ...reminder,
     id: (reminder.id || createReminderId()).trim(),
     time: normalizeReminderTime(reminder.time || ''),
     frequency: normalizeReminderFrequency(reminder.frequency || []),
@@ -98,7 +97,7 @@ export function normalizeRemindersCollection(reminders: AppReminder[] | undefine
   for (const item of reminders || []) {
     const normalized = normalizeReminderEntry(item);
     if (!normalized) continue;
-    fingerprintMap.set(normalized.routine ? `routine:${normalized.id}` : buildReminderFingerprint(normalized), normalized);
+    fingerprintMap.set(buildReminderFingerprint(normalized), normalized);
   }
 
   return Array.from(fingerprintMap.values()).sort(

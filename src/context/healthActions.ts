@@ -3,7 +3,6 @@ import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroSta
 
 export function useWeightActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
   const updateWeight = React.useCallback((weight: number) => {
-    if (!Number.isFinite(weight) || weight <= 0) return;
     setState((prev) => {
       const newHistory = [...(prev.weightHistory || []), { date: new Date().toISOString(), weight }];
       
@@ -39,7 +38,7 @@ export function useWeightActions(setState: React.Dispatch<React.SetStateAction<A
         ...prev, 
         weight, 
         weightHistory: newHistory,
-        healthHistory: Number.isFinite(bmi) && Number.isFinite(bmr) && h > 0 && (prev.gender === 'male' || prev.gender === 'female') ? [...(prev.healthHistory || []), newHealthMetric] : prev.healthHistory
+        healthHistory: [...(prev.healthHistory || []), newHealthMetric]
       };
     });
   }, []);
@@ -49,8 +48,7 @@ export function useWeightActions(setState: React.Dispatch<React.SetStateAction<A
   }, []);
 
   const setHydrationGoal = React.useCallback((goal: number) => {
-    if (!Number.isFinite(goal) || goal <= 0) return;
-    setState((prev) => ({ ...prev, hydrationGoalMl: goal }));
+    setState((prev) => ({ ...prev, hydrationGoal: goal }));
   }, []);
 
   const resetHydration = React.useCallback((date: string) => {
@@ -65,7 +63,7 @@ export function useWeightActions(setState: React.Dispatch<React.SetStateAction<A
         ...prev,
         dailyCheckins: {
           ...(prev.dailyCheckins || {}),
-          [date]: { ...currentCheckin, hydration: 0, hydrationMl: 0 }
+          [date]: { ...currentCheckin, hydration: 0 }
         }
       };
     });

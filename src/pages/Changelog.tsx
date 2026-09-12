@@ -39,75 +39,20 @@ type ReleaseNote = {
 
 const RELEASES: ReleaseNote[] = [
   {
-    version: 'Em preparação — Partes 2 e 3',
-    date: '11 de setembro de 2026',
-    summary: 'Jornadas de corpo e mente integradas e persistência consolidada. Alterações ainda aguardam publicação e aceite manual.',
+    version: 'Retorno à interface anterior',
+    date: '12 de setembro de 2026',
+    summary: 'Restaurada a experiência anterior às reformulações, mantendo a base da auditoria v0.55.1/build 60.',
     changes: [
-      { type: 'interface', title: 'Um ciclo de cuidado diário', description: 'Check-in compartilhado, atividades escolhidas na rotina, refeições com porção, escrita com rascunho e pausas com controles claros.' },
-      { type: 'treinos', title: 'Revisar antes de salvar', description: 'Acompanhamento simples ou avançado. Sessões salvas por ID, sem corte silencioso em 50 registros; perfis antigos grandes precisam de migração assistida.' },
-      { type: 'interface', title: 'Aparência consistente', description: 'Conteúdo sólido, vidro discreto na navegação, três paletas iniciais e personalização avançada preservada.' },
-      { type: 'correcao', title: 'Registros com contexto', description: 'Ocorrências reagendadas independentes, conclusão vinculada à atividade, datas locais e hidratação nova em ml, preservando valores antigos sem unidade definida.' },
-      { type: 'desempenho', title: 'Carregar quando precisar', description: 'Relatórios e editor sob demanda, sem carregar treinos antecipadamente ao abrir Hoje.' },
-      { type: 'privacidade', title: 'Conta e preferências claras', description: 'Medidas corporais opcionais, rascunho de perfil e ações distintas para gerenciar assinatura, desativar conta e excluir dados.' },
-    ],
-  },
-  {
-    version: 'Em preparação — Parte 1',
-    date: '7 de setembro de 2026',
-    summary: 'Registro da primeira etapa: corpo e mente organizados em quatro áreas.',
-    changes: [
-      { type: 'interface', title: 'Hoje, Minha rotina, Biblioteca e Evolução', description: 'Quatro destinos principais no computador e no celular. Atividades, semana, calendário e metas ficam na rotina; os recursos e ferramentas avançadas ficam na Biblioteca.' },
-      { type: 'interface', title: 'Bem-estar sem pontos ou competição', description: 'XP, níveis, missões, desafios, escudos e avisos de sequência saíram da experiência ativa. Seus registros e dados antigos foram preservados; os atalhos antigos abrem Evolução.' },
-      { type: 'interface', title: 'Conta e ajuda organizadas', description: 'Perfil, Configurações, Aparência e Ajuda ficam no menu da conta. Compartilhar resumo fica em Evolução. Emergência continua disponível sem login.' },
-      { type: 'privacidade', title: 'Ferramentas opcionais, sem recomendações automáticas de doses', description: 'Suplementos e medidas continuam disponíveis como registros manuais. Sugestões automáticas de doses e classificação geral de risco foram retiradas.' },
-      { type: 'premium', title: 'Planos preservados', description: 'Preços, limites Free/PRO, temas, exportações e históricos existentes não foram migrados nesta etapa.' },
+      { type: 'interface', title: 'Navegação e temas anteriores', description: 'Retornam a organização das telas, os temas e os fluxos anteriores às reformulações de UI/UX e produto.' },
+      { type: 'interface', title: 'Recursos anteriores restaurados', description: 'Badges, XP, missões e desafios voltam à interface.' },
+      { type: 'privacidade', title: 'Reversão de código', description: 'Esta reversão não executa migração nem exclusão de dados de produção.' },
     ],
   },
   {
     version: `v${__APP_VERSION__}`,
-    date: '6 de setembro de 2026',
-    summary: 'Um visual mais leve, com vidro líquido, movimentos suaves e um jeito mais simples de criar e personalizar seus temas.',
+    date: '5 de setembro de 2026',
+    summary: 'Fechamento da auditoria com correção da inicialização nativa no iOS, validação de release, CI multiplataforma e documentação operacional. Build 60.',
     changes: [
-      {
-        type: 'interface',
-        title: 'Vidro líquido e movimentos suaves',
-        description: 'Cartões e navegação ganharam transparência, reflexos e transições sutis. Escolha o acabamento em Aparência e ajuste as animações ao seu conforto.',
-      },
-      {
-        type: 'interface',
-        title: 'Crie um tema com prévia de verdade',
-        description: 'Comece com uma paleta pronta, escolha cores visualmente e confira os modos claro e escuro com seu fundo. O primeiro tema personalizado está incluído no Free.',
-      },
-      {
-        type: 'correcao',
-        title: 'Navegação e edição mais consistentes',
-        description: 'Busca sem acentos e sem resultados cortados, atalhos mais claros no celular e confirmação antes de descartar alterações de um tema.',
-      },
-      {
-        type: 'interface',
-        title: 'Reformulação de navegação e componentes',
-        description: 'Sidebar, dock mobile, cabeçalho, botões, superfícies, diálogos, alertas e estados vazios passaram a seguir uma base visual única, com foco visível e alvos de toque maiores.',
-      },
-      {
-        type: 'interface',
-        title: 'Badges de conquista removidos',
-        description: 'Medalhas, coleções, títulos equipáveis, toasts de desbloqueio e selos decorativos foram retirados dos fluxos. XP, níveis, metas, missões e históricos continuam disponíveis.',
-      },
-      {
-        type: 'interface',
-        title: 'Aparência e temas v2',
-        description: 'A antiga tela Temas foi reorganizada como Aparência, com seis paletas essenciais, prévia isolada, aplicar/cancelar, modo do sistema e fallback seguro para configurações antigas.',
-      },
-      {
-        type: 'correcao',
-        title: 'Dados preservados durante a reformulação',
-        description: 'Campos legados de badges não são apagados por patches de UI. O Diário mantém rascunho local por usuário e a limpeza de fundos espera confirmação do servidor.',
-      },
-      {
-        type: 'desempenho',
-        title: 'Validação desktop e mobile',
-        description: 'Foram validados 152 testes unitários, 16 cenários E2E em desktop/mobile, typecheck, auditorias de conteúdo e build web.',
-      },
       {
         type: 'correcao',
         title: 'iOS abre a tela de entrada sem atraso de OAuth web',

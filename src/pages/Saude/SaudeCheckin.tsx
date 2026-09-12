@@ -17,9 +17,15 @@ import {
   Info,
 } from 'lucide-react';
 
+interface BMIInfo {
+  label: string;
+  color: string;
+  risk: string;
+}
 
 interface SaudeCheckinProps {
   bmi: number;
+  bmiInfo: BMIInfo;
   tdee: number;
   state: any;
   todayCheckin: any;
@@ -39,6 +45,7 @@ interface SaudeCheckinProps {
 
 export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
   bmi,
+  bmiInfo,
   tdee,
   state,
   todayCheckin,
@@ -65,8 +72,8 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'IMC', value: Number.isFinite(bmi) && bmi > 0 ? bmi.toFixed(1) : 'Não informado', sub: 'Estimativa numérica', color: 'text-gd', icon: Activity },
-          { label: 'Peso', value: state.weight > 0 ? `${state.weight}kg` : 'Não informado', sub: `Meta: ${state.weightGoal || '--'}kg`, color: 'text-gd', icon: Scale, editable: true },
+          { label: 'IMC', value: bmi.toFixed(1), sub: bmiInfo.label, color: bmiInfo.color, icon: Activity },
+          { label: 'Peso', value: `${state.weight}kg`, sub: `Meta: ${state.weightGoal || '--'}kg`, color: 'text-gd', icon: Scale, editable: true },
           {
             label: 'Gordura',
             value: latestMetrics?.bodyFat ? `${latestMetrics.bodyFat}%` : '--',
@@ -74,7 +81,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
             color: 'text-gm',
             icon: Activity,
           },
-          { label: 'TDEE', value: Number.isFinite(tdee) && tdee > 0 ? tdee : 'Não informado', sub: 'kcal/dia', color: 'text-gd', icon: TrendingUp },
+          { label: 'TDEE', value: tdee, sub: 'kcal/dia', color: 'text-gd', icon: TrendingUp },
         ].map((stat, i) => (
           <div key={i} className={cn(glassCardClass, 'p-4 flex flex-col items-center text-center')}>
             <CardGlow />
@@ -113,7 +120,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
               <h3 className="font-serif text-xl font-bold text-dk dark:text-white">Hidratação Diária</h3>
               <div className="flex items-center gap-2">
                 <p className="text-sm text-gr dark:text-white/60 font-medium">
-                  Meta: {((state.hydrationGoalMl || 0) / 1000).toFixed(1)}L
+                  Meta: {(state.hydrationGoal || state.weight * 0.035).toFixed(1)}L
                 </p>
                 <button
                   onClick={onEditHydrationGoal}
@@ -127,15 +134,15 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
 
           <div className="flex flex-col items-start sm:items-end gap-1 w-full sm:w-auto">
             <div className="text-3xl font-serif font-black text-blue-600 dark:text-blue-400">
-              {((todayCheckin.hydrationMl || 0) / 1000).toFixed(2)}
+              {(todayCheckin.hydration || 0).toFixed(2)}
               <span className="text-sm text-blue-600/60 dark:text-blue-400/60 ml-1">
-                / {((state.hydrationGoalMl || 0) / 1000).toFixed(1)}L
+                / {(state.hydrationGoal || state.weight * 0.035).toFixed(1)}L
               </span>
             </div>
             <div className="text-xs font-bold text-blue-600 dark:text-blue-400">
               {Math.round(
                 Math.min(
-                  (((todayCheckin.hydrationMl || 0) / 1000) / ((state.hydrationGoalMl || 1) / 1000)) * 100,
+                  ((todayCheckin.hydration || 0) / (state.hydrationGoal || state.weight * 0.035)) * 100,
                   100
                 )
               )}
@@ -150,7 +157,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
             initial={{ width: 0 }}
             animate={{
               width: `${Math.min(
-                (((todayCheckin.hydrationMl || 0) / 1000) / ((state.hydrationGoalMl || 1) / 1000)) * 100,
+                ((todayCheckin.hydration || 0) / (state.hydrationGoal || state.weight * 0.035)) * 100,
                 100
               )}%`,
             }}
@@ -158,13 +165,12 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
           />
         </div>
 
-        {todayCheckin.hydration !== undefined && todayCheckin.hydration !== 0 && <p className="product-muted">Registro anterior preservado: {todayCheckin.hydration} (unidade não identificada). Novos registros usam ml e não são somados automaticamente ao valor anterior.</p>}
         {/* Quick Add Buttons */}
         <div className="flex flex-wrap gap-2 justify-center sm:justify-start relative z-10">
           {[
-            { label: '200ml', amount: 200 },
-            { label: '500ml', amount: 500 },
-            { label: '1L', amount: 1000 },
+            { label: '200ml', amount: 0.2 },
+            { label: '500ml', amount: 0.5 },
+            { label: '1L', amount: 1.0 },
           ].map(({ label, amount }) => (
             <button
               key={label}
@@ -235,11 +241,15 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
           </h4>
           <div className="space-y-4">
             <p className="text-sm text-gr leading-relaxed">
-              Este valor é apenas uma estimativa a partir de peso e altura. Ele não determina, isoladamente, seu estado de saúde.
+              Seu IMC de <span className="font-bold text-dk">{bmi.toFixed(1)}</span> indica{' '}
+              <span className={cn('font-bold', bmiInfo.color)}>{bmiInfo.label}</span>.
             </p>
-
+            <div className="p-4 bg-gm/5 dark:bg-gm/10 rounded-2xl border border-gm/10 dark:border-gm/20">
+              <div className="text-xs font-bold text-gm mb-1">Risco de Saúde</div>
+              <div className="text-sm text-dk">{bmiInfo.risk}</div>
+            </div>
             <p className="text-xs text-gr italic">
-              Para interpretar medidas e definir objetivos, procure orientação profissional.
+              * O IMC não diferencia massa gorda de massa magra. Para atletas, use o percentual de gordura.
             </p>
           </div>
         </div>
@@ -259,10 +269,16 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
             <div className="flex justify-between items-center p-3 bg-cr rounded-xl">
               <div className="text-xs font-bold text-gr">Hidratação Diária</div>
               <div className="text-sm font-black text-gm">
-                {((state.hydrationGoalMl || 0) / 1000).toFixed(1)} L
+                {(state.hydrationGoal || state.weight * 0.035).toFixed(1)} L
               </div>
             </div>
-            <p className="product-muted">Metas são escolhas pessoais. As estimativas não são prescrições alimentares.</p>
+            <div className="p-3 bg-gp rounded-xl border border-gl/20">
+              <div className="text-[10px] font-bold text-gd uppercase mb-1">Dica Personalizada</div>
+              <div className="text-xs text-dk">
+                Baseado no seu TDEE, para perda saudável consuma cerca de{' '}
+                <span className="font-bold">{tdee - 500} kcal</span> por dia.
+              </div>
+            </div>
           </div>
         </div>
       </div>

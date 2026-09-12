@@ -19,7 +19,7 @@ import { countDiaryWords, splitDiaryText } from '../../lib/diary';
 
 
 export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSubTab }: { initialSubTab: string | null, setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
-    const { state, saveDiary, deleteDiary, updateSettings, addReminder, toggleReminder, deleteReminder, saveCheckin } = useAppContext();
+    const { state, saveDiary, deleteDiary, awardXP, updateSettings, addReminder, toggleReminder, deleteReminder, saveCheckin } = useAppContext();
     const { playSound } = useSoundContext();
     const { entitlements, openUpgrade } = useBilling();
     const startDate = React.useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
@@ -79,7 +79,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const [saveMessage, setSaveMessage] = useState<string | null>(null);
     const [calTab, setCalTab] = useState<'calendario' | 'treinos' | 'lembretes' | 'resumo'>('calendario');
     const [dayCardTab, setDayCardTab] = useState<'diario' | 'saude' | 'treino'>('diario');
-    const customReminderCount = (state.reminders || []).filter(item => !item.routine || item.routine.notify).length;
+    const customReminderCount = state.reminders?.length || 0;
     const canAddCustomReminder = customReminderCount < entitlements.maxAdvancedReminders;
     const openAddReminder = React.useCallback(() => {
         if (!canAddCustomReminder) {
@@ -167,6 +167,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     }, [openNotificationSettingsAndRefresh, toggleReminder]);
 
     const wc = React.useMemo(() => text.trim() ? text.trim().split(/\s+/).length : 0, [text]);
+    const hasBonus = wc >= 200;
 
     // Convert a calendar date to the relative day key used by Checklist/diary/workouts
     const getRelativeDayKey = React.useCallback((year: number, month: number, day: number): string => {
@@ -179,6 +180,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const handleSaveDiary = React.useCallback(() => {
         if (!text.trim() || !selectedDay) return;
         const relKey = getRelativeDayKey(viewYear, viewMonth, selectedDay);
+        const isNew = !state.diary[relKey];
         saveDiary(relKey, {
             text,
             mood,
@@ -187,12 +189,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             wc,
             ts: Date.now()
         });
+        if (isNew) awardXP(20, 'Entrada no diário', 'mental');
+        if (hasBonus) awardXP(20, 'Bônus 200 palavras', 'mental');
         setShowDiaryForm(false);
         setText('');
         setMood(0);
         setEnergy(0);
         setTags([]);
-    }, [text, selectedDay, state.diary, saveDiary, mood, energy, tags, wc, getRelativeDayKey, viewYear, viewMonth]);
+    }, [text, selectedDay, state.diary, saveDiary, mood, energy, tags, wc, hasBonus, awardXP, getRelativeDayKey, viewYear, viewMonth]);
 
     const historyEntries = React.useMemo(() => (Object.entries(state.diary) as [string, any][]), [state.diary]);
 
@@ -229,7 +233,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
         { label: 'Dias concluídos', value: completedDays },
         { label: 'Dias restantes', value: Math.max(0, todayDaysInMonth - currentDay) },
         { label: 'Taxa de conclusão', value: `${Math.round((completedDays / todayDaysInMonth) * 100)}%` },
-        { label: 'Dias concluídos', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
+        { label: 'Sequência atual', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
     ], [completedDays, todayDaysInMonth, currentDay, state.days]);
     const activeReminders = React.useMemo(() => (state.reminders || []).filter(reminder => reminder.active).length, [state.reminders]);
     const diaryEntriesCount = React.useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
@@ -249,7 +253,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     return (
         <div className="app-page-spacing app-page-stack">
             <PageHero
-                eyebrow="Minha rotina"
+                eyebrow="Agenda"
                 title="Painel da jornada"
                 description={`${today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} - calendário, check-in, treinos e lembretes em uma visão única.`}
                 icon={CalendarIcon}
@@ -283,7 +287,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             {/* Page header */}
             <div className="hidden items-center justify-between">
                 <div>
-                    <h1 className="text-xl font-serif font-black text-dk dark:text-white">Calendário</h1>
+                    <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda</h1>
                     <p className="text-[11px] text-gr mt-0.5">
                         {today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
                     </p>
@@ -299,7 +303,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             {/* Tab bar */}
             <div className="flex gap-1 rounded-2xl border border-black/5 bg-white/60 p-1 shadow-sm backdrop-blur-xl dark:border-white/8 dark:bg-white/[0.04]">
                 {([
-                    { id: 'calendario' as const, label: 'Calendário', icon: CalendarIcon },
+                    { id: 'calendario' as const, label: 'Agenda', icon: CalendarIcon },
                     { id: 'treinos' as const, label: 'Treinos', icon: Dumbbell },
                     { id: 'lembretes' as const, label: 'Avisos', icon: Clock },
                     { id: 'resumo' as const, label: 'Resumo', icon: BarChart2 },
@@ -646,7 +650,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                 <div className="grid grid-cols-2 gap-2">
                                                                     {[
                                                                         { icon: <Scale size={14} />, label: 'Peso', value: selCheckin.weight ? `${selCheckin.weight} kg` : '—', color: 'text-gd' },
-                                                                        { icon: <Droplets size={14} />, label: 'Hidratação', value: selCheckin.hydrationMl !== undefined ? `${selCheckin.hydrationMl} ml` : selCheckin.hydration ? `${selCheckin.hydration} (unidade anterior não identificada)` : '—', color: 'text-blue-400' },
+                                                                        { icon: <Droplets size={14} />, label: 'Hidratação', value: selCheckin.hydration ? `${selCheckin.hydration} ml` : '—', color: 'text-blue-400' },
                                                                         { icon: <Heart size={14} />, label: 'Humor', value: selCheckin.mood ? `${selCheckin.mood}/5` : '—', color: 'text-pink-400' },
                                                                         { icon: <Activity size={14} />, label: 'Energia', value: selCheckin.energy ? `${selCheckin.energy}/5` : '—', color: 'text-gm' },
                                                                         { icon: <Footprints size={14} />, label: 'Passos', value: selCheckin.steps ? selCheckin.steps.toLocaleString('pt-BR') : '—', color: 'text-emerald-400' },
@@ -795,7 +799,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             <Clock size={15} />
                                         </div>
                                         <div>
-                                            <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Calendário</div>
+                                            <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Agenda</div>
                                             <h3 className="text-sm font-black text-dk dark:text-white">Meus Lembretes</h3>
                                         </div>
                                     </div>

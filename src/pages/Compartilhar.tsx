@@ -1,5 +1,5 @@
 import { useAppContext, DayData } from '../context/AppContext';
-import { THEMES } from '../constants';
+import { LEVELS, THEMES } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
@@ -23,6 +23,16 @@ const QUICK_MESSAGES = [
 ];
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+function computeStreak(days: Record<string, DayData>): number {
+  const sorted = Object.keys(days).sort().reverse();
+  let streak = 0;
+  for (const k of sorted) {
+    if (days[k]?.completed) streak++;
+    else break;
+  }
+  return streak;
+}
+
 function hexToRgba(hex: string, alpha: number): string {
   if (hex.startsWith('rgba')) {
     const m = hex.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -378,9 +388,12 @@ export function Compartilhar() {
     const currentDay = Math.min(daysInMonth, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
     const overallCompleted = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
     const overallPct = Math.round((overallCompleted / daysInMonth) * 100);
+    const streak = computeStreak(state.days);
+    const lIdx = (() => { for (let i = LEVELS.length - 1; i >= 0; i--) if (state.xp >= LEVELS[i].min) return i; return 0; })();
+    const lv = LEVELS[lIdx];
     const workoutCount = state.workoutHistory?.length ?? 0;
     const diaryCount = Object.keys(state.diary || {}).length;
-    return { currentDay, daysInMonth, overallCompleted, overallPct, workoutCount, diaryCount };
+    return { currentDay, daysInMonth, overallCompleted, overallPct, streak, lIdx, lv, workoutCount, diaryCount };
   }, [state]);
 
   // ── Load theme bg image ──────────────────────────────────────────────
@@ -497,10 +510,10 @@ export function Compartilhar() {
       }
 
       const metrics = [
+        { value: `${stats.streak}d`, label: 'SEQUÊNCIA' },
+        { value: `${state.xp}`, label: 'XP TOTAL' },
+        { value: `${stats.lIdx + 1}`, label: 'NÍVEL' },
         { value: `${stats.workoutCount}`, label: 'TREINOS' },
-        { value: `${stats.diaryCount}`, label: 'REGISTROS NO DIÁRIO' },
-        { value: `${stats.overallCompleted}`, label: 'DIAS CONCLUÍDOS' },
-        { value: `${Object.keys(state.dailyCheckins || {}).length}`, label: 'CHECK-INS' },
       ];
 
       const drawHeader = (margin: number, y: number, compact = false) => {
@@ -605,16 +618,21 @@ export function Compartilhar() {
 
         drawProgressBar(m + pad, panelY + 366, contentW - pad * 2, 18);
 
-        // Level context, without a reward seal
+        // Level badge
         const lvY = panelY + 414;
         const lvW = contentW - pad * 2;
+        const levelFill = ctx.createLinearGradient(m + pad, lvY, m + pad + lvW, lvY + 68);
+        levelFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
+        levelFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
+        drawRoundRect(ctx, m + pad, lvY, lvW, 68, 26, levelFill, border, 1);
+        drawInnerStroke(ctx, m + pad, lvY, lvW, 68, 26, innerStroke);
         ctx.textAlign = 'left';
         setCanvasFont(ctx, 800, 27);
         ctx.fillStyle = ac;
-        ctx.fillText('Seu ritmo', m + pad + 28, lvY + 44);
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + pad + 28, lvY + 44);
         setCanvasFont(ctx, 700, 27);
         ctx.fillStyle = tx;
-        ctx.fillText(trimToWidth(ctx, 'Corpo e mente', lvW - 200), m + pad + 200, lvY + 44);
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, lvW - 200), m + pad + 160, lvY + 44);
 
         // ── Metric Tiles
         setCanvasTracking(ctx, '4px');
@@ -730,15 +748,20 @@ export function Compartilhar() {
         const sqBarW = sqRingCx - 124 - (m + pad) - 16;
         drawProgressBar(m + pad, panelY + 310, sqBarW, 18);
 
-        // Optional level context, without a reward seal
+        // Level badge (same width as bar)
         const sqLvY = panelY + 358;
+        const sqLvFill = ctx.createLinearGradient(m + pad, sqLvY, m + pad + sqBarW, sqLvY + 62);
+        sqLvFill.addColorStop(0, hexToRgba(ac, cardMode === 'dark' ? 0.18 : 0.1));
+        sqLvFill.addColorStop(1, hexToRgba(ac2, cardMode === 'dark' ? 0.12 : 0.08));
+        drawRoundRect(ctx, m + pad, sqLvY, sqBarW, 62, 24, sqLvFill, border, 1.1);
+        drawInnerStroke(ctx, m + pad, sqLvY, sqBarW, 62, 24, innerStroke);
         ctx.textAlign = 'left';
         setCanvasFont(ctx, 800, 23);
         ctx.fillStyle = ac;
-        ctx.fillText('Seu ritmo', m + pad + 24, sqLvY + 40);
+        ctx.fillText(`Nível ${stats.lIdx + 1}`, m + pad + 24, sqLvY + 40);
         setCanvasFont(ctx, 700, 23);
         ctx.fillStyle = tx;
-        ctx.fillText(trimToWidth(ctx, 'Corpo e mente', sqBarW - 180), m + pad + 148, sqLvY + 40);
+        ctx.fillText(trimToWidth(ctx, stats.lv.name, sqBarW - 180), m + pad + 148, sqLvY + 40);
 
         // User name context
         setCanvasFont(ctx, 600, 20);
@@ -823,8 +846,10 @@ export function Compartilhar() {
         description="Monte uma imagem com sua evolução, escolha o formato e publique seu momento da jornada."
         icon={Share2}
         metrics={[
-          { icon: Dumbbell, label: 'Treinos', value: stats.workoutCount, helper: 'sessões registradas' },
-          { icon: BookOpen, label: 'Diário', value: stats.diaryCount, helper: 'entradas registradas' },
+          { icon: Flame, label: 'Sequência', value: `${stats.streak}d`, helper: `${stats.overallPct}% concluído` },
+          { icon: Zap, label: 'XP', value: state.xp, helper: stats.lv.name },
+          { icon: Dumbbell, label: 'Treinos', value: stats.workoutCount, helper: 'registrados' },
+          { icon: BookOpen, label: 'Diário', value: stats.diaryCount, helper: 'entradas' },
         ]}
       />
       {/* ── Hero ──────────────────────────────────────────────────────── */}
@@ -1042,10 +1067,10 @@ export function Compartilhar() {
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
+                { icon: Flame, label: 'Sequência', value: `${stats.streak} dias` },
+                { icon: Zap, label: 'XP Total', value: `${state.xp}` },
                 { icon: Dumbbell, label: 'Treinos', value: `${stats.workoutCount}` },
-                { icon: BookOpen, label: 'Diário', value: `${stats.diaryCount}` },
-                { icon: Check, label: 'Dias concluídos', value: `${stats.overallCompleted}` },
-                { icon: Check, label: 'Check-ins', value: `${Object.keys(state.dailyCheckins || {}).length}` },
+                { icon: BookOpen, label: 'Diário', value: `${stats.diaryCount} entradas` },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-2.5 p-3 rounded-xl bg-black/3 dark:bg-white/4">
                   <item.icon size={14} className="text-gd shrink-0" />

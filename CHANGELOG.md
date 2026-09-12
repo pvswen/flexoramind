@@ -5,67 +5,12 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
-## [Não publicado] - 2026-09-11 - reformulação, Partes 2 e 3
+## [Não publicado] - 2026-09-12 - retorno à interface anterior
 
-- Jornada integrada: check-in compartilhado, rotina por ocorrência, semana, refeições simples, diário com rascunho, pausas e revisão do treino antes de salvar.
-- Onboarding sem medidas obrigatórias; configurações organizadas; distinção entre cancelamento, desativação e exclusão.
-- Superfícies sólidas, vidro discreto na navegação e três paletas iniciais, preservando editor, fundos e temas avançados.
-- Contratos de leitura diária e vínculo entre ocorrência e atividade. Treinos e refeições salvos por ID; removido o corte silencioso em 50 sessões.
-- Sincronização conciliada por campos/IDs em transações; preservação de registros de outros dispositivos e retry seguro.
-- Refeições novas com data local explícita. Hidratação nova em ml, sem reinterpretar valores antigos ambíguos. Relatórios distinguem ausência e zero.
-- Carregamento sob demanda de relatórios e editor; removido prefetch de treinos na abertura de Hoje.
-- Testes de regressão e documentação em `REFORMULACAO_PARTES_2_3.md`. Conta, experiência visual e plataformas nativas aguardam aceite do mantenedor.
-- Nenhum deploy ou migração de produção nesta etapa. Versão mantida em `0.55.1`/build 60.
-
-## [Não publicado] - 2026-09-07 - reformulação do produto, Parte 1
-
-- Quatro áreas principais no desktop e mobile: Hoje, Minha rotina, Biblioteca e Evolução.
-- Minha rotina reúne atividades de Hoje, visão da Semana, Calendário e Metas; Biblioteca reúne recursos existentes de movimento, alimentação, pausas e sono, com ferramentas avançadas recolhidas.
-- Menu da conta para Perfil, Configurações, Aparência e Ajuda. Compartilhamento acessível por Evolução; emergência independente e sem login preservada.
-- Início simplificado, sem carrossel promocional, missões, ranking ou avisos de sequência.
-- Retirados XP, níveis, desafios, escudos, missões e Pomodoro da experiência ativa e removida a concessão de pontos em atividades. Temporizadores de treino e autocuidado preservados.
-- Campos legados de recompensas e históricos mantidos no estado/sincronização, sem migração ou exclusão de dados. Atalhos `xp` e `desafios` direcionam para Evolução.
-- Relatórios e imagens compartilháveis deixam de mostrar XP, níveis e sequências; exibem registros factuais. Permanecem os gates e limites Free/PRO.
-- Removidas sugestões automáticas de doses de suplementos e classificação geral de risco por IMC. Registros manuais e protocolos existentes continuam disponíveis.
-- Busca, ajuda, onboarding, README e página de novidades alinhados à nova organização.
-- Adicionados testes de navegação, compatibilidade e preservação de recompensas antigas; testes E2E ajustados aos novos acessos.
-
-Esta entrada registra a entrega da Parte 1 em 07/09. As Partes 2 e 3 foram autorizadas posteriormente e estão documentadas acima. Não representa publicação.
-
-## [main] - 2026-09-06 - reformulação UI/UX, vidro líquido e temas
-
-### Interface
-
-- Adicionado acabamento de vidro líquido com reflexos, transparência e desfoque em cartões e navegação; opções de superfície sólida, vidro suave e vidro líquido em Aparência.
-- Adicionadas transições suaves entre áreas, abertura de diálogos, feedback de toque/hover e indicadores de carregamento, respeitando movimento reduzido.
-- Corrigidos resultados de busca cortados em diálogos, pesquisa sem acentos, indicação da área ativa no menu Mais e espaçamentos de cabeçalho/dock com safe areas.
-- Ajustado o aviso de sincronização para não cobrir as ações de aplicar/cancelar. A troca de preferência de animações não remonta a página em edição.
-- Reformulada a navegação com grupos consistentes, cabeçalho acessível, dock mobile e atalho permanente para apoio de emergência.
-- Removidos da experiência os badges de conquista, coleções, títulos equipáveis, avisos de desbloqueio e recompensas visuais. XP, níveis, metas, missões e históricos foram preservados.
-- Criada uma base de componentes para botões, superfícies, campos, diálogos, alertas, estados vazios e cabeçalhos.
-- Adicionados estados de progresso não bloqueantes e rascunho local por usuário para o Diário, sem sobrescrever texto durante sincronização.
-
-### Aparência e temas
-
-- Editor com seletores visuais de cores, paletas iniciais para claro/escuro, prévia com imagem e acabamento, confirmação de descarte e mensagens de upload em português.
-- A primeira paleta personalizada pode ser criada e usada no Free, conforme o plano já anunciado; paletas adicionais e imagens de fundo continuam PRO.
-- Corrigida a opção de animações para atualizar também o perfil de movimento; a indicação de modo reflete preferências antigas por tema.
-- Adicionadas proteção contra sobrescrita de um tema alterado durante a edição e limpeza de uploads abandonados ao cancelar/substituir uma imagem.
-- Seleção de temas com miniaturas, distinção entre tema em uso e prévia, painel lateral no desktop e acesso à prévia no mobile.
-- Reformulada a tela Temas como Aparência, com prévia isolada, aplicar/cancelar e seis paletas essenciais gratuitas.
-- Unificados tokens de cor, contraste, modo claro/escuro, fallback de temas inválidos e preferência do sistema.
-- Editor de temas personalizados passou a validar cores, manter o fundo anterior até confirmação e limpar imagens somente após confirmar que não estão referenciadas.
-- Dados legados de badges continuam preservados e não recebem exclusões acidentais durante patches de aparência.
-
-### Validação
-
-- Refinamento de vidro líquido e editor: `npm run typecheck` e `npm run build` passaram. A revisão visual e funcional fica com o mantenedor, conforme solicitado.
-- Os resultados abaixo pertencem à reformulação inicial, antes deste refinamento:
-- 152 testes unitários passaram, incluindo temas, contraste, rascunhos, limpeza de Storage e compatibilidade de dados.
-- 16 cenários E2E passaram em desktop e mobile com Firebase Emulator.
-- Typecheck, auditorias de conteúdo/encoding, verificação de versão e build web passaram.
-
-> Entrega via commit e push na `main`, conforme solicitado pelo mantenedor, mantendo `0.55.1`/build 60. Inclui as notas da página de novidades da aplicação. A reformulação inicial está em `d6d06a54`; esta atualização acrescenta vidro líquido e melhorias no editor. O acompanhamento do Vercel não faz parte desta entrega.
+- Restaurada a aplicação do commit `dfd6d27c`, anterior às reformulações de UI/UX, vidro líquido e produto em três partes.
+- Restaurados navegação, temas, badges, XP, missões, desafios e fluxos anteriores.
+- Mantidas as correções de auditoria presentes nessa base; versão permanece `0.55.1`/build 60.
+- Reversão somente de código, sem migração ou exclusão de dados de produção. Histórico posterior recuperável pelo Git.
 
 ## [0.55.1] - 2026-09-05 - fechamento da auditoria, build 60
 

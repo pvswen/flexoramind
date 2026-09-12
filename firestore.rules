@@ -134,7 +134,7 @@ service cloud.firestore {
                     resource.data.get('dataMigrationLock', false) != true &&
                     !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId)) &&
                     (isEmailVerified() || request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                      'name', 'email', 'dob', 'gender', 'height', 'weight', 'weightGoal', 'photoURL', 'startDate', 'experienceLevel', 'wellbeingPreferences'
+                      'name', 'email', 'dob', 'gender', 'height', 'weight', 'weightGoal', 'photoURL', 'startDate', 'experienceLevel'
                     ])) &&
                     isValidUserDocument(request.resource.data) &&
                     migratedFieldsAreEmpty(request.resource.data) &&

@@ -188,7 +188,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                       
                       <div className="space-y-4">
                         {[
-                          { q: 'Onde acompanho meus registros?', a: 'Abra Evolução para consultar seu histórico e relatórios. Minha rotina reúne atividades, semana, calendário e metas. Não há concessão de pontos ou níveis.' },
+                          { q: 'Como funciona o sistema de XP?', a: 'Você ganha XP ao completar tarefas diárias, registrar treinos e manter a consistência. Quanto mais XP, maior seu nível e evolução visual no app.' },
                           { q: 'Posso usar o app offline?', a: 'Sim, você pode usar o app offline. Quando você estiver conectado à internet novamente, seus dados serão transferidos automaticamente para a nuvem.' },
                           { q: 'Como altero minha meta de peso?', a: 'Vá em "Meu Perfil" e atualize o campo "Meta de Peso". O app ajustará suas métricas automaticamente.' },
                           { q: 'O que acontece se eu desativar minha conta?', a: 'Sua conta será desativada temporariamente. Caso você não a reative, seus dados serão automaticamente apagados após 30 dias.' }

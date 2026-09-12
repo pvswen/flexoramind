@@ -1,10 +1,18 @@
 import React from 'react';
-import { applyDailyCheckin, type DailyCheckinPatch } from '../domain/product';
 import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroState, SelfCareTimerState, WorkoutTimerState, CustomMeal, AppState, HealthMetrics, SupplementLog, AppReminder, Goal, CustomWorkout, WorkoutSet, WorkoutSession, DayData, DiaryEntry } from './appState';
 
 export function useCheckinActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
-  const saveCheckin = React.useCallback((checkin: DailyCheckinPatch) => {
-    setState(previous => applyDailyCheckin(previous, checkin));
+  const saveCheckin = React.useCallback((checkin: { date: string; mood?: number; energy?: number; sleepHours?: number; sleepQuality?: number; sleepNotes?: string; gratitude?: string; workoutDone?: boolean; dietFollowed?: boolean; weight?: number; notes?: string; hydration?: number; steps?: number }) => {
+    setState((prev) => ({
+      ...prev,
+      dailyCheckins: {
+        ...(prev.dailyCheckins || {}),
+        [checkin.date]: {
+          ...(prev.dailyCheckins?.[checkin.date] || {}),
+          ...checkin
+        }
+      }
+    }));
   }, []);
 
   const updateSleep = React.useCallback((date: string, hours: number, quality: number, notes?: string) => {
@@ -23,7 +31,6 @@ export function useCheckinActions(setState: React.Dispatch<React.SetStateAction<
   }, []);
 
   const updateHydration = React.useCallback((date: string, amount: number) => {
-    if (!Number.isFinite(amount) || amount <= 0) return;
     setState((prev) => {
       const currentCheckin = prev.dailyCheckins?.[date] || { 
         date, 
@@ -31,12 +38,12 @@ export function useCheckinActions(setState: React.Dispatch<React.SetStateAction<
         dietFollowed: false,
         hydration: 0 
       };
-      const newHydration = (prev.dailyCheckins?.[date]?.hydrationMl || 0) + amount;
+      const newHydration = (currentCheckin.hydration || 0) + amount;
       return {
         ...prev,
         dailyCheckins: {
           ...(prev.dailyCheckins || {}),
-          [date]: { ...currentCheckin, hydrationMl: newHydration }
+          [date]: { ...currentCheckin, hydration: newHydration }
         }
       };
     });

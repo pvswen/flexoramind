@@ -23,13 +23,7 @@ Esta branch contém o código fonte completo do FlexoraMind, um aplicativo de sa
 - **Meditação**: Exercícios de respiração guiada
 - **Diário**: Registro de humor e reflexões
 - **Metas**: Sistema de objetivos mensuráveis
-- **Evolução**: Histórico e relatórios de corpo e mente, sem XP, níveis ou desafios ativos
-
-### Reformulação — Partes 1, 2 e 3 (alterações locais, ainda não publicadas)
-
-A navegação passa a ter quatro áreas: **Hoje**, **Minha rotina**, **Biblioteca** e **Evolução**. Minha rotina reúne Hoje/Semana/Calendário/Metas; Biblioteca organiza os recursos existentes e recolhe ferramentas avançadas. Perfil, Configurações, Aparência e Ajuda ficam no menu da conta. Emergência continua acessível sem login.
-
-Os históricos e campos de recompensas antigos são preservados, mas não recebem novos pontos. Preços e limites Free/PRO não foram alterados. Jornadas integradas, ocorrências da rotina, aparência simplificada, salvamento por ID e sincronização estão documentados na [memória das Partes 2 e 3](REFORMULACAO_PARTES_2_3.md). Consulte também [o registro histórico da Parte 1](REFORMULACAO_PARTE_1.md). Aceite de conta, visual e plataformas nativas permanece manual; nenhuma migração de produção foi executada.
+- **Gamificação**: XP, medalhas e streaks
 
 ---
 
@@ -56,7 +50,7 @@ git clone https://github.com/pvswen/flexoramind.git
 cd flexoramind
 
 # Certifique-se de estar na branch correta
-git checkout main
+git checkout app-mobile
 
 # Instale as dependências
 npm ci

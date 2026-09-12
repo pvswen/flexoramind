@@ -1,5 +1,3 @@
-import { NAV_TITLES, resolveNavigationId } from './data/core/nav-items';
-import { AreaNavigation } from './components/AreaNavigation';
 import { shouldTriggerComebackReminder } from './services/notifications/dailyReminderEngine';
 import { localDateKey, dateKeyFromTimestamp, calendarDayDifference } from './utils/dateKey';
 import { send as sendNotification, start as startNotifications } from './services/notificationService';
@@ -19,11 +17,13 @@ import { softSpring } from './lib/motion';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
+import { LEVELS } from './data/core/levels';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { ErrorDisplay } from './components/ErrorDisplay';
+import { BadgeToast } from './components/BadgeToast';
 import { ToastContainer } from './components/Toast';
 import { loadExercises } from './data/exercisesLoader';
 import { isNotificationGranted, requestNotificationPermissionIfDefault } from './utils/notificationPermission';
@@ -31,9 +31,8 @@ import { isNotificationGranted, requestNotificationPermissionIfDefault } from '.
 const loadDashboard = () => import('./pages/Dashboard').then(m => ({ default: m.Dashboard }));
 const loadChecklist = () => import('./pages/Checklist').then(m => ({ default: m.Checklist }));
 const loadMetas = () => import('./pages/Metas').then(m => ({ default: m.Metas }));
-const loadBiblioteca = () => import('./pages/ProductAreas').then(m => ({ default: m.Biblioteca }));
-const loadEvolucao = () => import('./pages/ProductAreas').then(m => ({ default: m.Evolucao }));
-const loadSemana = () => import('./pages/ProductAreas').then(m => ({ default: m.RoutineWeek }));
+const loadXPPage = () => import('./pages/XPPage').then(m => ({ default: m.XPPage }));
+const loadDesafios = () => import('./pages/Desafios').then(m => ({ default: m.Desafios }));
 const loadSaude = () => import('./pages/Saude').then(m => ({ default: m.Saude }));
 const loadPassos = () => import('./pages/Passos').then(m => ({ default: m.Passos }));
 const loadMentalPage = () => import('./pages/MentalPage').then(m => ({ default: m.MentalPage }));
@@ -57,9 +56,8 @@ const loadSleepTrackerPage = () => import('./components/SleepTracker').then(m =>
 const Dashboard = lazy(loadDashboard);
 const Checklist = lazy(loadChecklist);
 const Metas = lazy(loadMetas);
-const Biblioteca = lazy(loadBiblioteca);
-const Evolucao = lazy(loadEvolucao);
-const Semana = lazy(loadSemana);
+const XPPage = lazy(loadXPPage);
+const Desafios = lazy(loadDesafios);
 const Saude = lazy(loadSaude);
 const Passos = lazy(loadPassos);
 const MentalPage = lazy(loadMentalPage);
@@ -82,10 +80,8 @@ const SleepTrackerPage = lazy(loadSleepTrackerPage);
 const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   dashboard: loadDashboard,
   checklist: loadChecklist,
-  biblioteca: loadBiblioteca,
-  evolucao: loadEvolucao,
-  semana: loadSemana,
-  metas: loadMetas,
+  xp: loadXPPage,
+  desafios: loadDesafios,
   saude: loadSaude,
   mental: loadMentalPage,
   diario: loadDiarioPage,
@@ -104,7 +100,13 @@ const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   customizacao: loadCustomizacao,
 };
 
-const IDLE_PREFETCHERS = [loadChecklist];
+const IDLE_PREFETCHERS = [
+  loadSaude,
+  loadTreinos,
+  loadChecklist,
+  loadXPPage,
+  loadRefeicoes,
+];
 
 const DESKTOP_LAYOUT_TABS = new Set([
   'dashboard',
@@ -119,10 +121,8 @@ const DESKTOP_LAYOUT_TABS = new Set([
   'meditacao',
   'sono',
   'crise',
-  'biblioteca',
-  'evolucao',
-  'semana',
-  'metas',
+  'xp',
+  'desafios',
   'perfil',
   'config',
   'customizacao',
@@ -147,6 +147,8 @@ function prefetchExerciseCatalog() {
     .catch(() => undefined);
 }
 
+type ConfettiLauncher = (options?: any) => unknown;
+let confettiModulePromise: Promise<ConfettiLauncher> | null = null;
 type AnimationProfile = 'auto' | 'full' | 'lite' | 'off';
 type ResolvedAnimationMode = 'full' | 'lite' | 'off';
 type DevicePerformanceHints = {
@@ -233,11 +235,168 @@ function resolveAdaptiveAnimationMode({
   return 'full';
 }
 
+function triggerLevelUpConfetti(liteMode = false) {
+  if (!confettiModulePromise) {
+    confettiModulePromise = import('canvas-confetti').then((mod: any) => (mod?.default ?? mod) as ConfettiLauncher);
+  }
+
+  void confettiModulePromise.then((confetti) => {
+    confetti({
+      particleCount: liteMode ? 70 : 150,
+      spread: 90,
+      origin: { y: 0.4 },
+      colors: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
+    });
+
+    setTimeout(() => {
+      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.2 } });
+      confetti({ particleCount: liteMode ? 35 : 80, spread: 120, origin: { y: 0.5, x: 0.8 } });
+    }, 300);
+  }).catch(() => undefined);
+}
+
+
+// ──────────────────────────────────────────────────────────────
+// Level-Up Modal Component
+// Detects when XP crosses a level threshold and celebrates!
+// ──────────────────────────────────────────────────────────────
+
+function LevelUpModal() {
+  const { state } = useAppContext();
+  const { playSound } = useSoundContext();
+  const [levelUpData, setLevelUpData] = useState<{ from: string; to: string; icon: React.ReactNode } | null>(null);
+  const prevLevelIdx = useRef<number | null>(null);
+
+  useEffect(() => {
+    const xp = state.xp;
+    let newIdx = 0;
+    for (let i = LEVELS.length - 1; i >= 0; i--) {
+      if (xp >= LEVELS[i].min) { newIdx = i; break; }
+    }
+
+    if (prevLevelIdx.current === null) {
+      prevLevelIdx.current = newIdx;
+      return;
+    }
+
+    if (newIdx > prevLevelIdx.current) {
+      // Level up!
+      triggerHaptic('success');
+      const fromLevel = LEVELS[prevLevelIdx.current];
+      const toLevel = LEVELS[newIdx];
+      setLevelUpData({
+        from: fromLevel.name,
+        to: toLevel.name,
+        icon: toLevel.icon
+      });
+      playSound('SUCCESS');
+      if (state.settings.allAnimations !== false && state.settings.animationProfile !== 'off') {
+        const liteMode =
+          state.settings.animationProfile === 'lite' ||
+          (typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite'));
+        triggerLevelUpConfetti(liteMode);
+      }
+    }
+
+    prevLevelIdx.current = newIdx;
+  }, [state.xp, playSound]);
+
+  if (!levelUpData) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        key="level-up-overlay"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-500 flex items-center justify-center p-4 theme-overlay-backdrop"
+        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)' }}
+        onClick={() => setLevelUpData(null)}
+      >
+        <motion.div
+          key="level-up-card"
+          initial={{ scale: 0.6, opacity: 0, y: 40 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.8, opacity: 0 }}
+          transition={softSpring}
+          onClick={e => e.stopPropagation()}
+          className={cn(
+            glassCardClass,
+            "relative w-full max-w-sm p-8 flex flex-col items-center gap-4 text-center overflow-hidden"
+          )}
+        >
+          {/* Animated shimmer background */}
+          <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-6xl"
+          >
+            {levelUpData.icon}
+          </motion.div>
+          <div>
+            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">Subiu de Nivel!</div>
+            <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
+            <p className="text-sm text-gr dark:text-white/60 mt-2">
+              Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
+              <strong className="text-gm">{levelUpData.to}</strong>.
+            </p>
+          </div>
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
+            className="h-1.5 bg-linear-to-r from-gd to-gm rounded-full"
+          />
+          <button
+            onClick={() => setLevelUpData(null)}
+            className="mt-2 px-8 py-3 bg-linear-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
+          >
+            <Sparkles size={16} className="inline mr-2" />
+            Incrivel!
+          </button>
+          <button
+            onClick={() => setLevelUpData(null)}
+            aria-label="Fechar"
+            className="absolute top-4 right-4 text-gr hover:text-dk transition-colors"
+          >
+            <X size={18} />
+          </button>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 const PageRouteFallback = () => (
-  <div className="ui-route-loading" role="status"><span className="ui-loading-spinner" aria-hidden="true" />Carregando área…</div>
+  <div className="min-h-[180px] w-full" aria-hidden="true" />
 );
 
-const PTITLES = NAV_TITLES;
+const PTITLES: Record<string, string> = {
+  passos: 'Passos',
+  dashboard: 'Início',
+  checklist: 'Rotina',
+  metas: 'Metas',
+  xp: 'Progresso',
+  desafios: 'Desafios',
+  saude: 'Saúde',
+  mental: 'Mente',
+  diario: 'Diário de Humor',
+  meditacao: 'Meditação',
+  treinos: 'Treinos',
+  refeicoes: 'Refeições',
+  calendario: 'Agenda',
+  compartilhar: 'Compartilhar',
+  config: 'Config',
+  perfil: 'Perfil',
+  sobre: 'O que é o FlexoraMind?',
+  ajuda: 'Ajuda',
+  changelog: 'Notas de Atualização',
+  customizacao: 'Temas',
+  sono: 'Sono',
+  crise: 'Emergência',
+};
 
 
 
@@ -245,15 +404,10 @@ const PTITLES = NAV_TITLES;
 function AppContent() {
   const { state, isDataLoaded, isAuthReady, user, isDeveloper, error, setError } = useAppContext();
   const { playSound } = useSoundContext();
-  const [activeTab, setActiveTab] = useState(() => resolveNavigationId(window.location.hash.replace(/^#\//, '')));
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [emergencyAccess, setEmergencyAccess] = useState(() => window.location.hash === '#/emergencia');
   useEffect(() => {
-    const update = () => {
-      setEmergencyAccess(window.location.hash === '#/emergencia');
-      if (window.location.hash.startsWith('#/') && window.location.hash !== '#/emergencia') {
-        setActiveTab(resolveNavigationId(window.location.hash.slice(2)));
-      }
-    };
+    const update = () => setEmergencyAccess(window.location.hash === '#/emergencia');
     window.addEventListener('hashchange', update);
     // Load the emergency module while online so it remains usable offline.
     void loadCrisisModePage().catch(() => undefined);
@@ -329,7 +483,6 @@ function AppContent() {
   }, [state.settings.hapticsEnabled]);
 
   const navigateToTab = useCallback((tab: string) => {
-    tab = resolveNavigationId(tab);
     if (tab === activeTabRef.current) return;
     TAB_PREFETCHERS[tab]?.().catch(() => undefined);
     try { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); } catch { window.scrollTo(0, 0); }
@@ -339,7 +492,6 @@ function AppContent() {
   }, []);
 
   const handleSetActiveTab = useCallback((tab: string) => {
-    tab = resolveNavigationId(tab);
     if (tab === activeTabRef.current) return;
     playSound('UI');
     tabHistoryRef.current.push(activeTabRef.current);
@@ -535,7 +687,11 @@ function AppContent() {
       cancelers.push(cancelIdle);
     });
 
-    // The exercise catalogue is loaded by the workout route, not by Today.
+    // Pre-load exercises.json during idle time (821 KB, out of main bundle).
+    const cancelExerciseLoad = runWhenIdle(() => {
+      if (!cancelled) prefetchExerciseCatalog();
+    });
+    cancelers.push(cancelExerciseLoad);
 
     return () => {
       cancelled = true;
@@ -690,7 +846,7 @@ function AppContent() {
 
   const useDesktopPageLayout = DESKTOP_LAYOUT_TABS.has(activeTab);
 
-  if (emergencyAccess) return <div className="product-emergency min-h-screen bg-cr p-4">
+  if (emergencyAccess) return <div className="min-h-screen bg-cr p-4">
     <a href="#" className="mb-4 inline-block rounded-xl border px-4 py-2">Voltar ao aplicativo</a>
     <PageErrorBoundary pageName="crise"><Suspense fallback={<PageRouteFallback />}><CrisisModePage /></Suspense></PageErrorBoundary>
   </div>;
@@ -701,16 +857,16 @@ function AppContent() {
   }
 
   return (
-    <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "user"}>
-    <ThemeController />
-    <div className="relative w-full min-h-screen overflow-x-clip z-0">
-      <a className="ui-skip-link" href="#main-content">Pular para o conteúdo</a>
+    <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "never"}>
+    <div className="relative w-full min-h-screen overflow-x-hidden z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       <SyncStatus />
       {!user && <a href="#/emergencia" className="fixed bottom-3 right-3 z-[100] rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-lg">Preciso de ajuda agora</a>}
       
       {/* Global Level-Up celebration modal */}
-
+      <LevelUpModal />
+      {/* Global Badge unlock notification */}
+      <BadgeToast />
       {/* Global Toast notifications */}
       <ToastContainer />
 
@@ -725,7 +881,7 @@ function AppContent() {
           className="w-full h-screen"
         >
           <Suspense fallback={<Loading isMobile={isMobileViewport} />}>
-            <Onboarding onComplete={() => setActiveTab('dashboard')} />
+            <Onboarding onComplete={() => setActiveTab('sobre')} />
           </Suspense>
         </motion.div>
       ) : (
@@ -747,8 +903,8 @@ function AppContent() {
             isCollapsed={isSidebarCollapsed} 
             toggleSidebar={toggleSidebar} 
           />
-          <main id="main-content" tabIndex={-1} className={cn(
-            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-clip",
+          <main className={cn(
+            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
             isSidebarCollapsed
               ? "min-[1180px]:ml-0 w-full"
               : "min-[1180px]:ml-[210px] min-[1440px]:ml-[260px] min-[1180px]:w-[calc(100%-210px)] min-[1440px]:w-[calc(100%-260px)] w-full"
@@ -763,7 +919,7 @@ function AppContent() {
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
-                "app-content-frame flex-1 mx-auto w-full overflow-x-clip transition-all duration-300",
+                "app-content-frame flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
                 useDesktopPageLayout && "desktop-layout-frame",
                 activeTab === 'passos'
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
@@ -813,13 +969,14 @@ function AppContent() {
                 </div>
               )}
 
+              <ThemeController />
               <AnimatePresence mode="wait">
                 {/*
                   Native map screens are sensitive to parent translate animations while bounds are calculated.
                   Keep tab transition on opacity-only for passos to avoid map viewport drifting out of container.
                 */}
                 <motion.div
-                  key={activeTab}
+                  key={activeTab + (animationsDisabled ? '-na' : '')}
                   initial={
                     animationsDisabled
                       ? false
@@ -839,7 +996,7 @@ function AppContent() {
                           ? { opacity: 0, y: 0 }
                           : { opacity: 0, y: -6 }
                   }
-                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.14 : 0.24, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: animationsDisabled ? 0 : isLiteAnimations ? 0.07 : 0.12, ease: animationsDisabled || isLiteAnimations ? 'linear' : [0.22, 1, 0.36, 1] }}
                   className={cn(
                     "w-full app-page-shell",
                     useDesktopPageLayout && "desktop-layout-page",
@@ -849,20 +1006,18 @@ function AppContent() {
                   data-desktop-layout={useDesktopPageLayout ? 'true' : undefined}
                 >
                   <PageErrorBoundary pageName={activeTab}>
-                  <AreaNavigation activeTab={activeTab} navigate={handleSetActiveTab} />
                   <Suspense fallback={<PageRouteFallback />}>
                     {activeTab === 'dashboard' && <Dashboard setActiveTab={handleSetActiveTab} setSubTab={setActiveSubTab} />}
                     {activeTab === 'checklist' && <Checklist setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'metas' && <Metas />}
-                    {activeTab === 'biblioteca' && <Biblioteca setActiveTab={handleSetActiveTab} />}
-                    {activeTab === 'evolucao' && <Evolucao setActiveTab={handleSetActiveTab} />}
-                    {activeTab === 'semana' && <Semana setActiveTab={handleSetActiveTab} />}
+                    {activeTab === 'xp' && <XPPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
+                    {activeTab === 'desafios' && <Desafios />}
                     {activeTab === 'saude' && <Saude activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab} setActiveTab={handleSetActiveTab} />}
                     {activeTab === 'passos' && <Passos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'mental' && <MentalPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'diario' && <DiarioPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'meditacao' && <MeditacaoPage />}
-                    {activeTab === 'crise' && <div className="product-emergency"><CrisisModePage /></div>}
+                    {activeTab === 'crise' && <CrisisModePage />}
                     {activeTab === 'sono' && <SleepTrackerPage setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'treinos' && <Treinos setActiveTab={handleSetActiveTab} setActiveSubTab={setActiveSubTab} />}
                     {activeTab === 'refeicoes' && <Refeicoes />}

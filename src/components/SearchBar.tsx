@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Search, X, Home, CheckSquare, TrendingUp, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings } from 'lucide-react';
+import { Search, X, Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { NAV_ITEMS, navigationArea, NAV_TITLES } from '../data/core/nav-items';
+import { NAV_ITEMS } from '../data/core/nav-items';
 import { cn } from '../lib/utils';
 
 const ICON_MAP: Record<string, React.ElementType> = {
-  Home, CheckSquare, TrendingUp, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
+  Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
 };
 
 export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default' }: { setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
@@ -23,10 +23,9 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
   };
 
   const filteredItems = React.useMemo(() => {
-    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const normalized = normalize(deferredQuery.trim());
+    const normalized = deferredQuery.trim().toLowerCase();
     if (!normalized) return NAV_ITEMS;
-    return NAV_ITEMS.filter((item) => normalize(`${item.label} ${NAV_TITLES[navigationArea(item.id)] || ''}`).includes(normalized));
+    return NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(normalized));
   }, [deferredQuery]);
 
   return (
@@ -54,7 +53,6 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Pesquisar"
-                aria-label="Pesquisar áreas da aplicação"
                 className={cn(
                   "flex-1 bg-transparent outline-none text-[15px] font-medium",
                   "placeholder:text-dk/40 dark:placeholder:text-white/40",
@@ -74,14 +72,13 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
           </div>
           
           <AnimatePresence>
-            {(query || variant === 'overlay') && (
+            {query && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 className={cn(
-                  "mt-4 rounded-2xl border p-2 space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar theme-chrome-surface",
-                  variant === 'overlay' ? "relative" : "absolute top-full left-0 right-0 z-[60] backdrop-blur-2xl shadow-2xl",
+                  "absolute top-full left-0 right-0 mt-4 backdrop-blur-2xl rounded-2xl shadow-2xl border p-2 z-[60] space-y-1 max-h-[50vh] overflow-y-auto custom-scrollbar theme-chrome-surface",
                   variant === 'default'
                     ? "bg-white/90 dark:bg-black/90 border-white/20 dark:border-white/10"
                     : "bg-sb border-cd dark:border-white/10"

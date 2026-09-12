@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { pageTransition } from '../lib/motion';
 import { cn, glassCardClass } from '../lib/utils';
 import { useAppContext, DayData } from '../context/AppContext';
+import { BADGES } from '../data/core/badges';
 import { MISSIONS } from '../constants';
 import { PwaInstallButton } from '../components/PwaInstallPrompt';
 import { PlanComparison } from '../billing/PlanComparison';
@@ -129,7 +130,7 @@ const IcoStar = ({ className }: { className?: string }) => (
 type TabId =
   | 'dashboard' | 'checklist' | 'saude' | 'treinos' | 'refeicoes'
   | 'mental' | 'diario' | 'meditacao' | 'sono' | 'calendario'
-  | 'passos' | 'evolucao' | 'perfil' | 'compartilhar' | 'customizacao'
+  | 'passos' | 'xp' | 'perfil' | 'compartilhar' | 'customizacao'
   | 'config' | 'ajuda' | 'changelog';
 
 type FeatureItem = {
@@ -167,7 +168,7 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'treinos', tab: 'treinos',
         label: 'Treinos completos',
-        desc: 'Academia, casa ou personalizado. Tracker com timer e histórico de sessões.',
+        desc: 'Academia, casa ou personalizado. Tracker com timer, histórico de sessões e desafios progressivos.',
         Icon: Dumbbell,
         accent: 'text-[#2EC4B6] bg-[#2EC4B6]/10 border-[#2EC4B6]/20',
         chips: ['Casa & Academia', 'Timer integrado', 'Séries customizadas', 'Histórico'],
@@ -194,10 +195,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'passos', tab: 'passos',
         label: 'Passos e mapa ao vivo',
-        desc: 'Sensor nativo do celular para passos, rota GPS, distância e resumo semanal.',
+        desc: 'Sensor nativo do celular para passos, rota GPS, distância, desafios diários e análise semanal.',
         Icon: Footprints,
         accent: 'text-violet-500 bg-violet-500/10 border-violet-500/20',
-        chips: ['Sensor nativo', 'GPS ao vivo', 'Histórico', 'Resumo semanal'],
+        chips: ['Sensor nativo', 'GPS ao vivo', 'Desafios', 'Gráfico semanal'],
         plan: 'free',
       },
     ],
@@ -212,11 +213,11 @@ const SECTIONS: FeatureSection[] = [
     items: [
       {
         id: 'checklist', tab: 'checklist',
-        label: 'Minha rotina',
-        desc: 'Atividades do dia, visão da semana, calendário e metas em um só lugar.',
+        label: 'Rotina com modo foco',
+        desc: 'Hábitos organizados em módulos, pomodoro integrado e XP a cada tarefa concluída do dia.',
         Icon: CheckSquare,
         accent: 'text-[#3A86FF] bg-[#3A86FF]/10 border-[#3A86FF]/20',
-        chips: ['Hoje', 'Semana', 'Calendário', 'Metas'],
+        chips: ['Módulos diários', 'Pomodoro', 'XP por tarefa', 'Sequência'],
         plan: 'free',
       },
       {
@@ -231,10 +232,10 @@ const SECTIONS: FeatureSection[] = [
       {
         id: 'diario', tab: 'diario',
         label: 'Diário emocional',
-        desc: 'Registre humor, energia, tags e reflexões pessoais. Seu histórico permanece privado na conta.',
+        desc: 'Registre humor, energia, tags e reflexões pessoais. Ganhe XP mental por cada entrada.',
         Icon: Book,
         accent: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
-        chips: ['Humor & energia', 'Tags', 'Histórico privado', 'Reflexão'],
+        chips: ['Humor & energia', 'Tags', 'XP mental', 'Revisão semanal'],
         plan: 'free',
       },
       {
@@ -270,17 +271,17 @@ const SECTIONS: FeatureSection[] = [
     id: 'conta',
     eyebrow: 'Progresso & Identidade',
     title: 'Seu app, do seu jeito',
-    subtitle: 'Histórico, paletas de cores, resumos compartilháveis e preferências da conta.',
+    subtitle: 'XP, badges, temas exclusivos, cards para redes sociais e configurações avançadas.',
     gradientFrom: '#f59e0b',
     gradientTo: '#ec4899',
     items: [
       {
-        id: 'evolucao', tab: 'evolucao',
-        label: 'Evolução',
-        desc: 'Acompanhe registros de corpo e mente, sem pontuação ou competição.',
+        id: 'xp', tab: 'xp',
+        label: 'Sistema de XP & Missões',
+        desc: 'Evolua de nível, complete missões, desbloqueie badges e visualize seu roadmap de crescimento.',
         Icon: IcoTrophy,
         accent: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
-        chips: ['Histórico', 'Metas', 'Relatórios'],
+        chips: ['Níveis & XP', 'Missões', 'Badges', 'Roadmap'],
         plan: 'free',
       },
       {
@@ -303,11 +304,11 @@ const SECTIONS: FeatureSection[] = [
       },
       {
         id: 'perfil', tab: 'perfil',
-        label: 'Perfil e preferências',
-        desc: 'Edite dados corporais, foto e preferências. Gerencie suas metas e preferências.',
+        label: 'Perfil & badges',
+        desc: 'Edite dados corporais, foto e preferências. Colecione os 11 badges desbloqueáveis por missão.',
         Icon: IcoUser,
         accent: 'text-rose-400 bg-rose-400/10 border-rose-400/20',
-        chips: ['Foto & dados', 'Metas pessoais', 'Preferências'],
+        chips: ['Foto & dados', '11 badges', 'Metas pessoais', 'Preferências'],
         plan: 'free',
       },
       {
@@ -327,15 +328,15 @@ const SECTIONS: FeatureSection[] = [
 
 const FLOW = [
   { num: '01', tab: 'dashboard' as TabId, label: 'Início', desc: 'Veja seu resumo diário, pontos, hidratação e atalhos rápidos.', Icon: IcoZap, color: '#3A86FF' },
-  { num: '02', tab: 'checklist' as TabId, label: 'Minha rotina', desc: 'Consulte atividades, semana, calendário e metas.', Icon: IcoChecklist, color: '#2EC4B6' },
+  { num: '02', tab: 'checklist' as TabId, label: 'Rotina', desc: 'Execute seu checklist modular e ative o modo foco.', Icon: IcoChecklist, color: '#2EC4B6' },
   { num: '03', tab: 'treinos' as TabId, label: 'Treinos', desc: 'Faça sua sessão com timer e registre no histórico.', Icon: IcoDumbbell, color: '#7C63E8' },
   { num: '04', tab: 'diario' as TabId, label: 'Diário', desc: 'Registre como você se sentiu e ganhe pontos de mente.', Icon: IcoBook, color: '#f59e0b' },
-  { num: '05', tab: 'evolucao' as TabId, label: 'Progresso', desc: 'Reveja seu histórico, metas e atividades registradas.', Icon: IcoTrophy, color: '#ec4899' },
+  { num: '05', tab: 'xp' as TabId, label: 'Progresso', desc: 'Revise seus pontos, missões concluídas e badges desbloqueados.', Icon: IcoTrophy, color: '#ec4899' },
 ];
 
 const FREE_HIGHLIGHTS = [
   'Emergência, apoio imediato e respiração básica sempre gratuitos.',
-  'Rotina diária, check-ins, diário, sono e passos.',
+  'Rotina diária, check-ins, diário, sono, pontos, badges e passos.',
   'Treinos base, refeições base e calendário simples para manter consistência.',
   'Limites iniciais para criar temas, treinos, refeições, lembretes e suplementos.',
 ];
@@ -435,9 +436,27 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
     () => (Object.values(state.days || {}) as DayData[]).filter(d => d?.completed).length,
     [state.days],
   );
+  const streak = useMemo(() => {
+    const today = new Date();
+    const start = new Date(`${state.startDate}T00:00:00`);
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const curr = Math.min(daysInMonth, Math.floor(Math.abs(today.getTime() - start.getTime()) / 86400000) + 1);
+    let s = 0;
+    for (let d = curr; d >= 1; d--) {
+      if (state.days?.[String(d)]?.completed) s++;
+      else break;
+    }
+    return s;
+  }, [state.days, state.startDate]);
 
   const diaryEntries = useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
   const workoutSessions = useMemo(() => state.workoutHistory?.length || 0, [state.workoutHistory]);
+  const unlockedBadges = useMemo(() => BADGES.filter(b => {
+    const prog = getMissionProgress(state, b.missionId);
+    const target = MISSIONS.find(m => m.id === b.missionId)?.target ?? b.unlockAt;
+    return prog >= Math.min(b.unlockAt, target);
+  }).length, [state]);
+
   const totalFeatures = useMemo(() => SECTIONS.reduce((acc, s) => acc + s.items.length, 0), []);
 
   return (
@@ -469,16 +488,18 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               {' '}em sincronia.
             </h1>
             <p className="mt-3 text-[13px] sm:text-sm leading-relaxed text-white/60 max-w-xl mx-auto">
-              FlexoraMind reúne recursos de movimento, alimentação, sono, reflexão e autocuidado
-              em quatro áreas para apoiar seu bem-estar diário.
+              FlexoraMind reúne {totalFeatures} módulos — treinos, nutrição, sono, mente, hábitos e gamificação —
+              em um único app que aprende com você todos os dias.
             </p>
           </div>
 
           {/* Live stats */}
           <div className="flex flex-wrap gap-2 justify-center mt-2 max-w-[340px] sm:max-w-none">
             <StatPill label="Dias completos" value={daysCompleted} Icon={CheckSquare} />
+            <StatPill label="Sequência atual" value={streak} Icon={Zap} />
             <StatPill label="Entradas diário" value={diaryEntries} Icon={Book} />
             <StatPill label="Treinos logados" value={workoutSessions} Icon={Dumbbell} />
+            <StatPill label={`Badges (${BADGES.length} total)`} value={unlockedBadges} Icon={Star} />
           </div>
 
           {/* CTAs */}
@@ -499,7 +520,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('evolucao')}
+              onClick={() => setActiveTab('xp')}
               className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12 transition-all active:scale-95"
             >
               Ver progresso <IcoTrophy className="w-3.5 h-3.5" />
@@ -599,7 +620,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 transition={{ delay: i * 0.06, duration: 0.2 }}
                 className="group flex items-center gap-4 p-3.5 rounded-[18px] border border-black/5 dark:border-white/6 bg-black/2 dark:bg-white/2 hover:border-[#3A86FF]/25 hover:bg-[#3A86FF]/4 transition-all text-left"
               >
-                {/* Number marker */}
+                {/* Number badge */}
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white text-[11px] font-black"
                   style={{ background: step.color }}
@@ -651,6 +672,80 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
         </section>
       ))}
 
+      {/* ── BADGES SHOWCASE ──────────────────────────────────────────────── */}
+      <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500 mb-1">
+              <IcoStar className="w-3 h-3" />
+              Conquistas
+            </div>
+            <h2 className="font-serif text-xl font-black tracking-tight text-dk dark:text-white">
+              {BADGES.length} badges para desbloquear
+            </h2>
+            <p className="text-[11px] text-gr dark:text-white/50 mt-0.5">
+              Você desbloqueou <strong className="text-amber-500">{unlockedBadges}</strong> de {BADGES.length} — continue evoluindo.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('perfil')}
+            className="shrink-0 rounded-[14px] bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 hover:bg-amber-500/20 transition-all"
+          >
+            Ver perfil
+          </button>
+        </div>
+
+        {/* Progress bar */}
+        <div className="mb-5">
+          <div className="flex justify-between text-[10px] font-bold text-gr dark:text-white/40 mb-1.5">
+            <span>Progresso de badges</span>
+            <span>{Math.round((unlockedBadges / BADGES.length) * 100)}%</span>
+          </div>
+          <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: `${(unlockedBadges / BADGES.length) * 100}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, ease: 'easeOut', delay: 0.2 }}
+              className="h-full rounded-full bg-linear-to-r from-amber-400 to-amber-500"
+            />
+          </div>
+        </div>
+
+        {/* Badge icons grid */}
+        <div className="grid grid-cols-6 sm:grid-cols-11 gap-2">
+          {BADGES.map((badge, i) => {
+            const prog = getMissionProgress(state, badge.missionId);
+            const target = MISSIONS.find(m => m.id === badge.missionId)?.target ?? badge.unlockAt;
+            const unlocked = prog >= Math.min(badge.unlockAt, target);
+            return (
+              <motion.div
+                key={badge.id}
+                initial={{ opacity: 0, scale: 0.6 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ delay: i * 0.04, duration: 0.2 }}
+                title={badge.name}
+                className={cn(
+                  'aspect-square rounded-[12px] flex items-center justify-center border p-2 transition-all',
+                  unlocked
+                    ? 'border-amber-500/30 bg-amber-500/10'
+                    : 'border-black/5 dark:border-white/6 bg-black/3 dark:bg-white/3 opacity-35 grayscale',
+                )}
+              >
+                <div className={cn('w-full h-full', unlocked ? 'text-amber-500' : 'text-gr')}>
+                  {badge.icon(unlocked ? '#f59e0b' : '#9ca3af')}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-gr dark:text-white/30 text-center mt-3">
+          Passe o dedo sobre cada badge para ver o nome
+        </p>
+      </section>
+
       {/* ── ACCESS SHORTCUTS ─────────────────────────────────────────────── */}
       <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>
         <div className="mb-4">
@@ -701,7 +796,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             Pronto para evoluir?
           </h2>
           <p className="text-[13px] text-white/55 max-w-sm leading-relaxed">
-            Comece em Hoje, organize Minha rotina, explore a Biblioteca e consulte sua Evolução.
+            Comece no Início, execute a Rotina e feche o dia revisando seu Progresso.
           </p>
           <div className="flex flex-wrap gap-2.5 justify-center">
             <button
