@@ -399,13 +399,30 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             )}
                                         </AnimatePresence>
                                     </div>
-                                    <button
-                                        onClick={nextMonth}
-                                        aria-label="Próximo mês"
-                                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 hover:bg-gd/10 hover:text-gd text-gr dark:text-white/60 transition-all"
-                                    >
-                                        <ChevronRight size={18} />
-                                    </button>
+                                    <div className="flex items-center gap-1.5">
+                                        {(viewYear !== today.getFullYear() || viewMonth !== today.getMonth() || selectedDay !== currentDay) && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    triggerHaptic('light');
+                                                    playSound('UI');
+                                                    setViewYear(today.getFullYear());
+                                                    setViewMonth(today.getMonth());
+                                                    setSelectedDay(currentDay);
+                                                }}
+                                                className="px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-gd/10 text-gd border border-gd/25 hover:bg-gd/20 transition-all active:scale-95 select-none"
+                                            >
+                                                Hoje
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={nextMonth}
+                                            aria-label="Próximo mês"
+                                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 hover:bg-gd/10 hover:text-gd text-gr dark:text-white/60 transition-all"
+                                        >
+                                            <ChevronRight size={18} />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {/* Day grid */}

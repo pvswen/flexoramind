@@ -1,13 +1,15 @@
 import React, { useState, useCallback, useMemo, useEffect, startTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Wand2, Loader2, Sun, Moon, Palette, ChevronRight } from 'lucide-react';
+import { X, Wand2, Loader2, Sun, Moon, Palette, ChevronRight, Sparkles, CheckCircle2, AlertTriangle, Eye } from 'lucide-react';
 import { cn, glassCardClass } from '../lib/utils';
 import { panelTransition, softSpring } from '../lib/motion';
 import { useAppContext } from '../context/AppContext';
 import type { CustomTheme } from '../context/AppContext';
 import { useBilling } from '../billing/BillingContext';
 import { uploadThemeBackground, deleteThemeBackground } from '../services/themeStorage';
+import { triggerHaptic } from '../utils/haptic';
+import { evaluateContrast, HARMONIC_PRESETS, type HarmonicPreset } from '../utils/themeContrast';
 
 type Mode = 'create' | 'edit';
 type Tab  = 'light' | 'dark';
@@ -167,6 +169,62 @@ function ColorRow({ label, colorKey, value, onTap, index }: {
   );
 }
 
+// ─── Contrast Indicator Card (WCAG AA/AAA) ───────────────────────────────────
+function ContrastIndicatorCard({
+  contrast,
+  textColor,
+  cardColor,
+  title,
+}: {
+  contrast: ReturnType<typeof evaluateContrast>;
+  textColor: string;
+  cardColor: string;
+  title: string;
+}) {
+  return (
+    <div className="rounded-[22px] border border-black/8 dark:border-white/10 p-4 bg-white/70 dark:bg-white/[0.03] shadow-xs space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Eye size={15} className="text-gd shrink-0" />
+          <span className="text-[12px] font-black uppercase tracking-wider text-dk dark:text-white">
+            Acessibilidade ({title})
+          </span>
+        </div>
+        <span
+          className={cn(
+            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black border uppercase tracking-wider',
+            contrast.bgClass,
+            contrast.colorClass
+          )}
+        >
+          {contrast.isAccessible ? <CheckCircle2 size={11} /> : <AlertTriangle size={11} />}
+          {contrast.badgeText}
+        </span>
+      </div>
+
+      <div
+        className="rounded-[16px] p-3 border transition-colors duration-200"
+        style={{ backgroundColor: cardColor, borderColor: `${textColor}18` }}
+      >
+        <p
+          className="text-xs font-black tracking-tight transition-colors duration-200"
+          style={{ color: textColor }}
+        >
+          FlexoraMind: Texto & Leitura
+        </p>
+        <p
+          className="text-[11px] mt-1 leading-relaxed opacity-80 transition-colors duration-200"
+          style={{ color: textColor }}
+        >
+          {contrast.isAccessible
+            ? '✓ Contraste aprovado para leitura confortável sem fadiga visual.'
+            : '⚠️ Baixo contraste detectado. Considere escurecer ou clarear o texto.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function CriadorTemas({
   editingTheme, onClose,
@@ -219,6 +277,38 @@ export default function CriadorTemas({
     { key: 'cardDark',       label: 'Card'       },
     { key: 'textDark',       label: 'Texto'      },
   ], []);
+
+  const applyPreset = useCallback((preset: HarmonicPreset) => {
+    triggerHaptic('success');
+    startTransition(() => {
+      setForm((prev) => ({
+        ...prev,
+        name: prev.name.trim() ? prev.name : preset.name,
+        primaryLight: preset.primaryLight,
+        secondaryLight: preset.secondaryLight,
+        accentLight: preset.accentLight,
+        bgLight: preset.bgLight,
+        cardLight: preset.cardLight,
+        textLight: preset.textLight,
+        primaryDark: preset.primaryDark,
+        secondaryDark: preset.secondaryDark,
+        accentDark: preset.accentDark,
+        bgDark: preset.bgDark,
+        cardDark: preset.cardDark,
+        textDark: preset.textDark,
+      }));
+    });
+  }, []);
+
+  const lightContrast = useMemo(
+    () => evaluateContrast(form.textLight || '#142033', form.bgLight || '#F5F7FB'),
+    [form.textLight, form.bgLight]
+  );
+
+  const darkContrast = useMemo(
+    () => evaluateContrast(form.textDark || '#EDF4FF', form.bgDark || '#0E1522'),
+    [form.textDark, form.bgDark]
+  );
 
   const handleSave = useCallback(async () => {
     if (!form.name.trim()) { setErr('Dê um nome ao seu tema para continuar.'); return; }
@@ -343,6 +433,39 @@ export default function CriadorTemas({
             {(form.bgImageUrl || backgroundFile) && <button type="button" disabled={saving} className="mt-2 text-sm text-red-500" onClick={() => { setBackgroundFile(null); set('bgImageUrl', ''); }}>Remover imagem de fundo</button>}
           </div>
           
+          {/* ── Paletas Harmônicas (Inspirar Paleta) ── */}
+          <div className="mb-6 rounded-[24px] border border-black/6 dark:border-white/8 bg-white/80 dark:bg-white/[0.03] p-4 shadow-xs">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles size={16} className="text-gd" />
+                <span className="text-[13px] font-black text-dk dark:text-white">Paletas Harmônicas</span>
+              </div>
+              <span className="text-[10px] font-bold text-gr dark:text-white/40">1 toque para aplicar</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {HARMONIC_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className="flex flex-col items-start gap-1.5 rounded-[18px] border border-black/6 dark:border-white/8 bg-black/[0.02] dark:bg-white/[0.02] p-2.5 text-left transition-all hover:border-gd/40 hover:bg-gd/[0.04] active:scale-95 select-none"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-base leading-none">{preset.emoji}</span>
+                    <div className="flex items-center -space-x-1">
+                      <span className="h-2.5 w-2.5 rounded-full ring-1 ring-white dark:ring-black" style={{ backgroundColor: preset.primaryLight }} />
+                      <span className="h-2.5 w-2.5 rounded-full ring-1 ring-white dark:ring-black" style={{ backgroundColor: preset.secondaryLight }} />
+                      <span className="h-2.5 w-2.5 rounded-full ring-1 ring-white dark:ring-black" style={{ backgroundColor: preset.accentLight }} />
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-black text-dk dark:text-white leading-tight truncate w-full">
+                    {preset.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Mobile Tabs */}
           <div className="md:hidden flex justify-center mb-6">
             <div className="flex items-center gap-1.5 rounded-[20px] border border-black/5 dark:border-white/10 bg-white dark:bg-white/5 p-1.5 shadow-sm">
@@ -370,12 +493,21 @@ export default function CriadorTemas({
           <div className="md:grid md:grid-cols-2 md:gap-8 h-full">
             {/* Light Mode Column */}
             <div className={cn("space-y-3", tab !== 'light' && "hidden md:block")}>
-              <div className="hidden md:flex items-center gap-2 mb-6 px-2">
+              <div className="hidden md:flex items-center gap-2 mb-4 px-2">
                 <div className="h-8 w-8 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center shadow-inner">
                   <Sun size={16} />
                 </div>
                 <h3 className="text-lg font-black text-dk dark:text-white">Modo Claro</h3>
               </div>
+
+              {/* Indicador de Contraste WCAG (Modo Claro) */}
+              <ContrastIndicatorCard
+                contrast={lightContrast}
+                textColor={form.textLight || '#142033'}
+                cardColor={form.cardLight || '#FFFFFF'}
+                title="Claro"
+              />
+
               {lightRows.map((r, i) => (
                 <ColorRow
                   key={r.key}
@@ -390,12 +522,21 @@ export default function CriadorTemas({
 
             {/* Dark Mode Column */}
             <div className={cn("space-y-3", tab !== 'dark' && "hidden md:block")}>
-              <div className="hidden md:flex items-center gap-2 mb-6 px-2">
+              <div className="hidden md:flex items-center gap-2 mb-4 px-2">
                 <div className="h-8 w-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center shadow-inner">
                   <Moon size={16} />
                 </div>
                 <h3 className="text-lg font-black text-dk dark:text-white">Modo Escuro</h3>
               </div>
+
+              {/* Indicador de Contraste WCAG (Modo Escuro) */}
+              <ContrastIndicatorCard
+                contrast={darkContrast}
+                textColor={form.textDark || '#EDF4FF'}
+                cardColor={form.cardDark || '#131C2B'}
+                title="Escuro"
+              />
+
               {darkRows.map((r, i) => (
                 <ColorRow
                   key={r.key}

@@ -82,6 +82,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
     [state.days, dayKey],
   );
   const todayPct = useMemo(() => calculateTaskProgress(dayData.tasks), [dayData.tasks]);
+  const doneCount = useMemo(() => dayData.tasks.filter(Boolean).length, [dayData.tasks]);
 
   const { lIdx, lv, lN, xpIn, xpNeed, xpPct } = useMemo(() => getLevelInfo(state.xp), [state.xp]);
 
@@ -134,6 +135,93 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
     { icon: () => <StrengthXPIcon />, label: 'XP Físico', value: state.xpPhysical },
     { icon: () => <SerenityXPIcon />, label: 'XP Mental', value: state.xpMental },
   ], [state.xp, state.xpPhysical, state.xpMental, lv.name, xpPct, streak]);
+
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return { text: 'Bom dia', emoji: '☀️' };
+    if (hour >= 12 && hour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
+    return { text: 'Boa noite', emoji: '🌙' };
+  }, []);
+
+  const heroDescription = useMemo(() => {
+    if (todayPct === 100) return 'Incrível! Você concluiu todos os hábitos de hoje.';
+    if (todayPct >= 50) return `Você já completou ${todayPct}% da sua rotina de hoje. Continue no ritmo!`;
+    if (streak > 0) return `${streak} ${streak === 1 ? 'dia' : 'dias'} de sequência ativa. Mantenha a chama acesa!`;
+    return 'Dê o primeiro passo hoje e construa seu legado diário.';
+  }, [todayPct, streak]);
+
+  const hasWorkoutToday = useMemo(
+    () => (state.workoutHistory || []).some((s: any) => s.date?.startsWith(todayDate)),
+    [state.workoutHistory, todayDate]
+  );
+
+  const nextBestAction = useMemo(() => {
+    const hour = new Date().getHours();
+    const hasCheckinToday = Boolean(todayCheckin?.mood);
+    const hasDiaryToday = Boolean(state.diary?.[String(currentDay)]);
+
+    if (hour < 12 && todayPct < 40) {
+      return {
+        title: 'Iniciar Hábitos Matinais',
+        desc: `Você tem ${TOTAL_TASKS - doneCount} hábitos pendentes para energizar seu dia.`,
+        actionText: 'Abrir Rotina',
+        icon: CheckCircle2,
+        nav: 'checklist',
+      };
+    }
+    if (!hasWorkoutToday && hour >= 10 && hour < 20) {
+      return {
+        title: 'Sessão de Treino',
+        desc: nextWorkout ? `Hora de treinar: ${nextWorkout.title}.` : 'Coloque o corpo em movimento hoje!',
+        actionText: 'Ver Treinos',
+        icon: Dumbbell,
+        nav: 'treinos',
+      };
+    }
+    if (hydrationPct < 60 && hour >= 11) {
+      return {
+        title: 'Hidratação Pendente',
+        desc: `Você bebeu ${todayHydration}ml de ${hydrationGoal}ml. Beba um copo de água agora!`,
+        actionText: 'Registrar Água',
+        icon: Droplets,
+        nav: 'refeicoes',
+      };
+    }
+    if (hour >= 19 && !hasDiaryToday) {
+      return {
+        title: 'Reflexão Noturna',
+        desc: 'Reserve 3 minutos para registrar seus pensamentos e vitórias do dia.',
+        actionText: 'Escrever no Diário',
+        icon: BookOpen,
+        nav: 'diario',
+      };
+    }
+    if (!hasCheckinToday) {
+      return {
+        title: 'Check-in Emocional',
+        desc: 'Como você está se sentindo hoje? Monitore sua energia e humor.',
+        actionText: 'Registrar Mente',
+        icon: Brain,
+        nav: 'mental',
+      };
+    }
+    if (todayPct === 100) {
+      return {
+        title: 'Dia Impecável!',
+        desc: 'Você completou 100% dos seus hábitos de hoje. Veja suas conquistas!',
+        actionText: 'Ver Conquistas',
+        icon: Trophy,
+        nav: 'xp',
+      };
+    }
+    return {
+      title: 'Momento de Foco',
+      desc: 'Continue avançando em sua rotina diária no seu próprio ritmo.',
+      actionText: 'Ver Rotina',
+      icon: Target,
+      nav: 'checklist',
+    };
+  }, [todayPct, doneCount, hasWorkoutToday, nextWorkout, hydrationPct, todayHydration, hydrationGoal, todayCheckin?.mood, state.diary, currentDay]);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
@@ -287,60 +375,91 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         )}
       </AnimatePresence>
 
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
+      {/* ── Hero Contextual Dinâmico ───────────────────────────────────────── */}
       <PageHero
         eyebrow={today.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}
-        title={`Olá, ${state.name || 'Guerreiro'}`}
-        description="Veja seu progresso e registre o que importa para sua evolução."
+        title={`${greeting.emoji} ${greeting.text}, ${state.name || 'Guerreiro'}`}
+        description={heroDescription}
         icon={Sparkles}
         metrics={heroMetrics}
       />
 
-      {/* ── Painel dos 4 Pilares — Fase 1.2 ─────────────────────────────── */}
+      {/* ── Painel dos 4 Pilares da Vida (Grid 2x2 Mobile) ────────────────── */}
       <section>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="flex items-center justify-between mb-2.5 px-0.5">
+          <SectionHeader icon={Target} label="Pilares da Vida" />
+          <span className="text-[10px] font-bold text-gr dark:text-white/45">Toque para acessar</span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {([
             {
-              id: 'checklist', icon: CheckCircle2,
+              id: 'checklist',
+              icon: CheckCircle2,
               label: 'Físico',
               value: `${todayPct}%`,
-              color: 'text-gd bg-gd/10 border-gd/20',
-              activeColor: 'bg-gd/15 border-gd/30',
+              sub: hasWorkoutToday ? 'Treino feito hoje' : `${doneCount}/${TOTAL_TASKS} hábitos`,
+              color: 'text-gd bg-gd/10 border-gd/25',
+              barPct: todayPct,
+              barColor: 'from-gd to-gl',
             },
             {
-              id: 'mental', icon: Brain,
+              id: 'mental',
+              icon: Brain,
               label: 'Mental',
-              value: todayCheckin?.mood ? ['😞','😕','😐','😊','🤩'][todayCheckin.mood - 1] : '—',
-              color: 'text-violet-400 bg-violet-400/10 border-violet-400/20',
-              activeColor: 'bg-violet-400/15 border-violet-400/30',
+              value: todayCheckin?.mood ? ['😞 Mal', '😕 Baixo', '😐 Neutro', '😊 Bem', '🤩 Ótimo'][todayCheckin.mood - 1] : 'Sem registro',
+              sub: todayCheckin?.mood ? 'Check-in feito' : 'Registrar humor',
+              color: 'text-violet-400 bg-violet-400/10 border-violet-400/25',
+              barPct: todayCheckin?.mood ? (todayCheckin.mood / 5) * 100 : 0,
+              barColor: 'from-violet-500 to-fuchsia-400',
             },
             {
-              id: 'refeicoes', icon: Star,
+              id: 'refeicoes',
+              icon: Droplets,
               label: 'Nutrição',
-              value: `${hydrationPct}%💧`,
-              color: 'text-orange-400 bg-orange-400/10 border-orange-400/20',
-              activeColor: 'bg-orange-400/15 border-orange-400/30',
+              value: `${todayHydration}ml`,
+              sub: `${hydrationPct}% da meta (${hydrationGoal}ml)`,
+              color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/25',
+              barPct: hydrationPct,
+              barColor: 'from-cyan-500 to-blue-500',
             },
             {
-              id: 'sono', icon: Moon,
+              id: 'sono',
+              icon: Moon,
               label: 'Sono',
-              value: todayCheckin?.sleepHours ? `${todayCheckin.sleepHours}h` : '—',
-              color: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
-              activeColor: 'bg-slate-400/15 border-slate-400/30',
+              value: todayCheckin?.sleepHours ? `${todayCheckin.sleepHours}h` : 'Pendente',
+              sub: todayCheckin?.sleepQuality ? `${['Péssima', 'Ruim', 'Regular', 'Boa', 'Ótima'][todayCheckin.sleepQuality - 1]} noite` : 'Registrar descanso',
+              color: 'text-indigo-400 bg-indigo-400/10 border-indigo-400/25',
+              barPct: todayCheckin?.sleepHours ? Math.min(100, Math.round((todayCheckin.sleepHours / 8) * 100)) : 0,
+              barColor: 'from-indigo-500 to-purple-400',
             },
           ] as const).map((p) => (
             <motion.button
               key={p.id}
               onClick={() => nav(p.id)}
-              whileTap={{ scale: 0.94 }}
+              whileTap={{ scale: 0.96 }}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition-all select-none active:scale-95',
+                'group flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 text-left transition-all select-none active:scale-95 hover:border-gd/35',
                 p.color
               )}
             >
-              <p.icon size={16} />
-              <span className="text-[9px] font-black uppercase tracking-[1.5px] opacity-70">{p.label}</span>
-              <span className="text-[11px] font-black">{p.value}</span>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] opacity-80">{p.label}</span>
+                <div className="w-7 h-7 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <p.icon size={15} />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="text-base sm:text-lg font-black text-dk dark:text-white leading-tight truncate">{p.value}</div>
+                <div className="text-[10px] text-gr dark:text-white/60 truncate font-medium">{p.sub}</div>
+              </div>
+              <div className="mt-2.5 h-1.5 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${p.barPct}%` }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                  className={cn('h-full rounded-full bg-linear-to-r', p.barColor)}
+                />
+              </div>
             </motion.button>
           ))}
         </div>
@@ -474,27 +593,31 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
       </section>
 
 
-      {/* ── CTA: O Que Fazer Agora ────────────────────────────────────────── */}
+      {/* ── Card de Ação Imediata (Next Best Action) ────────────────────────── */}
       <section>
-        <SectionHeader icon={Target} label="O Que Fazer Agora" />
+        <SectionHeader icon={Target} label="Próxima Melhor Ação" />
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...panelTransition, delay: 0.05 }}
-          onClick={() => nav('diario')}
-          className={cn(appInteractiveCardClass, 'p-5 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4')}
+          onClick={() => nav(nextBestAction.nav)}
+          className={cn(appInteractiveCardClass, 'p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4')}
         >
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-linear-to-b from-gd to-gm opacity-70" />
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-linear-to-b from-gd to-gm opacity-80" />
           <CardGlow />
-          <div className="relative z-10 flex items-center gap-4">
-            <div className={appIconBadgeClass}><BookOpen size={24} /></div>
-            <div>
-              <h3 className="font-serif text-lg font-black text-dk dark:text-white mb-0.5">Momento de Descompressão</h3>
-              <p className="text-sm text-gr dark:text-white/60">Como você está se sentindo hoje?</p>
+          <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+            <div className={cn(appIconBadgeClass, 'shrink-0')}><nextBestAction.icon size={22} /></div>
+            <div className="min-w-0">
+              <span className="text-[9px] font-black uppercase tracking-[0.16em] text-gd">Ação Recomendada</span>
+              <h3 className="font-serif text-base sm:text-lg font-black text-dk dark:text-white leading-tight truncate">{nextBestAction.title}</h3>
+              <p className="text-xs text-gr dark:text-white/65 line-clamp-1 mt-0.5">{nextBestAction.desc}</p>
             </div>
           </div>
-          <button className="relative z-10 w-full sm:w-auto px-5 py-2.5 bg-linear-to-r from-gd to-gm text-white rounded-xl text-sm font-bold shadow-md hover:opacity-90 hover:scale-[1.02] transition-all flex justify-center items-center gap-2">
-            <Edit3 size={16} /> Registrar
+          <button
+            type="button"
+            className="relative z-10 w-full sm:w-auto px-4 py-2.5 bg-linear-to-r from-gd to-gm text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:opacity-90 active:scale-95 transition-all flex justify-center items-center gap-2 shrink-0 select-none"
+          >
+            {nextBestAction.actionText} <ArrowRight size={14} />
           </button>
         </motion.div>
       </section>

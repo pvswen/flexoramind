@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Heart, Pause, Phone, Play, RotateCcw, Shie
 import { CardGlow } from '../../components/CardGlow';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
+import { triggerHaptic } from '../../utils/haptic';
 
 const EMERGENCY_CONTACTS = [
   { label: 'SAMU', number: '192', helper: 'Urgência médica ou risco imediato', primary: true },
@@ -80,16 +81,19 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
   const breathCount = breathCue === 'Inspire' ? 4 - (breathSeconds % 10) : 10 - (breathSeconds % 10);
 
   const toggleSafety = (step: string) => {
+    triggerHaptic('light');
     setCheckedSafety((current) => current.includes(step) ? current.filter((item) => item !== step) : [...current, step]);
   };
 
   const toggleGrounding = (step: string) => {
+    triggerHaptic('light');
     setCheckedGrounding((current) => current.includes(step) ? current.filter((item) => item !== step) : [...current, step]);
   };
 
   const copySupportMessage = async () => {
     try {
       await navigator.clipboard?.writeText(SUPPORT_MESSAGE);
+      triggerHaptic('success');
       setCopied(true);
     } catch {
       setCopied(false);
@@ -296,18 +300,28 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
         <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-4 text-sm leading-relaxed text-dk dark:border-white/8 dark:bg-white/[0.03] dark:text-white/75">
           {SUPPORT_MESSAGE}
         </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <button
             type="button"
             onClick={copySupportMessage}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-gd/20 bg-gd/10 px-4 py-3 text-sm font-black text-gd"
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-gd/20 bg-gd/10 px-4 py-3 text-sm font-black text-gd active:scale-95 transition-all select-none"
           >
             <CheckCircle2 size={18} />
-            {copied ? 'Copiado' : 'Copiar mensagem'}
+            {copied ? 'Copiado!' : 'Copiar mensagem'}
           </button>
           <a
+            href={`https://wa.me/?text=${encodeURIComponent(SUPPORT_MESSAGE)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => triggerHaptic('light')}
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-black text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all select-none"
+          >
+            <span>💬</span>
+            Enviar WhatsApp
+          </a>
+          <a
             href="tel:188"
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 text-sm font-black text-white"
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 text-sm font-black text-white active:scale-95 transition-all select-none"
           >
             <Phone size={18} />
             Ligar 188

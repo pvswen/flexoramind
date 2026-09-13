@@ -1,17 +1,29 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Bug, MessageSquare, HelpCircle, Mail, ChevronRight, ExternalLink, Send, CheckCircle2 } from 'lucide-react';
+import { Shield, Bug, MessageSquare, HelpCircle, Mail, ChevronRight, ExternalLink, Send, CheckCircle2, Lightbulb, Headphones, Smartphone } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { panelTransition } from '../lib/motion';
 import { useAppContext } from '../context/AppContext';
-import { submitSupportTicket } from '../services/supportTickets';
+import { submitSupportTicket, type SupportTicketType } from '../services/supportTickets';
+import { triggerHaptic } from '../utils/haptic';
 
 type Section = 'privacy' | 'bugs' | 'faq' | null;
+
+const AFFECTED_SCREENS = [
+  { id: 'dashboard', label: '🏠 Início' },
+  { id: 'routine', label: '✅ Rotina' },
+  { id: 'workouts', label: '🏋️ Treinos' },
+  { id: 'mind', label: '🧘 Mente' },
+  { id: 'customization', label: '🎨 Temas' },
+  { id: 'sync', label: '🔄 Sincronização' },
+  { id: 'other', label: '⚙️ Outro' },
+];
 
 export function SupportSections({ initialSection, hideOtherSections = false }: { initialSection?: Section, hideOtherSections?: boolean }) {
   const { user, state } = useAppContext();
   const [activeSection, setActiveSection] = useState<Section>(initialSection || null);
-  const [feedbackType, setFeedbackType] = useState<'bug' | 'suggestion'>('bug');
+  const [feedbackType, setFeedbackType] = useState<SupportTicketType>('bug');
+  const [affectedScreen, setAffectedScreen] = useState<string>('other');
   const [feedbackText, setFeedbackText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -30,22 +42,27 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
     setSubmitError(null);
     setSubmitted(false);
 
+    const screenLabel = AFFECTED_SCREENS.find(s => s.id === affectedScreen)?.label || 'Geral';
+    const formattedMessage = `[Tela: ${screenLabel}] ${feedbackText.trim()}`;
+
     try {
       await submitSupportTicket({
         userId: user.uid,
         email: user.email,
         name: state.name,
         type: feedbackType,
-        message: feedbackText,
-        appVersion: __APP_VERSION__,
+        message: formattedMessage,
+        appVersion: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.55.1',
         userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
         locationHref: typeof window !== 'undefined' ? window.location.href : undefined,
       });
+      triggerHaptic('success');
       setIsSubmitting(false);
       setSubmitted(true);
       setFeedbackText('');
-      setTimeout(() => setSubmitted(false), 3000);
+      setTimeout(() => setSubmitted(false), 4000);
     } catch (error) {
+      triggerHaptic('error');
       setIsSubmitting(false);
       setSubmitError(error instanceof Error ? error.message : 'Não foi possível enviar agora.');
     }
@@ -124,55 +141,109 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
 
                   {s.id === 'bugs' && (
                     <div className="space-y-4">
-                      <h3 className="font-bold text-dk flex items-center gap-2">
-                        <Bug size={16} className="text-gd" /> Feedback do Usuário
-                      </h3>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-black text-dk dark:text-white flex items-center gap-2 text-base">
+                          <Bug size={18} className="text-gd" /> Central de Atendimento & Feedback
+                        </h3>
+                        <span className="text-[10px] font-bold text-gr dark:text-white/40">
+                          Equipe FlexoraMind
+                        </span>
+                      </div>
                       
-                      <div className="flex gap-2 p-1 bg-cr rounded-xl">
-                        <button
-                          onClick={() => setFeedbackType('bug')}
-                          className={cn(
-                            "flex-1 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all",
-                            feedbackType === 'bug' ? "bg-gd text-white shadow-sm" : "text-gr hover:bg-cd"
-                          )}
-                        >
-                          Reportar Bug
-                        </button>
-                        <button
-                          onClick={() => setFeedbackType('suggestion')}
-                          className={cn(
-                            "flex-1 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all",
-                            feedbackType === 'suggestion' ? "bg-gd text-white shadow-sm" : "text-gr hover:bg-cd"
-                          )}
-                        >
-                          Sugestão
-                        </button>
+                      {/* Tipo de Chamado */}
+                      <div className="grid grid-cols-3 gap-1.5 p-1 bg-cr rounded-2xl border border-gl/10">
+                        {([
+                          { type: 'bug' as SupportTicketType, label: 'Bug / Falha', icon: Bug },
+                          { type: 'suggestion' as SupportTicketType, label: 'Sugestão', icon: Lightbulb },
+                          { type: 'support' as SupportTicketType, label: 'Dúvida', icon: Headphones },
+                        ]).map((t) => (
+                          <button
+                            key={t.type}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic('light');
+                              setFeedbackType(t.type);
+                            }}
+                            className={cn(
+                              "flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-black transition-all select-none",
+                              feedbackType === t.type
+                                ? "bg-gd text-white shadow-sm"
+                                : "text-gr hover:text-dk dark:hover:text-white hover:bg-cd/50"
+                            )}
+                          >
+                            <t.icon size={13} />
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Tela Afetada */}
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-black uppercase tracking-wider text-gr dark:text-white/40">
+                          Onde ocorreu / Tela relacionada?
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {AFFECTED_SCREENS.map((sc) => (
+                            <button
+                              key={sc.id}
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic('light');
+                                setAffectedScreen(sc.id);
+                              }}
+                              className={cn(
+                                "px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all select-none",
+                                affectedScreen === sc.id
+                                  ? "border-gd bg-gd/10 text-gd font-black"
+                                  : "border-black/6 dark:border-white/8 bg-cr/80 text-gr hover:text-dk dark:hover:text-white"
+                              )}
+                            >
+                              {sc.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
                       <form onSubmit={handleSubmitFeedback} className="space-y-3">
                         <textarea
                           value={feedbackText}
                           onChange={(e) => setFeedbackText(e.target.value)}
-                          placeholder={feedbackType === 'bug' ? "Descreva o problema que você encontrou..." : "Qual funcionalidade você gostaria de ver no app?"}
-                          className="w-full h-32 p-4 bg-cr border border-gl/10 rounded-xl outline-none focus:border-gd transition-all text-sm font-medium resize-none"
+                          placeholder={
+                            feedbackType === 'bug'
+                              ? "O que aconteceu? Se puder, descreva o que você clicou ou viu na tela..."
+                              : feedbackType === 'suggestion'
+                              ? "Qual funcionalidade ou melhoria você gostaria de ver no FlexoraMind?"
+                              : "Como podemos te ajudar com suas dúvidas no aplicativo?"
+                          }
+                          className="w-full h-28 p-3.5 bg-cr border border-gl/10 rounded-2xl outline-none focus:border-gd transition-all text-sm font-medium resize-none text-dk dark:text-white placeholder:text-gr/50"
                         />
+
                         {submitError && (
                           <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-500">
                             {submitError}
                           </p>
                         )}
+
+                        <div className="flex items-center justify-between text-[10px] text-gr dark:text-white/40 px-1">
+                          <span className="flex items-center gap-1">
+                            <Smartphone size={12} />
+                            FlexoraMind v0.55.1 • Diagnóstico seguro
+                          </span>
+                          <span>Prazo médio: 24h</span>
+                        </div>
+
                         <button
                           type="submit"
                           disabled={isSubmitting || !feedbackText.trim()}
-                          className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-md hover:bg-gm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                          className="w-full py-3.5 bg-gd text-white font-black rounded-2xl shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 select-none"
                         >
                           {submitted ? (
                             <>
-                              <CheckCircle2 size={18} /> Enviado com Sucesso!
+                              <CheckCircle2 size={18} /> Mensagem Enviada com Sucesso!
                             </>
                           ) : (
                             <>
-                              <Send size={18} /> {isSubmitting ? 'Enviando...' : 'Enviar Feedback'}
+                              <Send size={16} /> {isSubmitting ? 'Enviando chamado...' : 'Enviar Mensagem'}
                             </>
                           )}
                         </button>

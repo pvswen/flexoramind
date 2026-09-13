@@ -67,6 +67,7 @@ export const Checklist = React.memo(function Checklist({
   const focusCardRef = useRef<HTMLDivElement>(null);
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
   const [selectedTask, setSelectedTask] = useState<SelectedTask | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'todas' | 'pendentes' | 'feitas'>('todas');
 
   const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
 
@@ -350,12 +351,56 @@ export const Checklist = React.memo(function Checklist({
               />
             </div>
 
-            <div className="space-y-2.5">
-              {activeModule.tasks.map((task, taskIndex) => {
-                const globalIdx = activeModuleStart + taskIndex;
-                const done = Boolean(dayData.tasks[globalIdx]);
-
+            {/* Filtros rápidos em pílulas */}
+            <div className="mb-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {([
+                { id: 'todas', label: 'Todas', count: activeModule.tasks.length },
+                { id: 'pendentes', label: 'Pendentes', count: activeModule.tasks.length - activeModuleDone },
+                { id: 'feitas', label: 'Concluídas', count: activeModuleDone },
+              ] as const).map((tab) => {
+                const active = statusFilter === tab.id;
                 return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      playSound('UI');
+                      setStatusFilter(tab.id);
+                    }}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-black transition-all shrink-0 select-none active:scale-95',
+                      active
+                        ? 'bg-gd text-white shadow-xs'
+                        : 'border border-white/10 bg-black/4 dark:bg-white/5 text-gr dark:text-white/60 hover:border-gd/25'
+                    )}
+                  >
+                    <span>{tab.label}</span>
+                    <span className={cn(
+                      'rounded-full px-1.5 py-0.2 text-[9px] font-bold',
+                      active ? 'bg-white/20 text-white' : 'bg-black/8 dark:bg-white/10 text-gr dark:text-white/60'
+                    )}>
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2.5">
+              {activeModule.tasks
+                .map((task, taskIndex) => {
+                  const globalIdx = activeModuleStart + taskIndex;
+                  const done = Boolean(dayData.tasks[globalIdx]);
+                  return { task, taskIndex, globalIdx, done };
+                })
+                .filter(({ done }) => {
+                  if (statusFilter === 'pendentes') return !done;
+                  if (statusFilter === 'feitas') return done;
+                  return true;
+                })
+                .map(({ task, taskIndex, globalIdx, done }) => {
+                  return (
                   <article
                     key={`${activeModule.id}-${taskIndex}`}
                     className={cn(
@@ -427,6 +472,17 @@ export const Checklist = React.memo(function Checklist({
                   </article>
                 );
               })}
+              {activeModule.tasks.filter((_, taskIndex) => {
+                const globalIdx = activeModuleStart + taskIndex;
+                const done = Boolean(dayData.tasks[globalIdx]);
+                if (statusFilter === 'pendentes') return !done;
+                if (statusFilter === 'feitas') return done;
+                return true;
+              }).length === 0 && (
+                <div className="py-8 text-center text-gr dark:text-white/50 text-xs font-semibold">
+                  {statusFilter === 'pendentes' ? '🎉 Nenhuma tarefa pendente neste módulo!' : 'Nenhuma tarefa concluída neste módulo ainda.'}
+                </div>
+              )}
             </div>
 
             {/* Painel festivo ao completar módulo — Fase 2.5 */}

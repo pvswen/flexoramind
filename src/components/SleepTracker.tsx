@@ -212,6 +212,39 @@ export const SleepTracker = React.memo(function SleepTracker({
             </div>
           </div>
 
+          {/* Gráfico semanal dos últimos 7 dias */}
+          {last7.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Últimos 7 dias</span>
+                <span className="text-[10px] font-bold text-gd">Meta: 8h/noite</span>
+              </div>
+              <div className="flex items-end justify-between gap-2 h-24 pt-4 relative">
+                <div className="absolute left-0 right-0 top-[33.3%] border-b border-dashed border-gd/30 pointer-events-none" />
+                {last7.map((entry, idx) => {
+                  const barHeight = Math.min(100, Math.round((entry.hours / 12) * 100));
+                  const isGoalMet = entry.hours >= 7 && entry.hours <= 9;
+                  const dateLabel = new Date(entry.date + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'narrow' });
+                  return (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <span className="text-[9px] font-black text-dk dark:text-white leading-none">{entry.hours}h</span>
+                      <div className="w-full max-w-[24px] h-full flex items-end">
+                        <div
+                          style={{ height: `${barHeight}%` }}
+                          className={cn(
+                            'w-full rounded-t-lg transition-all',
+                            isGoalMet ? 'bg-linear-to-t from-gd to-gl' : 'bg-linear-to-t from-orange-400 to-amber-300'
+                          )}
+                        />
+                      </div>
+                      <span className="text-[9px] font-bold text-gr dark:text-white/40 uppercase">{dateLabel}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <textarea
             value={sleepNotes}
             onChange={(event) => setSleepNotes(event.target.value)}

@@ -850,7 +850,7 @@ export const Refeicoes = React.memo(() => {
                 {MEAL_PLAN.map((d, i) => (
                   <button
                     key={i}
-                    onClick={() => { playSound('UI'); setSelectedDay(i); }}
+                    onClick={() => { triggerHaptic('light'); playSound('UI'); setSelectedDay(i); }}
                     className={cn(
                       'px-3.5 py-2 rounded-xl text-[11px] font-bold border transition-all duration-200',
                       selectedDay === i

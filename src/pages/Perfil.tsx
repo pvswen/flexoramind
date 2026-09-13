@@ -2,7 +2,8 @@ import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock, Crown
+  Camera, Save, User, Share2, Ruler, Scale, Target, Heart, Info, X, Check, Award, Trash2, Star, Lock, Crown,
+  ChevronRight, Settings as SettingsIcon
 } from 'lucide-react';
 import { DatePicker } from '../components/DatePicker';
 import { useSoundContext } from '../context/SoundContext';
@@ -735,13 +736,27 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                     {profileBadgeTitle}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab?.('compartilhar')}
-                  className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] text-gr dark:text-white/70 transition hover:bg-black/[0.08] dark:hover:bg-white/[0.12] hover:text-dk dark:hover:text-white active:scale-95"
-                >
-                  <Share2 size={16} />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab?.('compartilhar')}
+                    title="Compartilhar evolução"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] text-gr dark:text-white/70 transition hover:bg-black/[0.08] dark:hover:bg-white/[0.12] hover:text-dk dark:hover:text-white active:scale-95"
+                  >
+                    <Share2 size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onGoToSettings) onGoToSettings();
+                      else setActiveTab?.('config');
+                    }}
+                    title="Configurações do app"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] text-gr dark:text-white/70 transition hover:bg-black/[0.08] dark:hover:bg-white/[0.12] hover:text-dk dark:hover:text-white active:scale-95"
+                  >
+                    <SettingsIcon size={16} />
+                  </button>
+                </div>
               </div>
               
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1080,6 +1095,44 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* Gestão da Conta */}
+      <div className={cn(glassCardClass, 'rounded-[28px] sm:rounded-[34px] p-4 sm:p-6')}>
+        <SectionHeader icon={SettingsIcon} label="Gestão da Conta" />
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light');
+              playSound('UI');
+              if (onGoToSettings) onGoToSettings();
+              else setActiveTab?.('config');
+            }}
+            className="flex items-center justify-between p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/6 dark:border-white/8 hover:border-gd/30 transition-all text-left group active:scale-[0.99]"
+          >
+            <div>
+              <p className="text-xs font-black text-dk dark:text-white group-hover:text-gd transition-colors">Configurações do App</p>
+              <p className="text-[10px] text-gr dark:text-white/50 mt-0.5">Segurança, senha, notificações e temas</p>
+            </div>
+            <ChevronRight size={16} className="text-gr/50 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('light');
+              playSound('UI');
+              setActiveTab?.('compartilhar');
+            }}
+            className="flex items-center justify-between p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/6 dark:border-white/8 hover:border-gd/30 transition-all text-left group active:scale-[0.99]"
+          >
+            <div>
+              <p className="text-xs font-black text-dk dark:text-white group-hover:text-gd transition-colors">Compartilhar Evolução</p>
+              <p className="text-[10px] text-gr dark:text-white/50 mt-0.5">Gere cartões para redes sociais</p>
+            </div>
+            <Share2 size={16} className="text-gr/50 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
+          </button>
         </div>
       </div>
 

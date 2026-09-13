@@ -62,11 +62,17 @@ export const Metas = React.memo(() => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const goals = state.goals || [];
-  const activeGoals = goals.filter(g => g.isActive && !g.completedAt);
-  const completedGoals = goals.filter(g => g.completedAt);
-  const inactiveGoals = goals.filter(g => !g.isActive && !g.completedAt);
+  const activeGoals = useMemo(() => goals.filter(g => g.isActive && !g.completedAt), [goals]);
+  const completedGoals = useMemo(() => goals.filter(g => g.completedAt), [goals]);
+  const inactiveGoals = useMemo(() => goals.filter(g => !g.isActive && !g.completedAt), [goals]);
+
+  const filteredActiveGoals = useMemo(() => {
+    if (selectedCategory === 'all') return activeGoals;
+    return activeGoals.filter(g => g.category === selectedCategory);
+  }, [activeGoals, selectedCategory]);
 
   const canAddMore = isPro || goals.length < (entitlements?.maxGoals ?? 3);
 
@@ -79,8 +85,10 @@ export const Metas = React.memo(() => {
   };
 
   const handleUpdateProgress = (goal: Goal, newValue: number) => {
+    triggerHaptic('light');
     updateGoalProgress(goal.id, Math.max(0, newValue));
     if (newValue >= goal.targetValue && !goal.completedAt) {
+      triggerHaptic('success');
       awardXP(50, 'Meta concluída!', 'mental');
     }
   };
@@ -150,8 +158,47 @@ export const Metas = React.memo(() => {
               </div>
             </div>
 
-            <div className="space-y-3">
-              {activeGoals.map((goal) => {
+            {/* Filtros em pilares temáticos */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none mb-4 -mx-1 px-1">
+              {[
+                { id: 'all', label: 'Todas' },
+                { id: 'physical', label: 'Físico' },
+                { id: 'mental', label: 'Mental' },
+                { id: 'nutrition', label: 'Nutrição' },
+                { id: 'sleep', label: 'Sono' },
+                { id: 'general', label: 'Geral' },
+              ].map(cat => {
+                const isSelected = selectedCategory === cat.id;
+                const count = cat.id === 'all' ? activeGoals.length : activeGoals.filter(g => g.category === cat.id).length;
+                if (cat.id !== 'all' && count === 0) return null;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setSelectedCategory(cat.id);
+                    }}
+                    className={cn(
+                      'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all select-none active:scale-95',
+                      isSelected
+                        ? 'bg-gd text-white shadow-sm shadow-gd/25'
+                        : 'bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:bg-black/10 dark:hover:bg-white/10'
+                    )}
+                  >
+                    {cat.label} {count > 0 && <span className="opacity-75 text-[10px]">({count})</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {filteredActiveGoals.length === 0 ? (
+              <div className="py-6 text-center text-xs text-gr dark:text-white/50">
+                Nenhuma meta ativa nesta categoria.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredActiveGoals.map((goal) => {
                 const CategoryIcon = CATEGORY_ICONS[goal.category];
                 const TargetInfo = TARGET_TYPE_LABELS[goal.targetType];
                 const TargetIcon = TargetInfo?.icon || Target;
@@ -213,7 +260,7 @@ export const Metas = React.memo(() => {
                           {goal.currentValue} / {goal.targetValue} {goal.unit}
                         </span>
                       </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                      <div className="h-2.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10 relative">
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${pct}%` }}
@@ -227,6 +274,11 @@ export const Metas = React.memo(() => {
                                 : 'bg-linear-to-r from-gd/60 to-gm/60'
                           )}
                         />
+                        {/* Marcos de 25%, 50%, 75% */}
+                        <div className="absolute inset-0 flex justify-between pointer-events-none px-[25%] opacity-30">
+                          <div className="w-0.5 h-full bg-white dark:bg-black" />
+                          <div className="w-0.5 h-full bg-white dark:bg-black" />
+                        </div>
                       </div>
                     </div>
 
@@ -261,7 +313,8 @@ export const Metas = React.memo(() => {
                   </motion.div>
                 );
               })}
-            </div>
+              </div>
+            )}
           </div>
         </section>
       )}

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
- Check, Monitor, Moon, Plus, Sun, Trash2, Wand2, Crown, Pencil, Loader2,
+ Check, Monitor, Moon, Plus, Sun, Trash2, Wand2, Crown, Pencil, Loader2, Sparkles,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { pageTransition, panelTransition } from '../lib/motion';
@@ -13,10 +13,11 @@ import { useSoundContext } from '../context/SoundContext';
 import { THEMES } from '../constants';
 import CriadorTemas from '../components/CriadorTemas';
 import { useBilling } from '../billing/BillingContext';
+import { triggerHaptic } from '../utils/haptic';
 
 type ThemeAppearance = 'light' | 'dark';
 type ThemeGroupKey = 'essential' | 'signature';
-type ThemeFilter = 'all' | 'essential' | 'signature';
+type ThemeFilter = 'all' | 'essential' | 'dark' | 'creative' | 'custom';
 type ThemeColors = {
  primary: string;
  secondary: string;
@@ -137,154 +138,221 @@ function SegmentedButton({
 }
 
 function ThemeMiniPreview({ colors, active }: { colors: ThemeColors; active: boolean }) {
- return (
- <div
- className={cn(
- 'relative overflow-hidden rounded-3xl border p-3 transition-all duration-200',
- active ? 'shadow-[0_18px_34px_rgba(15,23,42,0.12)]' : 'shadow-[0_12px_26px_rgba(15,23,42,0.08)]',
- )}
- style={{
- background: `linear-gradient(160deg, ${colors.bg} 0%, ${colors.card} 100%)`,
- borderColor: `${colors.primary}22`,
- }}
- >
- <div className="flex items-center gap-2">
- <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors.primary }} />
- <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors.secondary }} />
- <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors.accent }} />
- </div>
+  return (
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-[26px] border p-4 transition-all duration-300',
+        active ? 'shadow-[0_20px_40px_rgba(15,23,42,0.12)]' : 'shadow-[0_12px_26px_rgba(15,23,42,0.08)]',
+      )}
+      style={{
+        background: `linear-gradient(160deg, ${colors.bg} 0%, ${colors.card} 100%)`,
+        borderColor: `${colors.primary}33`,
+      }}
+    >
+      {/* Top simulated status & dots */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colors.primary }} />
+          <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colors.secondary }} />
+          <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colors.accent }} />
+        </div>
+        <span
+          className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+          style={{ backgroundColor: `${colors.primary}18`, color: colors.primary }}
+        >
+          Flexora UI
+        </span>
+      </div>
 
- <div className="mt-3 grid grid-cols-[1.25fr_0.75fr] gap-2">
- <div
- className="rounded-[18px] border p-3"
- style={{
- backgroundColor: colors.card,
- borderColor: `${colors.text}10`,
- }}
- >
- <div className="h-2 w-16 rounded-full" style={{ backgroundColor: `${colors.text}22` }} />
- <div className="mt-2 h-2 w-24 rounded-full" style={{ backgroundColor: `${colors.text}14` }} />
- <div className="mt-4 h-9 rounded-[14px]" style={{ backgroundColor: colors.primary }} />
- </div>
- <div className="space-y-2">
- <div
- className="rounded-[18px] border p-3"
- style={{
- backgroundColor: colors.card,
- borderColor: `${colors.text}10`,
- }}
- >
- <div className="h-2 w-8 rounded-full" style={{ backgroundColor: `${colors.text}18` }} />
- <div className="mt-3 h-6 rounded-xl" style={{ backgroundColor: `${colors.secondary}30` }} />
- </div>
- <div className="flex gap-2">
- <div className="h-3 flex-1 rounded-full" style={{ backgroundColor: colors.secondary }} />
- <div className="h-3 w-8 rounded-full" style={{ backgroundColor: colors.accent }} />
- </div>
- </div>
- </div>
- </div>
- );
+      {/* Simulated mini dashboard interface */}
+      <div className="mt-3.5 grid grid-cols-[1.3fr_0.9fr] gap-2.5">
+        {/* Left Card: Routine progress */}
+        <div
+          className="rounded-[18px] border p-3.5 flex flex-col justify-between"
+          style={{
+            backgroundColor: colors.card,
+            borderColor: `${colors.text}12`,
+          }}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-2.5 w-16 rounded-full" style={{ backgroundColor: `${colors.text}30` }} />
+              <div className="h-2 w-7 rounded-full" style={{ backgroundColor: `${colors.accent}60` }} />
+            </div>
+            <div className="mt-2 h-2 w-24 rounded-full" style={{ backgroundColor: `${colors.text}18` }} />
+          </div>
+
+          <div className="mt-4 space-y-1.5">
+            <div className="h-2 w-full rounded-full overflow-hidden" style={{ backgroundColor: `${colors.primary}18` }}>
+              <div className="h-full rounded-full w-3/4" style={{ backgroundColor: colors.primary }} />
+            </div>
+            <div className="flex items-center justify-between text-[9px] font-bold" style={{ color: colors.text }}>
+              <span className="opacity-60">Rotina diária</span>
+              <span style={{ color: colors.primary }}>75%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Mini Metric & Quick Button */}
+        <div className="space-y-2 flex flex-col justify-between">
+          <div
+            className="rounded-[18px] border p-3"
+            style={{
+              backgroundColor: colors.card,
+              borderColor: `${colors.text}12`,
+            }}
+          >
+            <div className="h-2 w-10 rounded-full" style={{ backgroundColor: `${colors.text}25` }} />
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className="text-sm font-black" style={{ color: colors.secondary }}>
+                2.450
+              </span>
+              <span className="text-[9px] opacity-60" style={{ color: colors.text }}>
+                kcal
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full rounded-full" style={{ backgroundColor: `${colors.secondary}25` }}>
+              <div className="h-full rounded-full w-1/2" style={{ backgroundColor: colors.secondary }} />
+            </div>
+          </div>
+
+          <div
+            className="rounded-[14px] py-2 px-2.5 text-center text-[10px] font-black shadow-xs flex items-center justify-center gap-1"
+            style={{
+              backgroundColor: colors.accent,
+              color: '#FFFFFF',
+            }}
+          >
+            <span>Concluir</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function AtmosphereOptionCard({
- icon: Icon,
- title,
- description,
- badge,
- children,
+  icon: Icon,
+  title,
+  description,
+  badge,
+  children,
 }: {
- icon: React.ElementType;
- title: string;
- description: string;
- badge?: string;
- children: React.ReactNode;
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  badge?: string;
+  children: React.ReactNode;
 }) {
- return (
- <div className="rounded-[26px] border border-black/6 bg-white/72 p-4 shadow-[0_16px_34px_rgba(15,23,42,0.08)] dark:border-white/8 dark:bg-white/4 dark:shadow-[0_18px_38px_rgba(0,0,0,0.16)]">
- <div className="flex items-start justify-between gap-3">
- <div className="flex items-start gap-3 min-w-0">
- <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gd/10 text-gd">
- <Icon size={18} />
- </div>
- <div className="min-w-0">
- <p className="text-base font-black tracking-tight text-dk dark:text-white">{title}</p>
- <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">{description}</p>
- </div>
- </div>
+  return (
+    <div className="rounded-[26px] border border-black/6 bg-white/72 p-4 shadow-[0_16px_34px_rgba(15,23,42,0.08)] dark:border-white/8 dark:bg-white/4 dark:shadow-[0_18px_38px_rgba(0,0,0,0.16)]">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gd/10 text-gd">
+            <Icon size={18} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-base font-black tracking-tight text-dk dark:text-white">{title}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">{description}</p>
+          </div>
+        </div>
 
- {badge && (
- <span className="shrink-0 rounded-full border border-black/8 bg-black/3 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-dk dark:border-white/10 dark:bg-white/4 dark:text-white/70">
- {badge}
- </span>
- )}
- </div>
+        {badge && (
+          <span className="shrink-0 rounded-full border border-black/8 bg-black/3 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-dk dark:border-white/10 dark:bg-white/4 dark:text-white/70">
+            {badge}
+          </span>
+        )}
+      </div>
 
- <div className="mt-4">{children}</div>
- </div>
- );
+      <div className="mt-4">{children}</div>
+    </div>
+  );
 }
 
 const ThemeAppIcon = React.memo<{
- theme: ThemeDefinition;
- isActive: boolean;
- appearance: ThemeAppearance;
- colors: ThemeColors;
- onSelect: (id: string) => void;
- onKeyDown: (event: React.KeyboardEvent, id: string) => void;
+  theme: ThemeDefinition;
+  isActive: boolean;
+  appearance: ThemeAppearance;
+  colors: ThemeColors;
+  onSelect: (id: string) => void;
+  onKeyDown: (event: React.KeyboardEvent, id: string) => void;
 }>(function ThemeAppIcon({ theme, isActive, appearance: _appearance, colors, onSelect, onKeyDown }) {
- return (
- <div
- role="button"
- tabIndex={0}
- aria-pressed={isActive ? 'true' : 'false'}
- onClick={() => onSelect(theme.id)}
- onKeyDown={(event) => onKeyDown(event, theme.id)}
- className="group flex w-[72px] shrink-0 cursor-pointer flex-col items-center gap-1.5 focus-visible:outline-none"
- >
- <div className="relative">
- {/* "App icon" squircle container */}
- <div
- className={cn(
- 'relative flex h-[72px] w-[72px] flex-col overflow-hidden rounded-[22px] border p-2.5 transition-[transform,box-shadow,border-color,background-color] duration-150 will-change-transform group-hover:-translate-y-1 group-active:scale-95',
- isActive
- ? 'border-white/20 ring-2 ring-gd ring-offset-2 ring-offset-white shadow-[0_12px_24px_rgba(37,99,235,0.22)] dark:ring-offset-slate-950'
- : 'border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_4px_12px_rgba(0,0,0,0.2)]',
- )}
- style={{
- background: `linear-gradient(145deg, ${colors.primary}, ${colors.bg})`,
- WebkitMaskImage: '-webkit-radial-gradient(white, black)',
- }}
- >
- {/* Fake UI mockup inside the icon */}
- <div className="mx-auto mb-1.5 h-1.5 w-7 shrink-0 rounded-full bg-white/40 mix-blend-overlay" />
- <div className="grid flex-1 grid-cols-2 gap-1.5">
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- </div>
- </div>
+  const tone = THEME_INFO[theme.id]?.tone;
 
- {/* Active check badge */}
- {isActive && (
- <div className="absolute -right-1 -top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gd shadow-[0_2px_8px_rgba(37,99,235,0.45)]">
- <Check size={9} strokeWidth={3} className="text-white" />
- </div>
- )}
- </div>
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={isActive ? 'true' : 'false'}
+      onClick={() => onSelect(theme.id)}
+      onKeyDown={(event) => onKeyDown(event, theme.id)}
+      className="group flex w-[76px] shrink-0 cursor-pointer flex-col items-center gap-1.5 focus-visible:outline-none"
+    >
+      <div className="relative">
+        {/* "App icon" squircle container with realistic mini-mockup */}
+        <div
+          className={cn(
+            'relative flex h-[76px] w-[76px] flex-col justify-between overflow-hidden rounded-[22px] border p-2 transition-[transform,box-shadow,border-color,background-color] duration-200 will-change-transform group-hover:-translate-y-1 group-active:scale-95 select-none',
+            isActive
+              ? 'border-white/20 ring-2 ring-gd ring-offset-2 ring-offset-white shadow-[0_12px_24px_rgba(37,99,235,0.22)] dark:ring-offset-slate-950'
+              : 'border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_4px_12px_rgba(0,0,0,0.2)]',
+          )}
+          style={{
+            background: `linear-gradient(145deg, ${colors.bg}, ${colors.card})`,
+            borderColor: `${colors.primary}40`,
+          }}
+        >
+          {/* Mini simulated header bar */}
+          <div className="flex items-center justify-between px-0.5">
+            <div className="h-1.5 w-5 rounded-full" style={{ backgroundColor: colors.primary }} />
+            <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+          </div>
 
- {/* Theme title */}
- <span
- className={cn(
- 'w-full truncate text-center text-[10px] font-bold transition-colors',
- isActive ? 'text-gd' : 'text-gr group-hover:text-dk dark:text-white/60 dark:group-hover:text-white',
- )}
- >
- {theme.name}
- </span>
- </div>
- );
+          {/* Mini simulated progress card */}
+          <div
+            className="rounded-[10px] p-1.5 border"
+            style={{
+              backgroundColor: colors.card,
+              borderColor: `${colors.text}12`,
+            }}
+          >
+            <div className="h-1 w-6 rounded-full" style={{ backgroundColor: `${colors.text}30` }} />
+            <div className="mt-1 h-1 w-full rounded-full" style={{ backgroundColor: `${colors.primary}25` }}>
+              <div className="h-full rounded-full w-2/3" style={{ backgroundColor: colors.primary }} />
+            </div>
+          </div>
+
+          {/* Mini bottom simulated action pill */}
+          <div className="flex items-center gap-1 px-0.5">
+            <div className="h-1 flex-1 rounded-full" style={{ backgroundColor: colors.secondary }} />
+            <div className="h-1 w-2.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+          </div>
+        </div>
+
+        {/* Active check badge */}
+        {isActive && (
+          <div className="absolute -right-1 -top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gd shadow-[0_2px_8px_rgba(37,99,235,0.45)]">
+            <Check size={9} strokeWidth={3} className="text-white" />
+          </div>
+        )}
+      </div>
+
+      {/* Theme title */}
+      <span
+        className={cn(
+          'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+          isActive ? 'text-gd' : 'text-dk dark:text-white/80 group-hover:text-gd',
+        )}
+      >
+        {theme.name}
+      </span>
+      {tone && (
+        <span className="text-[9px] font-medium text-gr dark:text-white/40 -mt-1 leading-none truncate max-w-full">
+          {tone}
+        </span>
+      )}
+    </div>
+  );
 });
 
 export default function Customizacao() {
@@ -339,6 +407,7 @@ export default function Customizacao() {
  openUpgrade('premium_themes', 'customizacao');
  return;
  }
+ triggerHaptic('medium');
  playSound('UI');
  setIsChangingTheme(true);
  setTimeout(() => {
@@ -395,15 +464,13 @@ export default function Customizacao() {
  const currentBlurLabel = currentGlassBlur === 'none' ? 'Seco' : currentGlassBlur === 'strong' ? 'Forte' : 'Suave';
 
  const displayedThemes = useMemo(() => {
- const hasBg = (theme: ThemeDefinition) =>
- !!(theme.bgImageLight || theme.bgImageDark || (theme.bgImage && theme.bgImage.length > 0));
-
  return themes.filter((theme) => {
  switch (themeFilter) {
  case 'all': return true;
  case 'essential': return (THEME_INFO[theme.id]?.group || 'signature') === 'essential';
- case 'signature': return (THEME_INFO[theme.id]?.group || 'signature') === 'signature';
- 
+ case 'dark': return DARK_TONE_IDS.has(theme.id);
+ case 'creative': return (THEME_INFO[theme.id]?.group || 'signature') !== 'essential' && !DARK_TONE_IDS.has(theme.id);
+ case 'custom': return false;
  default: return true;
  }
  });
@@ -414,6 +481,7 @@ export default function Customizacao() {
  openUpgrade('premium_themes', 'customizacao');
  return;
  }
+ triggerHaptic('medium');
  playSound('UI');
  setIsChangingTheme(true);
  setTimeout(() => {
@@ -552,44 +620,152 @@ export default function Customizacao() {
  </div>
  </motion.section>
 
- {/* ── Filter chips ─────────────────────────────────────────────────────── */}
- <div className="space-y-2">
- <p className="px-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/35">Filtrar por</p>
- <div className="flex flex-wrap items-center gap-2">
- {([
- { key: 'all', label: 'Todos' },
- { key: 'essential', label: 'Uso Diário' },
- { key: 'signature', label: 'Premium' },
- 
- ] as { key: ThemeFilter; label: string }[]).map((f) => (
- <button
- key={f.key}
- type="button"
- onClick={() => setThemeFilter(f.key)}
- className={cn(
- 'rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-300 active:scale-[0.98]',
- themeFilter === f.key
- ? 'border-gd bg-gd text-white shadow-[0_6px_16px_rgba(37,99,235,0.28)]'
- : 'border-black/8 bg-white/70 text-gr dark:border-white/10 dark:bg-white/5 dark:text-white/55 hover:border-gd/30 hover:text-dk dark:hover:text-white',
- )}
- >
- {f.label}
- </button>
- ))}
- </div>
- </div>
+  {/* ── Filter chips ─────────────────────────────────────────────────────── */}
+  <div className="space-y-2">
+  <p className="px-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/35">Filtrar por estilo</p>
+  <div className="flex flex-wrap items-center gap-2">
+  {([
+  { key: 'all', label: '🌟 Todos' },
+  { key: 'essential', label: '🌿 Uso Diário' },
+  { key: 'dark', label: '🌙 Dark & Minimal' },
+  { key: 'creative', label: '🎨 Criativos & Pop' },
+  { key: 'custom', label: `🛠️ Meus Temas${customThemes.length ? ` (${customThemes.length})` : ''}` },
+  ] as { key: ThemeFilter; label: string }[]).map((f) => (
+  <button
+  key={f.key}
+  type="button"
+  onClick={() => {
+    triggerHaptic('light');
+    setThemeFilter(f.key);
+  }}
+  className={cn(
+  'rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-95 select-none',
+  themeFilter === f.key
+  ? 'border-gd bg-gd text-white shadow-[0_6px_16px_rgba(37,99,235,0.28)]'
+  : 'border-black/8 bg-white/70 text-gr dark:border-white/10 dark:bg-white/5 dark:text-white/55 hover:border-gd/30 hover:text-dk dark:hover:text-white',
+  )}
+  >
+  {f.label}
+  </button>
+  ))}
+  </div>
+  </div>
 
- <motion.section
- initial={{ opacity: 0, y: 8 }}
- animate={{ opacity: 1, y: 0 }}
- transition={{ ...panelTransition, delay: 0.06 }}
- className="space-y-4 will-change-transform"
- >
- {/* Grid de temas */}
- <div className="flex flex-wrap justify-center items-start gap-x-4 gap-y-6">
- {renderedThemeIcons}
- </div>
- </motion.section>
+  <motion.section
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ ...panelTransition, delay: 0.06 }}
+  className="space-y-4 will-change-transform"
+  >
+  {/* Grid de temas */}
+  {themeFilter === 'custom' ? (
+    customThemes.length > 0 ? (
+      <div className="flex flex-wrap justify-center items-start gap-x-4 gap-y-6">
+        {customThemes.map((theme) => {
+          const isActive = currentThemeId === theme.id;
+          const appearance = (themeModes[theme.id] || systemAppearance) as ThemeAppearance;
+          const colors = mapCustomThemeColors(theme, appearance);
+
+          return (
+            <div key={theme.id} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5">
+              <div className="relative">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Aplicar tema ${theme.name}`}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  onClick={() => applyCustomTheme(theme)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyCustomTheme(theme); } }}
+                  className={cn(
+                    'relative flex h-[76px] w-[76px] cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] border p-2 transition-[transform,box-shadow,border-color,background-color] duration-200 will-change-transform hover:-translate-y-1 active:scale-95 select-none',
+                    isActive
+                      ? 'border-white/20 ring-2 ring-gd ring-offset-2 ring-offset-white shadow-[0_12px_24px_rgba(37,99,235,0.22)] dark:ring-offset-slate-950'
+                      : 'border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.06)]',
+                  )}
+                  style={{
+                    background: `linear-gradient(145deg, ${colors.bg}, ${colors.card})`,
+                    borderColor: `${colors.primary}40`,
+                  }}
+                >
+                  <div className="flex items-center justify-between px-0.5">
+                    <div className="h-1.5 w-5 rounded-full" style={{ backgroundColor: colors.primary }} />
+                    <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+                  </div>
+                  <div
+                    className="rounded-[10px] p-1.5 border"
+                    style={{ backgroundColor: colors.card, borderColor: `${colors.text}12` }}
+                  >
+                    <div className="h-1 w-6 rounded-full" style={{ backgroundColor: `${colors.text}30` }} />
+                    <div className="mt-1 h-1 w-full rounded-full" style={{ backgroundColor: `${colors.primary}25` }}>
+                      <div className="h-full rounded-full w-2/3" style={{ backgroundColor: colors.primary }} />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 px-0.5">
+                    <div className="h-1 flex-1 rounded-full" style={{ backgroundColor: colors.secondary }} />
+                    <div className="h-1 w-2.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+                  </div>
+                </div>
+
+                {isActive && (
+                  <div className="absolute -right-1 -top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-gd shadow-[0_2px_8px_rgba(37,99,235,0.45)]">
+                    <Check size={9} strokeWidth={3} className="text-white" />
+                  </div>
+                )}
+              </div>
+
+              <span className={cn(
+                'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+                isActive ? 'text-gd' : 'text-dk dark:text-white/80',
+              )}>
+                {theme.name}
+              </span>
+
+              <div className="flex items-center gap-1.5 -mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => openCriador(theme)}
+                  title="Editar"
+                  className="flex h-[20px] w-[20px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-gd dark:text-white/40 dark:hover:text-gd"
+                >
+                  <Pencil size={11} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteCustomTheme(theme)}
+                  title="Excluir"
+                  className="flex h-[20px] w-[20px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-red-400 dark:text-white/40 dark:hover:text-red-400"
+                >
+                  <Trash2 size={11} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <div className="text-center py-8 px-4 max-w-sm mx-auto space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-gd/10 text-gd flex items-center justify-center mx-auto">
+          <Wand2 size={22} />
+        </div>
+        <p className="text-sm font-black text-dk dark:text-white">Nenhum tema personalizado ainda</p>
+        <p className="text-xs text-gr dark:text-white/50 leading-relaxed">
+          Crie paletas exclusivas com verificação de acessibilidade e harmonias cromáticas.
+        </p>
+        <button
+          type="button"
+          onClick={() => openCriador()}
+          className="inline-flex items-center gap-2 rounded-2xl bg-gd px-4 py-2.5 text-xs font-black text-white shadow-md active:scale-95 transition-all select-none"
+        >
+          <Plus size={14} /> Criar Novo Tema
+        </button>
+      </div>
+    )
+  ) : (
+    <div className="flex flex-wrap justify-center items-start gap-x-4 gap-y-6">
+      {renderedThemeIcons}
+    </div>
+  )}
+  </motion.section>
 
  {/* Configurações de Tema */}
  <motion.section
@@ -639,6 +815,7 @@ export default function Customizacao() {
  </motion.section>
 
  {/* Meus Temas — user custom themes */}
+ {themeFilter !== 'custom' && (
  <motion.section
  initial={{ opacity: 0, y: 10 }}
  animate={{ opacity: 1, y: 0 }}
@@ -680,22 +857,32 @@ export default function Customizacao() {
  onClick={() => applyCustomTheme(theme)}
  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyCustomTheme(theme); } }}
  className={cn(
- 'relative flex h-[72px] w-[72px] cursor-pointer flex-col overflow-hidden rounded-[22px] border p-2.5 transition-[transform,box-shadow,border-color,background-color] duration-300 will-change-transform hover:-translate-y-0.5 active:scale-[0.98]',
+ 'relative flex h-[76px] w-[76px] cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] border p-2 transition-[transform,box-shadow,border-color,background-color] duration-200 will-change-transform hover:-translate-y-1 active:scale-95 select-none',
  isActive
  ? 'border-white/20 ring-2 ring-gd ring-offset-2 ring-offset-white shadow-[0_12px_24px_rgba(37,99,235,0.22)] dark:ring-offset-slate-950'
  : 'border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.06)]',
  )}
  style={{
- background: `linear-gradient(145deg, ${colors.primary}, ${colors.bg})`,
- WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+ background: `linear-gradient(145deg, ${colors.bg}, ${colors.card})`,
+ borderColor: `${colors.primary}40`,
  }}
  >
- <div className="mx-auto mb-1.5 h-1.5 w-7 shrink-0 rounded-full bg-white/40 mix-blend-overlay" />
- <div className="grid flex-1 grid-cols-2 gap-1.5">
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
- <div className="rounded-md bg-white/20 mix-blend-overlay" />
+ <div className="flex items-center justify-between px-0.5">
+ <div className="h-1.5 w-5 rounded-full" style={{ backgroundColor: colors.primary }} />
+ <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+ </div>
+ <div
+ className="rounded-[10px] p-1.5 border"
+ style={{ backgroundColor: colors.card, borderColor: `${colors.text}12` }}
+ >
+ <div className="h-1 w-6 rounded-full" style={{ backgroundColor: `${colors.text}30` }} />
+ <div className="mt-1 h-1 w-full rounded-full" style={{ backgroundColor: `${colors.primary}25` }}>
+ <div className="h-full rounded-full w-2/3" style={{ backgroundColor: colors.primary }} />
+ </div>
+ </div>
+ <div className="flex items-center gap-1 px-0.5">
+ <div className="h-1 flex-1 rounded-full" style={{ backgroundColor: colors.secondary }} />
+ <div className="h-1 w-2.5 rounded-full" style={{ backgroundColor: colors.accent }} />
  </div>
  </div>
 
@@ -709,19 +896,19 @@ export default function Customizacao() {
 
  {/* Theme name */}
  <span className={cn(
- 'w-full truncate text-center text-[10px] font-bold transition-colors',
- isActive ? 'text-gd' : 'text-gr dark:text-white/60',
+ 'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+ isActive ? 'text-gd' : 'text-dk dark:text-white/80',
  )}>
  {theme.name}
  </span>
 
  {/* Edit / Delete micro-buttons */}
- <div className="flex items-center gap-1.5">
+ <div className="flex items-center gap-1.5 -mt-0.5">
  <button
  type="button"
  onClick={() => openCriador(theme)}
  title="Editar"
- className="flex h-[22px] w-[22px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-gd dark:text-white/30 dark:hover:text-gd"
+ className="flex h-[20px] w-[20px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-gd dark:text-white/40 dark:hover:text-gd"
  >
  <Pencil size={11} />
  </button>
@@ -729,7 +916,7 @@ export default function Customizacao() {
  type="button"
  onClick={() => deleteCustomTheme(theme)}
  title="Excluir"
- className="flex h-[22px] w-[22px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-red-400 dark:text-white/30 dark:hover:text-red-400"
+ className="flex h-[20px] w-[20px] items-center justify-center rounded-md text-gr/60 transition-colors hover:text-red-400 dark:text-white/40 dark:hover:text-red-400"
  >
  <Trash2 size={11} />
  </button>
@@ -744,12 +931,13 @@ export default function Customizacao() {
  <button
  type="button"
  onClick={() => openCriador()}
- className="flex w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-gd/30 bg-gd/4 py-4 text-sm font-black text-gd transition-all hover:border-gd/50 hover:bg-gd/8 active:scale-[0.99]"
+ className="flex w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-gd/30 bg-gd/4 py-4 text-sm font-black text-gd transition-all hover:border-gd/50 hover:bg-gd/8 active:scale-[0.99] select-none"
  >
  <Plus size={16} />
  Criar Novo Tema
  </button>
  </motion.section>
+ )}
 
  {/* Criador de Temas modal — portal so it escapes CSS transforms */}
  {criadorOpen && createPortal(
