@@ -3,8 +3,10 @@ import { Home, Trophy, Heart, Book, Utensils, Calendar, Share2, Settings, User, 
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
-import { BADGES } from '../data/core/badges';
+import { ALL_BADGES as BADGES } from '../data/core/badges';
+import { NAV_DESKTOP_GROUPS, NAV_DRAWER_GROUPS, NAV_DRAWER_UTILITY, getNavLabel, type NavGroup } from '../data/core/nav-items';
 import { triggerHaptic } from '../utils/haptic';
+import { SearchBar } from './SearchBar';
 import { getJourneyDay } from '../utils/journey';
 import { getLevelInfo, calculateStreak } from '../utils/gamification';
 import Logo from '../assets/logo.svg?url';
@@ -17,97 +19,20 @@ export const getMenuItemById = (id: string) => {
   return null;
 };
 
-export const DESKTOP_GROUPS = [
-  {
-    title: 'Visão Geral',
-    color: 'gd',
-    items: [
-      { id: 'dashboard', icon: Home, label: 'Início' },
-      { id: 'calendario', icon: Calendar, label: 'Agenda' },
-    ],
-  },
-  {
-    title: 'Físico',
-    color: 'phys',
-    items: [
-      { id: 'treinos', icon: BicepsFlexed, label: 'Treinos' },
-      { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-      { id: 'checklist', icon: CheckSquare, label: 'Rotina' },
-      { id: 'saude', icon: Heart, label: 'Saúde' },
-      { id: 'passos', icon: Footprints, label: 'Passos' },
-    ],
-  },
-  {
-    title: 'Mental',
-    color: 'gd',
-    items: [
-      { id: 'mental', icon: Brain, label: 'Mente' },
-      { id: 'diario', icon: Book, label: 'Diário' },
-      { id: 'meditacao', icon: Wind, label: 'Meditação' },
-      { id: 'sono', icon: Moon, label: 'Sono' },
-      { id: 'crise', icon: AlertCircle, label: 'Emergência' },
-    ],
-  },
-  {
-    title: 'Desempenho Geral',
-    color: 'gd',
-    items: [
-      { id: 'metas', icon: Target, label: 'Metas' },
-      { id: 'xp', icon: Trophy, label: 'Progresso' },
-    ],
-  },
-  {
-    title: 'Ferramentas Gerais',
-    color: 'gd',
-    items: [
-      { id: 'perfil', icon: User, label: 'Perfil' },
-      { id: 'config', icon: Settings, label: 'Config' },
-      { id: 'customizacao', icon: Palette, label: 'Temas' },
-      { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
-      { id: 'ajuda', icon: HelpCircle, label: 'Ajuda' },
-    ],
-  },
-];
+const NAV_ICONS: Record<string, React.ElementType> = {
+  dashboard: Home, calendario: Calendar, treinos: BicepsFlexed, refeicoes: Utensils, checklist: CheckSquare,
+  saude: Heart, passos: Footprints, mental: Brain, diario: Book, meditacao: Wind, sono: Moon, crise: AlertCircle,
+  metas: Target, xp: Trophy, desafios: Flame, perfil: User, config: Settings, customizacao: Palette,
+  compartilhar: Share2, ajuda: HelpCircle,
+};
 
-export const MOBILE_DRAWER_GROUPS = [
-  {
-    title: 'Corpo & Saúde',
-    color: 'phys',
-    items: [
-      { id: 'refeicoes', icon: Utensils, label: 'Refeições' },
-      { id: 'saude', icon: Heart, label: 'Saúde' },
-      { id: 'passos', icon: Footprints, label: 'Passos' },
-    ],
-  },
-  {
-    title: 'Bem-Estar',
-    color: 'gd',
-    items: [
-      { id: 'diario', icon: Book, label: 'Diário' },
-      { id: 'meditacao', icon: Wind, label: 'Meditação' },
-      { id: 'sono', icon: Moon, label: 'Sono' },
-      { id: 'crise', icon: AlertCircle, label: 'Emergência' },
-      { id: 'calendario', icon: Calendar, label: 'Agenda' },
-    ],
-  },
-  {
-    title: 'Progresso',
-    color: 'gd',
-    items: [
-      { id: 'metas', icon: Target, label: 'Metas' },
-      { id: 'xp', icon: Trophy, label: 'XP' },
-      { id: 'desafios', icon: Flame, label: 'Desafios' },
-      { id: 'compartilhar', icon: Share2, label: 'Compartilhar' },
-    ],
-  },
-];
+const toNavItems = (ids: string[]) => ids.map((id) => ({ id, icon: NAV_ICONS[id] ?? LayoutGrid, label: getNavLabel(id) }));
+const toNavGroups = (groups: NavGroup[]) => groups.map((group) => ({ ...group, items: toNavItems(group.items) }));
 
-const MOBILE_UTILITY_ITEMS = [
-  { id: 'perfil', icon: User, label: 'Perfil' },
-  { id: 'config', icon: Settings, label: 'Config' },
-  { id: 'customizacao', icon: Palette, label: 'Temas' },
-  { id: 'ajuda', icon: HelpCircle, label: 'Ajuda' },
-];
+// Derivados de src/data/core/nav-items.ts, a única fonte da navegação.
+export const DESKTOP_GROUPS = toNavGroups(NAV_DESKTOP_GROUPS);
+export const MOBILE_DRAWER_GROUPS = toNavGroups(NAV_DRAWER_GROUPS);
+const MOBILE_UTILITY_ITEMS = toNavItems(NAV_DRAWER_UTILITY);
 
 export const Sidebar = React.memo(({ 
   activeTab, 
@@ -250,7 +175,7 @@ export const Sidebar = React.memo(({
       <div className="relative z-10 flex h-6 w-6 items-center justify-center">
         <Icon size={19} className={cn('transition-transform duration-200', isActive && 'scale-110')} />
       </div>
-      <span className="relative z-10 mt-1 text-[10.5px] leading-tight tracking-[0.01em]">
+      <span className="relative z-10 mt-1 text-xs leading-tight tracking-[0.01em]">
         {label}
       </span>
     </button>
@@ -279,7 +204,7 @@ export const Sidebar = React.memo(({
           {DESKTOP_GROUPS.map((group, i) => (
             <div key={i}>
               <p className={cn(
-                "text-[9.5px] font-extrabold uppercase tracking-[0.15em] px-3 mb-1.5",
+                "text-[11px] font-extrabold px-3 mb-1.5",
                 group.color === 'phys'
                   ? "text-[color:var(--color-phys)]/70"
                   : "text-gr/40 dark:text-white/20"
@@ -304,7 +229,7 @@ export const Sidebar = React.memo(({
                 {state.photoURL ? (
                   <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                 ) : (
-                  <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-xs font-black">
+                  <div className="w-full h-full bg-gd flex items-center justify-center text-white text-xs font-black">
                     {state.name?.charAt(0)?.toUpperCase() || '?'}
                   </div>
                 )}
@@ -320,7 +245,7 @@ export const Sidebar = React.memo(({
             <div className="flex-1 min-w-0 text-left">
               <p className="text-[13px] font-bold text-dk dark:text-white truncate leading-tight">{state.name}</p>
               {activeBadge ? (
-                <span className="mt-0.5 inline-flex max-w-full rounded-md bg-gd/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-gd">
+                <span className="mt-0.5 inline-flex max-w-full rounded-md bg-gd/10 px-1.5 py-0.5 text-[11px] font-black tracking-wider text-gd">
                   {activeBadge.name}
                 </span>
               ) : null}
@@ -429,7 +354,7 @@ export const Sidebar = React.memo(({
                     {state.photoURL ? (
                       <img src={state.photoURL} alt={state.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
-                      <div className="w-full h-full bg-linear-to-br from-gd to-gm flex items-center justify-center text-white text-sm font-black">
+                      <div className="w-full h-full bg-gd flex items-center justify-center text-white text-sm font-black">
                         {state.name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                     )}
@@ -446,7 +371,7 @@ export const Sidebar = React.memo(({
                     <p className="truncate text-base font-black text-dk dark:text-white leading-tight">
                       {state.name || 'Guerreiro(a)'}
                     </p>
-                    <p className="mt-0.5 truncate text-[11px] font-bold text-gd">
+                    <p className="mt-0.5 truncate text-[12.5px] font-bold text-gd">
                       {mobileProfileTitle} • <span className="text-gr dark:text-white/60">{lv.name}</span>
                     </p>
                   </div>
@@ -467,7 +392,7 @@ export const Sidebar = React.memo(({
                 {/* Quick Status Pill Bar */}
                 <div className="mt-3 flex items-center gap-2.5">
                   <div className="flex-1 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/5 dark:border-white/6 px-3 py-2">
-                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-gr dark:text-white/50">
+                    <div className="flex items-center justify-between text-xs font-black tracking-wider text-gr dark:text-white/50">
                       <span>Progresso XP</span>
                       <span className="text-gd">{xpPct}%</span>
                     </div>
@@ -479,16 +404,28 @@ export const Sidebar = React.memo(({
                   <div className="flex items-center gap-1.5 rounded-xl bg-orange-500/10 border border-orange-500/20 px-3 py-2 shrink-0">
                     <Flame size={15} className="text-orange-500" />
                     <div>
-                      <p className="text-[9px] font-black uppercase tracking-wider text-orange-600 dark:text-orange-400 leading-none">Ofensiva</p>
+                      <p className="text-[11px] font-black tracking-wider text-orange-600 dark:text-orange-400 leading-none">Ofensiva</p>
                       <p className="mt-0.5 text-xs font-black text-orange-500 leading-none">{streak} {streak === 1 ? 'dia' : 'dias'}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
+              {/* Plano "Duas metades": busca no topo da gaveta Mais */}
+              <div className="px-5 pt-3 shrink-0 relative z-10">
+                <SearchBar
+                  setActiveTab={(tab) => { setActiveTab(tab); setIsMobileMenuOpen(false); }}
+                  className="w-full"
+                  isOpen={true}
+                  hideCloseButton={true}
+                  autoFocus={false}
+                  variant="overlay"
+                />
+              </div>
+
               {/* Quick 1-Tap Action Shortcuts */}
               <div className="px-5 pt-3 pb-1 shrink-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/60 dark:text-white/35 mb-2">Ações Rápidas</p>
+                <p className="text-xs font-black text-gr/60 dark:text-white/35 mb-2">Ações Rápidas</p>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -500,7 +437,7 @@ export const Sidebar = React.memo(({
                     className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-yellow-500/25 bg-yellow-500/[0.07] p-2.5 transition active:scale-95 select-none"
                   >
                     <Zap size={17} className="text-yellow-500" />
-                    <span className="text-[10.5px] font-black text-dk dark:text-white">Foco</span>
+                    <span className="text-xs font-black text-dk dark:text-white">Foco</span>
                   </button>
 
                   <button
@@ -513,7 +450,7 @@ export const Sidebar = React.memo(({
                     className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.07] p-2.5 transition active:scale-95 select-none"
                   >
                     <Droplets size={17} className="text-cyan-500" />
-                    <span className="text-[10.5px] font-black text-dk dark:text-white">+ Água</span>
+                    <span className="text-xs font-black text-dk dark:text-white">+ Água</span>
                   </button>
 
                   <button
@@ -526,7 +463,7 @@ export const Sidebar = React.memo(({
                     className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-2.5 transition active:scale-95 select-none"
                   >
                     <Book size={17} className="text-emerald-500" />
-                    <span className="text-[10.5px] font-black text-dk dark:text-white">Diário</span>
+                    <span className="text-xs font-black text-dk dark:text-white">Diário</span>
                   </button>
                 </div>
               </div>
@@ -536,7 +473,7 @@ export const Sidebar = React.memo(({
                 {MOBILE_DRAWER_GROUPS.map((group, i) => (
                   <div key={i}>
                     <p className={cn(
-                      "text-[10px] font-black uppercase tracking-[0.18em] mb-2",
+                      "text-xs font-black mb-2",
                       group.color === 'phys' ? 'text-[color:var(--color-phys)]' : 'text-gd'
                     )}>
                       {group.title}
@@ -571,7 +508,7 @@ export const Sidebar = React.memo(({
                             )}>
                               <item.icon size={17} />
                             </div>
-                            <span className="text-[12px] leading-tight truncate">
+                            <span className="text-[13px] leading-tight truncate">
                               {item.label}
                             </span>
                           </button>
@@ -597,7 +534,7 @@ export const Sidebar = React.memo(({
                           setIsMobileMenuOpen(false);
                         }}
                         className={cn(
-                          "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-all active:scale-95",
+                          "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[12.5px] font-bold transition-all active:scale-95",
                           isActive
                             ? "bg-gd/10 text-gd"
                             : "text-gr hover:text-dk dark:text-white/50 dark:hover:text-white/80"
@@ -610,7 +547,7 @@ export const Sidebar = React.memo(({
                   })}
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-[11px] text-gr/60 dark:text-white/35">
+                <div className="flex items-center justify-between pt-1 text-[12.5px] text-gr/60 dark:text-white/35">
                   <span>FlexoraMind v0.55.1</span>
                   <button
                     type="button"

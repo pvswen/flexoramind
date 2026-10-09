@@ -193,13 +193,13 @@ export const Checklist = React.memo(function Checklist({
               <div className="w-2.5 h-2.5 rounded-full bg-gd animate-pulse" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">Foco ativo — {timerText}</p>
-              <p className="text-[11px] text-gr dark:text-white/60 truncate">{pomodoro.taskName || 'Pomodoro em andamento'}</p>
+              <p className="text-xs font-black text-gd">Foco ativo — {timerText}</p>
+              <p className="text-[12.5px] text-gr dark:text-white/60 truncate">{pomodoro.taskName || 'Pomodoro em andamento'}</p>
             </div>
             <button
               type="button"
               onClick={() => updatePomodoro({ running: !pomodoro.running })}
-              className="shrink-0 rounded-xl border border-gd/25 bg-gd/10 px-3 py-1.5 text-[11px] font-black text-gd hover:bg-gd/20 transition-colors select-none active:scale-95"
+              className="shrink-0 rounded-xl border border-gd/25 bg-gd/10 px-3 py-1.5 text-[12.5px] font-black text-gd hover:bg-gd/20 transition-colors select-none active:scale-95"
             >
               {pomodoro.running ? 'Pausar' : 'Retomar'}
             </button>
@@ -209,20 +209,20 @@ export const Checklist = React.memo(function Checklist({
 
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6')}>
         <CardGlow />
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-75" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gd opacity-75" />
         <div className="absolute inset-0 pointer-events-none bg-linear-to-br from-gd/10 via-transparent to-gl/10" />
 
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] uppercase tracking-[0.18em] font-black text-gd">
+              <p className="inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-xs font-black text-gd">
                 <Sparkles size={11} />
                 Rotina do Dia
               </p>
               <h2 className="mt-1 font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Painel de consistência</h2>
             </div>
             <div className="rounded-2xl border border-gd/25 bg-gd/10 px-3 py-2 text-right">
-              <p className="text-[10px] uppercase tracking-[0.14em] font-black text-gd">Concluído</p>
+              <p className="text-xs font-black text-gd">Concluído</p>
               <p className="text-2xl font-black text-dk dark:text-white leading-none">{pct}%</p>
             </div>
           </div>
@@ -230,9 +230,9 @@ export const Checklist = React.memo(function Checklist({
           {/* Barra de Energia do Dia — Fase 2.1 */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/50">Energia do dia</span>
+              <span className="text-xs font-black text-gr dark:text-white/50">Energia do dia</span>
               <span className={cn(
-                'text-[10px] font-black',
+                'text-xs font-black',
                 pct === 100 ? 'text-gd' : pct >= 67 ? 'text-emerald-400' : pct >= 34 ? 'text-yellow-400' : 'text-orange-400'
               )}>
                 {pct === 100 ? '🎉 Rotina completa!' : pct >= 67 ? '⚡ Quase lá!' : pct >= 34 ? '🔥 Bom ritmo!' : '💪 Começando...'}
@@ -246,7 +246,7 @@ export const Checklist = React.memo(function Checklist({
                 className={cn(
                   'h-full rounded-full transition-colors',
                   pct === 100
-                    ? 'bg-linear-to-r from-gd via-gm to-gl'
+                    ? 'bg-gd'
                     : pct >= 67
                       ? 'bg-linear-to-r from-emerald-500 to-gd'
                       : pct >= 34
@@ -259,22 +259,22 @@ export const Checklist = React.memo(function Checklist({
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
-              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Tarefas feitas</p>
+              <p className="text-[11px] font-black text-gr dark:text-white/50">Tarefas feitas</p>
               <p className="mt-1 text-lg font-black text-dk dark:text-white">{doneCount}/{TOTAL_TASKS}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
-              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Sequência</p>
+              <p className="text-[11px] font-black text-gr dark:text-white/50">Sequência</p>
               <p className="mt-1 flex items-center gap-1 text-lg font-black text-dk dark:text-white">
                 {streak}
                 <Flame size={14} className="text-gd" />
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
-              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Módulo ativo</p>
+              <p className="text-[11px] font-black text-gr dark:text-white/50">Módulo ativo</p>
               <p className="mt-1 text-sm font-black text-dk dark:text-white line-clamp-1">{activeModule.title}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
-              <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/50">Status</p>
+              <p className="text-[11px] font-black text-gr dark:text-white/50">Status</p>
               <p className="mt-1 text-sm font-black text-gd line-clamp-2">{statusLabel}</p>
             </div>
           </div>
@@ -303,14 +303,14 @@ export const Checklist = React.memo(function Checklist({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-base" style={{ color: moduleItem.color }}>{moduleItem.icon}</span>
-                  <span className={cn('text-[10px] font-black', isActive ? 'text-gd' : 'text-gr dark:text-white/50')}>
+                  <span className={cn('text-xs font-black', isActive ? 'text-gd' : 'text-gr dark:text-white/50')}>
                     {itemBreakdown?.pct ?? 0}%
                   </span>
                 </div>
                 <p className={cn('mt-1 text-xs font-black', isActive ? 'text-dk dark:text-white' : 'text-gr dark:text-white/70')}>
                   {moduleItem.title}
                 </p>
-                <p className="text-[10px] text-gr dark:text-white/45 mt-0.5">
+                <p className="text-xs text-gr dark:text-white/45 mt-0.5">
                   {itemBreakdown?.done ?? 0}/{itemBreakdown?.total ?? moduleItem.tasks.length}
                 </p>
               </button>
@@ -321,7 +321,7 @@ export const Checklist = React.memo(function Checklist({
 
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_330px]">
         <div className={cn(glassCardClass, 'relative overflow-hidden')}>
-          <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gd" />
           <CardGlow />
 
           <div className="relative z-10 p-4 sm:p-5">
@@ -335,18 +335,18 @@ export const Checklist = React.memo(function Checklist({
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base font-black text-dk dark:text-white line-clamp-1">{activeModule.title}</h3>
-                  <p className="text-[11px] text-gr dark:text-white/50">{activeModuleDone} de {activeModule.tasks.length} tarefas concluídas</p>
+                  <p className="text-[12.5px] text-gr dark:text-white/50">{activeModuleDone} de {activeModule.tasks.length} tarefas concluídas</p>
                 </div>
               </div>
 
-              <span className="shrink-0 rounded-full border border-gd/25 bg-gd/12 px-3 py-1 text-[10px] font-black text-gd">
+              <span className="shrink-0 rounded-full border border-gd/25 bg-gd/12 px-3 py-1 text-xs font-black text-gd">
                 {activeModulePct}%
               </span>
             </div>
 
             <div className="mb-4 h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-linear-to-r from-gd to-gl transition-all duration-700"
+                className="h-full rounded-full bg-gd transition-all duration-700"
                 style={{ width: `${activeModulePct}%` }}
               />
             </div>
@@ -369,7 +369,7 @@ export const Checklist = React.memo(function Checklist({
                       setStatusFilter(tab.id);
                     }}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-black transition-all shrink-0 select-none active:scale-95',
+                      'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[12.5px] font-black transition-all shrink-0 select-none active:scale-95',
                       active
                         ? 'bg-gd text-white shadow-xs'
                         : 'border border-white/10 bg-black/4 dark:bg-white/5 text-gr dark:text-white/60 hover:border-gd/25'
@@ -377,7 +377,7 @@ export const Checklist = React.memo(function Checklist({
                   >
                     <span>{tab.label}</span>
                     <span className={cn(
-                      'rounded-full px-1.5 py-0.2 text-[9px] font-bold',
+                      'rounded-full px-1.5 py-0.2 text-[11px] font-bold',
                       active ? 'bg-white/20 text-white' : 'bg-black/8 dark:bg-white/10 text-gr dark:text-white/60'
                     )}>
                       {tab.count}
@@ -434,7 +434,7 @@ export const Checklist = React.memo(function Checklist({
                           {task.text}
                         </p>
                         {task.actionTab ? (
-                          <p className="mt-1 text-[10px] uppercase tracking-[0.12em] font-bold text-gd/75">Atalho disponível</p>
+                          <p className="mt-1 text-xs font-bold text-gd/75">Atalho disponível</p>
                         ) : null}
                       </div>
 
@@ -497,13 +497,13 @@ export const Checklist = React.memo(function Checklist({
                   <span className="text-xl">🎉</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-black text-gd">{activeModule.title} concluído!</p>
-                    <p className="text-[11px] text-gr dark:text-white/55">Módulo 100% completo. Bora pro próximo!</p>
+                    <p className="text-[12.5px] text-gr dark:text-white/55">Módulo 100% completo. Bora pro próximo!</p>
                   </div>
                   {activeModuleIdx < ROUTINE_MODULES.length - 1 && (
                     <button
                       type="button"
                       onClick={() => { playSound('UI'); setActiveModuleIdx(activeModuleIdx + 1); }}
-                      className="shrink-0 rounded-xl bg-gd px-3 py-1.5 text-[11px] font-black text-white shadow-sm active:scale-95 select-none"
+                      className="shrink-0 rounded-xl bg-gd px-3 py-1.5 text-[12.5px] font-black text-white shadow-sm active:scale-95 select-none"
                     >
                       Próximo
                     </button>
@@ -517,11 +517,11 @@ export const Checklist = React.memo(function Checklist({
         <div className="space-y-5">
           <div ref={focusCardRef} className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
             <CardGlow />
-            <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gd" />
 
             <div className="relative z-10">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-xs font-black text-gd">
                   <Zap size={11} />
                   Modo foco
                 </span>
@@ -560,7 +560,7 @@ export const Checklist = React.memo(function Checklist({
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <p className="text-4xl font-black tabular-nums text-dk dark:text-white">{timerText}</p>
-                    <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                    <p className="mt-1 text-xs font-black text-gd">
                       {pomodoro.phase === 'focus' ? 'Foco ativo' : 'Pausa'}
                     </p>
                   </div>
@@ -568,7 +568,7 @@ export const Checklist = React.memo(function Checklist({
               </div>
 
               <div className="mt-4 rounded-2xl border border-white/10 bg-black/4 dark:bg-white/6 p-3">
-                <p className="text-[10px] uppercase tracking-[0.13em] font-black text-gr dark:text-white/50">Concentrando em</p>
+                <p className="text-xs font-black text-gr dark:text-white/50">Concentrando em</p>
                 <p className="mt-1 text-sm font-bold text-dk dark:text-white line-clamp-2">{pomodoro.taskName || 'Nenhuma tarefa definida'}</p>
               </div>
 
@@ -595,10 +595,10 @@ export const Checklist = React.memo(function Checklist({
 
           <div className={cn(glassCardClass, 'relative overflow-hidden p-4 sm:p-5')}>
             <CardGlow />
-            <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-gd to-gl" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gd" />
 
             <div className="relative z-10">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] font-black text-gd">
+              <div className="flex items-center gap-2 text-xs font-black text-gd">
                 <Sparkles size={12} />
                 Resumo da rotina
               </div>
@@ -607,25 +607,25 @@ export const Checklist = React.memo(function Checklist({
                 {moduleBreakdown.map((item) => (
                   <div key={item.id} className="rounded-2xl border border-white/10 bg-black/4 dark:bg-white/5 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-black text-dk dark:text-white">{item.title}</p>
-                      <span className="text-[10px] font-black text-gd">{item.done}/{item.total}</span>
+                      <p className="text-[12.5px] font-black text-dk dark:text-white">{item.title}</p>
+                      <span className="text-xs font-black text-gd">{item.done}/{item.total}</span>
                     </div>
                     <div className="mt-2 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                      <div className="h-full rounded-full bg-linear-to-r from-gd to-gl" style={{ width: `${item.pct}%` }} />
+                      <div className="h-full rounded-full bg-gd" style={{ width: `${item.pct}%` }} />
                     </div>
                   </div>
                 ))}
               </div>
 
               <div className="mt-4 rounded-2xl border border-gd/20 bg-gd/8 p-3.5">
-                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-gr dark:text-white/60 italic">
+                <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-gr dark:text-white/60 italic">
                   <Target size={13} className="mt-0.5 shrink-0 text-gd" />
                   Consistência diária supera intensidade isolada. Complete o que for possível hoje e avance amanhã.
                 </p>
               </div>
 
               <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-black/4 dark:bg-white/6 px-3 py-2.5">
-                <span className="text-[11px] font-black text-dk dark:text-white flex items-center gap-2">
+                <span className="text-[12.5px] font-black text-dk dark:text-white flex items-center gap-2">
                   <Zap size={13} className="text-gd" />
                   XP previsto hoje
                 </span>
@@ -650,11 +650,11 @@ export const Checklist = React.memo(function Checklist({
               exit={{ opacity: 0, y: 10 }}
               className="w-full max-w-md rounded-3xl border border-black/10 dark:border-white/10 bg-cr dark:bg-sb shadow-2xl overflow-hidden"
             >
-              <div className="h-1 bg-linear-to-r from-gd to-gl" />
+              <div className="h-1 bg-gd" />
               <div className="p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.14em] font-black text-gd">Detalhes da tarefa</p>
+                    <p className="text-xs font-black text-gd">Detalhes da tarefa</p>
                     <h4 className="mt-1 text-sm font-black text-white">{selectedTask.moduleTitle}</h4>
                   </div>
                   <button
@@ -669,7 +669,7 @@ export const Checklist = React.memo(function Checklist({
 
                 <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3.5">
                   <p className="text-sm font-semibold text-white leading-relaxed">{selectedTask.text}</p>
-                  <p className="mt-2 text-[11px] text-white/60 flex items-center gap-1.5">
+                  <p className="mt-2 text-[12.5px] text-white/60 flex items-center gap-1.5">
                     <Clock3 size={12} className="text-gd" />
                     A recompensa por tarefa concluída é de 10 XP.
                   </p>

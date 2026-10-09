@@ -206,13 +206,13 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
             <div className="flex-1 bg-[#0a0d06] p-8 sm:p-12 flex items-center justify-center relative overflow-hidden min-h-[400px] lg:min-h-0">
               {/* Decorative Background for Preview */}
               <div className="absolute inset-0 opacity-20">
-                <div className="absolute inset-0 bg-linear-to-br from-gd/18 via-transparent to-gm/12" />
+                <div className="absolute inset-0 " />
               </div>
 
               <div className="relative z-10 w-full max-w-[320px] aspect-[9/16] rounded-3xl overflow-hidden shadow-[0_32px_64px_-12px_rgba(0,0,0,0.5)] border border-white/10 group">
                 <canvas ref={canvasRef} className="w-full h-full block" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <p className="text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <p className="text-white text-xs font-bold tracking-widest flex items-center gap-2">
                     <Sparkles size={14} /> Pronto para brilhar
                   </p>
                 </div>
@@ -229,7 +229,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
               <div className="space-y-8 flex-1">
                 {/* Message Input */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-gm uppercase tracking-widest">
+                  <div className="flex items-center gap-2 text-[12.5px] font-bold text-gm tracking-widest">
                     <MessageSquare size={14} /> Sua Mensagem
                   </div>
                   <div className="relative">
@@ -249,7 +249,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                     {msgError && <p className="text-red-500 text-xs mt-1 font-bold">{msgError}</p>}
                     <button 
                       onClick={() => setMsg('Foco no processo, os resultados virão! 🚀')}
-                      className="absolute bottom-3 right-3 text-[10px] bg-gp dark:bg-gd/20 text-gd px-2 py-1 rounded-md font-bold hover:bg-gd hover:text-white transition-colors"
+                      className="absolute bottom-3 right-3 text-xs bg-gp dark:bg-gd/20 text-gd px-2 py-1 rounded-md font-bold hover:bg-gd hover:text-white transition-colors"
                     >
                       Sugestão
                     </button>
@@ -258,7 +258,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
 
                 {/* Theme Selection */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-gm uppercase tracking-widest">
+                  <div className="flex items-center gap-2 text-[12.5px] font-bold text-gm tracking-widest">
                     <Palette size={14} /> Estilo Visual
                   </div>
                   <div className="grid grid-cols-3 gap-3">
@@ -277,7 +277,7 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                           "w-full aspect-square rounded-lg shadow-inner",
                           s === 'dark' ? "bg-[#0a0d06]" : s === 'light' ? "bg-[#f9f7f2]" : "bg-[#0c1a08]"
                         )} />
-                        <span className="text-[10px] font-bold uppercase tracking-tighter text-gr dark:text-white/70">
+                        <span className="text-xs font-bold tracking-tighter text-gr dark:text-white/70">
                           {s === 'dark' ? 'Moderno' : s === 'light' ? 'Minimal' : 'Organic'}
                         </span>
                       </button>
@@ -291,8 +291,8 @@ export function ShareModal({ isOpen, onClose }: ShareModalProps) {
                     <Sparkles size={20} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-gd uppercase tracking-wide mb-1">Dica de Sucesso</h4>
-                    <p className="text-[11px] text-gd/80 leading-relaxed">
+                    <h4 className="text-xs font-bold text-gd tracking-wide mb-1">Dica de Sucesso</h4>
+                    <p className="text-[12.5px] text-gd/80 leading-relaxed">
                       Marque a hashtag <span className="font-bold">#FlexoraMind</span> para que possamos ver sua evolução!
                     </p>
                   </div>

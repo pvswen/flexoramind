@@ -53,7 +53,7 @@ export function PageHero({
     >
       <div className={cn('absolute inset-x-0 top-0 h-1 bg-linear-to-r opacity-75', accentClassName)} />
       <CardGlow />
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/10 via-transparent to-gm/8" />
+      <div className="pointer-events-none absolute inset-0 " />
 
       <div className={cn(
         'relative z-10 gap-5',
@@ -102,7 +102,7 @@ export function PageHero({
                         <MetricIcon size={13} />
                       </div>
                     ) : null}
-                    <p className="min-w-0 truncate text-[9px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/50">
+                    <p className="min-w-0 truncate text-[11px] font-black text-gr dark:text-white/50">
                       {metric.label}
                     </p>
                   </div>
@@ -110,7 +110,7 @@ export function PageHero({
                     {metric.value}
                   </div>
                   {metric.helper ? (
-                    <p className="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug text-gr dark:text-white/45">
+                    <p className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-gr dark:text-white/45">
                       {metric.helper}
                     </p>
                   ) : null}

@@ -156,7 +156,7 @@ export const DailyMissions = React.memo(({ currentDay }: DailyMissionsProps) => 
             <div className="w-7 h-7 rounded-lg bg-yellow-400/15 flex items-center justify-center">
               <Zap size={14} className="text-yellow-400" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-[2.5px] text-yellow-400">
+            <span className="text-xs font-black text-yellow-400">
               Missões do Dia
             </span>
           </div>
@@ -166,12 +166,12 @@ export const DailyMissions = React.memo(({ currentDay }: DailyMissionsProps) => 
                 key="done"
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="text-[10px] font-black text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full"
+                className="text-xs font-black text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full"
               >
                 ✨ +{totalXP} XP
               </motion.span>
             ) : (
-              <motion.span key="prog" className="text-[10px] text-gr font-bold">
+              <motion.span key="prog" className="text-xs text-gr font-bold">
                 {claimedXP}/{totalXP} XP
               </motion.span>
             )}
@@ -207,17 +207,17 @@ export const DailyMissions = React.memo(({ currentDay }: DailyMissionsProps) => 
                   <p className={cn('text-sm font-bold leading-tight', done ? 'text-yellow-400' : 'text-dk dark:text-white')}>
                     {mission.title}
                   </p>
-                  <p className="text-[10px] text-gr mt-0.5 truncate">{mission.desc}</p>
+                  <p className="text-xs text-gr mt-0.5 truncate">{mission.desc}</p>
                 </div>
                 <div className="shrink-0">
                   {done ? (
                     <CheckCircle2 size={18} className="text-yellow-400" />
                   ) : ready ? (
-                    <span className="text-[10px] font-black text-yellow-400 bg-yellow-400/15 px-2 py-0.5 rounded-lg">
+                    <span className="text-xs font-black text-yellow-400 bg-yellow-400/15 px-2 py-0.5 rounded-lg">
                       +{mission.xp}
                     </span>
                   ) : (
-                    <span className="text-[10px] text-gr/60 font-bold">+{mission.xp}</span>
+                    <span className="text-xs text-gr/60 font-bold">+{mission.xp}</span>
                   )}
                 </div>
               </motion.button>
@@ -233,7 +233,7 @@ export const DailyMissions = React.memo(({ currentDay }: DailyMissionsProps) => 
             transition={{ duration: 0.6, ease: 'easeOut' }}
           />
         </div>
-        <p className="text-[10px] text-gr mt-1.5 text-right">
+        <p className="text-xs text-gr mt-1.5 text-right">
           {completedToday.size}/{missions.length} missões
         </p>
       </div>

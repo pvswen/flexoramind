@@ -21,7 +21,7 @@ export function Loading({ isMobile = false }: { isMobile?: boolean }) {
           initial={{ opacity: 0.4 }}
           animate={{ opacity: [0.4, 0.9, 0.4] }}
           transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="text-[11px] md:text-xs font-bold tracking-[0.14em] uppercase text-gr"
+          className="text-[12.5px] md:text-xs font-bold text-gr"
         >
           Carregando
         </motion.div>

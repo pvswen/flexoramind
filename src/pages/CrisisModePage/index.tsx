@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Heart, Pause, Phone, Play, RotateCcw, ShieldCheck, Wind } from 'lucide-react';
 import { CardGlow } from '../../components/CardGlow';
 import { cn, glassCardClass } from '../../lib/utils';
-import { pageTransition } from '../../lib/motion';
 import { triggerHaptic } from '../../utils/haptic';
 
 const EMERGENCY_CONTACTS = [
@@ -37,7 +36,7 @@ function SectionTitle({ icon: Icon, label, title, helper }: { icon: React.Elemen
         <Icon size={20} />
       </div>
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-red-500">{label}</p>
+        <p className="text-xs font-black text-red-500">{label}</p>
         <h2 className="mt-0.5 text-xl font-black leading-tight text-dk dark:text-white">{title}</h2>
         {helper ? <p className="mt-1 text-sm leading-relaxed text-gr dark:text-white/55">{helper}</p> : null}
       </div>
@@ -101,18 +100,13 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={pageTransition}
-      className="app-page-spacing app-page-stack overflow-x-hidden"
-    >
-      <section className="relative overflow-hidden rounded-[32px] border border-red-500/20 bg-linear-to-br from-red-500/14 via-orange-500/8 to-transparent p-5 shadow-[0_24px_56px_rgba(239,68,68,0.14)]">
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-red-600 to-orange-500 opacity-80" />
+    // Emergência abre sem animação de entrada: o conteúdo aparece de imediato.
+    <div className="app-page-spacing app-page-stack overflow-x-hidden">
+      <section className="relative overflow-hidden rounded-[32px] border border-red-500/20 bg-red-500/[0.07] p-5">
+        <div className="absolute inset-x-0 top-0 h-1 bg-red-700" />
         <div className="relative z-10 grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-red-600 dark:text-red-300">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-black text-red-600 dark:text-red-300">
               <AlertTriangle size={12} />
               Emergência
             </div>
@@ -126,7 +120,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             <a
               href="tel:192"
-              className="flex min-h-[58px] items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-red-600 to-orange-500 px-4 py-3 text-center text-sm font-black text-white shadow-lg shadow-red-500/20"
+              className="flex min-h-[58px] items-center justify-center gap-2 rounded-2xl bg-red-700 px-4 py-3 text-center text-base font-black text-white shadow-lg shadow-red-700/20"
             >
               <Phone size={18} />
               Ligar 192
@@ -162,7 +156,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
                     : 'border-black/5 bg-black/[0.025] dark:border-white/8 dark:bg-white/[0.03]',
                 )}
               >
-                <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl', contact.primary ? 'bg-red-500 text-white' : 'bg-red-500/10 text-red-500')}>
+                <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl', contact.primary ? 'bg-red-700 text-white' : 'bg-red-500/10 text-red-500')}>
                   <Phone size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -255,14 +249,14 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
                 transition={{ duration: breathCue === 'Inspire' ? 4 : 6, ease: [0.37, 0, 0.2, 1] }}
               />
               <motion.div
-                className="h-28 w-28 rounded-full bg-linear-to-br from-gd to-gm opacity-70 blur-sm"
+                className="h-28 w-28 rounded-full bg-gd opacity-70 blur-sm"
                 animate={{ scale: isBreathing && breathCue === 'Inspire' ? 1.2 : 0.84 }}
                 transition={{ duration: breathCue === 'Inspire' ? 4 : 6, ease: [0.37, 0, 0.2, 1] }}
               />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                 <p className="text-3xl font-black text-dk dark:text-white">{isBreathing ? breathCue : 'Preparar'}</p>
                 <p className="mt-1 text-sm font-black text-gd">{isBreathing ? `${breathCount}s` : 'quando puder'}</p>
-                <p className="mt-2 text-[10px] font-bold text-gr dark:text-white/45">{Math.floor(breathSeconds / 60)}min {breathSeconds % 60}s</p>
+                <p className="mt-2 text-xs font-bold text-gr dark:text-white/45">{Math.floor(breathSeconds / 60)}min {breathSeconds % 60}s</p>
               </div>
             </div>
             <div className="flex w-full gap-2">
@@ -321,7 +315,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
           </a>
           <a
             href="tel:188"
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 text-sm font-black text-white active:scale-95 transition-all select-none"
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-red-700 px-4 py-3 text-sm font-black text-white active:scale-95 transition-all select-none"
           >
             <Phone size={18} />
             Ligar 188
@@ -332,6 +326,6 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
       <div className="rounded-2xl border border-red-500/18 bg-red-500/8 p-4 text-xs leading-relaxed text-red-700 dark:text-red-200">
         O app não substitui atendimento profissional, CVV ou emergência. Se o risco aumentar, ligue 192, 190 ou 193 imediatamente.
       </div>
-    </motion.div>
+    </div>
   );
 });

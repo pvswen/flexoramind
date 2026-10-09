@@ -89,16 +89,16 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
               <div className={cn('p-2 rounded-xl bg-gp mb-2', stat.color)}>
                 <stat.icon size={18} />
               </div>
-              <div className="text-[10px] font-bold text-gr uppercase">{stat.label}</div>
+              <div className="text-xs font-bold text-gr ">{stat.label}</div>
               <div className="text-xl font-serif font-black text-dk">{stat.value}</div>
-              <div className={cn('text-[10px] font-bold', stat.color)}>{stat.sub}</div>
+              <div className={cn('text-xs font-bold', stat.color)}>{stat.sub}</div>
               {stat.editable && (
                 <button
                   onClick={() => {
                     setWeightGoalForm({ weight: state.weight || 0, weightGoal: state.weightGoal || 0 });
                     setShowWeightGoalModal(true);
                   }}
-                  className="mt-1 text-[10px] text-gd font-bold underline"
+                  className="mt-1 text-xs text-gd font-bold underline"
                 >
                   Editar
                 </button>
@@ -124,7 +124,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
                 </p>
                 <button
                   onClick={onEditHydrationGoal}
-                  className="text-[10px] text-gd font-bold hover:underline transition-all"
+                  className="text-xs text-gd font-bold hover:underline transition-all"
                 >
                   Editar Meta
                 </button>
@@ -191,7 +191,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
         {/* History & Reminders */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gl/10 relative z-10">
           <div className="rounded-2xl border border-gd/20 bg-gd/8 p-4">
-            <h4 className="text-xs font-bold text-gr uppercase mb-2 flex items-center gap-2">
+            <h4 className="text-xs font-bold text-gr mb-2 flex items-center gap-2">
               <CalendarDays size={14} /> Histórico na Agenda
             </h4>
             <p className="text-xs text-gr leading-relaxed">
@@ -208,7 +208,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
           </div>
 
           <div>
-            <h4 className="text-xs font-bold text-gr uppercase mb-3 flex items-center gap-2">
+            <h4 className="text-xs font-bold text-gr mb-3 flex items-center gap-2">
               <Bell size={14} /> Lembretes
             </h4>
             <div className="p-4 rounded-xl bg-blue-500/5 dark:bg-blue-400/5 border border-blue-500/10 dark:border-blue-400/10">
@@ -273,7 +273,7 @@ export const SaudeCheckin: React.FC<SaudeCheckinProps> = ({
               </div>
             </div>
             <div className="p-3 bg-gp rounded-xl border border-gl/20">
-              <div className="text-[10px] font-bold text-gd uppercase mb-1">Dica Personalizada</div>
+              <div className="text-xs font-bold text-gd mb-1">Dica Personalizada</div>
               <div className="text-xs text-dk">
                 Baseado no seu TDEE, para perda saudável consuma cerca de{' '}
                 <span className="font-bold">{tdee - 500} kcal</span> por dia.

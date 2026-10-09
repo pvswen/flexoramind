@@ -93,21 +93,26 @@
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  /* Redesign "Duas metades": fontes servidas pelo app (src/main.tsx) */
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Global compact density (fonts + spacing/buttons) */
-  --spacing: 0.23rem;
-  --text-xs: 0.7rem;
-  --text-sm: 0.82rem;
-  --text-base: 0.94rem;
-  --text-lg: 1.06rem;
-  --text-xl: 1.18rem;
-  --text-2xl: 1.36rem;
-  --text-3xl: 1.62rem;
-  --text-4xl: 1.96rem;
-  --text-5xl: 2.4rem;
+  /* Escala legível: espaçamento padrão e texto a partir de 12 px */
+  --spacing: 0.25rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 2.75rem;
+
+  /* Hierarquia por peso moderado: font-black e extrabold deixam de gritar */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
 
   --color-gd: var(--theme-gd);
   --color-gm: var(--theme-gm);
@@ -115,35 +120,56 @@
   --color-gp: var(--theme-gp);
   --color-gxp: var(--theme-gxp);
   --color-phys: var(--color-phys);
-  --color-cr: #f0f0e8;
-  --color-cd: #e0ddd0;
+  --color-corpo: var(--theme-corpo);
+  --color-mente: var(--theme-mente);
+  --color-cr: #F1F3F2;
+  --color-cd: #FFFFFF;
   --color-sb: #ffffff;
-  --color-dk: #171717;
-  --color-dk2: #262626;
-  --color-dk3: #404040;
-  --color-gr: #5a606a;
-  --color-grl: #8a919e;
+  --color-dk: #1A2230;
+  --color-dk2: #263042;
+  --color-dk3: #3A4558;
+  --color-gr: #5B6472;
+  --color-grl: #7C8594;
 
-  --shadow-sh: 0 2px 12px rgba(15, 23, 42, 0.04);
-  --shadow-shl: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-sh: 0 1px 2px rgba(26, 34, 48, 0.06);
+  --shadow-shl: 0 8px 24px rgba(26, 34, 48, 0.08);
 
-  --radius-r: 18px;
-  --radius-rs: 11px;
+  /* Redesign: famílias de cor fixas viram as escalas de Mente (frias) e Corpo (quentes).
+     red/rose/green/emerald continuam como perigo e sucesso. */
+  --color-blue-50: #F0F0FD; --color-blue-100: #E2E2FB; --color-blue-200: #C9C8F7; --color-blue-300: #A9A8F2; --color-blue-400: #8483F5; --color-blue-500: #6261E0; --color-blue-600: #4C4BD0; --color-blue-700: #3D3CAE; --color-blue-800: #31308A; --color-blue-900: #282770; --color-blue-950: #1A1948;
+  --color-indigo-50: #F0F0FD; --color-indigo-100: #E2E2FB; --color-indigo-200: #C9C8F7; --color-indigo-300: #A9A8F2; --color-indigo-400: #8483F5; --color-indigo-500: #6261E0; --color-indigo-600: #4C4BD0; --color-indigo-700: #3D3CAE; --color-indigo-800: #31308A; --color-indigo-900: #282770; --color-indigo-950: #1A1948;
+  --color-violet-50: #F0F0FD; --color-violet-100: #E2E2FB; --color-violet-200: #C9C8F7; --color-violet-300: #A9A8F2; --color-violet-400: #8483F5; --color-violet-500: #6261E0; --color-violet-600: #4C4BD0; --color-violet-700: #3D3CAE; --color-violet-800: #31308A; --color-violet-900: #282770; --color-violet-950: #1A1948;
+  --color-purple-50: #F0F0FD; --color-purple-100: #E2E2FB; --color-purple-200: #C9C8F7; --color-purple-300: #A9A8F2; --color-purple-400: #8483F5; --color-purple-500: #6261E0; --color-purple-600: #4C4BD0; --color-purple-700: #3D3CAE; --color-purple-800: #31308A; --color-purple-900: #282770; --color-purple-950: #1A1948;
+  --color-fuchsia-50: #F0F0FD; --color-fuchsia-100: #E2E2FB; --color-fuchsia-200: #C9C8F7; --color-fuchsia-300: #A9A8F2; --color-fuchsia-400: #8483F5; --color-fuchsia-500: #6261E0; --color-fuchsia-600: #4C4BD0; --color-fuchsia-700: #3D3CAE; --color-fuchsia-800: #31308A; --color-fuchsia-900: #282770; --color-fuchsia-950: #1A1948;
+  --color-pink-50: #F0F0FD; --color-pink-100: #E2E2FB; --color-pink-200: #C9C8F7; --color-pink-300: #A9A8F2; --color-pink-400: #8483F5; --color-pink-500: #6261E0; --color-pink-600: #4C4BD0; --color-pink-700: #3D3CAE; --color-pink-800: #31308A; --color-pink-900: #282770; --color-pink-950: #1A1948;
+  --color-sky-50: #F0F0FD; --color-sky-100: #E2E2FB; --color-sky-200: #C9C8F7; --color-sky-300: #A9A8F2; --color-sky-400: #8483F5; --color-sky-500: #6261E0; --color-sky-600: #4C4BD0; --color-sky-700: #3D3CAE; --color-sky-800: #31308A; --color-sky-900: #282770; --color-sky-950: #1A1948;
+  --color-cyan-50: #FEF6EC; --color-cyan-100: #FDEBD3; --color-cyan-200: #FAD3A4; --color-cyan-300: #F5B66B; --color-cyan-400: #F2A03D; --color-cyan-500: #E0821C; --color-cyan-600: #C46D10; --color-cyan-700: #A85B06; --color-cyan-800: #864809; --color-cyan-900: #6D3B0B; --color-cyan-950: #3D1F04;
+  --color-teal-50: #FEF6EC; --color-teal-100: #FDEBD3; --color-teal-200: #FAD3A4; --color-teal-300: #F5B66B; --color-teal-400: #F2A03D; --color-teal-500: #E0821C; --color-teal-600: #C46D10; --color-teal-700: #A85B06; --color-teal-800: #864809; --color-teal-900: #6D3B0B; --color-teal-950: #3D1F04;
+  --color-yellow-50: #FEF6EC; --color-yellow-100: #FDEBD3; --color-yellow-200: #FAD3A4; --color-yellow-300: #F5B66B; --color-yellow-400: #F2A03D; --color-yellow-500: #E0821C; --color-yellow-600: #C46D10; --color-yellow-700: #A85B06; --color-yellow-800: #864809; --color-yellow-900: #6D3B0B; --color-yellow-950: #3D1F04;
+  --color-amber-50: #FEF6EC; --color-amber-100: #FDEBD3; --color-amber-200: #FAD3A4; --color-amber-300: #F5B66B; --color-amber-400: #F2A03D; --color-amber-500: #E0821C; --color-amber-600: #C46D10; --color-amber-700: #A85B06; --color-amber-800: #864809; --color-amber-900: #6D3B0B; --color-amber-950: #3D1F04;
+  --color-orange-50: #FEF6EC; --color-orange-100: #FDEBD3; --color-orange-200: #FAD3A4; --color-orange-300: #F5B66B; --color-orange-400: #F2A03D; --color-orange-500: #E0821C; --color-orange-600: #C46D10; --color-orange-700: #A85B06; --color-orange-800: #864809; --color-orange-900: #6D3B0B; --color-orange-950: #3D1F04;
+  --color-lime-50: #FEF6EC; --color-lime-100: #FDEBD3; --color-lime-200: #FAD3A4; --color-lime-300: #F5B66B; --color-lime-400: #F2A03D; --color-lime-500: #E0821C; --color-lime-600: #C46D10; --color-lime-700: #A85B06; --color-lime-800: #864809; --color-lime-900: #6D3B0B; --color-lime-950: #3D1F04;
+  --color-zinc-900: #182031; --color-zinc-950: #0F1420; --color-slate-900: #182031;
+
+  --radius-r: 16px;
+  --radius-rs: 8px;
 }
 
 :root {
-  --theme-gd: #2563eb; /* Blue 600 */
-  --theme-gm: #0D9488; /* Teal 600 */
-  --theme-gl: #F59E0B; /* Amber 400 */
-  --theme-gp: #eff6ff; /* Blue 50 */
-  --theme-gxp: #dbeafe; /* Blue 100 */
-  --app-card-radius: 24px;
-  --app-card-radius-lg: 28px;
-  --app-card-radius-xl: 32px;
-  --app-inner-radius: 12px;
+  /* Tema padrão: Mente = índigo (gd), Corpo = âmbar (gm/phys) */
+  --theme-gd: #4C4BD0;
+  --theme-gm: #A85B06;
+  --theme-gl: #E0821C;
+  --theme-gp: #EEEEFB;
+  --theme-gxp: #FBEBD6;
+  --theme-mente: var(--theme-gd);
+  --theme-corpo: #E0821C;
+  --app-card-radius: 16px;
+  --app-card-radius-lg: 20px;
+  --app-card-radius-xl: 24px;
+  --app-inner-radius: 8px;
 
-  /* Physical section color — teal base, varies per theme */
-  --color-phys: #0D9488;
+  --color-phys: #A85B06;
   --motion-fast: 220ms;
   --motion-page: 260ms;
   --motion-panel: 300ms;
@@ -958,7 +984,7 @@
   box-shadow: 3px 3px 0px var(--color-dk);
   background: transparent !important;
   color: var(--color-dk) !important;
-  font-weight: 900;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   transition: all 0.1s ease;
@@ -1028,7 +1054,7 @@
   background: var(--color-gd) !important;
   border: 3px solid #000 !important;
   color: #fff !important;
-  font-weight: 900;
+  font-weight: 700;
   text-transform: uppercase;
   box-shadow: 3px 3px 0px #000;
   transition: all 0.1s ease;
@@ -1343,18 +1369,28 @@
 }
 
 .dark {
-  --color-cr: #000000;
-  --color-cd: #08080c;
-  --color-sb: #000000;
-  --color-dk: #f5f5f5;
-  --color-dk2: #e5e5e5;
-  --color-dk3: #d4d4d4;
-  --color-gp: #0e0e14;
-  --color-gxp: #13131a;
-  --color-gr: #a3a3a3;
-  --color-grl: #737373;
-  --shadow-sh: 0 4px 20px rgba(0, 0, 0, 0.7);
-  --shadow-shl: 0 12px 48px rgba(0, 0, 0, 0.9);
+  --color-cr: #0F1420;
+  --color-cd: #182031;
+  --color-sb: #0F1420;
+  --color-dk: #E9EDF2;
+  --color-dk2: #D5DBE4;
+  --color-dk3: #B9C1CD;
+  --color-gp: #1C2338;
+  --color-gxp: #2A2416;
+  --color-gr: #9AA3B2;
+  --color-grl: #7D8696;
+  --shadow-sh: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-shl: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+:root.dark[data-theme-id="default"] {
+  --theme-gd: #8483F5;
+  --theme-gm: #F2A03D;
+  --theme-gl: #F2A03D;
+  --theme-gp: #22264A;
+  --theme-gxp: #3A2A12;
+  --theme-corpo: #F2A03D;
+  --color-phys: #F2A03D;
 }
 
 .dark.theme-mental {
@@ -1546,17 +1582,12 @@
   }
 
   body {
-    @apply bg-transparent text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[11px] sm:text-[12px];
+    @apply bg-transparent text-dk font-sans min-h-screen overflow-x-hidden w-full max-w-full text-[15px] sm:text-[16px];
     -webkit-text-size-adjust: 100%;
     line-height: 1.5;
     transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  @media (max-width: 640px) {
-    body {
-      font-size: 10px;
-    }
-  }
 
   /* High Performance Layout Transitions */
   body, main, aside, nav, .bg-cd, .bg-cr, .bg-sb {
@@ -1631,21 +1662,19 @@
 
   /* Standardized Typography Tokens */
   .app-label {
-    font-size: 0.625rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
   }
   .app-label-sm {
-    font-size: 0.5625rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
   }
   .app-title-section {
     font-family: var(--font-serif);
     font-size: 1.125rem;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
   @media (min-width: 640px) {
@@ -1655,7 +1684,7 @@
   }
   .app-title-card {
     font-size: 0.9375rem;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: -0.01em;
   }
   .app-body-sm {
@@ -1827,7 +1856,7 @@
 [data-theme-id="default"] .app-page-shell h1,
 [data-theme-id="themed"] .app-page-shell h1 {
   font-size: clamp(1.7rem, 4vw, 2.7rem);
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 0.94;
 }
@@ -2387,7 +2416,7 @@
 
 /* Page headings */
 [data-theme-id="moderno"] h1 {
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.04em;
   border-bottom: 3px solid var(--color-gd);
   padding-bottom: 4px;
@@ -2438,7 +2467,7 @@
 
 /* Page headings — heavy */
 [data-theme-id="minimalist"] h1 {
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.05em;
   text-transform: uppercase;
   font-size: clamp(1.8rem, 5vw, 3rem);
@@ -2446,7 +2475,7 @@
 }
 [data-theme-id="minimalist"] h2,
 [data-theme-id="minimalist"] h3 {
-  font-weight: 900;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: -0.02em;
 }
@@ -2792,3 +2821,8 @@
   box-shadow: 0 18px 38px rgba(15, 23, 42, 0.10) !important;
 }
 
+/* Redesign: foco visível para quem navega pelo teclado (os campos de texto mantêm o foco próprio). */
+:where(button, a, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-gd);
+  outline-offset: 2px;
+}

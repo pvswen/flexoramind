@@ -39,6 +39,25 @@ type ReleaseNote = {
 
 const RELEASES: ReleaseNote[] = [
   {
+    version: `v${__APP_VERSION__}`,
+    date: '9 de outubro de 2026',
+    summary: 'Novo visual "Duas metades": Corpo e Mente ganham cores próprias, o texto ficou maior e o Início mostra o seu dia num anel. Build 61.',
+    changes: [
+      { type: 'interface', title: 'Corpo e Mente com cores próprias', description: 'Âmbar para treinos, refeições, saúde e passos; índigo para mente, diário, meditação e sono. Cada tela mostra o seu pilar ao lado do título.' },
+      { type: 'interface', title: 'Leitura mais confortável', description: 'Texto maior no celular, títulos menos pesados e rótulos sem letras maiúsculas espaçadas. Gradientes e brilhos decorativos saíram.' },
+      { type: 'interface', title: 'Seu dia num anel', description: 'O Início mostra o que você já registrou hoje: água, passos e treino de um lado; humor, sono e diário do outro.' },
+      { type: 'desempenho', title: 'Fontes dentro do app', description: 'As fontes agora vêm com o aplicativo e funcionam sem internet.' },
+      { type: 'interface', title: 'Desafios no computador', description: 'Desafios passa a aparecer também na barra lateral do desktop.' },
+      { type: 'interface', title: 'Ajuda agora nas telas de Mente', description: 'Um botão vermelho no topo leva direto à Emergência; a tela de Emergência abre sem animação e com botões de maior contraste.' },
+      { type: 'interface', title: 'Início mais direto', description: 'O anel do dia e os pilares vêm primeiro; ações rápidas e missões logo abaixo. A gaveta Mais ganhou busca no topo.' },
+      { type: 'interface', title: 'Diário com mais espaço', description: 'Área de escrita maior, com linhas mais espaçadas e largura confortável para ler.' },
+      { type: 'interface', title: 'Navegação pelo teclado', description: 'Botões e links mostram um contorno visível ao receber foco.' },
+      { type: 'correcao', title: 'Portal de assinatura', description: 'O botão de gerenciar assinatura chamava uma função inexistente; agora abre o portal correto.' },
+      { type: 'correcao', title: 'Conquistas e níveis', description: 'Conquistas antigas e novas aparecem juntas no topo e nos avisos; nomes de níveis com acentuação corrigida. Fundos dos temas corretos para claro e escuro.' },
+      { type: 'privacidade', title: 'Seus dados não mudam', description: 'O novo visual não altera dados, histórico, conquistas nem temas personalizados.' },
+    ],
+  },
+  {
     version: 'Retorno à interface anterior',
     date: '12 de setembro de 2026',
     summary: 'Restaurada a experiência anterior às reformulações, mantendo a base da auditoria v0.55.1/build 60.',
@@ -49,7 +68,7 @@ const RELEASES: ReleaseNote[] = [
     ],
   },
   {
-    version: `v${__APP_VERSION__}`,
+    version: 'v0.55.1',
     date: '5 de setembro de 2026',
     summary: 'Fechamento da auditoria com correção da inicialização nativa no iOS, validação de release, CI multiplataforma e documentação operacional. Build 60.',
     changes: [
@@ -480,15 +499,15 @@ export function Changelog({ onBack }: ChangelogProps) {
         }
         meta={
           <>
-            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-xs font-black text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
               <Sparkles size={11} className="text-gd" />
               {RELEASES[0].version}
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-xs font-black text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
               <Calendar size={11} className="text-gd" />
               {RELEASES[0].date}
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
+            <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-black/[0.03] px-3 py-1.5 text-xs font-black text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
               {visibleCount} item{visibleCount === 1 ? '' : 's'}
             </span>
           </>
@@ -497,7 +516,7 @@ export function Changelog({ onBack }: ChangelogProps) {
 
       <section className={cn(glassCardClass, 'rounded-[24px] p-4 sm:p-5')}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/65">
+          <span className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-white/70 px-3 py-1.5 text-[12.5px] font-black text-gr dark:border-white/10 dark:bg-white/[0.04] dark:text-white/65">
             <Filter size={12} className="text-gd" />
             Filtrar
           </span>
@@ -528,10 +547,10 @@ export function Changelog({ onBack }: ChangelogProps) {
             <div className="flex flex-col gap-2 border-b border-black/6 pb-4 dark:border-white/8 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:bg-white/[0.06] dark:text-white/65">
+                  <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-xs font-black text-gr dark:bg-white/[0.06] dark:text-white/65">
                     {release.version}
                   </span>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-gr/70 dark:text-white/45">
+                  <span className="text-[12.5px] font-bold text-gr/70 dark:text-white/45">
                     {release.date}
                   </span>
                 </div>
@@ -551,7 +570,7 @@ export function Changelog({ onBack }: ChangelogProps) {
                       <span className={cn('inline-flex h-8 w-8 items-center justify-center rounded-2xl', meta.className)}>
                         <Icon size={15} />
                       </span>
-                      <span className={cn('rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em]', meta.className)}>
+                      <span className={cn('rounded-full px-2.5 py-1 text-xs font-black ', meta.className)}>
                         {meta.label}
                       </span>
                     </div>

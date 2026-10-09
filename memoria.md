@@ -1,9 +1,9 @@
 # FlexoraMind — Memória Técnica e Arquitetural Completa
 
-> **Data:** 12 de Setembro de 2026  
-> **Versão do Sistema:** `0.55.1` (Build 60)  
+> **Data:** 9 de Outubro de 2026  
+> **Versão do Sistema:** `0.56.0` (Build 61, redesign "Duas metades")  
 > **Ambiente:** Node 22 / React 19 / TypeScript 5.8 / Vite 6.4 / Tailwind CSS v4 / Capacitor 8 / Firebase 12  
-> **Status de Integridade:** Auditado, 85 testes aprovados, build web e nativo em conformidade.
+> **Status de Integridade:** Auditado, 103 testes aprovados, build web e nativo em conformidade.
 
 ---
 
@@ -18,7 +18,7 @@ Diferente de aplicativos isolados (que focam apenas em musculação ou apenas em
 3. **Mente & Equilíbrio:** Diário de humor com análise de energia e gratidão, meditações guiadas com sons da natureza, exercícios de respiração consciente (técnicas 4-6, 5-5) e um **Modo Crise / Emergência** acessível offline sem login.
 4. **Saúde & Fisiologia:** Registro de métricas corporais (peso, altura, IMC, gordura corporal, TMB, TDEE), rastreador de sono com cálculo de score, acompanhamento de suplementos diários e meta dinâmica de hidratação.
 5. **Gamificação Holística:** XP duplo (Físico e Mental), 10 níveis progressivos, 20+ badges de conquista, missões diárias, desafios temáticos, streaks e escudos de sequência (*streak shields*).
-6. **Customização & Expressão:** Mais de 15 temas visuais refinados, modo claro/escuro/sistema, criador de temas customizados com suporte a upload de imagem de fundo no Firebase Storage.
+6. **Customização & Expressão:** 27 temas visuais, modo claro/escuro/sistema, criador de temas customizados com suporte a upload de imagem de fundo no Firebase Storage.
 7. **Monetização Sustentável:** Modelo Freemium com Stripe (Pro mensal/anual), controlando limites de séries, temas, refeições e relatórios sem travar recursos vitais.
 
 ---
@@ -28,7 +28,7 @@ Diferente de aplicativos isolados (que focam apenas em musculação ou apenas em
 ### 2.1 Stack Frontend
 - **Framework:** React 19 (`react`, `react-dom`) com TypeScript 5.8 em modo `strict: true`.
 - **Bundler & Tooling:** Vite 6.4 com `@vitejs/plugin-react` e `@tailwindcss/vite`.
-- **Estilização:** Tailwind CSS v4 utilizando `@theme` com CSS Variables adaptativas (`--theme-gd`, `--theme-gm`, `--color-phys`, etc.) e design system com glassmorphism controlado.
+- **Estilização:** Tailwind CSS v4 utilizando `@theme` com CSS Variables adaptativas (`--theme-gd`, `--theme-gm`, `--color-phys`, etc.) e design system "Duas metades": Mente em índigo `#4C4BD0`, Corpo em âmbar `#E0821C`, fundo `#F1F3F2`/`#0F1420`; fontes locais Bricolage Grotesque e Atkinson Hyperlegible Next (@fontsource).
 - **Animações & Gestos:** Motion (`motion/react` v12) com perfis adaptativos (`full`, `lite`, `off`) detectando economia de dados, CPU/GPU fraca ou preferência do sistema por redução de movimento.
 - **Ícones & UI:** `lucide-react`, `canvas-confetti` (lazy-loaded), `recharts` (para gráficos de peso e sono), `date-fns`.
 - **Áudio:** `howler` para feedback sonoro com SoundContext (sons de interface, sucesso, timer e sons de temas).
@@ -99,7 +99,7 @@ Diferente de aplicativos isolados (que focam apenas em musculação ou apenas em
 | **Desafios** | `src/pages/Desafios.tsx` | Desafios de hábitos (ex: 7 dias sem açúcar, 14 dias de meditação, 21 dias de treino) com recompensa em XP e badges. |
 | **Perfil** | `src/pages/Perfil.tsx` | Foto de perfil com ferramenta de recorte (`ImageCropper`), dados antropométricos, nível de experiência (iniciante/intermediário/avançado) e vitrine de badges. |
 | **Configurações** | `src/pages/Config.tsx` | Preferências de tema, notificações, sons, vibração haptic, gestão de senha, backup, exclusão e desativação de conta com segurança bancária. |
-| **Temas & Estilo** | `src/pages/Customizacao.tsx` | Seletor de 15+ temas nativos e Criador de Temas Customizados (cores primárias/secundárias/acento, modo escuro e upload de background). |
+| **Temas & Estilo** | `src/pages/Customizacao.tsx` | Seletor de 27 temas nativos e Criador de Temas Customizados (cores primárias/secundárias/acento, modo escuro e upload de background). |
 | **Compartilhar** | `src/pages/Compartilhar.tsx` | Gerador de cards visuais para redes sociais (Instagram Stories 9:16 e Feed 1:1), renderizado nativamente em HTML Canvas com confetti. |
 | **Sobre** | `src/pages/Sobre.tsx` | Apresentação da filosofia FlexoraMind, metodologia dos 4 pilares e créditos do sistema. |
 | **Ajuda** | `src/pages/Ajuda.tsx` | Central de ajuda, FAQ com busca, formulário de abertura de tickets de suporte e atalho para o changelog. |
@@ -156,8 +156,8 @@ A aplicação é construída para resiliência offline absoluta:
 ## 6. Sistema de Temas e Design Tokens
 
 ### 6.1 Catálogo de Temas Nativos
-O app possui 15 temas nativos cuidadosamente calibrados:
-- **Essenciais:** `default` (Azul/Teal), `zen` (Verde suave), `vidro` (Aéreo/Translúcido), `moderno` (Editorial), `forest` (Orgânico), `solarpunk` (Solar/Âmbar).
+O app possui 27 temas nativos (lista completa em `src/data/themes.ts`); o padrão segue a paleta Corpo/Mente. Exemplos:
+- **Essenciais:** `default` (Índigo/Âmbar), `zen` (Verde suave), `vidro` (Aéreo/Translúcido), `moderno` (Editorial), `forest` (Orgânico), `solarpunk` (Solar/Âmbar).
 - **Assinatura:** `frutiger-aero` (Glossy anos 2000), `y2k` (Orbital), `minimalist` (Monocromático), `dreamcore` (Neblina lilás), `gotico` (Dark Noir), `cartoon` (Pop vívido), `retro` (Cassete/Vapor), `cyber-samurai` (Katana tech), `deep-sea` (Oceânico profundo).
 
 ### 6.2 Criador de Temas Customizados
@@ -196,5 +196,5 @@ No commit `b41a5fc1`, foi tentada uma "reformulação integrada" que:
 ### 8.2 Diretrizes Inegociáveis para Qualquer Reformulação
 - **Princípio 1: Zero Destruição de Funcionalidades:** Toda reformulação deve ser **aditiva e evolutiva**, nunca subtrativa. Badges, XP, Níveis, Temas, Históricos e Rotinas existentes devem continuar funcionando perfeitamente.
 - **Princípio 2: Estabilidade de Contratos de Dados:** Nenhuma alteração pode mudar os nomes de chaves no Firestore ou na fila offline sem compatibilidade total com o modelo v1/v2 existente.
-- **Princípio 3: Sem Regressão em Testes e Builds:** Toda e qualquer alteração deve passar pelo crivo estrito do comando `npm.cmd run check` (typecheck TypeScript sem erros, 85 testes Vitest passando, auditorias de catálogo de exercícios sem falhas e build Vite 100% limpo).
+- **Princípio 3: Sem Regressão em Testes e Builds:** Toda e qualquer alteração deve passar pelo crivo estrito do comando `npm.cmd run check` (typecheck TypeScript sem erros, 103 testes Vitest passando, auditorias de catálogo de exercícios sem falhas e build Vite 100% limpo).
 - **Princípio 4: Excelência Visual em Harmonia com o Design System:** O refinamento visual deve elevar o contraste, a legibilidade, o acabamento tipográfico e o espaçamento respeitando a paleta e os temas existentes, sem quebrar o suporte a modo escuro ou acessibilidade.

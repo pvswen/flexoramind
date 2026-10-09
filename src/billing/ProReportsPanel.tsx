@@ -143,7 +143,7 @@ export function ProReportsPanel({ className }: ProReportsPanelProps) {
             <BarChart3 size={20} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">Relatórios Pro</p>
+            <p className="text-xs font-black text-gd">Relatórios Pro</p>
             <h3 className="mt-1 text-lg font-black text-dk dark:text-white">
               {isPro ? 'Análise avançada liberada' : 'Preview dos últimos 7 dias'}
             </h3>
@@ -175,7 +175,7 @@ export function ProReportsPanel({ className }: ProReportsPanelProps) {
           ['Consistência', `${visibleReport.insights.consistencyScore}%`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-black/6 bg-white/55 px-3 py-3 dark:border-white/8 dark:bg-white/[0.04]">
-            <p className="text-[10px] font-black uppercase tracking-[0.12em] text-gr/60 dark:text-white/35">{label}</p>
+            <p className="text-xs font-black text-gr/60 dark:text-white/35">{label}</p>
             <p className="mt-1 text-xl font-black text-dk dark:text-white">{value}</p>
           </div>
         ))}

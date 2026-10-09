@@ -259,7 +259,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-gr dark:text-white/55">{tip.category}</p>
+                <p className="text-xs font-bold text-gr dark:text-white/55">{tip.category}</p>
                 <h4 className="text-sm sm:text-base font-black text-dk dark:text-white leading-tight mt-0.5">{tip.title}</h4>
               </div>
               <div className="rounded-full border border-white/15 bg-black/5 dark:bg-white/5 p-1.5">
@@ -270,7 +270,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
               </div>
             </div>
 
-            <p className="text-[11px] text-gr dark:text-white/60 mt-2 leading-relaxed">{tip.summary}</p>
+            <p className="text-[12.5px] text-gr dark:text-white/60 mt-2 leading-relaxed">{tip.summary}</p>
           </div>
         </div>
 
@@ -284,10 +284,10 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
             >
               <div className="mt-4 pt-4 border-t border-white/10 space-y-4">
                 <section>
-                  <h5 className="text-[10px] uppercase tracking-[0.14em] font-black text-dk dark:text-white mb-2">Benefícios</h5>
+                  <h5 className="text-xs font-black text-dk dark:text-white mb-2">Benefícios</h5>
                   <ul className="space-y-1.5">
                     {tip.benefits.map((benefit) => (
-                      <li key={benefit} className="flex items-start gap-2 text-[11px] text-gr dark:text-white/65">
+                      <li key={benefit} className="flex items-start gap-2 text-[12.5px] text-gr dark:text-white/65">
                         <CheckCircle2 size={13} className="text-gd mt-0.5 shrink-0" />
                         <span>{benefit}</span>
                       </li>
@@ -296,11 +296,11 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
                 </section>
 
                 <section>
-                  <h5 className="text-[10px] uppercase tracking-[0.14em] font-black text-dk dark:text-white mb-2">Como aplicar hoje</h5>
+                  <h5 className="text-xs font-black text-dk dark:text-white mb-2">Como aplicar hoje</h5>
                   <ol className="space-y-1.5">
                     {tip.steps.map((step, index) => (
-                      <li key={step} className="flex items-start gap-2 text-[11px] text-gr dark:text-white/65">
-                        <span className="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-gd/40 bg-gd/12 text-[9px] font-black text-gd shrink-0">
+                      <li key={step} className="flex items-start gap-2 text-[12.5px] text-gr dark:text-white/65">
+                        <span className="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full border border-gd/40 bg-gd/12 text-[11px] font-black text-gd shrink-0">
                           {index + 1}
                         </span>
                         <span>{step}</span>
@@ -310,8 +310,8 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
                 </section>
 
                 <section className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] font-black text-amber-500 mb-1">Atenção</p>
-                  <p className="text-[11px] leading-relaxed text-gr dark:text-white/65">{tip.caution}</p>
+                  <p className="text-xs font-black text-amber-500 mb-1">Atenção</p>
+                  <p className="text-[12.5px] leading-relaxed text-gr dark:text-white/65">{tip.caution}</p>
                 </section>
 
                 {tip.targetTab && (
@@ -321,7 +321,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, expanded, onToggle, onRedirect }
                       playSound('UI');
                       onRedirect(tip.targetTab as TipTargetTab);
                     }}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/22 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[12.5px] font-bold text-gd hover:bg-gd/22 transition-colors"
                   >
                     <Target size={13} />
                     {TARGET_LABEL[tip.targetTab]}
@@ -368,12 +368,12 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
               <Sparkles size={15} />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] font-bold text-gr dark:text-white/55">Guia prático</p>
+              <p className="text-xs font-bold text-gr dark:text-white/55">Guia prático</p>
               <h3 className="font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Dicas de saúde</h3>
             </div>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-gr dark:text-white/60 max-w-3xl">
+          <p className="text-[12.5px] leading-relaxed text-gr dark:text-white/60 max-w-3xl">
             Conteúdo objetivo para transformar orientações gerais em ações simples no seu dia a dia. Abra uma dica,
             aplique hoje e use os atalhos para ir direto para a aba relacionada.
           </p>
@@ -384,7 +384,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
                 playSound('UI');
                 handleSetActiveTab('overview');
               }}
-              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/20 transition-colors"
+              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[12.5px] font-bold text-gd hover:bg-gd/20 transition-colors"
             >
               Ir para Início
             </button>
@@ -393,7 +393,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
                 playSound('UI');
                 handleSetActiveTab('supplements');
               }}
-              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[11px] font-bold text-gd hover:bg-gd/20 transition-colors"
+              className="rounded-xl border border-gd/35 bg-gd/12 px-3 py-2 text-[12.5px] font-bold text-gd hover:bg-gd/20 transition-colors"
             >
               Abrir Suplementação
             </button>
@@ -402,7 +402,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
                 playSound('UI');
                 handleSetActiveTab('metrics');
               }}
-              className="rounded-xl border border-gm/35 bg-gm/12 px-3 py-2 text-[11px] font-bold text-gm hover:bg-gm/20 transition-colors"
+              className="rounded-xl border border-gm/35 bg-gm/12 px-3 py-2 text-[12.5px] font-bold text-gm hover:bg-gm/20 transition-colors"
             >
               Abrir Métricas
             </button>
@@ -420,7 +420,7 @@ export const SaudeDicas: React.FC<SaudeDicasProps> = ({ handleSetActiveTab }) =>
                 setActiveCategory(category);
               }}
               className={cn(
-                'rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors',
+                'rounded-full border px-3 py-1.5 text-xs font-bold transition-colors',
                 activeCategory === category
                   ? 'border-gd/45 bg-gd/15 text-gd'
                   : 'border-white/10 bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:border-gd/30'

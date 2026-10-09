@@ -35,7 +35,7 @@ export function UpgradeModal() {
             onClick={(event) => event.stopPropagation()}
             className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[30px] border border-white/12 bg-white p-6 text-dk shadow-2xl dark:bg-zinc-950 dark:text-white"
           >
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
+            <div className="pointer-events-none absolute inset-0 " />
             <button
               type="button"
               onClick={closeUpgrade}
@@ -49,7 +49,7 @@ export function UpgradeModal() {
               <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gd text-white shadow-lg shadow-gd/25">
                 <Crown size={24} />
               </div>
-              <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+              <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-xs font-black text-gd">
                 <Sparkles size={12} />
                 FlexoraMind Pro
               </p>

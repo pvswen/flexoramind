@@ -6,6 +6,10 @@ import { app, auth } from './firebase';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { registerPwaInstallPrompt } from './utils/pwaInstall';
 import { registerServiceWorker } from './utils/registerServiceWorker';
+import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-600.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
 import './index.css';
 
 registerPwaInstallPrompt();

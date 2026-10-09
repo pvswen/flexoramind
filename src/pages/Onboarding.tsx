@@ -35,7 +35,7 @@ const WELCOME_SLIDES = [
     icon: Zap,
     badge: '🏋️‍♂️ Físico & Treinos',
     accent: '#22d3ee',
-    gradient: 'from-cyan-500/20 via-blue-500/20 to-teal-500/20',
+    gradient: 'from-indigo-500/20 via-blue-500/20 to-teal-500/20',
   },
   {
     title: 'Saúde em um só lugar',
@@ -43,7 +43,7 @@ const WELCOME_SLIDES = [
     icon: Heart,
     badge: '💧 Hábitos & Nutrição',
     accent: '#2dd4bf',
-    gradient: 'from-teal-500/20 via-emerald-500/20 to-cyan-500/20',
+    gradient: 'from-teal-500/20 via-emerald-500/20 to-indigo-500/20',
   },
   {
     title: 'Corpo e mente em equilíbrio',
@@ -71,24 +71,17 @@ const WELCOME_SLIDES = [
   },
 ] as const;
 
-const BG_GRADIENTS = [
-  'linear-gradient(135deg, #091e3a 0%, #0d3b66 45%, #05162a 100%)',
-  'linear-gradient(135deg, #052e2b 0%, #0d9488 45%, #021a18 100%)',
-  'linear-gradient(135deg, #1e1145 0%, #4f46e5 45%, #0e0729 100%)',
-  'linear-gradient(135deg, #3d1a04 0%, #b45309 45%, #1f0b01 100%)',
-  'linear-gradient(135deg, #380718 0%, #be123c 45%, #1c020a 100%)',
-];
+// Redesign "Duas metades": fundo escuro do app (#0F1420) com o tom do pilar de cada slide.
+const CORPO_BG = 'linear-gradient(160deg, #0F1420 0%, #2A2416 55%, #0F1420 100%)';
+const MENTE_BG = 'linear-gradient(160deg, #0F1420 0%, #22264A 55%, #0F1420 100%)';
+const AMBOS_BG = 'linear-gradient(160deg, #0F1420 0%, #1C2338 55%, #0F1420 100%)';
+const BG_GRADIENTS = [CORPO_BG, CORPO_BG, MENTE_BG, AMBOS_BG, AMBOS_BG];
 
-const BTN_GRADIENTS = [
-  'linear-gradient(135deg, #22d3ee 0%, #0284c7 100%)',
-  'linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%)',
-  'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)',
-  'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)',
-  'linear-gradient(135deg, #fb7185 0%, #e11d48 100%)',
-];
+// Botões com texto escuro: âmbar (Corpo) e índigo claro (Mente) do tema escuro.
+const BTN_GRADIENTS = ['#F2A03D', '#F2A03D', '#9A99FF', '#9A99FF', '#9A99FF'];
 
-const GRADIENT_COLOR = 'bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500';
-const INPUT_CLASS = 'w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-cyan-400/60 focus:bg-white/10 focus:ring-2 focus:ring-cyan-400/20';
+const GRADIENT_COLOR = 'bg-[#9A99FF]';
+const INPUT_CLASS = 'w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-indigo-400/60 focus:bg-white/10 focus:ring-2 focus:ring-indigo-400/20';
 const SECONDARY_BTN_CLASS = 'w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition hover:opacity-90 hover:scale-[1.01] hover:bg-white/10 hover:border-white/25 active:scale-[0.98] select-none';
 
 const GOOGLE_REDIRECT_PENDING_KEY = 'flexoramind_google_redirect_pending';
@@ -187,7 +180,7 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3 select-none">
       <div className={cn(
-        'relative overflow-hidden rounded-2xl border border-white/20 bg-linear-to-br from-cyan-400/25 to-blue-500/25 shadow-[0_0_24px_rgba(34,211,238,0.25)]',
+        'relative overflow-hidden rounded-2xl border border-white/20 bg-linear-to-br from-indigo-400/25 to-blue-500/25 shadow-[0_0_24px_rgba(132,131,245,0.25)]',
         compact ? 'size-10 p-1.5' : 'size-13 sm:size-14 p-2'
       )}>
         <img src={Logo} alt="FlexoraMind" className="size-full object-contain" />
@@ -197,7 +190,7 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
           Flexora<span className="text-routine-gradient">Mind</span>
         </div>
         {!compact && (
-          <p className="text-[10px] uppercase font-bold tracking-[0.24em] text-cyan-300/80 mt-1">
+          <p className="text-xs font-bold text-indigo-300/80 mt-1">
             Corpo & Mente em Harmonia
           </p>
         )}
@@ -809,7 +802,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
           transition={{ duration: 1.2, ease: 'easeInOut' }}
         />
         <div className="absolute inset-0 bg-[#02030a]/50 backdrop-blur-[60px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/20 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-transparent to-transparent" />
       </div>
 
       {/* ── TELA DE CELEBRACAO / SUCESSO ─────────────────────────────────────── */}
@@ -825,12 +818,12 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               initial={{ scale: 0.6, rotate: -15 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', damping: 12 }}
-              className="flex size-24 items-center justify-center rounded-3xl bg-linear-to-tr from-cyan-400 to-blue-600 shadow-[0_0_50px_rgba(34,211,238,0.5)] mb-6"
+              className="flex size-24 items-center justify-center rounded-3xl bg-linear-to-tr from-indigo-400 to-blue-600 shadow-[0_0_50px_rgba(132,131,245,0.5)] mb-6"
             >
               <Sparkles size={46} className="text-white animate-pulse" />
             </motion.div>
             <h2 className="font-serif text-3xl font-black text-white">Tudo pronto!</h2>
-            <p className="mt-2 text-sm text-cyan-200/80 max-w-xs">
+            <p className="mt-2 text-sm text-indigo-200/80 max-w-xs">
               Personalizando sua experiência no FlexoraMind...
             </p>
           </motion.div>
@@ -861,9 +854,9 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     className={cn(
                       'h-full rounded-full transition-all duration-300',
                       index < currentSlide
-                        ? 'w-full bg-cyan-400'
+                        ? 'w-full bg-indigo-400'
                         : index === currentSlide
-                          ? 'w-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)]'
+                          ? 'w-full bg-indigo-300 shadow-[0_0_8px_rgba(132,131,245,0.8)]'
                           : 'w-0'
                     )}
                   />
@@ -881,7 +874,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   clearMessages();
                   setMode('login');
                 }}
-                className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-black uppercase tracking-wider text-white hover:bg-white/10 hover:border-white/30 transition active:scale-95 select-none"
+                className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-black tracking-wider text-white hover:bg-white/10 hover:border-white/30 transition active:scale-95 select-none"
               >
                 Entrar
               </button>
@@ -922,7 +915,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                   transition={{ duration: 0.35, ease: 'easeOut' }}
                   className="space-y-3"
                 >
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cyan-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-[12.5px] font-black tracking-wider text-indigo-300">
                     {WELCOME_SLIDES[currentSlide].badge}
                   </span>
                   <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
@@ -946,7 +939,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               }}
               animate={{ background: BTN_GRADIENTS[currentSlide] }}
               transition={{ duration: 0.8 }}
-              className="w-full rounded-2xl py-4 text-[15px] font-black uppercase tracking-[0.14em] text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] select-none"
+              className="w-full rounded-2xl py-4 text-[15px] font-black text-slate-950 shadow-xl shadow-indigo-500/25 transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] select-none"
             >
               Começar Gratuitamente
             </motion.button>
@@ -977,7 +970,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
               <div className="rounded-3xl border border-white/15 bg-white/[0.03] backdrop-blur-xl p-8 w-full shadow-2xl">
                 <CurrentSlideVisual />
                 <div className="mt-6 pt-5 border-t border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
+                  <span className="text-xs font-black tracking-wider text-indigo-300">
                     {WELCOME_SLIDES[currentSlide].badge}
                   </span>
                   <h3 className="font-serif text-xl font-black text-white mt-1">
@@ -1022,8 +1015,8 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 </div>
               )}
               {infoMsg && (
-                <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 p-3.5 text-xs text-cyan-100">
-                  <CheckCircle2 size={16} className="shrink-0 text-cyan-300 mt-0.5" />
+                <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-indigo-400/40 bg-indigo-500/15 p-3.5 text-xs text-indigo-100">
+                  <CheckCircle2 size={16} className="shrink-0 text-indigo-300 mt-0.5" />
                   <span>{infoMsg}</span>
                 </div>
               )}
@@ -1052,7 +1045,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
                     <div className="flex items-center gap-3 py-1">
                       <div className="h-px flex-1 bg-white/10" />
-                      <span className="text-[10px] uppercase tracking-wider text-white/40 font-bold">ou</span>
+                      <span className="text-xs tracking-wider text-white/40 font-bold">ou</span>
                       <div className="h-px flex-1 bg-white/10" />
                     </div>
 
@@ -1066,7 +1059,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                         setStep(1);
                         setSIgnupStartedAt(Date.now());
                       }}
-                      className={cn('w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] select-none', GRADIENT_COLOR)}
+                      className={cn('w-full rounded-2xl py-3.5 text-sm font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] select-none', GRADIENT_COLOR)}
                     >
                       Cadastrar com email
                     </button>
@@ -1123,7 +1116,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
 
                   <div className="flex items-center gap-3 py-0.5">
                     <div className="h-px flex-1 bg-white/10" />
-                    <span className="text-[10px] uppercase tracking-wider text-white/40 font-bold">ou com email</span>
+                    <span className="text-xs tracking-wider text-white/40 font-bold">ou com email</span>
                     <div className="h-px flex-1 bg-white/10" />
                   </div>
 
@@ -1150,7 +1143,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             setResetSent(false);
                             setMode('forgot');
                           }}
-                          className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 transition"
+                          className="text-[12.5px] font-bold text-indigo-300 hover:text-indigo-200 transition"
                         >
                           Esqueceu a senha?
                         </button>
@@ -1177,7 +1170,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className={cn('w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none mt-2', GRADIENT_COLOR)}
+                      className={cn('w-full rounded-2xl py-3.5 text-sm font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none mt-2', GRADIENT_COLOR)}
                     >
                       {isLoading ? 'Entrando...' : 'Entrar'}
                     </button>
@@ -1192,7 +1185,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                         setMode('signup');
                         setStep(1);
                       }}
-                      className="text-cyan-300 font-bold hover:underline"
+                      className="text-indigo-300 font-bold hover:underline"
                     >
                       Não tem conta? Cadastre-se
                     </button>
@@ -1237,7 +1230,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       <button
                         type="submit"
                         disabled={isLoading}
-                        className={cn('w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none', GRADIENT_COLOR)}
+                        className={cn('w-full rounded-2xl py-3.5 text-sm font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none', GRADIENT_COLOR)}
                       >
                         {isLoading ? 'Enviando link...' : 'Enviar link de recuperação'}
                       </button>
@@ -1255,7 +1248,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           setResetSent(false);
                           setMode('login');
                         }}
-                        className={cn('w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-wider text-slate-950 shadow-md transition select-none', GRADIENT_COLOR)}
+                        className={cn('w-full rounded-2xl py-3.5 text-sm font-black tracking-wider text-slate-950 shadow-md transition select-none', GRADIENT_COLOR)}
                       >
                         Voltar ao login
                       </button>
@@ -1283,15 +1276,15 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 <div className="space-y-5">
                   {/* Progress Header */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="uppercase tracking-wider text-cyan-300">
+                    <div className="flex items-center justify-between text-[12.5px] font-bold">
+                      <span className="tracking-wider text-indigo-300">
                         Passo {step} de 5
                       </span>
                       <span className="text-white/50">{signupProgress}% completo</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <motion.div
-                        className="h-full rounded-full bg-linear-to-r from-cyan-400 via-teal-400 to-blue-500"
+                        className="h-full rounded-full bg-linear-to-r from-indigo-400 via-teal-400 to-blue-500"
                         initial={{ width: 0 }}
                         animate={{ width: `${signupProgress}%` }}
                         transition={{ duration: 0.4 }}
@@ -1334,7 +1327,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             autoComplete="email"
                             className={cn(INPUT_CLASS, fieldErrors.email && 'border-red-500/60')}
                           />
-                          {fieldErrors.email && <p className="mt-1 text-[11px] text-red-400">{fieldErrors.email}</p>}
+                          {fieldErrors.email && <p className="mt-1 text-[12.5px] text-red-400">{fieldErrors.email}</p>}
                         </div>
 
                         {needPassword && (
@@ -1371,7 +1364,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                   <span
                                     key={req.label}
                                     className={cn(
-                                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border transition-all',
+                                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold border transition-all',
                                       req.test
                                         ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
                                         : 'border-white/10 bg-white/5 text-white/40'
@@ -1382,7 +1375,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                   </span>
                                 ))}
                               </div>
-                              {fieldErrors.password && <p className="mt-1 text-[11px] text-red-400">{fieldErrors.password}</p>}
+                              {fieldErrors.password && <p className="mt-1 text-[12.5px] text-red-400">{fieldErrors.password}</p>}
                             </div>
 
                             <div>
@@ -1404,7 +1397,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                   {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                 </button>
                               </div>
-                              {fieldErrors.confirmPassword && <p className="mt-1 text-[11px] text-red-400">{fieldErrors.confirmPassword}</p>}
+                              {fieldErrors.confirmPassword && <p className="mt-1 text-[12.5px] text-red-400">{fieldErrors.confirmPassword}</p>}
                             </div>
                           </>
                         )}
@@ -1412,7 +1405,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                         <label className={cn(
                           'flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs cursor-pointer transition',
                           acceptedTerms
-                            ? 'border-cyan-400/40 bg-cyan-400/10 text-white'
+                            ? 'border-indigo-400/40 bg-indigo-400/10 text-white'
                             : 'border-white/15 bg-white/5 text-white/60',
                           fieldErrors.terms && 'border-red-500/60'
                         )}>
@@ -1420,11 +1413,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             type="checkbox"
                             checked={acceptedTerms}
                             onChange={(e) => setAcceptedTerms(e.target.checked)}
-                            className="mt-0.5 accent-cyan-400"
+                            className="mt-0.5 accent-indigo-400"
                           />
                           <span>Li e aceito os termos de uso e política de privacidade do FlexoraMind.</span>
                         </label>
-                        {fieldErrors.terms && <p className="text-[11px] text-red-400">{fieldErrors.terms}</p>}
+                        {fieldErrors.terms && <p className="text-[12.5px] text-red-400">{fieldErrors.terms}</p>}
 
                         <div className="flex gap-2.5 pt-1">
                           <button
@@ -1441,7 +1434,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           <button
                             type="button"
                             onClick={() => advanceStep(1, 2)}
-                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
+                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
                           >
                             Continuar
                           </button>
@@ -1458,21 +1451,21 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             <button
                               type="button"
                               onClick={() => fileRef.current?.click()}
-                              className="relative flex size-24 items-center justify-center rounded-full border-2 border-dashed border-cyan-400/40 bg-white/5 transition hover:border-cyan-400 hover:bg-white/10 overflow-hidden shadow-lg shadow-cyan-500/20"
+                              className="relative flex size-24 items-center justify-center rounded-full border-2 border-dashed border-indigo-400/40 bg-white/5 transition hover:border-indigo-400 hover:bg-white/10 overflow-hidden shadow-lg shadow-indigo-500/20"
                             >
                               {photoBase64 ? (
                                 <img src={photoBase64} alt="Avatar" className="size-full rounded-full object-cover" referrerPolicy="no-referrer" />
                               ) : (
-                                <div className="flex flex-col items-center gap-1 text-white/40 group-hover:text-cyan-300">
+                                <div className="flex flex-col items-center gap-1 text-white/40 group-hover:text-indigo-300">
                                   <Camera size={24} />
-                                  <span className="text-[9px] font-bold">Foto</span>
+                                  <span className="text-[11px] font-bold">Foto</span>
                                 </div>
                               )}
                             </button>
                             <button
                               type="button"
                               onClick={() => fileRef.current?.click()}
-                              className="absolute bottom-0 right-0 p-2 rounded-full bg-cyan-400 text-slate-950 shadow-md hover:scale-105 active:scale-95 transition"
+                              className="absolute bottom-0 right-0 p-2 rounded-full bg-indigo-400 text-slate-950 shadow-md hover:scale-105 active:scale-95 transition"
                             >
                               <Camera size={13} />
                             </button>
@@ -1482,7 +1475,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             <button
                               type="button"
                               onClick={() => setPhotoBase64('')}
-                              className="flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 transition"
+                              className="flex items-center gap-1 text-[12.5px] text-red-400 hover:text-red-300 transition"
                             >
                               <Trash2 size={12} /> Remover foto
                             </button>
@@ -1501,11 +1494,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             className={cn(INPUT_CLASS, fieldErrors.name && 'border-red-500/60')}
                           />
                           {name.trim().length >= 2 && (
-                            <p className="mt-1.5 text-xs text-cyan-300 font-bold">
+                            <p className="mt-1.5 text-xs text-indigo-300 font-bold">
                               👋 Prazer em te conhecer, {name.trim().split(' ')[0]}!
                             </p>
                           )}
-                          {fieldErrors.name && <p className="mt-1 text-[11px] text-red-400">{fieldErrors.name}</p>}
+                          {fieldErrors.name && <p className="mt-1 text-[12.5px] text-red-400">{fieldErrors.name}</p>}
                         </div>
 
                         <div className="flex gap-2.5 pt-2">
@@ -1519,7 +1512,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           <button
                             type="button"
                             onClick={() => advanceStep(2, 3)}
-                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
+                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
                           >
                             Continuar
                           </button>
@@ -1533,7 +1526,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-white/70">Data de nascimento</label>
                           <DatePicker value={dob} onChange={setDob} />
-                          {fieldErrors.dob && <p className="mt-1 text-[11px] text-red-400">{fieldErrors.dob}</p>}
+                          {fieldErrors.dob && <p className="mt-1 text-[12.5px] text-red-400">{fieldErrors.dob}</p>}
                         </div>
 
                         <div>
@@ -1554,7 +1547,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                 className={cn(
                                   'flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition-all select-none active:scale-95',
                                   gender === g.value
-                                    ? 'border-cyan-400 bg-cyan-400/20 text-white shadow-md shadow-cyan-500/20 font-black'
+                                    ? 'border-indigo-400 bg-indigo-400/20 text-white shadow-md shadow-indigo-500/20 font-black'
                                     : 'border-white/15 bg-white/5 text-white/60 hover:bg-white/10'
                                 )}
                               >
@@ -1576,7 +1569,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           <button
                             type="button"
                             onClick={() => advanceStep(3, 4)}
-                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
+                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
                           >
                             Continuar
                           </button>
@@ -1598,11 +1591,11 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             )}
                           >
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-wider opacity-80">Seu IMC Calculado</p>
+                              <p className="text-xs font-black tracking-wider opacity-80">Seu IMC Calculado</p>
                               <p className="text-lg font-black">{liveBmiInfo.bmi} • {liveBmiInfo.category}</p>
                             </div>
                             {liveBmiInfo.deltaWeight && (
-                              <span className="text-[11px] font-black opacity-90">
+                              <span className="text-[12.5px] font-black opacity-90">
                                 {Number(liveBmiInfo.deltaWeight) > 0 ? `-${liveBmiInfo.deltaWeight} kg` : `+${Math.abs(Number(liveBmiInfo.deltaWeight))} kg`} para a meta
                               </span>
                             )}
@@ -1620,7 +1613,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                               placeholder="Ex: 175"
                               className={cn(INPUT_CLASS, fieldErrors.height && 'border-red-500/60')}
                             />
-                            {fieldErrors.height && <p className="mt-1 text-[10px] text-red-400">{fieldErrors.height}</p>}
+                            {fieldErrors.height && <p className="mt-1 text-xs text-red-400">{fieldErrors.height}</p>}
                           </div>
 
                           <div>
@@ -1633,7 +1626,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                               placeholder="Ex: 72.5"
                               className={cn(INPUT_CLASS, fieldErrors.weight && 'border-red-500/60')}
                             />
-                            {fieldErrors.weight && <p className="mt-1 text-[10px] text-red-400">{fieldErrors.weight}</p>}
+                            {fieldErrors.weight && <p className="mt-1 text-xs text-red-400">{fieldErrors.weight}</p>}
                           </div>
                         </div>
 
@@ -1647,7 +1640,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                             placeholder="Ex: 68.0"
                             className={cn(INPUT_CLASS, fieldErrors.targetWeight && 'border-red-500/60')}
                           />
-                          {fieldErrors.targetWeight && <p className="mt-1 text-[10px] text-red-400">{fieldErrors.targetWeight}</p>}
+                          {fieldErrors.targetWeight && <p className="mt-1 text-xs text-red-400">{fieldErrors.targetWeight}</p>}
                         </div>
 
                         <div className="flex gap-2.5 pt-2">
@@ -1661,7 +1654,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           <button
                             type="button"
                             onClick={() => advanceStep(4, 5)}
-                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
+                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black tracking-wider text-slate-950 shadow-md transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98]', GRADIENT_COLOR)}
                           >
                             Continuar
                           </button>
@@ -1686,7 +1679,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                               label: 'Intermediário',
                               desc: 'Treino regularmente há alguns meses e conheço os movimentos.',
                               icon: Zap,
-                              color: 'text-cyan-300 bg-cyan-500/20 border-cyan-500/30',
+                              color: 'text-indigo-300 bg-indigo-500/20 border-indigo-500/30',
                             },
                             {
                               value: 'advanced' as const,
@@ -1709,7 +1702,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                 className={cn(
                                   'w-full rounded-2xl border p-4 text-left transition-all select-none active:scale-[0.99] flex items-start gap-3.5',
                                   isSelected
-                                    ? 'border-cyan-400 bg-cyan-500/15 text-white shadow-lg shadow-cyan-500/15 ring-1 ring-cyan-400/50'
+                                    ? 'border-indigo-400 bg-indigo-500/15 text-white shadow-lg shadow-indigo-500/15 ring-1 ring-indigo-400/50'
                                     : 'border-white/15 bg-white/5 text-white/70 hover:bg-white/10'
                                 )}
                               >
@@ -1719,7 +1712,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center justify-between">
                                     <span className="font-black text-sm text-white">{lv.label}</span>
-                                    {isSelected && <span className="text-[10px] font-black text-cyan-300 bg-cyan-400/20 px-2 py-0.5 rounded-full">Selecionado</span>}
+                                    {isSelected && <span className="text-xs font-black text-indigo-300 bg-indigo-400/20 px-2 py-0.5 rounded-full">Selecionado</span>}
                                   </div>
                                   <span className="block text-xs text-white/60 mt-0.5 leading-relaxed">{lv.desc}</span>
                                 </div>
@@ -1739,7 +1732,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                           <button
                             type="submit"
                             disabled={isLoading}
-                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none', GRADIENT_COLOR)}
+                            className={cn('flex-1 rounded-2xl py-3.5 text-xs font-black tracking-wider text-slate-950 shadow-lg transition hover:scale-[1.01] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none', GRADIENT_COLOR)}
                           >
                             {isLoading ? 'Finalizando...' : 'Concluir cadastro'}
                           </button>

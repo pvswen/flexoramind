@@ -44,13 +44,13 @@ const SessionCard = React.memo(({ session, isFirst }: { session: WorkoutSession;
         <div className="relative z-10">
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-gd uppercase tracking-widest mb-0.5">
+              <p className="text-xs font-bold text-gd tracking-widest mb-0.5">
                 {formatDate(session.date)}
               </p>
               <h3 className="text-sm font-black text-dk dark:text-white truncate">{session.workoutTitle}</h3>
             </div>
             {isFirst && (
-              <span className="shrink-0 text-[9px] font-black bg-gd/10 text-gd border border-gd/20 px-2 py-0.5 rounded-full">
+              <span className="shrink-0 text-[11px] font-black bg-gd/10 text-gd border border-gd/20 px-2 py-0.5 rounded-full">
                 Último
               </span>
             )}
@@ -62,7 +62,7 @@ const SessionCard = React.memo(({ session, isFirst }: { session: WorkoutSession;
               { icon: <Weight size={12} />, value: formatVolume(session.totalVolume) },
               { icon: <Dumbbell size={12} />, value: `${session.totalSets} sets` },
             ].map((s, i) => (
-              <div key={i} className="flex items-center gap-1 text-[11px] text-gr dark:text-white/60 font-bold">
+              <div key={i} className="flex items-center gap-1 text-[12.5px] text-gr dark:text-white/60 font-bold">
                 <span className="text-gd">{s.icon}</span>
                 {s.value}
               </div>
@@ -73,7 +73,7 @@ const SessionCard = React.memo(({ session, isFirst }: { session: WorkoutSession;
             <>
               <button
                 onClick={() => setExpanded((p) => !p)}
-                className="flex items-center gap-1 text-[10px] font-black text-gr hover:text-gd transition-colors"
+                className="flex items-center gap-1 text-xs font-black text-gr hover:text-gd transition-colors"
                 aria-label={expanded ? 'Recolher exercícios' : 'Ver exercícios'}
               >
                 {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -91,7 +91,7 @@ const SessionCard = React.memo(({ session, isFirst }: { session: WorkoutSession;
                   >
                     <div className="mt-2 space-y-1.5">
                       {session.exercises.map((ex, i) => (
-                        <div key={i} className="flex items-center justify-between text-[11px] py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
+                        <div key={i} className="flex items-center justify-between text-[12.5px] py-1.5 border-b border-black/5 dark:border-white/5 last:border-0">
                           <span className="font-bold text-dk dark:text-white truncate flex-1 mr-2">{ex.name}</span>
                           <span className="shrink-0 text-gr font-bold">{ex.sets.length}× sets</span>
                         </div>
@@ -136,7 +136,7 @@ export const WorkoutTimeline = React.memo(({ limit = 10 }: WorkoutTimelineProps)
         </div>
         <div>
           <p className="text-sm font-bold text-dk dark:text-white">Nenhum treino registrado</p>
-          <p className="text-[11px] text-gr mt-1">Complete um treino para ver seu histórico aqui</p>
+          <p className="text-[12.5px] text-gr mt-1">Complete um treino para ver seu histórico aqui</p>
         </div>
       </div>
     );
@@ -150,7 +150,7 @@ export const WorkoutTimeline = React.memo(({ limit = 10 }: WorkoutTimelineProps)
           { icon: <Trophy size={13} />, label: `${sessions.length} treinos`, color: 'text-gd bg-gd/10 border-gd/20' },
           { icon: <Zap size={13} />, label: `${formatVolume(totalVolume)} volume`, color: 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20' },
         ].map((c, i) => (
-          <div key={i} className={cn('flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-full border', c.color)}>
+          <div key={i} className={cn('flex items-center gap-1.5 text-[12.5px] font-black px-3 py-1.5 rounded-full border', c.color)}>
             {c.icon} {c.label}
           </div>
         ))}

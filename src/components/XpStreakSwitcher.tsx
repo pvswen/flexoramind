@@ -45,10 +45,10 @@ export function XpStreakSwitcher() {
         transition={softSpring}
         className="absolute flex"
       >
-        <div ref={xpRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-gp dark:bg-gxp text-gd text-[10px] font-semibold whitespace-nowrap w-[108px]">
+        <div ref={xpRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-gp dark:bg-gxp text-gd text-xs font-semibold whitespace-nowrap w-[108px]">
           <Zap size={10} className="inline" /> <span>{state.xp}</span> XP
         </div>
-        <div ref={streakRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-cd dark:bg-gxp text-dk dark:text-white text-[10px] font-semibold whitespace-nowrap w-[108px]">
+        <div ref={streakRef} className="h-[19px] flex items-center justify-center px-2 rounded-full bg-cd dark:bg-gxp text-dk dark:text-white text-xs font-semibold whitespace-nowrap w-[108px]">
           <Flame size={10} className="inline" /> <span>{streak} </span>
         </div>
       </motion.div>

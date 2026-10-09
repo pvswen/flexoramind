@@ -292,7 +292,7 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
                         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left select-none hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-gd/10 text-gd">
+                          <span className="shrink-0 text-xs font-black tracking-wider px-2 py-0.5 rounded-md bg-gd/10 text-gd">
                             {faq.category}
                           </span>
                           <span className="text-sm font-black text-dk dark:text-white">
@@ -409,14 +409,14 @@ export function Ajuda({ onBack, onGoToChangelog }: AjudaProps) {
 
             <div className="flex flex-col gap-3 rounded-[22px] border border-black/6 bg-black/[0.025] p-4.5 dark:border-white/8 dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">
+                <p className="text-xs font-black text-gr dark:text-white/45">
                   Conformidade e Diretrizes
                 </p>
                 <p className="mt-0.5 text-sm font-black text-dk dark:text-white">
                   LGPD & Criptografia Firebase Google
                 </p>
               </div>
-              <span className="inline-flex w-fit items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-500">
+              <span className="inline-flex w-fit items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-black text-emerald-500">
                 <ShieldCheck size={12} /> Protegido
               </span>
             </div>

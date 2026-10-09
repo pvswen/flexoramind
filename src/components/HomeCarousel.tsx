@@ -197,7 +197,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             {/* Top row */}
             <div className="relative z-10 flex items-start justify-between">
               <div className="flex flex-col gap-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/90 w-fit">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[11px] font-black text-white/90 w-fit">
                   {slide.eyebrow}
                 </span>
                 <h2 className="text-[1.35rem] font-black leading-tight tracking-tight text-white mt-1 drop-shadow-sm">
@@ -219,7 +219,7 @@ export const HomeCarousel = React.memo(({ setActiveTab }: { setActiveTab: (id: s
             <div className="relative z-10 mt-4 flex items-center justify-between">
               <button
                 onClick={() => setActiveTab(slide.tab)}
-                className="rounded-xl bg-white/20 border border-white/30 backdrop-blur-md px-4 py-2 text-[11px] font-black tracking-wide text-white hover:bg-white/30 active:scale-95 transition-all"
+                className="rounded-xl bg-white/20 border border-white/30 backdrop-blur-md px-4 py-2 text-[12.5px] font-black tracking-wide text-white hover:bg-white/30 active:scale-95 transition-all"
               >
                 {slide.pill} →
               </button>

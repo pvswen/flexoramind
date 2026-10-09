@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { BADGES } from '../data/core/badges';
+import { ALL_BADGES as BADGES } from '../data/core/badges';
 import { X } from 'lucide-react';
 
 interface BadgeToastEvent {
@@ -64,11 +64,11 @@ export function BadgeToast() {
 
           {/* Text */}
           <div className="flex-1 min-w-0 relative">
-            <p className="text-[9px] font-black uppercase tracking-[2.5px] text-[#2EC4B6] mb-0.5">
+            <p className="text-[11px] font-black text-[#2EC4B6] mb-0.5">
               Badge Desbloqueado!
             </p>
             <p className="text-sm font-black text-white leading-tight truncate">{badge.name}</p>
-            <p className="text-[10px] text-white/50 mt-0.5 leading-normal line-clamp-2">{badge.desc}</p>
+            <p className="text-xs text-white/50 mt-0.5 leading-normal line-clamp-2">{badge.desc}</p>
           </div>
 
           {/* Dismiss */}

@@ -27,6 +27,6 @@
     "noEmit": true
   },
   "exclude": [
-    "functions", ".runtime", "node_modules", "dist"
+    "functions", "tools", ".runtime", "node_modules", "dist"
   ]
 }

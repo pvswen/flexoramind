@@ -329,7 +329,7 @@ export const Saude = React.memo(({
             key={tab.id}
             onClick={() => handleSetActiveTab(tab.id)}
             className={cn(
-              'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 rounded-xl text-[9px] sm:text-xs font-bold transition-all relative',
+              'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all relative',
               activeTab === tab.id ? 'bg-gd text-white shadow-lg' : 'text-gr hover:bg-gp'
             )}
           >
@@ -428,15 +428,15 @@ export const Saude = React.memo(({
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Peso (kg)</label>
+                  <label className="text-xs font-bold text-gr mb-1 block">Peso (kg)</label>
                   <input type="number" value={metricForm.weight || ''} onChange={(e) => setMetricForm({ ...metricForm, weight: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Altura (cm)</label>
+                  <label className="text-xs font-bold text-gr mb-1 block">Altura (cm)</label>
                   <input type="number" value={metricForm.height || ''} onChange={(e) => setMetricForm({ ...metricForm, height: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Gordura Corporal (%)</label>
+                  <label className="text-xs font-bold text-gr mb-1 block">Gordura Corporal (%)</label>
                   <input type="number" value={metricForm.bodyFat || ''} onChange={(e) => setMetricForm({ ...metricForm, bodyFat: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
                 <button onClick={() => { playSound('UI'); handleSaveMetrics(editingMetric?.date); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4">
@@ -475,16 +475,16 @@ export const Saude = React.memo(({
                 <h3 className="font-serif text-xl font-bold text-dk mb-6 pr-8">{editingSupplement ? 'Editar Suplemento' : 'Adicionar Suplemento'}</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Nome</label>
+                    <label className="text-xs font-bold text-gr mb-1 block">Nome</label>
                     <input type="text" value={suppForm.name} onChange={(e) => setSuppForm({ ...suppForm, name: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Dosagem</label>
+                      <label className="text-xs font-bold text-gr mb-1 block">Dosagem</label>
                       <input type="text" value={suppForm.dosage} onChange={(e) => setSuppForm({ ...suppForm, dosage: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Tipo</label>
+                      <label className="text-xs font-bold text-gr mb-1 block">Tipo</label>
                       <select value={suppForm.type} onChange={(e) => setSuppForm({ ...suppForm, type: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
                         <option>Cápsula</option><option>Pó</option><option>Líquido</option><option>Comprimido</option>
                       </select>
@@ -492,18 +492,18 @@ export const Saude = React.memo(({
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Horário</label>
+                      <label className="text-xs font-bold text-gr mb-1 block">Horário</label>
                       <input type="time" value={suppForm.time} onChange={(e) => setSuppForm({ ...suppForm, time: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Frequência</label>
+                      <label className="text-xs font-bold text-gr mb-1 block">Frequência</label>
                       <select value={suppForm.frequency} onChange={(e) => setSuppForm({ ...suppForm, frequency: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold">
                         <option>Diário</option><option>Semanal</option><option>Conforme necessário</option>
                       </select>
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Notas</label>
+                    <label className="text-xs font-bold text-gr mb-1 block">Notas</label>
                     <textarea value={suppForm.notes} onChange={(e) => setSuppForm({ ...suppForm, notes: e.target.value })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" rows={2} />
                   </div>
                   <button onClick={() => { playSound('UI'); handleAddSupplement(); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4">
@@ -526,11 +526,11 @@ export const Saude = React.memo(({
               <h3 className="font-serif text-xl font-bold text-dk mb-6">Atualizar Peso & Meta</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Peso Atual (kg)</label>
+                  <label className="text-xs font-bold text-gr mb-1 block">Peso Atual (kg)</label>
                   <input type="number" step="0.1" value={weightGoalForm.weight || ''} onChange={(e) => setWeightGoalForm({ ...weightGoalForm, weight: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-gr uppercase mb-1 block">Meta de Peso (kg)</label>
+                  <label className="text-xs font-bold text-gr mb-1 block">Meta de Peso (kg)</label>
                   <input type="number" step="0.1" value={weightGoalForm.weightGoal || ''} onChange={(e) => setWeightGoalForm({ ...weightGoalForm, weightGoal: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
                 <div className="flex gap-3 mt-4">

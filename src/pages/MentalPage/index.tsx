@@ -154,7 +154,7 @@ export const MentalPage = React.memo(function MentalPage({
       />
 
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gd opacity-70" />
         <CardGlow />
         <div className="relative z-10">
           <SectionTitle icon={Smile} title="Registro de hoje" helper={CHECKIN_NOTES[new Date().getDay() % CHECKIN_NOTES.length]} />
@@ -174,7 +174,7 @@ export const MentalPage = React.memo(function MentalPage({
                 )}
               >
                 <span className="block text-2xl">{item.emoji}</span>
-                <span className="mt-1 block text-[9px] font-bold leading-tight text-gr dark:text-white/60">{item.label}</span>
+                <span className="mt-1 block text-[11px] font-bold leading-tight text-gr dark:text-white/60">{item.label}</span>
               </button>
             ))}
           </div>
@@ -182,7 +182,7 @@ export const MentalPage = React.memo(function MentalPage({
           {/* Energia como células de bateria — Fase 4.1 */}
           <div className="mt-5 rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <label className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Energia</label>
+              <label className="text-xs font-black text-gr dark:text-white/45">Energia</label>
               <span className="text-xs font-black text-gd">{energy || 0}/5</span>
             </div>
             <div className="flex items-center gap-2">
@@ -210,7 +210,7 @@ export const MentalPage = React.memo(function MentalPage({
             placeholder="O que esta ocupando sua mente agora?"
             className="mt-4 min-h-[110px] w-full resize-none rounded-2xl border border-black/5 bg-black/[0.03] p-4 text-sm text-dk outline-none transition-all focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
           />
-          <div className="mt-2 flex items-center justify-between gap-3 text-[10px] font-bold text-gr dark:text-white/40">
+          <div className="mt-2 flex items-center justify-between gap-3 text-xs font-bold text-gr dark:text-white/40">
             <span>{note.length}/220</span>
             <span>{today}</span>
           </div>
@@ -242,7 +242,7 @@ export const MentalPage = React.memo(function MentalPage({
           {/* Barra de progresso do aterramento — Fase 4.2 */}
           {groundingDone.length > 0 && (
             <div className="mb-4 space-y-1.5">
-              <div className="flex items-center justify-between text-[10px] font-bold">
+              <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-gr dark:text-white/50">{groundingDone.length} de 5 passos</span>
                 <span className="text-gd">{Math.round(groundingDone.length / 5 * 100)}%</span>
               </div>
@@ -250,14 +250,14 @@ export const MentalPage = React.memo(function MentalPage({
                 <motion.div
                   animate={{ width: `${groundingDone.length / 5 * 100}%` }}
                   transition={{ duration: 0.4 }}
-                  className="h-full rounded-full bg-linear-to-r from-gd to-gm"
+                  className="h-full rounded-full bg-gd"
                 />
               </div>
               {groundingDone.length === GROUNDING_STEPS.length && (
                 <motion.p
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-[11px] font-black text-gd flex items-center gap-1"
+                  className="text-[12.5px] font-black text-gd flex items-center gap-1"
                 >
                   <CheckCircle2 size={12} /> Aterramento completo 🌿 +10 XP Mental
                 </motion.p>

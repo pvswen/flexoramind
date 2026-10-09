@@ -366,7 +366,7 @@ function StatPill({ label, value, Icon }: { label: string; value: string | numbe
     <div className="flex flex-col items-center gap-1 px-4 py-3 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm min-w-[90px]">
       <Icon className="w-4 h-4 text-[#3A86FF]" />
       <span className="text-xl font-black text-white leading-none">{value}</span>
-      <span className="text-[9px] font-bold uppercase tracking-wider text-white/50 text-center leading-tight">{label}</span>
+      <span className="text-[11px] font-bold tracking-wider text-white/50 text-center leading-tight">{label}</span>
     </div>
   );
 }
@@ -400,7 +400,7 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
             <h3 className="text-[15px] font-black text-dk dark:text-white leading-tight">{item.label}</h3>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em]',
+                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-black ',
                 item.plan === 'free'
                   ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
                   : 'border-gd/25 bg-gd/10 text-gd',
@@ -410,7 +410,7 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
               {planLabel}
             </span>
           </div>
-          <p className="text-[12px] leading-relaxed text-gr dark:text-white/55">{item.desc}</p>
+          <p className="text-[13px] leading-relaxed text-gr dark:text-white/55">{item.desc}</p>
         </div>
         <IcoArrow className="w-4 h-4 shrink-0 text-gr dark:text-white/30 mt-0.5 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
       </div>
@@ -418,7 +418,7 @@ function FeatureCard({ item, onClick }: { item: FeatureItem; onClick: () => void
       {/* Chips */}
       <div className="flex flex-wrap gap-1.5 mt-3 pl-[60px]">
         {item.chips.map(chip => (
-          <span key={chip} className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold border', item.accent)}>
+          <span key={chip} className={cn('rounded-full px-2 py-0.5 text-xs font-bold border', item.accent)}>
             {chip}
           </span>
         ))}
@@ -471,7 +471,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <section className="relative overflow-hidden app-card-xl">
         {/* Gradient background */}
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] via-[#0d2a3a] to-[#081a1a]" />
-        <div className="absolute inset-0 bg-linear-to-br from-gd/22 via-transparent to-gm/18" />
+        <div className="absolute inset-0 " />
         {/* Grid overlay */}
         <div className="absolute inset-0 opacity-[0.04]"
           style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
@@ -507,21 +507,21 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="inline-flex items-center gap-2 rounded-[18px] bg-linear-to-r from-gm to-gd px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-gd/25 hover:opacity-95 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[18px] bg-linear-to-r from-gm to-gd px-5 py-3 text-[12.5px] font-black text-white shadow-lg shadow-gd/25 hover:opacity-95 transition-all active:scale-95"
             >
               Abrir início <IcoArrow className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('checklist')}
-              className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[12.5px] font-black text-white hover:bg-white/12 transition-all active:scale-95"
             >
               Ir para rotina <IcoChecklist className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('xp')}
-              className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[18px] border border-white/15 bg-white/8 px-5 py-3 text-[12.5px] font-black text-white hover:bg-white/12 transition-all active:scale-95"
             >
               Ver progresso <IcoTrophy className="w-3.5 h-3.5" />
             </button>
@@ -532,14 +532,14 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       {/* ── FREE / PRO ───────────────────────────────────────────────────── */}
       <section className="space-y-4">
         <div className="px-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-gd">
+          <div className="inline-flex items-center gap-2 rounded-full border border-gd/25 bg-gd/10 px-3 py-1 text-[11px] font-black text-gd">
             <Crown size={12} />
             Planos
           </div>
           <h2 className="mt-2 font-serif text-[1.45rem] font-black tracking-tight text-dk dark:text-white leading-tight">
             O essencial fica no Free. O Pro aprofunda sua evolução.
           </h2>
-          <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-gr dark:text-white/55">
+          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-gr dark:text-white/55">
             FlexoraMind foi pensado para ser útil sem assinatura: segurança emocional, rotina, registros e progresso continuam acessíveis. O Pro libera escala, personalização, histórico expandido e relatórios.
           </p>
         </div>
@@ -551,7 +551,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-300">FlexoraMind Free</p>
+                <p className="text-xs font-black text-emerald-600 dark:text-emerald-300">FlexoraMind Free</p>
                 <h3 className="mt-1 text-lg font-black text-dk dark:text-white">Comece sem barreira</h3>
               </div>
             </div>
@@ -571,7 +571,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
                 <Crown size={20} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">FlexoraMind Pro</p>
+                <p className="text-xs font-black text-gd">FlexoraMind Pro</p>
                 <h3 className="mt-1 text-lg font-black text-dk dark:text-white">Evolua com profundidade</h3>
               </div>
             </div>
@@ -595,12 +595,12 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <section className={cn(glassCardClass, 'app-card-lg app-card-default overflow-hidden')}>
         <div className="flex items-center gap-2 mb-5">
           <IcoZap className="w-3.5 h-3.5 text-gd" />
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gd">Fluxo recomendado</span>
+          <span className="text-xs font-black text-gd">Fluxo recomendado</span>
         </div>
         <h2 className="font-serif text-xl sm:text-2xl font-black tracking-tight text-dk dark:text-white mb-1">
           5 passos para um dia perfeito
         </h2>
-        <p className="text-[12px] text-gr dark:text-white/55 mb-5">
+        <p className="text-[13px] text-gr dark:text-white/55 mb-5">
           Planejar → Executar → Registrar → Refletir → Revisar.
         </p>
 
@@ -622,14 +622,14 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               >
                 {/* Number badge */}
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white text-[11px] font-black"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white text-[12.5px] font-black"
                   style={{ background: step.color }}
                 >
                   {step.num}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-black text-dk dark:text-white">{step.label}</div>
-                  <div className="text-[11px] text-gr dark:text-white/50 leading-relaxed mt-0.5">{step.desc}</div>
+                  <div className="text-[12.5px] text-gr dark:text-white/50 leading-relaxed mt-0.5">{step.desc}</div>
                 </div>
                 <IcoArrow className="w-4 h-4 text-gr dark:text-white/30 group-hover:text-gd group-hover:translate-x-0.5 transition-all shrink-0" />
               </motion.button>
@@ -644,7 +644,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
           {/* Section header */}
           <div className="px-1">
             <div
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] mb-2 border"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-black mb-2 border"
               style={{
                 background: `linear-gradient(135deg, ${section.gradientFrom}18, ${section.gradientTo}10)`,
                 borderColor: `${section.gradientFrom}30`,
@@ -656,7 +656,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <h2 className="font-serif text-[1.45rem] font-black tracking-tight text-dk dark:text-white leading-tight">
               {section.title}
             </h2>
-            <p className="text-[12px] text-gr dark:text-white/55 mt-1 leading-relaxed">{section.subtitle}</p>
+            <p className="text-[13px] text-gr dark:text-white/55 mt-1 leading-relaxed">{section.subtitle}</p>
           </div>
 
           {/* Grid of cards */}
@@ -676,21 +676,21 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-black text-amber-500 mb-1">
               <IcoStar className="w-3 h-3" />
               Conquistas
             </div>
             <h2 className="font-serif text-xl font-black tracking-tight text-dk dark:text-white">
               {BADGES.length} badges para desbloquear
             </h2>
-            <p className="text-[11px] text-gr dark:text-white/50 mt-0.5">
+            <p className="text-[12.5px] text-gr dark:text-white/50 mt-0.5">
               Você desbloqueou <strong className="text-amber-500">{unlockedBadges}</strong> de {BADGES.length} — continue evoluindo.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab('perfil')}
-            className="shrink-0 rounded-[14px] bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[10px] font-black uppercase tracking-[0.15em] text-amber-500 hover:bg-amber-500/20 transition-all"
+            className="shrink-0 rounded-[14px] bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs font-black text-amber-500 hover:bg-amber-500/20 transition-all"
           >
             Ver perfil
           </button>
@@ -698,7 +698,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
 
         {/* Progress bar */}
         <div className="mb-5">
-          <div className="flex justify-between text-[10px] font-bold text-gr dark:text-white/40 mb-1.5">
+          <div className="flex justify-between text-xs font-bold text-gr dark:text-white/40 mb-1.5">
             <span>Progresso de badges</span>
             <span>{Math.round((unlockedBadges / BADGES.length) * 100)}%</span>
           </div>
@@ -741,7 +741,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             );
           })}
         </div>
-        <p className="text-[10px] text-gr dark:text-white/30 text-center mt-3">
+        <p className="text-xs text-gr dark:text-white/30 text-center mt-3">
           Passe o dedo sobre cada badge para ver o nome
         </p>
       </section>
@@ -749,7 +749,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       {/* ── ACCESS SHORTCUTS ─────────────────────────────────────────────── */}
       <section className={cn(glassCardClass, 'rounded-[28px] p-5 sm:p-6')}>
         <div className="mb-4">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gm">Atalhos diretos</span>
+          <span className="text-xs font-black text-gm">Atalhos diretos</span>
           <h2 className="font-serif text-xl font-black tracking-tight text-dk dark:text-white mt-1">
             Acesse qualquer módulo agora
           </h2>
@@ -777,7 +777,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
               >
                 <Icon className="w-4 h-4" />
               </div>
-              <span className="text-[12px] font-bold text-dk dark:text-white">{label}</span>
+              <span className="text-[13px] font-bold text-dk dark:text-white">{label}</span>
               <IcoArrow className="w-3 h-3 text-gr dark:text-white/25 ml-auto group-hover:translate-x-0.5 transition-transform" />
             </button>
           ))}
@@ -787,7 +787,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
       {/* ── FOOTER CTA ───────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden app-card-lg">
         <div className="absolute inset-0 bg-linear-to-br from-[#0d1b3e] to-[#0d2a3a]" />
-        <div className="absolute inset-0 bg-linear-to-br from-gd/12 via-transparent to-gm/10" />
+        <div className="absolute inset-0 " />
         <div className="relative z-10 px-6 py-7 sm:px-8 text-center flex flex-col items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-linear-to-br from-[#2EC4B6] to-[#3A86FF]">
             <IcoZap className="w-6 h-6 text-white" />
@@ -802,7 +802,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="inline-flex items-center gap-2 rounded-[16px] bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-6 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgba(46,196,182,0.2)] hover:opacity-95 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[16px] bg-linear-to-r from-[#2EC4B6] to-[#3A86FF] px-6 py-3 text-[12.5px] font-black text-white shadow-[0_12px_28px_rgba(46,196,182,0.2)] hover:opacity-95 transition-all active:scale-95"
             >
               Ir para início <IcoArrow className="w-3.5 h-3.5" />
             </button>
@@ -810,7 +810,7 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
             <button
               type="button"
               onClick={() => setActiveTab('changelog')}
-              className="inline-flex items-center gap-2 rounded-[16px] border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 rounded-[16px] border border-white/15 bg-white/8 px-5 py-3 text-[12.5px] font-black text-white hover:bg-white/12 transition-all active:scale-95"
             >
               Ver novidades
             </button>

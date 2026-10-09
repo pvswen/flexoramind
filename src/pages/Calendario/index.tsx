@@ -289,14 +289,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
             <div className="hidden items-center justify-between">
                 <div>
                     <h1 className="text-xl font-serif font-black text-dk dark:text-white">Agenda</h1>
-                    <p className="text-[11px] text-gr mt-0.5">
+                    <p className="text-[12.5px] text-gr mt-0.5">
                         {today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="flex flex-col items-center justify-center w-12 h-12 rounded-2xl bg-gd/10 border border-gd/20 text-gd">
                         <span className="text-base font-black leading-none">{completedDays}</span>
-                        <span className="text-[8px] font-bold uppercase">dias ✓</span>
+                        <span className="text-[11px] font-bold ">dias ✓</span>
                     </div>
                 </div>
             </div>
@@ -338,7 +338,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                     >
                         {/* Calendar card */}
                         <div id="calendario-grid" className={cn(glassCardClass, "p-5")}>
-                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 {/* Month/Year Navigation */}
@@ -356,7 +356,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         </div>
                                         <button
                                             onClick={() => { playSound('UI'); setShowYearPicker(v => !v); }}
-                                            className="text-[10px] font-bold text-gd uppercase tracking-[2px] hover:opacity-70 transition-opacity flex items-center gap-1 mx-auto"
+                                            className="text-xs font-bold text-gd hover:opacity-70 transition-opacity flex items-center gap-1 mx-auto"
                                         >
                                             {viewYear}
                                             <ChevronRight size={10} className={cn("transition-transform duration-200", showYearPicker ? "rotate-90" : "rotate-0")} />
@@ -374,7 +374,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                         <button onClick={prevYear} aria-label="Ano anterior" className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
                                                             <ChevronLeft size={14} />
                                                         </button>
-                                                        <span className="text-[10px] font-bold text-gr uppercase tracking-wider">Selecionar Ano</span>
+                                                        <span className="text-xs font-bold text-gr tracking-wider">Selecionar Ano</span>
                                                         <button onClick={nextYear} aria-label="Próximo ano" className="w-7 h-7 flex items-center justify-center rounded-lg bg-black/5 dark:bg-white/10 hover:bg-gd/10 hover:text-gd text-gr transition-all">
                                                             <ChevronRight size={14} />
                                                         </button>
@@ -385,7 +385,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                 key={yr}
                                                                 onClick={() => { playSound('UI'); setViewYear(yr); setSelectedDay(null); setShowYearPicker(false); }}
                                                                 className={cn(
-                                                                    "py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all",
+                                                                    "py-1.5 px-2 rounded-xl text-[12.5px] font-bold transition-all",
                                                                     yr === viewYear ? "bg-gd text-white shadow-sm" :
                                                                     yr === today.getFullYear() ? "bg-gd/10 text-gd border border-gd/20" :
                                                                     "text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/5"
@@ -410,7 +410,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     setViewMonth(today.getMonth());
                                                     setSelectedDay(currentDay);
                                                 }}
-                                                className="px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-gd/10 text-gd border border-gd/25 hover:bg-gd/20 transition-all active:scale-95 select-none"
+                                                className="px-2.5 py-1.5 rounded-xl text-xs font-black tracking-wider bg-gd/10 text-gd border border-gd/25 hover:bg-gd/20 transition-all active:scale-95 select-none"
                                             >
                                                 Hoje
                                             </button>
@@ -428,7 +428,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                 {/* Day grid */}
                                 <div className="grid grid-cols-7 gap-1">
                                     {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d, i) => (
-                                        <div key={i} className="text-center text-[9px] font-black text-gr/60 uppercase tracking-wider mb-2 py-1">{d.slice(0,1)}</div>
+                                        <div key={i} className="text-center text-[11px] font-black text-gr/60 tracking-wider mb-2 py-1">{d.slice(0,1)}</div>
                                     ))}
                                     {Array.from({ length: firstDayOfMonth }).map((_, i) => <div key={`o-${i}`} />)}
                                     {Array.from({ length: daysInMonth }, (_, i) => {
@@ -486,10 +486,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     ].map((l, i) => (
                                         <div key={i} className="flex items-center gap-1.5">
                                             <div className={cn('w-3 h-3 rounded-md', l.bg)} />
-                                            <span className="text-[10px] text-gr font-medium">{l.label}</span>
+                                            <span className="text-xs text-gr font-medium">{l.label}</span>
                                         </div>
                                     ))}
-                                    <div className="flex items-center gap-1.5"><div className="flex gap-0.5"><div className="w-1.5 h-1.5 rounded-full bg-blue-400" /><div className="w-1.5 h-1.5 rounded-full bg-gm" /><div className="w-1.5 h-1.5 rounded-full bg-indigo-400" /><div className="w-1.5 h-1.5 rounded-full bg-cyan-400" /></div><span className="text-[10px] text-gr font-medium">Diário · Treino · Sono · Água</span></div>
+                                    <div className="flex items-center gap-1.5"><div className="flex gap-0.5"><div className="w-1.5 h-1.5 rounded-full bg-blue-400" /><div className="w-1.5 h-1.5 rounded-full bg-gm" /><div className="w-1.5 h-1.5 rounded-full bg-indigo-400" /><div className="w-1.5 h-1.5 rounded-full bg-cyan-400" /></div><span className="text-xs text-gr font-medium">Diário · Treino · Sono · Água</span></div>
                                 </div>
                             </div>
                         </div>
@@ -516,13 +516,13 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     transition={panelTransition}
                                     className={cn(glassCardClass, "overflow-hidden")}
                                 >
-                                    <div className="h-0.5 bg-linear-to-r from-gd to-gm" />
+                                    <div className="h-0.5 bg-gd" />
                                     <CardGlow />
                                     <div className="relative z-10 p-5">
                                         {/* Day header */}
                                         <div className="flex items-center justify-between mb-4">
                                             <div>
-                                                <div className="text-[10px] font-black uppercase tracking-[2px] text-gd mb-0.5">Dia Selecionado</div>
+                                                <div className="text-xs font-black text-gd mb-0.5">Dia Selecionado</div>
                                                 <h3 className="font-serif text-lg font-black text-dk dark:text-white">
                                                     {viewYear === today.getFullYear() && viewMonth === today.getMonth() && selectedDay === currentDay
                                                         ? 'Hoje'
@@ -551,7 +551,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     key={id}
                                                     onClick={() => { playSound('UI'); setDayCardTab(id); }}
                                                     className={cn(
-                                                        'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold transition-all',
+                                                        'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[12.5px] font-bold transition-all',
                                                         dayCardTab === id
                                                             ? 'bg-gd text-white shadow-md shadow-gd/20'
                                                             : 'text-gr dark:text-white/40 hover:text-dk dark:hover:text-white'
@@ -578,9 +578,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                             return (
                                                             <div className="space-y-3">
                                                                 <div className="flex items-center gap-2">
-                                                                    {de.mood > 0 && <div className="flex items-center gap-1.5 px-2.5 py-1 bg-black/5 dark:bg-white/5 rounded-full">{moodIcon(de.mood)}<span className="text-[10px] font-bold text-gr">{['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}</span></div>}
-                                                                    {de.tags?.length > 0 && <span className="text-[10px] text-gr font-bold px-2 py-1 bg-black/5 dark:bg-white/5 rounded-full">{de.tags.length} gratidões</span>}
-                                                                    {de.wc > 0 && <span className="text-[10px] text-gd font-black ml-auto">{de.wc} palavras</span>}
+                                                                    {de.mood > 0 && <div className="flex items-center gap-1.5 px-2.5 py-1 bg-black/5 dark:bg-white/5 rounded-full">{moodIcon(de.mood)}<span className="text-xs font-bold text-gr">{['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}</span></div>}
+                                                                    {de.tags?.length > 0 && <span className="text-xs text-gr font-bold px-2 py-1 bg-black/5 dark:bg-white/5 rounded-full">{de.tags.length} gratidões</span>}
+                                                                    {de.wc > 0 && <span className="text-xs text-gd font-black ml-auto">{de.wc} palavras</span>}
                                                                 </div>
                                                                 <div className="bg-black/3 dark:bg-white/3 rounded-2xl p-4 border border-black/5 dark:border-white/5 flex flex-col gap-1.5">
                                                                     {diaryBody.split('\n').map((line: string, idx: number) => {
@@ -620,12 +620,12 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                                             <IconComp size={18} />
                                                                                         </div>
                                                                                         <div className="min-w-0">
-                                                                                            <p className={cn("text-[9px] font-black uppercase tracking-wider mb-0.5", iconColor)}>{category}</p>
+                                                                                            <p className={cn("text-[11px] font-black tracking-wider mb-0.5", iconColor)}>{category}</p>
                                                                                             <p className="text-sm font-bold text-dk dark:text-white truncate">{name}</p>
                                                                                         </div>
                                                                                     </div>
                                                                                     {detail && (
-                                                                                        <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-[10px] font-bold text-gr rounded-lg whitespace-nowrap ml-3">
+                                                                                        <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-xs font-bold text-gr rounded-lg whitespace-nowrap ml-3">
                                                                                             {detail}
                                                                                         </div>
                                                                                     )}
@@ -677,16 +677,16 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                         { icon: <Footprints size={14} />, label: 'Passos', value: selCheckin.steps ? selCheckin.steps.toLocaleString('pt-BR') : '—', color: 'text-emerald-400' },
                                                                     ].map((m, i) => (
                                                                         <div key={i} className="p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5">
-                                                                            <div className={cn('flex items-center gap-1.5 mb-1', m.color)}>{m.icon}<span className="text-[9px] font-black uppercase tracking-wider">{m.label}</span></div>
+                                                                            <div className={cn('flex items-center gap-1.5 mb-1', m.color)}>{m.icon}<span className="text-[11px] font-black tracking-wider">{m.label}</span></div>
                                                                             <p className="text-base font-black text-dk dark:text-white">{m.value}</p>
                                                                         </div>
                                                                     ))}
                                                                 </div>
                                                                 <div className="p-3 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/5 flex items-center justify-between">
-                                                                    <div className="flex items-center gap-2 text-indigo-400"><Moon size={14} /><span className="text-[9px] font-black uppercase tracking-wider">Sono</span></div>
+                                                                    <div className="flex items-center gap-2 text-indigo-400"><Moon size={14} /><span className="text-[11px] font-black tracking-wider">Sono</span></div>
                                                                     {selCheckin.sleepHours
                                                                         ? <span className="text-base font-black text-dk dark:text-white">{selCheckin.sleepHours}h <span className="text-sm text-gr font-bold">({selCheckin.sleepQuality}/5)</span></span>
-                                                                        : <button onClick={() => { playSound('UI'); setActiveTab('sono'); }} className="px-3 py-1 bg-indigo-400/10 text-indigo-500 rounded-lg text-[10px] font-bold">Registrar</button>
+                                                                        : <button onClick={() => { playSound('UI'); setActiveTab('sono'); }} className="px-3 py-1 bg-indigo-400/10 text-indigo-500 rounded-lg text-xs font-bold">Registrar</button>
                                                                     }
                                                                 </div>
                                                                 <div className="space-y-2">
@@ -769,19 +769,19 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                                     <IconComp size={18} />
                                                                                 </div>
                                                                                 <div className="min-w-0">
-                                                                                    {category && <p className={cn("text-[9px] font-black uppercase tracking-wider mb-0.5", iconColor)}>{category}</p>}
+                                                                                    {category && <p className={cn("text-[11px] font-black tracking-wider mb-0.5", iconColor)}>{category}</p>}
                                                                                     <p className="text-sm font-bold text-dk dark:text-white truncate">{name}</p>
                                                                                 </div>
                                                                             </div>
                                                                             {detail && (
-                                                                                <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-[10px] font-bold text-gr rounded-lg whitespace-nowrap ml-3">
+                                                                                <div className="flex items-center justify-center min-w-12 px-2.5 py-1.5 bg-black/5 dark:bg-white/5 text-xs font-bold text-gr rounded-lg whitespace-nowrap ml-3">
                                                                                     {detail}
                                                                                 </div>
                                                                             )}
                                                                         </div>
                                                                     );
                                                                 })}
-                                                                {wk.length > 4 && <p className="text-[10px] text-gr text-center">+{wk.length - 4} mais</p>}
+                                                                {wk.length > 4 && <p className="text-xs text-gr text-center">+{wk.length - 4} mais</p>}
                                                             </div>
                                                         );
                                                     })()}
@@ -811,7 +811,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         className="space-y-4"
                     >
                         <div id="treinos-personalizados-card" className={cn(glassCardClass, "p-5")}>
-                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 <div className="flex justify-between items-center mb-5">
@@ -820,7 +820,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             <Clock size={15} />
                                         </div>
                                         <div>
-                                            <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Agenda</div>
+                                            <div className="text-xs font-black text-gd">Agenda</div>
                                             <h3 className="text-sm font-black text-dk dark:text-white">Meus Lembretes</h3>
                                         </div>
                                     </div>
@@ -838,7 +838,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                                 {/* ── Sistema ─────────────────────────────── */}
                                 <div className="mb-5">
-                                    <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Sistema</p>
+                                    <p className="text-[11px] font-black text-gr/60 mb-2 px-1">Sistema</p>
                                     <div className="space-y-2">
                                         {([
                                             {
@@ -871,7 +871,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                     </div>
                                                     <div>
                                                         <p className={cn('text-sm font-bold', item.active ? 'text-dk dark:text-white' : 'text-gr')}>{item.label}</p>
-                                                        <p className="text-[10px] text-gr font-medium">{item.sub}</p>
+                                                        <p className="text-xs text-gr font-medium">{item.sub}</p>
                                                     </div>
                                                 </div>
                                                 <button
@@ -895,7 +895,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     if (logs.length === 0) return null;
                                     return (
                                         <div className="mb-5">
-                                            <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Suplementos de Hoje</p>
+                                            <p className="text-[11px] font-black text-gr/60 mb-2 px-1">Suplementos de Hoje</p>
                                             <div className="space-y-2">
                                                 {logs.map((s: any) => (
                                                     <div key={`supp-${s.id}`}
@@ -908,10 +908,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                             </div>
                                                             <div>
                                                                 <p className="text-sm font-bold text-dk dark:text-white">{s.name}</p>
-                                                                <p className="text-[10px] text-gr font-medium">{s.time} · {s.dosage}</p>
+                                                                <p className="text-xs text-gr font-medium">{s.time} · {s.dosage}</p>
                                                             </div>
                                                         </div>
-                                                        <div className={cn('flex items-center gap-1.5 text-[10px] font-black', s.taken ? 'text-gd' : 'text-gr/50')}>
+                                                        <div className={cn('flex items-center gap-1.5 text-xs font-black', s.taken ? 'text-gd' : 'text-gr/50')}>
                                                             <div className={cn('w-2 h-2 rounded-full', s.taken ? 'bg-gd' : 'bg-gr/30')} />
                                                             {s.taken ? 'Tomado' : 'Pendente'}
                                                         </div>
@@ -924,7 +924,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                                 {/* ── Personalizados ───────────────────────── */}
                                 <div>
-                                    <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2 px-1">Personalizados</p>
+                                    <p className="text-[11px] font-black text-gr/60 mb-2 px-1">Personalizados</p>
                                     <div className="space-y-2">
                                         {state.reminders && state.reminders.length > 0 ? (
                                             state.reminders.map((r) => (
@@ -935,7 +935,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                         </div>
                                                         <div>
                                                             <p className={cn('text-sm font-bold', r.active ? 'text-dk dark:text-white' : 'text-gr')}>{r.type}</p>
-                                                            <p className="text-[10px] text-gr font-medium">{r.frequency.join(' · ')}</p>
+                                                            <p className="text-xs text-gr font-medium">{r.frequency.join(' · ')}</p>
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2">
@@ -962,7 +962,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 <p className="text-xs text-gr">Nenhum lembrete personalizado.</p>
                                                 <button
                                                     onClick={() => { playSound('UI'); openAddReminder(); }}
-                                                    className="text-[11px] font-black text-gd hover:opacity-70 transition-opacity"
+                                                    className="text-[12.5px] font-black text-gd hover:opacity-70 transition-opacity"
                                                 >
                                                     + Adicionar
                                                 </button>
@@ -989,14 +989,14 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             </div>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Horário</label>
+                                                    <label className="text-xs font-bold text-gm tracking-wider ml-1">Horário</label>
                                                     <input type="time" value={newReminder.time}
                                                         aria-label="Horário do lembrete"
                                                         onChange={e => setNewReminder(prev => ({ ...prev, time: e.target.value }))}
                                                         className="w-full p-3 bg-white dark:bg-sb border border-gl/10 rounded-xl outline-none text-sm font-bold focus:border-gd transition-all" />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Atividade</label>
+                                                    <label className="text-xs font-bold text-gm tracking-wider ml-1">Atividade</label>
                                                     <select value={newReminder.type}
                                                         aria-label="Tipo de atividade"
                                                         onChange={e => setNewReminder(prev => ({ ...prev, type: e.target.value }))}
@@ -1014,7 +1014,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 </div>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-gm uppercase tracking-wider ml-1">Frequência</label>
+                                                <label className="text-xs font-bold text-gm tracking-wider ml-1">Frequência</label>
                                                 <div className="flex flex-wrap gap-2">
                                                     {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
                                                         <button key={day} onClick={() => {
@@ -1024,7 +1024,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                 : [...newReminder.frequency, day];
                                                             setNewReminder(prev => ({ ...prev, frequency: freq }));
                                                         }}
-                                                            className={cn("px-3 py-2 rounded-xl text-[10px] font-bold transition-all border",
+                                                            className={cn("px-3 py-2 rounded-xl text-xs font-bold transition-all border",
                                                                 newReminder.frequency.includes(day) ? "bg-gd text-white border-gd shadow-sm" : "bg-cr text-gr border-gl/5 hover:bg-cd"
                                                             )}>
                                                             {day}
@@ -1033,7 +1033,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 </div>
                                             </div>
                                             {!canAddCustomReminder && (
-                                                <div className="flex items-center gap-2 rounded-xl border border-gd/20 bg-gd/8 px-3 py-2 text-[10px] font-bold text-gd">
+                                                <div className="flex items-center gap-2 rounded-xl border border-gd/20 bg-gd/8 px-3 py-2 text-xs font-bold text-gd">
                                                     <Lock size={12} className="shrink-0" />
                                                     Limite gratuito de lembretes personalizados atingido.
                                                 </div>
@@ -1093,11 +1093,11 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     <Dumbbell size={15} />
                                 </div>
                                 <div>
-                                    <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico</div>
+                                    <div className="text-xs font-black text-gd">Histórico</div>
                                     <h3 className="text-sm font-black text-dk dark:text-white">Treinos Registrados</h3>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-1.5 text-[10px] font-black text-gr">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-gr">
                                 <Activity size={12} className="text-gd" />
                                 {(state.workoutHistory?.length ?? 0)} sessões
                             </div>
@@ -1116,7 +1116,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                 <div className={cn(glassCardClass, 'relative overflow-hidden p-4')}>
                                     <CardGlow />
                                     <div className="relative z-10">
-                                        <p className="text-[10px] font-black uppercase tracking-[2px] text-gd mb-3 flex items-center gap-1.5">
+                                        <p className="text-xs font-black text-gd mb-3 flex items-center gap-1.5">
                                             <Activity size={11} /> Últimos 7 dias
                                         </p>
                                         <div className="grid grid-cols-3 gap-3">
@@ -1127,7 +1127,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             ].map((s, i) => (
                                                 <div key={i} className="text-center">
                                                     <p className="text-xl font-black text-gd leading-none">{s.value}</p>
-                                                    <p className="text-[10px] text-gr mt-1 font-medium">{s.label}</p>
+                                                    <p className="text-xs text-gr mt-1 font-medium">{s.label}</p>
                                                 </div>
                                             ))}
                                         </div>
@@ -1155,10 +1155,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                         <div className="grid grid-cols-2 gap-3">
                             {stats.map((s, i) => (
                                 <div key={i} className={cn(glassCardClass, 'relative overflow-hidden p-4')}>
-                                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-50 rounded-t-3xl" />
+                                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd opacity-50 rounded-t-3xl" />
                                     <CardGlow />
                                     <div className="relative z-10">
-                                        <p className="text-[10px] font-bold text-gr uppercase tracking-wider mb-1">{s.label}</p>
+                                        <p className="text-xs font-bold text-gr tracking-wider mb-1">{s.label}</p>
                                         <p className="text-2xl font-serif font-black text-gd">{s.value}</p>
                                     </div>
                                 </div>
@@ -1167,7 +1167,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                         {/* Diary history */}
                         <div className={cn(glassCardClass, "relative overflow-hidden p-5")}>
-                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1176,11 +1176,11 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             <BookOpen size={18} />
                                         </div>
                                         <div>
-                                            <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Histórico de Diário</span>
+                                            <span className="text-xs font-black text-gd">Histórico de Diário</span>
                                             <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">Registros recentes com humor, energia e gratidões separadas.</p>
                                         </div>
                                     </div>
-                                    <div className="inline-flex items-center gap-2 self-start rounded-full border border-gd/15 bg-gd/[0.08] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-gd sm:self-auto">
+                                    <div className="inline-flex items-center gap-2 self-start rounded-full border border-gd/15 bg-gd/[0.08] px-3 py-1.5 text-xs font-black text-gd sm:self-auto">
                                         <NotebookPen size={12} />
                                         {filteredEntries.length} registro{filteredEntries.length === 1 ? '' : 's'}
                                     </div>
@@ -1220,17 +1220,17 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                             {de.mood > 0 ? moodIcon(de.mood) : <Book size={16} />}
                                                         </div>
                                                         <div>
-                                                            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-gd">
+                                                            <p className="text-xs font-black text-gd">
                                                                 {isEntryToday ? 'Hoje' : entryDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).toUpperCase()}
                                                             </p>
                                                             <div className="mt-1 flex items-center gap-2">
                                                                 {de.mood > 0 && (
-                                                                    <span className="text-[10px] font-bold text-gr/70 dark:text-white/50">
+                                                                    <span className="text-xs font-bold text-gr/70 dark:text-white/50">
                                                                         {['','Muito mal','Mal','Ok','Bem','Ótimo'][de.mood]}
                                                                     </span>
                                                                 )}
                                                                 {entryWordCount > 0 && (
-                                                                    <span className="text-[9px] text-gr/50">• {entryWordCount}p</span>
+                                                                    <span className="text-[11px] text-gr/50">• {entryWordCount}p</span>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -1283,7 +1283,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                         <IconComp size={16} className={iconColor} />
                                                                     </div>
                                                                     <div className="min-w-0 flex-1">
-                                                                        <p className="text-[10px] font-black uppercase tracking-wide text-gr/60">{category}</p>
+                                                                        <p className="text-xs font-black tracking-wide text-gr/60">{category}</p>
                                                                         <p className="text-sm font-semibold text-dk dark:text-white/90 truncate">{name}</p>
                                                                     </div>
                                                                     {detail && (
@@ -1325,12 +1325,12 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
 
                         {/* Weekly progress */}
                         <div className={cn(glassCardClass, "p-5 relative overflow-hidden")}>
-                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70 rounded-t-3xl" />
+                            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd opacity-70 rounded-t-3xl" />
                             <CardGlow />
                             <div className="relative z-10">
                                 <div className="flex items-center gap-2 mb-4">
                                     <TrendingUp size={14} className="text-gd" />
-                                    <span className="text-[10px] font-black uppercase tracking-[2px] text-gd">Progressão Semanal</span>
+                                    <span className="text-xs font-black text-gd">Progressão Semanal</span>
                                 </div>
                                 <div className="space-y-3">
                                     {Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, w) => {
@@ -1343,11 +1343,11 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                         return (
                                             <div key={w}>
                                                 <div className="flex items-center justify-between mb-1.5">
-                                                    <span className="text-[11px] font-bold text-gr">Semana {w + 1}</span>
-                                                    <span className={cn('text-[11px] font-black', pct === 100 ? 'text-gd' : 'text-gr/70')}>{tot > 0 ? `${pct}%` : '—'}</span>
+                                                    <span className="text-[12.5px] font-bold text-gr">Semana {w + 1}</span>
+                                                    <span className={cn('text-[12.5px] font-black', pct === 100 ? 'text-gd' : 'text-gr/70')}>{tot > 0 ? `${pct}%` : '—'}</span>
                                                 </div>
                                                 <div className="h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                                                    <div className="h-full bg-linear-to-r from-gd to-gm rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+                                                    <div className="h-full bg-gd rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
                                                 </div>
                                             </div>
                                         );

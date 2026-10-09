@@ -180,7 +180,7 @@ function ImageCropper({ src, onConfirm, onCancel }: {
         {/* Header - Sticky */}
         <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-black/5 dark:border-white/5 shrink-0">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gd">Avatar</p>
+            <p className="text-xs font-black text-gd">Avatar</p>
             <h3 className="mt-1 font-black text-dk dark:text-white text-xl sm:text-2xl leading-tight">Ajustar Foto</h3>
             <p className="mt-1 text-xs sm:text-sm leading-relaxed text-gr dark:text-white/55 line-clamp-2">
               Arraste para alinhar e ajuste o zoom
@@ -201,8 +201,8 @@ function ImageCropper({ src, onConfirm, onCancel }: {
           {/* Preview Area */}
           <div className="rounded-[24px] border border-black/6 bg-black/[0.02] p-3 sm:p-4 dark:border-white/8 dark:bg-white/[0.02]">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Pré-visualização</span>
-              <span className="text-[10px] font-bold text-gd">{Math.round(zoom * 100)}%</span>
+              <span className="text-xs font-black text-gr dark:text-white/45">Pré-visualização</span>
+              <span className="text-xs font-bold text-gd">{Math.round(zoom * 100)}%</span>
             </div>
 
             <div className="flex flex-col items-center gap-3">
@@ -244,7 +244,7 @@ function ImageCropper({ src, onConfirm, onCancel }: {
               </div>
 
               {/* Hint pill */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-gd/10 px-3 py-1.5 text-[11px] font-semibold text-gd">
+              <div className="inline-flex items-center gap-2 rounded-full bg-gd/10 px-3 py-1.5 text-[12.5px] font-semibold text-gd">
                 <span className="w-1.5 h-1.5 rounded-full bg-gd animate-pulse" />
                 Toque e arraste para mover
               </div>
@@ -254,9 +254,9 @@ function ImageCropper({ src, onConfirm, onCancel }: {
           {/* Zoom Controls */}
           <div className="rounded-[20px] border border-black/6 bg-black/[0.02] p-3 sm:p-4 dark:border-white/8 dark:bg-white/[0.02]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Zoom</span>
+              <span className="text-xs font-black text-gr dark:text-white/45">Zoom</span>
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold text-gd tabular-nums">{Math.round(zoom * 100)}%</span>
+                <span className="text-[12.5px] font-bold text-gd tabular-nums">{Math.round(zoom * 100)}%</span>
               </div>
             </div>
 
@@ -305,7 +305,7 @@ function ImageCropper({ src, onConfirm, onCancel }: {
               </button>
             </div>
 
-            <div className="mt-2 flex items-center justify-between text-[10px] font-medium text-gr/60 dark:text-white/40 px-1">
+            <div className="mt-2 flex items-center justify-between text-xs font-medium text-gr/60 dark:text-white/40 px-1">
               <span>Mais contexto</span>
               <span>Mais foco</span>
             </div>
@@ -351,9 +351,9 @@ function ProfileHighlightCard({
 }) {
   return (
     <div className="rounded-[22px] border border-white/10 bg-white/[0.07] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">{label}</div>
+      <div className="text-[11px] font-black text-white/40">{label}</div>
       <div className={cn('mt-1.5 text-[1.65rem] leading-none font-black tracking-tight', valueClassName)}>{value}</div>
-      <div className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">{note}</div>
+      <div className="mt-1.5 text-[11px] font-semibold text-white/45">{note}</div>
     </div>
   );
 }
@@ -639,7 +639,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', iconBg)}>
         <Icon size={14} className={iconColor} />
       </div>
-      <p className="text-[10px] font-extrabold text-gr/65 dark:text-white/35 uppercase tracking-[0.15em]">{label}</p>
+      <p className="text-xs font-extrabold text-gr/65 dark:text-white/35 ">{label}</p>
     </div>
   );
 
@@ -717,7 +717,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                   type="button"
                   onClick={() => void handleSavePhotoOnly()}
                   disabled={isLoading}
-                  className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gd px-3 py-2 text-[10px] font-black uppercase tracking-wide text-white shadow-lg shadow-gd/20 disabled:opacity-60"
+                  className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gd px-3 py-2 text-xs font-black tracking-wide text-white shadow-lg shadow-gd/20 disabled:opacity-60"
                 >
                   <Save size={12} />
                   Salvar
@@ -762,14 +762,14 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/10 bg-black/[0.05] dark:bg-white/[0.08] px-2.5 py-1">
                   <Star size={12} className="text-gd" />
-                  <span className="text-[10px] font-black text-dk/70 dark:text-white/70 uppercase tracking-wide">
+                  <span className="text-xs font-black text-dk/70 dark:text-white/70 tracking-wide">
                     {experienceLevelLabel}
                   </span>
                 </div>
                 {isPro && (
                   <div className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-1">
                     <Crown size={11} className="text-amber-400" />
-                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-wide">Pro</span>
+                    <span className="text-[11px] font-black text-amber-400 tracking-wide">Pro</span>
                   </div>
                 )}
               </div>
@@ -784,9 +784,9 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           <div className="grid grid-cols-3 gap-px bg-black/5 dark:bg-white/5">
             {profileHighlights.map((item) => (
               <div key={item.label} className="bg-cr dark:bg-sb p-3 sm:p-4 text-center">
-                <p className="text-[9px] font-black uppercase tracking-[0.15em] text-gr/60 dark:text-white/40">{item.label}</p>
+                <p className="text-[11px] font-black text-gr/60 dark:text-white/40">{item.label}</p>
                 <p className={cn('mt-1 text-xl sm:text-2xl font-black leading-none', item.valueClassName)}>{item.value}</p>
-                <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-wide text-gr/50 dark:text-white/30">{item.note}</p>
+                <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-gr/50 dark:text-white/30">{item.note}</p>
               </div>
             ))}
           </div>
@@ -801,7 +801,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           {/* Basic Info */}
           <div className="space-y-3">
             <div>
-              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nome completo</label>
+              <label className="mb-1.5 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Nome completo</label>
               <input
                 type="text"
                 value={name}
@@ -814,11 +814,11 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nascimento</label>
+                <label className="mb-1.5 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Nascimento</label>
                 <DatePicker value={dob} onChange={setDob} className={profileFieldClass} />
               </div>
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Meta de peso (kg)</label>
+                <label className="mb-1.5 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Meta de peso (kg)</label>
                 <input
                   type="text"
                   value={weightGoal}
@@ -831,7 +831,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Altura (cm)</label>
+                <label className="mb-1.5 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Altura (cm)</label>
                 <input
                   type="text"
                   value={height}
@@ -841,7 +841,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Peso (kg)</label>
+                <label className="mb-1.5 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Peso (kg)</label>
                 <input
                   type="text"
                   value={weight}
@@ -855,7 +855,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
           {/* Gender Selection */}
           <div>
-            <label className="mb-2 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Sexo biológico</label>
+            <label className="mb-2 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Sexo biológico</label>
             <div className="grid grid-cols-3 gap-2">
               {(['male', 'female', 'other'] as const).map(g => (
                 <button
@@ -877,7 +877,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
           {/* Experience Level */}
           <div>
-            <label className="mb-2 block text-[10px] font-black uppercase tracking-wider text-gr/70 dark:text-white/40">Nível de experiência</label>
+            <label className="mb-2 block text-xs font-black tracking-wider text-gr/70 dark:text-white/40">Nível de experiência</label>
             <div className="grid grid-cols-3 gap-2">
               {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
                 <button
@@ -931,17 +931,17 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
               healthMetrics.bmiCategory === 'Sobrepeso' && 'border-amber-500/30 bg-amber-500/10',
               healthMetrics.bmiCategory === 'Obesidade' && 'border-red-500/30 bg-red-500/10'
             )}>
-              <p className="text-[10px] font-black uppercase tracking-wide opacity-70">IMC</p>
+              <p className="text-xs font-black tracking-wide opacity-70">IMC</p>
               <p className={cn('mt-1 text-2xl font-black', healthMetrics.bmiColor)}>{healthMetrics.bmi}</p>
               <p className="mt-0.5 text-xs font-semibold opacity-80">{healthMetrics.bmiCategory}</p>
             </div>
             <div className="rounded-2xl border border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] p-4">
-              <p className="text-[10px] font-black uppercase tracking-wide text-gr/60 dark:text-white/40">TMB</p>
+              <p className="text-xs font-black tracking-wide text-gr/60 dark:text-white/40">TMB</p>
               <p className="mt-1 text-2xl font-black text-dk dark:text-white">{healthMetrics.bmr} <span className="text-sm font-semibold text-gr/60">kcal</span></p>
               <p className="mt-0.5 text-xs text-gr/60 dark:text-white/40">calorias em repouso</p>
             </div>
             <div className="rounded-2xl border border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] p-4">
-              <p className="text-[10px] font-black uppercase tracking-wide text-gr/60 dark:text-white/40">Idade</p>
+              <p className="text-xs font-black tracking-wide text-gr/60 dark:text-white/40">Idade</p>
               <p className="mt-1 text-2xl font-black text-dk dark:text-white">{healthMetrics.age} <span className="text-sm font-semibold text-gr/60">anos</span></p>
               <p className="mt-0.5 text-xs text-gr/60 dark:text-white/40">para cálculos</p>
             </div>
@@ -1012,11 +1012,11 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
       <div className={cn(glassCardClass, 'overflow-hidden rounded-[34px] p-0')}>
         <div className="flex items-start justify-between gap-3 border-b border-black/5 px-5 py-5 dark:border-white/5">
           <SectionHeader icon={Award} label="Badges de Missão" iconColor="text-amber-500" iconBg="bg-amber-500/10" />
-          <span className="rounded-full border border-gd/25 bg-gd/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-gd">
+          <span className="rounded-full border border-gd/25 bg-gd/10 px-2.5 py-1 text-[11px] font-black text-gd">
             {unlockedBadgesCount}/{badgeStates.length}
           </span>
         </div>
-        <p className="px-5 pt-4 text-[11px] text-gr dark:text-white/55">
+        <p className="px-5 pt-4 text-[12.5px] text-gr dark:text-white/55">
           Cada badge é desbloqueado pelo progresso das missões da página de Progresso.
         </p>
 
@@ -1060,23 +1060,23 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
                 <span
                   className={cn(
-                    'mt-2 line-clamp-2 min-h-[24px] text-[9px] font-black uppercase leading-tight tracking-tight',
+                    'mt-2 line-clamp-2 min-h-[24px] text-[11px] font-black leading-tight tracking-tight',
                     badge.unlocked ? (isActive ? 'text-gd' : 'text-gr') : 'text-gr/75'
                   )}
                 >
                   {badge.name}
                 </span>
 
-                <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.12em] text-gr/75 dark:text-white/45">
+                <span className="mt-1 text-[11px] font-bold text-gr/75 dark:text-white/45">
                   Nível {badge.tier}
                 </span>
 
                 {badge.unlocked ? (
-                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gd/80">
+                  <span className="mt-1 line-clamp-2 text-[11px] font-medium leading-tight text-gd/80">
                     {badge.missionTitle}
                   </span>
                 ) : (
-                  <span className="mt-1 line-clamp-2 text-[8px] font-medium leading-tight text-gr/85 dark:text-white/45">
+                  <span className="mt-1 line-clamp-2 text-[11px] font-medium leading-tight text-gr/85 dark:text-white/45">
                     {badge.unlockProgress}/{badge.unlockAt} {badge.unitLabel}
                   </span>
                 )}
@@ -1114,7 +1114,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           >
             <div>
               <p className="text-xs font-black text-dk dark:text-white group-hover:text-gd transition-colors">Configurações do App</p>
-              <p className="text-[10px] text-gr dark:text-white/50 mt-0.5">Segurança, senha, notificações e temas</p>
+              <p className="text-xs text-gr dark:text-white/50 mt-0.5">Segurança, senha, notificações e temas</p>
             </div>
             <ChevronRight size={16} className="text-gr/50 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
           </button>
@@ -1129,7 +1129,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
           >
             <div>
               <p className="text-xs font-black text-dk dark:text-white group-hover:text-gd transition-colors">Compartilhar Evolução</p>
-              <p className="text-[10px] text-gr dark:text-white/50 mt-0.5">Gere cartões para redes sociais</p>
+              <p className="text-xs text-gr dark:text-white/50 mt-0.5">Gere cartões para redes sociais</p>
             </div>
             <Share2 size={16} className="text-gr/50 group-hover:text-gd group-hover:translate-x-0.5 transition-all" />
           </button>

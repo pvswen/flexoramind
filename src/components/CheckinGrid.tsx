@@ -142,7 +142,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'energy' && (
             <div className="space-y-4">
               <input type="range" min="1" max="5" value={data.energy} onChange={(e) => { playSound('UI'); setData({...data, energy: Number(e.target.value)}); }} aria-label="Nível de energia" className="w-full h-2 bg-cd rounded-lg appearance-none cursor-pointer accent-purple-500" />
-              <div className="flex justify-between text-[10px] font-bold text-gr uppercase">
+              <div className="flex justify-between text-xs font-bold text-gr ">
                 <span>Baixa</span>
                 <span>Média</span>
                 <span>Alta</span>
@@ -152,7 +152,7 @@ export const CheckinGrid = React.memo(({ onSave, initialData, hideSleep = false 
           {steps[step].id === 'sleepHours' && (
             <div className="flex flex-col items-center gap-4">
               <input type="number" min="0" max="24" value={data.sleepHours} onChange={(e) => { playSound('UI'); setData({...data, sleepHours: Number(e.target.value)}); }} aria-label="Horas dormidas" className="w-full text-center text-6xl font-bold bg-transparent text-dk dark:text-white" />
-              <span className="text-gr font-bold uppercase text-xs tracking-widest">Horas</span>
+              <span className="text-gr font-bold text-xs tracking-widest">Horas</span>
             </div>
           )}
           {steps[step].id === 'trainingIntensity' && (

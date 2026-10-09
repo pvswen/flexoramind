@@ -381,3 +381,23 @@ Validação nesta rodada: typecheck e 175 testes Vitest passaram; auditorias de 
 Observações dos testes: o cadastro publicava nome antes do perfil completo; o teste agora aguarda altura/peso e demais campos em vez de ler imediatamente após o nome. O fluxo de autenticação não foi alterado. A espera de navegação usa um heading de conteúdo (Configurações utiliza h2), não apenas o contêiner da rota ou a suposição de h1 em todas as telas.
 
 **Atualização em 11/09/2026:** as Partes 2 e 3 foram autorizadas e implementadas localmente após este registro histórico. Consulte `REFORMULACAO_PARTES_2_3.md` antes de continuar. Foram acrescentados check-in compartilhado, rotina por ocorrência e vínculo de atividade, jornadas simples, revisão de treino, gravação por ID sem corte em 50, novas datas/unidades explícitas e merge por entidade. Dados legados não foram migrados em produção; limites do esquema 1 e unidades antigas ainda exigem tratamento controlado. Conta, visual e plataformas nativas permanecem sob aceite do mantenedor. Nenhum commit/push/deploy nesta rodada. `npm run check` final passou: tipagem, 186 testes (12 arquivos), auditorias, mojibake, versão e build web. E2E/Emulator/nativos não executados nesta rodada.
+
+## 20. Redesign "Duas metades" — rodada 1 (2026-10-09)
+
+Plano aprovado em Claude Docs; progresso e próximos passos em `REDESIGN_PROGRESSO.md` (fonte de verdade para retomar).
+Esta memória não descrevia os 4 commits de 12/09 (`2d24c1bd`, `d7dc799f`, `e7b7db90`, `c3455876`); a base do redesign é `c3455876`.
+Entregue como alterações não commitadas: tokens, fontes locais, camada `src/styles/redesign-bridge.css`, anel no Início, marca de pilar,
+Desafios no desktop, onboarding recolorido e prévia `tools/preview`. Typecheck, 103 testes e build passaram; E2E/Emulator não executados.
+
+### 20.1 Rodada final (2026-10-09)
+
+Telas: botão "Ajuda agora" no `Topbar` quando `getNavPillar(tab)==='mente'`; Emergência (`CrisisModePage`) sem `motion` na raiz e com `red-700`;
+Início reordenado (anel e pilares primeiro); busca no topo da gaveta Mais; Diário com textarea maior; `:focus-visible` global em `index.css`.
+Dados de UI: `PAGE_TITLES` em `nav-items.ts`; `LEGACY_BADGES`/`ALL_BADGES` em `data/core/badges.tsx` (ids antigos preservados);
+`constants.tsx` reexporta `BADGES` (=ALL_BADGES) e `LEVELS`; `Sobre`/`Perfil` usam os `BADGES` de missão (precisam de `missionId`/`unlockAt`).
+`themes.ts`: `bgImageLight`/`bgImageDark` por luminância; fundo continua opcional (`showThemeBackground`).
+Correções: `BillingContext` → `createBillingPortalSession`; E2E de cadastro com os rótulos atuais.
+Não feito (mudança estrutural com risco de fluxo, ficou para outra versão): treino em tela cheia, painel do dia na Agenda, linha do tempo em Refeições,
+abas fixas em Saúde, botões fixos em Passos, Meditação em tela cheia, barra Pomodoro na Rotina, celebração de nível mais curta, limite de 50 no `workoutHistory`.
+`TEMPORARY_TEST_FULL_ACCESS=true` mantido por decisão do usuário (12/09); o E2E "FlexoraMind Free" falha até ser desligado.
+Validação na nuvem: typecheck, 103 testes, `npm run check` ok; E2E e aparelhos ficam com o usuário.

@@ -41,7 +41,7 @@ export function PremiumGate({
         </span>
         <div>
           <p className="text-sm font-black text-dk dark:text-white">{definition.label}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-gr dark:text-white/50">{definition.description}</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-gr dark:text-white/50">{definition.description}</p>
         </div>
       </div>
       <Sparkles size={16} className="shrink-0 text-gd" />

@@ -13,7 +13,7 @@ export function ShareProgressCard({ onShareClick }: ShareProgressCardProps) {
     <>
       <div className="bg-linear-to-br from-[#1a2010] via-[#253515] to-[#1e3a0e] dark:from-sb dark:via-cd dark:to-gd rounded-[32px] p-6 text-white relative overflow-hidden shadow-shl group">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/45 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/10 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 " />
         
         <div className="relative z-10 flex flex-col sm:flex-row gap-6 items-center justify-between">
           <div className="flex items-center gap-5">
@@ -21,7 +21,7 @@ export function ShareProgressCard({ onShareClick }: ShareProgressCardProps) {
               <Share2 size={28} />
             </div>
             <div>
-              <div className="text-[10px] font-bold tracking-[3px] uppercase text-gl mb-1">✦ Compartilhe sua Jornada</div>
+              <div className="text-xs font-bold text-gl mb-1">✦ Compartilhe sua Jornada</div>
               <h3 className="text-xl font-serif font-bold text-white">Inspire outras pessoas!</h3>
               <p className="text-xs text-white/60 mt-1 max-w-[240px]">Gere um card personalizado com seu progresso atual e poste nos Stories.</p>
             </div>

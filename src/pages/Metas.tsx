@@ -152,7 +152,7 @@ export const Metas = React.memo(() => {
               </div>
               <div>
                 <h2 className="font-serif text-lg font-black text-dk dark:text-white">Metas em andamento</h2>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                <p className="text-xs font-bold text-gr dark:text-white/55">
                   {activeGoals.length} ativa{activeGoals.length > 1 ? 's' : ''}
                 </p>
               </div>
@@ -186,7 +186,7 @@ export const Metas = React.memo(() => {
                         : 'bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:bg-black/10 dark:hover:bg-white/10'
                     )}
                   >
-                    {cat.label} {count > 0 && <span className="opacity-75 text-[10px]">({count})</span>}
+                    {cat.label} {count > 0 && <span className="opacity-75 text-xs">({count})</span>}
                   </button>
                 );
               })}
@@ -222,7 +222,7 @@ export const Metas = React.memo(() => {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="font-bold text-dk dark:text-white truncate">{goal.title}</h3>
-                        <p className="text-[11px] text-gr dark:text-white/55">
+                        <p className="text-[12.5px] text-gr dark:text-white/55">
                           {CATEGORY_LABELS[goal.category]} • {TargetInfo?.label}
                         </p>
                         {/* Countdown de prazo — Fase 6.3 */}
@@ -230,7 +230,7 @@ export const Metas = React.memo(() => {
                           const daysLeft = Math.max(0, Math.round((new Date(goal.deadline).getTime() - Date.now()) / 86400000));
                           const urgency = daysLeft === 0 ? 'text-red-500 bg-red-500/10' : daysLeft <= 3 ? 'text-orange-400 bg-orange-400/10' : daysLeft <= 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-gd bg-gd/10';
                           return (
-                            <span className={cn('inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-black', urgency)}>
+                            <span className={cn('inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-xs font-black', urgency)}>
                               {daysLeft === 0 ? '🔥 Vence hoje!' : daysLeft === 1 ? '⚡ Amanhã' : `📅 ${daysLeft} dias`}
                             </span>
                           );
@@ -268,7 +268,7 @@ export const Metas = React.memo(() => {
                           className={cn(
                             'h-full rounded-full',
                             pct >= 100
-                              ? 'bg-linear-to-r from-gd to-gm'
+                              ? 'bg-gd'
                               : pct >= 50
                                 ? 'bg-linear-to-r from-gd/80 to-gm/80'
                                 : 'bg-linear-to-r from-gd/60 to-gm/60'
@@ -361,7 +361,7 @@ export const Metas = React.memo(() => {
               </div>
               <div>
                 <h2 className="font-serif text-lg font-black text-dk dark:text-white">Concluídas</h2>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                <p className="text-xs font-bold text-gr dark:text-white/55">
                   {completedGoals.length} meta{completedGoals.length > 1 ? 's' : ''} alcançada{completedGoals.length > 1 ? 's' : ''}
                 </p>
               </div>
@@ -382,7 +382,7 @@ export const Metas = React.memo(() => {
                       <p className="font-bold text-dk dark:text-white text-sm line-through opacity-70">
                         {goal.title}
                       </p>
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400">
                         Concluída em {new Date(goal.completedAt!).toLocaleDateString('pt-BR')}
                       </p>
                     </div>
@@ -471,7 +471,7 @@ export const Metas = React.memo(() => {
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="font-bold text-dk dark:text-white text-sm">{template.title}</h3>
-                          <p className="text-[11px] text-gr dark:text-white/55 mt-0.5">
+                          <p className="text-[12.5px] text-gr dark:text-white/55 mt-0.5">
                             Meta: {template.targetValue} {template.unit} • Prazo: {template.deadlineDays} dias
                           </p>
                         </div>
@@ -585,7 +585,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+            <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
               Título da meta
             </label>
             <input
@@ -600,7 +600,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+              <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
                 Categoria
               </label>
               <select
@@ -614,7 +614,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+              <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
                 Tipo
               </label>
               <select
@@ -636,7 +636,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+              <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
                 Valor alvo
               </label>
               <input
@@ -649,7 +649,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+              <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
                 Unidade
               </label>
               <input
@@ -663,7 +663,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+            <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
               Data limite (opcional)
             </label>
             <input
@@ -675,7 +675,7 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gr dark:text-white/55 mb-2">
+            <label className="block text-xs font-bold tracking-wider text-gr dark:text-white/55 mb-2">
               Descrição (opcional)
             </label>
             <textarea

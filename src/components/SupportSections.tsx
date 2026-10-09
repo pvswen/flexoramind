@@ -135,7 +135,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                         <li><strong>Segurança:</strong> Utilizamos autenticação segura e regras de banco de dados rigorosas para garantir que apenas você tenha acesso aos seus dados.</li>
                         <li><strong>Exclusão:</strong> Você pode excluir todos os seus dados permanentemente a qualquer momento nas configurações de conta.</li>
                       </ul>
-                      <p className="text-[11px] italic">Última atualização: Março de 2026</p>
+                      <p className="text-[12.5px] italic">Última atualização: Março de 2026</p>
                     </div>
                   )}
 
@@ -145,7 +145,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                         <h3 className="font-black text-dk dark:text-white flex items-center gap-2 text-base">
                           <Bug size={18} className="text-gd" /> Central de Atendimento & Feedback
                         </h3>
-                        <span className="text-[10px] font-bold text-gr dark:text-white/40">
+                        <span className="text-xs font-bold text-gr dark:text-white/40">
                           Equipe FlexoraMind
                         </span>
                       </div>
@@ -165,7 +165,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                               setFeedbackType(t.type);
                             }}
                             className={cn(
-                              "flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-black transition-all select-none",
+                              "flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[12.5px] font-black transition-all select-none",
                               feedbackType === t.type
                                 ? "bg-gd text-white shadow-sm"
                                 : "text-gr hover:text-dk dark:hover:text-white hover:bg-cd/50"
@@ -179,7 +179,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
 
                       {/* Tela Afetada */}
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-black uppercase tracking-wider text-gr dark:text-white/40">
+                        <label className="text-[12.5px] font-black tracking-wider text-gr dark:text-white/40">
                           Onde ocorreu / Tela relacionada?
                         </label>
                         <div className="flex flex-wrap gap-1.5">
@@ -192,7 +192,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                                 setAffectedScreen(sc.id);
                               }}
                               className={cn(
-                                "px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all select-none",
+                                "px-2.5 py-1 rounded-full text-[12.5px] font-bold border transition-all select-none",
                                 affectedScreen === sc.id
                                   ? "border-gd bg-gd/10 text-gd font-black"
                                   : "border-black/6 dark:border-white/8 bg-cr/80 text-gr hover:text-dk dark:hover:text-white"
@@ -224,7 +224,7 @@ export function SupportSections({ initialSection, hideOtherSections = false }: {
                           </p>
                         )}
 
-                        <div className="flex items-center justify-between text-[10px] text-gr dark:text-white/40 px-1">
+                        <div className="flex items-center justify-between text-xs text-gr dark:text-white/40 px-1">
                           <span className="flex items-center gap-1">
                             <Smartphone size={12} />
                             FlexoraMind v0.55.1 • Diagnóstico seguro

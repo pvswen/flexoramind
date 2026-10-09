@@ -182,16 +182,16 @@ export const XPPage = React.memo(({
     >
       <motion.section variants={itemVariants} className={cn(glassCardClass, 'relative overflow-hidden app-card-comfortable')}>
         <CardGlow />
-        <div className="absolute inset-0 bg-linear-to-br from-gd/10 via-transparent to-gm/8 pointer-events-none" />
+        <div className="absolute inset-0 pointer-events-none" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gd/30 bg-gd/12 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
+            <div className="inline-flex items-center gap-2 rounded-full border border-gd/30 bg-gd/12 px-3 py-1 text-xs font-black text-gd">
               <Trophy size={12} />
               Progresso FlexoraMind
             </div>
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl font-black text-dk dark:text-white">Seu painel de evolução</h1>
-              <p className="mt-1 max-w-[62ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
+              <p className="mt-1 max-w-[62ch] text-[13px] leading-relaxed text-gr dark:text-white/60">
                 Acompanhe nível, pontos, consistência, missões e indicadores semanais em uma visão única.
               </p>
             </div>
@@ -203,7 +203,7 @@ export const XPPage = React.memo(({
                 : 'border-white/10 bg-black/5 dark:bg-white/5'
             )}>
               {xpPct >= 85 && xpNeed > 0 && (
-                <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-gd text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
+                <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-gd text-white text-[11px] font-black tracking-wider shadow-sm">
                   ⚡ Quase lá!
                 </span>
               )}
@@ -212,26 +212,26 @@ export const XPPage = React.memo(({
                   {renderLevelIcon(lv.icon, 44)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-[0.16em] font-black text-gd">Nível atual</p>
+                  <p className="text-xs font-black text-gd">Nível atual</p>
                   <h2 className="font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">{lv.name}</h2>
-                  <p className="text-[11px] text-gr dark:text-white/60 mt-1">{lv.desc}</p>
+                  <p className="text-[12.5px] text-gr dark:text-white/60 mt-1">{lv.desc}</p>
                 </div>
               </div>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Pontos totais</p>
+                  <p className="text-[11px] font-black text-gr dark:text-white/55">Pontos totais</p>
                   <p className="text-2xl font-black font-serif text-dk dark:text-white mt-1">{totalXP}</p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Força</p>
+                  <p className="text-[11px] font-black text-gr dark:text-white/55">Força</p>
                   <p className="mt-1 flex items-center gap-1.5 text-2xl font-black font-serif text-dk dark:text-white">
                     <span className="text-gm"><StrengthXPIcon /></span>
                     {xpPhysical}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/6 dark:bg-white/6 p-3">
-                  <p className="text-[9px] uppercase tracking-[0.14em] font-black text-gr dark:text-white/55">Mente</p>
+                  <p className="text-[11px] font-black text-gr dark:text-white/55">Mente</p>
                   <p className="mt-1 flex items-center gap-1.5 text-2xl font-black font-serif text-dk dark:text-white">
                     <span className="text-gd"><SerenityXPIcon /></span>
                     {xpMental}
@@ -241,20 +241,20 @@ export const XPPage = React.memo(({
 
               <div className="mt-4 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] uppercase tracking-[0.13em] font-black text-gr dark:text-white/55">
+                  <p className="text-xs font-black text-gr dark:text-white/55">
                     Próximo nível: <span className="text-gd">{lN.name}</span>
                   </p>
-                  <p className="text-[11px] font-black text-gd">{xpPct}%</p>
+                  <p className="text-[12.5px] font-black text-gd">{xpPct}%</p>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${xpPct}%` }}
                     transition={{ duration: 1, ease: 'easeOut' }}
-                    className="h-full rounded-full bg-linear-to-r from-gd via-gm to-gl"
+                    className="h-full rounded-full bg-gd"
                   />
                 </div>
-                <p className="text-[10px] text-gr dark:text-white/60 text-right">
+                <p className="text-xs text-gr dark:text-white/60 text-right">
                   {xpNeed > 0 ? (
                     <>
                       Faltam <span className="font-black text-gd">{Math.max(0, xpNeed - xpIn)} pontos</span> para {lN.name}
@@ -284,8 +284,8 @@ export const XPPage = React.memo(({
                     {stat.icon}
                   </div>
                   <p className="mt-3 text-2xl font-black font-serif text-dk dark:text-white leading-none">{stat.value}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.12em] font-black text-gd">{stat.label}</p>
-                  <p className="text-[10px] text-gr dark:text-white/60 mt-0.5">{stat.helper}</p>
+                  <p className="mt-1 text-xs font-black text-gd">{stat.label}</p>
+                  <p className="text-xs text-gr dark:text-white/60 mt-0.5">{stat.helper}</p>
                 </div>
               </button>
             ))}
@@ -314,12 +314,12 @@ export const XPPage = React.memo(({
                     <Info size={14} />
                   </button>
                 </div>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                <p className="text-xs font-bold text-gr dark:text-white/55">
                   Protege contra dias perdidos
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-black text-gd bg-gd/10 px-2.5 py-1 rounded-full">{shields}/3</span>
+            <span className="text-xs font-black text-gd bg-gd/10 px-2.5 py-1 rounded-full">{shields}/3</span>
           </div>
 
           {/* Popover Explicativo de Escudos — Fase 8.3 */}
@@ -329,7 +329,7 @@ export const XPPage = React.memo(({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-4 overflow-hidden rounded-2xl border border-gd/25 bg-gd/8 p-3.5 space-y-2 text-[11px] text-gr dark:text-white/65"
+                className="mb-4 overflow-hidden rounded-2xl border border-gd/25 bg-gd/8 p-3.5 space-y-2 text-[12.5px] text-gr dark:text-white/65"
               >
                 <p className="font-bold text-gd text-xs">🛡️ Como funcionam os Escudos de Sequência:</p>
                 <p>• <strong>Proteção Automática:</strong> Se você não registrar atividade em um dia, 1 escudo é consumido e sua sequência não zera.</p>
@@ -354,19 +354,19 @@ export const XPPage = React.memo(({
                 )}
               >
                 <Shield size={24} strokeWidth={i < shields ? 2 : 1} />
-                <span className="text-[9px] font-black uppercase">{i < shields ? 'Ativo' : 'Vazio'}</span>
+                <span className="text-[11px] font-black ">{i < shields ? 'Ativo' : 'Vazio'}</span>
               </motion.div>
             ))}
           </div>
 
-          <p className="text-[11px] text-gr dark:text-white/55 leading-relaxed">
+          <p className="text-[12.5px] text-gr dark:text-white/55 leading-relaxed">
             Ganhe escudos completando <span className="font-black text-gd">7 dias seguidos</span>. Cada escudo protege sua sequência por um dia perdido — sem zerar do zero.
           </p>
 
           {streak >= 7 && shields < 3 && (
             <button
               onClick={handleRedeemShield}
-              className="mt-3 w-full py-2.5 rounded-xl bg-linear-to-r from-gd to-gm text-white text-xs font-black shadow-md shadow-gd/20 active:scale-95 transition-all select-none hover:opacity-95"
+              className="mt-3 w-full py-2.5 rounded-xl bg-gd text-white text-xs font-black shadow-md shadow-gd/20 active:scale-95 transition-all select-none hover:opacity-95"
             >
               ✨ Resgatar escudo de sequência ({streak} dias)
             </button>
@@ -384,7 +384,7 @@ export const XPPage = React.memo(({
                 {nextBadgeToUnlock.icon('#888')}
               </div>
               <div>
-                <span className="text-[9px] font-black uppercase tracking-[2px] text-gd">Próxima Conquista</span>
+                <span className="text-[11px] font-black text-gd">Próxima Conquista</span>
                 <h4 className="text-sm font-black text-dk dark:text-white">{nextBadgeToUnlock.name}</h4>
                 <p className="text-xs text-gr dark:text-white/55 mt-0.5">{nextBadgeToUnlock.desc}</p>
               </div>
@@ -410,7 +410,7 @@ export const XPPage = React.memo(({
               </div>
               <div>
                 <h3 className="font-serif text-lg font-black text-dk dark:text-white">Roadmap de evolução</h3>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                <p className="text-xs font-bold text-gr dark:text-white/55">
                   Sua progressão de níveis
                 </p>
               </div>
@@ -449,13 +449,13 @@ export const XPPage = React.memo(({
                         <p className={cn('text-sm font-black', isCurrent ? 'text-gd' : 'text-dk dark:text-white')}>
                           {level.name}
                         </p>
-                        <span className="rounded-full border border-white/10 bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[9px] font-bold text-gr dark:text-white/55">
+                        <span className="rounded-full border border-white/10 bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[11px] font-bold text-gr dark:text-white/55">
                           {level.min === 0 ? '0' : `${level.min}+`} XP
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-gr dark:text-white/60">{level.desc}</p>
+                      <p className="mt-0.5 text-[12.5px] leading-relaxed text-gr dark:text-white/60">{level.desc}</p>
                       {isCurrent && (
-                        <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                        <p className="mt-1 text-xs font-black text-gd">
                           Você está aqui
                         </p>
                       )}
@@ -476,7 +476,7 @@ export const XPPage = React.memo(({
               </div>
               <div>
                 <h3 className="font-serif text-lg font-black text-dk dark:text-white">Missões</h3>
-                <p className="text-[10px] uppercase tracking-[0.14em] font-bold text-gr dark:text-white/55">
+                <p className="text-xs font-bold text-gr dark:text-white/55">
                   Complete para ganhar pontos extras
                 </p>
               </div>
@@ -509,24 +509,24 @@ export const XPPage = React.memo(({
                           <h4 className="text-[13px] font-black text-dk dark:text-white leading-tight">{mission.title}</h4>
                           <span
                             className={cn(
-                              'rounded-full px-2 py-0.5 text-[9px] font-black shrink-0',
+                              'rounded-full px-2 py-0.5 text-[11px] font-black shrink-0',
                               done ? 'bg-gd text-white' : 'bg-gd/15 text-gd'
                             )}
                           >
                             {done ? 'Concluída' : `+${mission.xp} XP`}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-gr dark:text-white/60">{mission.desc}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-relaxed text-gr dark:text-white/60">{mission.desc}</p>
                         <div className="mt-2 flex items-center gap-2">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${percentage}%` }}
                               transition={{ duration: 0.8, ease: 'easeOut' }}
-                              className={cn('h-full rounded-full', done ? 'bg-gd' : 'bg-linear-to-r from-gd to-gm')}
+                              className={cn('h-full rounded-full', done ? 'bg-gd' : 'bg-gd')}
                             />
                           </div>
-                          <span className="text-[10px] font-black text-gd min-w-[34px] text-right">
+                          <span className="text-xs font-black text-gd min-w-[34px] text-right">
                             {progress}/{mission.target}
                           </span>
                         </div>
@@ -550,7 +550,7 @@ export const XPPage = React.memo(({
               </div>
               <div>
                 <h3 className="font-serif text-lg font-black text-dk dark:text-white">Histórico na Agenda</h3>
-                <p className="mt-1 max-w-[58ch] text-[12px] leading-relaxed text-gr dark:text-white/60">
+                <p className="mt-1 max-w-[58ch] text-[13px] leading-relaxed text-gr dark:text-white/60">
                   Dados semanais, check-ins, sono, humor e dias concluídos ficam reunidos na Agenda.
                 </p>
               </div>

@@ -268,7 +268,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const urls = getReturnUrls();
-      const url = await callBillingUrlFunction('createCustomerPortalSession', {
+      const url = await callBillingUrlFunction('createBillingPortalSession', {
         returnUrl: urls.returnUrl,
       });
       await openPaymentUrl(url);

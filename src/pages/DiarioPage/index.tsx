@@ -158,7 +158,7 @@ export const DiarioPage = React.memo(function DiarioPage({
       />
 
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gd opacity-70" />
         <CardGlow />
         <div className="relative z-10">
           <SectionTitle icon={BookOpen} title={todayLabel} helper={PROMPTS[promptIndex]} />
@@ -190,12 +190,12 @@ export const DiarioPage = React.memo(function DiarioPage({
               if (error) setError('');
             }}
             placeholder="Escreva o que vale lembrar sobre hoje."
-            className="min-h-[220px] w-full resize-none rounded-2xl border border-black/5 bg-black/[0.03] p-4 text-sm leading-relaxed text-dk outline-none transition focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
+            className="min-h-[260px] w-full max-w-[68ch] resize-none rounded-2xl border border-black/5 bg-black/[0.03] p-5 text-base leading-[1.7] text-dk outline-none transition focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
           />
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
-              <p className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Humor</p>
+              <p className="mb-3 text-xs font-black text-gr dark:text-white/45">Humor</p>
               <div className="grid grid-cols-5 gap-1.5">
                 {MOODS.map((item) => (
                   <button
@@ -214,7 +214,7 @@ export const DiarioPage = React.memo(function DiarioPage({
                     )}
                   >
                     <span className="text-base">{item.emoji}</span>
-                    <span className="text-[10px]">{item.value}</span>
+                    <span className="text-xs">{item.value}</span>
                   </button>
                 ))}
               </div>
@@ -222,7 +222,7 @@ export const DiarioPage = React.memo(function DiarioPage({
 
             <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
               <div className="mb-3 flex items-center justify-between">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Energia</p>
+                <p className="text-xs font-black text-gr dark:text-white/45">Energia</p>
                 <span className="text-xs font-black text-gd">{energy}/5</span>
               </div>
               <input

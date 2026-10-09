@@ -67,26 +67,27 @@ test('new email onboarding persists a complete non-privileged profile without a 
   await getAuth(app).deleteUser(uid);
   await db.recursiveDelete(db.doc(`users/${uid}`));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Criar conta gratuita', exact: true }).click();
-  await page.getByRole('button', { name: 'Continuar com email', exact: true }).click();
+  // Fluxo do onboarding redesenhado em 12/09: boas-vindas → escolha → 5 passos.
+  await page.getByRole('button', { name: 'Começar Gratuitamente', exact: true }).click();
+  await page.getByRole('button', { name: 'Cadastrar com email', exact: true }).click();
   const signupStarted = Date.now();
   await page.getByPlaceholder('seu@email.com').fill(email);
-  await page.getByPlaceholder('Mín. 8 caracteres').fill(password);
-  await page.getByPlaceholder('Repita a senha').fill(password);
+  await page.getByPlaceholder('Mínimo 8 caracteres').fill(password);
+  await page.getByPlaceholder('Repita sua senha').fill(password);
   await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
-  await page.getByPlaceholder('Seu nome', { exact: true }).fill('Cadastro novo');
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.getByPlaceholder('Seu nome ou apelido', { exact: true }).fill('Cadastro novo');
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await page.getByRole('button', { name: 'Selecionar data', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await page.getByPlaceholder('Ex: 175').fill('175');
-  await page.getByPlaceholder('Ex: 70').fill('70');
-  await page.getByPlaceholder('Ex: 65').fill('68');
-  await page.getByRole('button', { name: 'Próximo', exact: true }).click();
+  await page.getByPlaceholder('Ex: 72.5').fill('70');
+  await page.getByPlaceholder('Ex: 68.0').fill('68');
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   // Respect the existing 2.5-second signup anti-automation guard.
   await expect.poll(() => Date.now() - signupStarted).toBeGreaterThanOrEqual(2600);
-  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
+  await page.getByRole('button', { name: 'Concluir cadastro', exact: true }).click();
   await expect.poll(async () => {
     const created = await getAuth(app).getUserByEmail(email).catch(() => null);
     return created ? (await db.doc(`users/${created.uid}`).get()).get('name') : null;

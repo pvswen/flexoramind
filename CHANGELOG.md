@@ -5,6 +5,30 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.56.0] - 2026-10-09 - redesign "Duas metades", build 61 (não publicado)
+
+- Nova base visual: Mente em índigo (`#4C4BD0`), Corpo em âmbar (`#E0821C`, texto `#A85B06`), fundo `#F1F3F2`; tema escuro padrão em `#0F1420`.
+- Fontes servidas pelo app, funcionando offline: Bricolage Grotesque (títulos) e Atkinson Hyperlegible Next (texto). Google Fonts removido.
+- Texto base de 10–12 px para 15–16 px; nada abaixo de 11 px; `font-black` passa a 700; rótulos sem caixa-alta; gradientes e brilhos decorativos removidos.
+- Início: anel Corpo e Mente com o que foi registrado hoje (água, passos, treino; humor, sono, diário).
+- Marca de pilar ao lado do título de cada tela; Desafios na barra lateral do desktop; Passos e Metas pré-carregadas.
+- Onboarding no fundo escuro do app, com a cor do pilar de cada slide.
+- `npm run preview:ui`: prévia das telas com dados de exemplo, sem Firebase.
+- Cores fixas das telas (azuis, roxos, cianos, amarelos) passam a seguir as escalas de Mente e Corpo; vermelho e verde seguem como alerta e sucesso.
+- Card de Compartilhar com o anel partido Corpo e Mente.
+- Barra lateral e gaveta Mais leem os grupos de um único arquivo (`src/data/core/nav-items.ts`).
+- Rodada final: botão "Ajuda agora" (vermelho) no topo das telas de Mente; Emergência sem animação de entrada e com botões `red-700` (contraste 6,5:1).
+- Início reordenado: aviso, anel do dia, pilares, hoje, registro rápido, próxima ação, missões; depois números, métricas e atalhos.
+- Gaveta Mais com busca no topo (`SearchBar` ganhou `autoFocus` opcional, desligado na gaveta).
+- Diário: área de escrita com 260 px mínimos, 68 caracteres de largura e entrelinha 1,7.
+- Foco visível (`:focus-visible`) em botões, links, abas e interruptores.
+- Títulos das telas em `PAGE_TITLES` (`nav-items.ts`), usados pelo `App.tsx` e pela prévia.
+- Conquistas unificadas: `LEGACY_BADGES` em `data/core/badges.tsx`, `ALL_BADGES` no topo, avisos e barra lateral; `LEVELS` só em `data/core/levels.tsx`, com acentos corrigidos.
+- Fundos dos temas mapeados para claro e escuro pela luminância real das imagens.
+- Correção: portal de assinatura chamava `createCustomerPortalSession` (inexistente); agora `createBillingPortalSession`.
+- E2E: cadastro por email atualizado para o onboarding de 12/09. O teste "FlexoraMind Free" falha enquanto `TEMPORARY_TEST_FULL_ACCESS=true` (intencional).
+- Sem mudança de dados, rotas, regras ou backend.
+
 ## [Não publicado] - 2026-09-12 - retorno à interface anterior
 
 - Restaurada a aplicação do commit `dfd6d27c`, anterior às reformulações de UI/UX, vidro líquido e produto em três partes.

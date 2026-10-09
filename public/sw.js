@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flexoramind-pwa-0.55.1-60';
+const CACHE_NAME = 'flexoramind-pwa-0.56.0-61';
 const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/logo.svg', '/pwa-icon-192.png'];
 
 self.addEventListener('install', (event) => {

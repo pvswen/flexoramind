@@ -274,7 +274,7 @@ export const Passos = React.memo(({
             <CardGlow />
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left flex-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gd/10 border border-gd/20 text-[10px] font-black uppercase tracking-[2px] text-gd mb-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gd/10 border border-gd/20 text-xs font-black text-gd mb-2">
                   <Footprints size={12} /> Movimento Diário
                 </span>
                 <h2 className="text-2xl font-black text-dk dark:text-white">Progresso de Passos</h2>
@@ -287,19 +287,19 @@ export const Passos = React.memo(({
                 {/* 3 Stat cards compactos — Fase 7.4 */}
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mt-4">
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Calorias</span>
+                    <span className="text-[11px] font-black tracking-wider text-gr dark:text-white/40">Calorias</span>
                     <p className="text-sm font-black text-orange-400 flex items-center gap-1">
                        <Flame size={13} /> {stepsToCalories(todaySteps)} kcal
                     </p>
                   </div>
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Distância</span>
+                    <span className="text-[11px] font-black tracking-wider text-gr dark:text-white/40">Distância</span>
                     <p className="text-sm font-black text-gd flex items-center gap-1">
                        <MapPin size={13} /> {stepsToDistanceKm(todaySteps)} km
                     </p>
                   </div>
                   <div className="px-3.5 py-2 rounded-xl bg-black/4 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                    <span className="text-[9px] font-black uppercase tracking-wider text-gr dark:text-white/40">Meta</span>
+                    <span className="text-[11px] font-black tracking-wider text-gr dark:text-white/40">Meta</span>
                     <p className="text-sm font-black text-emerald-400 flex items-center gap-1">
                       <Target size={13} /> {goalProgress}%
                     </p>
@@ -334,7 +334,7 @@ export const Passos = React.memo(({
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <Footprints size={20} className="text-gd mb-1 opacity-80" />
                   <p className="text-2xl font-black text-dk dark:text-white leading-none">{todaySteps.toLocaleString('pt-BR')}</p>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-gr dark:text-white/50 mt-1">
+                  <span className="text-xs font-black tracking-widest text-gr dark:text-white/50 mt-1">
                     de {DAILY_GOAL.toLocaleString('pt-BR')}
                   </span>
                 </div>
@@ -345,22 +345,22 @@ export const Passos = React.memo(({
           {/* ── Daily stats ── */}
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Hoje</p>
+              <p className="text-xs font-black tracking-widest text-gr">Hoje</p>
               <p className="mt-2.5 text-[36px] font-black leading-none text-dk">{todaySteps.toLocaleString('pt-BR')}</p>
               <p className="mt-1.5 text-xs font-semibold text-gr">passos registrados</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Média</p>
+              <p className="text-xs font-black tracking-widest text-gr">Média</p>
               <p className="mt-2.5 text-[36px] font-black leading-none text-dk">{weeklyAverage.toLocaleString('pt-BR')}</p>
               <p className="mt-1.5 text-xs font-semibold text-gr">por dia na semana</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Ativos</p>
+              <p className="text-xs font-black tracking-widest text-gr">Ativos</p>
               <p className="mt-2.5 text-[36px] font-black leading-none text-dk">{activeDays}/7</p>
               <p className="mt-1.5 text-xs font-semibold text-gr">dias acima de {ACTIVE_STREAK_THRESHOLD.toLocaleString('pt-BR')}</p>
             </div>
             <div className={cn(glassCardClass, 'p-4 sm:p-5')}>
-              <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sequência</p>
+              <p className="text-xs font-black tracking-widest text-gr">Sequência</p>
               <div className="mt-2.5 flex items-end gap-1.5">
                 <p className="text-[36px] font-black leading-none text-dk">{streak}</p>
                 <Flame className="mb-1 text-orange-400" size={22} />
@@ -381,10 +381,10 @@ export const Passos = React.memo(({
                     </div>
                     <div>
                       <h3 className="font-serif text-base font-black text-dk dark:text-white">Últimos 7 Dias</h3>
-                      <p className="text-[11px] text-gr dark:text-white/50">Média de {weeklyAverage.toLocaleString('pt-BR')} passos/dia</p>
+                      <p className="text-[12.5px] text-gr dark:text-white/50">Média de {weeklyAverage.toLocaleString('pt-BR')} passos/dia</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-gd/10 text-gd border border-gd/20">
+                  <span className="text-xs font-black tracking-wider px-2 py-1 rounded-lg bg-gd/10 text-gd border border-gd/20">
                     {activeDays}d ativos
                   </span>
                 </div>
@@ -397,7 +397,7 @@ export const Passos = React.memo(({
                     const heightPct = Math.min(100, Math.max(8, Math.round((d.steps / maxSteps) * 100)));
                     return (
                       <div key={d.key} className="flex flex-col items-center gap-1.5 h-full justify-end group">
-                        <span className="text-[9px] font-black tabular-nums text-gr dark:text-white/40 group-hover:text-gd transition-colors">
+                        <span className="text-[11px] font-black tabular-nums text-gr dark:text-white/40 group-hover:text-gd transition-colors">
                           {d.steps > 0 ? (d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps) : '0'}
                         </span>
                         <div className="w-full max-w-[28px] h-full flex items-end justify-center rounded-lg bg-black/4 dark:bg-white/4 p-0.5">
@@ -408,7 +408,7 @@ export const Passos = React.memo(({
                             className={cn(
                               'w-full rounded-md transition-all',
                               isToday
-                                ? 'bg-linear-to-t from-gd to-gm shadow-md shadow-gd/30'
+                                ? 'bg-gd shadow-md shadow-gd/30'
                                 : d.steps >= DAILY_GOAL
                                   ? 'bg-emerald-500/80 dark:bg-emerald-400/80'
                                   : 'bg-black/15 dark:bg-white/15'
@@ -416,7 +416,7 @@ export const Passos = React.memo(({
                           />
                         </div>
                         <span className={cn(
-                          'text-[10px] font-bold uppercase transition-colors',
+                          'text-xs font-bold transition-colors',
                           isToday ? 'text-gd font-black' : 'text-gr/60 dark:text-white/40'
                         )}>
                           {d.label}
@@ -472,7 +472,7 @@ export const Passos = React.memo(({
                         style={{ width: `${challenge.progress}%` }}
                       />
                     </div>
-                    <div className="mt-2 flex justify-between text-[11px] font-semibold text-gr">
+                    <div className="mt-2 flex justify-between text-[12.5px] font-semibold text-gr">
                       <span>{challenge.progress}%</span>
                       <span>faltam {challenge.remaining.toLocaleString('pt-BR')}</span>
                     </div>
@@ -489,7 +489,7 @@ export const Passos = React.memo(({
                 <Trophy size={18} className="text-gd" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-gr">Melhor dia</p>
+                <p className="text-xs font-black tracking-widest text-gr">Melhor dia</p>
                 <p className="mt-1 text-2xl font-black leading-none text-dk">{bestDay.steps.toLocaleString('pt-BR')}</p>
                 <p className="mt-1 text-xs font-semibold text-gr">{bestDay.label.toUpperCase()} esta semana</p>
               </div>
@@ -500,7 +500,7 @@ export const Passos = React.memo(({
                   <Footprints size={18} className="text-gd" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-gr">Sensor</p>
+                  <p className="text-xs font-black tracking-widest text-gr">Sensor</p>
                   <p className="mt-1 truncate text-sm font-black leading-tight text-dk">{stepTracking.statusText}</p>
                   <p className="mt-1 text-xs font-semibold text-gr">estado do rastreio</p>
                 </div>

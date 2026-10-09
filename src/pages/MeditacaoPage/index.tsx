@@ -176,7 +176,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
 
       {/* Sessões Guiadas Temáticas — Fase 4.3 */}
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gd opacity-70" />
         <CardGlow />
         <div className="relative z-10">
           <SectionTitle icon={Sparkles} title="Sessões Guiadas Temáticas" helper="Programas desenvolvidos para diferentes momentos do seu dia." />
@@ -199,7 +199,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-black text-dk dark:text-white truncate">{j.title}</p>
-                      <span className="text-[11px] font-black text-gd shrink-0">{formatTime(j.seconds)}</span>
+                      <span className="text-[12.5px] font-black text-gd shrink-0">{formatTime(j.seconds)}</span>
                     </div>
                     <p className="mt-1 text-xs text-gr dark:text-white/55 leading-snug">{j.desc}</p>
                   </div>
@@ -304,18 +304,18 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
                   key={currentBreathCue}
                   initial={{ opacity: 0.7, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="mt-1 text-sm font-black uppercase tracking-wider text-cyan-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
+                  className="mt-1 text-sm font-black tracking-wider text-cyan-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
                 >
                   {currentBreathCue}
                 </motion.p>
-                <p className="mt-1 text-[10px] font-bold text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+                <p className="mt-1 text-xs font-bold text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
                   {Math.round(progress)}% concluído
                 </p>
               </div>
             </div>
 
             <div className="w-full max-w-md overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-              <div className="h-2 rounded-full bg-linear-to-r from-gd to-gm transition-all" style={{ width: `${progress}%` }} />
+              <div className="h-2 rounded-full bg-gd transition-all" style={{ width: `${progress}%` }} />
             </div>
 
             <div className="flex w-full gap-2">

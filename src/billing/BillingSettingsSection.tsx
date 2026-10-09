@@ -45,7 +45,7 @@ export function BillingSettingsSection() {
             {isPro ? <Crown size={19} /> : <CreditCard size={18} />}
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/60 dark:text-white/35">Plano atual</p>
+            <p className="text-xs font-black text-gr/60 dark:text-white/35">Plano atual</p>
             <h3 className="mt-0.5 text-base font-black text-dk dark:text-white">
               {TEMPORARY_TEST_FULL_ACCESS ? 'FlexoraMind Pro (Ambiente de Testes)' : isPro ? 'FlexoraMind Pro' : 'FlexoraMind Free'}
             </h3>
@@ -127,7 +127,7 @@ export function BillingSettingsSection() {
           `Lembretes: ${formatEntitlementLimit(entitlements.maxAdvancedReminders)} personalizados`,
           `Suplementos: ${formatEntitlementLimit(entitlements.maxSupplementProtocols)} protocolos`,
         ].map((item) => (
-          <div key={item} className="flex items-center gap-2 rounded-2xl border border-black/6 bg-black/[0.025] px-3 py-2 text-[11px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55">
+          <div key={item} className="flex items-center gap-2 rounded-2xl border border-black/6 bg-black/[0.025] px-3 py-2 text-[12.5px] font-bold text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55">
             <CheckCircle2 size={14} className="shrink-0 text-emerald-500" />
             <span>{item}</span>
           </div>

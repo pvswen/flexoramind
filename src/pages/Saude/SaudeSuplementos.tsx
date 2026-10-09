@@ -149,9 +149,9 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
         <div className="relative z-10 flex flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-gr dark:text-white/55">Saúde e rotina</p>
+              <p className="text-xs font-bold text-gr dark:text-white/55">Saúde e rotina</p>
               <h3 className="font-serif text-xl sm:text-2xl font-black text-dk dark:text-white">Suplementação</h3>
-              <p className="text-[11px] text-gr dark:text-white/60 mt-1">Plano de hoje: {todayLabel}</p>
+              <p className="text-[12.5px] text-gr dark:text-white/60 mt-1">Plano de hoje: {todayLabel}</p>
             </div>
             <button
               onClick={() => {
@@ -159,7 +159,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                 onAddSupplementRequest();
               }}
               className={cn(
-                "inline-flex items-center gap-2 rounded-xl border border-gd/40 bg-gd/15 px-4 py-2 text-[11px] font-bold text-gd hover:bg-gd/25 transition-colors",
+                "inline-flex items-center gap-2 rounded-xl border border-gd/40 bg-gd/15 px-4 py-2 text-[12.5px] font-bold text-gd hover:bg-gd/25 transition-colors",
                 !canAddSupplementProtocol && "border-white/15 bg-black/5 text-gr dark:text-white/55"
               )}
             >
@@ -194,13 +194,13 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
             ].map((stat) => (
               <div key={stat.label} className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-gr dark:text-white/55">{stat.label}</p>
+                  <p className="text-xs font-bold text-gr dark:text-white/55">{stat.label}</p>
                   <div className={cn('rounded-lg border p-2', stat.tone)}>
                     <stat.icon size={13} />
                   </div>
                 </div>
                 <p className="text-xl font-black text-dk dark:text-white mt-2">{stat.value}</p>
-                <p className="text-[10px] text-gr dark:text-white/55 mt-0.5">{stat.detail}</p>
+                <p className="text-xs text-gr dark:text-white/55 mt-0.5">{stat.detail}</p>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
           <CardGlow />
           <div className="relative z-10 flex items-center justify-between gap-3">
             <h4 className="font-serif text-lg font-black text-dk dark:text-white">Plano do dia</h4>
-            <span className="rounded-full border border-white/10 bg-black/5 dark:bg-white/5 px-3 py-1 text-[10px] font-bold text-gr dark:text-white/60 uppercase tracking-[0.16em]">
+            <span className="rounded-full border border-white/10 bg-black/5 dark:bg-white/5 px-3 py-1 text-xs font-bold text-gr dark:text-white/60 ">
               {dailyLogs.length} itens
             </span>
           </div>
@@ -222,7 +222,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
               initial={{ width: 0 }}
               animate={{ width: `${dailyCompletion}%` }}
               transition={{ duration: 0.35 }}
-              className="h-full rounded-full bg-linear-to-r from-gd to-gm"
+              className="h-full rounded-full bg-gd"
             />
           </div>
 
@@ -230,13 +230,13 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
             <div className="relative z-10 rounded-2xl border border-dashed border-gd/35 bg-gd/8 p-6 text-center space-y-3">
               <FlaskConical size={26} className="mx-auto text-gd" />
               <h5 className="text-sm font-black text-dk dark:text-white">Nenhum suplemento no plano de hoje</h5>
-              <p className="text-[11px] text-gr dark:text-white/60">Monte seu protocolo com horário, dose e tipo para acompanhar com mais clareza.</p>
+              <p className="text-[12.5px] text-gr dark:text-white/60">Monte seu protocolo com horário, dose e tipo para acompanhar com mais clareza.</p>
               <button
                 onClick={() => {
                   playSound('UI');
                   onAddSupplementRequest();
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-gd px-4 py-2 text-[11px] font-black text-white shadow-lg shadow-gd/30"
+                className="inline-flex items-center gap-2 rounded-xl bg-gd px-4 py-2 text-[12.5px] font-black text-white shadow-lg shadow-gd/30"
               >
                 {canAddSupplementProtocol ? <Plus size={13} /> : <Lock size={13} />}
                 Criar primeiro suplemento
@@ -255,11 +255,11 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                         <span className={cn('p-1.5 rounded-lg border', group.color)}>
                           <GroupIcon size={14} />
                         </span>
-                        <h5 className="text-xs font-black uppercase tracking-wider text-dk dark:text-white">
+                        <h5 className="text-xs font-black tracking-wider text-dk dark:text-white">
                           {group.label}
                         </h5>
                       </div>
-                      <span className="text-[10px] font-bold text-gr dark:text-white/50">
+                      <span className="text-xs font-bold text-gr dark:text-white/50">
                         {groupCompleted}/{group.items.length} tomados
                       </span>
                     </div>
@@ -305,7 +305,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div>
                                     <h5 className="text-sm font-black text-dk dark:text-white">{supplement.name}</h5>
-                                    <p className="text-[10px] text-gr dark:text-white/55 uppercase tracking-[0.14em] mt-0.5">
+                                    <p className="text-xs text-gr dark:text-white/55 mt-0.5">
                                       {meta.type} - {meta.frequency}
                                     </p>
                                   </div>
@@ -346,24 +346,24 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                                 </div>
 
                                 <div className="flex flex-wrap gap-2">
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-xs font-bold text-gr dark:text-white/65">
                                     <Clock3 size={11} />
                                     {supplement.time}
                                   </span>
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-[10px] font-bold text-gr dark:text-white/65">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2.5 py-1 text-xs font-bold text-gr dark:text-white/65">
                                     <Pill size={11} />
                                     {supplement.dosage || 'Sem dose'}
                                   </span>
                                 </div>
 
                                 {meta.notes && (
-                                  <p className="rounded-xl border border-white/10 bg-black/4 dark:bg-white/4 px-3 py-2 text-[10px] leading-relaxed text-gr dark:text-white/60">
+                                  <p className="rounded-xl border border-white/10 bg-black/4 dark:bg-white/4 px-3 py-2 text-xs leading-relaxed text-gr dark:text-white/60">
                                     {meta.notes}
                                   </p>
                                 )}
 
                                 {supplement.taken && (
-                                  <p className="inline-flex items-center gap-1 rounded-full border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gd">
+                                  <p className="inline-flex items-center gap-1 rounded-full border border-gd/35 bg-gd/12 px-2.5 py-1 text-xs font-black text-gd">
                                     <ShieldCheck size={11} />
                                     Concluído hoje
                                   </p>
@@ -391,14 +391,14 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
 
             <div className="relative z-10 space-y-2.5">
               {supplementRecommendations.length === 0 ? (
-                <p className="text-[11px] text-gr dark:text-white/60">Nenhuma sugestão disponível agora.</p>
+                <p className="text-[12.5px] text-gr dark:text-white/60">Nenhuma sugestão disponível agora.</p>
               ) : (
                 supplementRecommendations.map((recommendation, index) => (
                   <article key={`${recommendation.name}-${index}`} className="rounded-xl border border-white/10 bg-black/5 dark:bg-white/5 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h5 className="text-sm font-black text-dk dark:text-white truncate">{recommendation.name}</h5>
-                        <p className="text-[10px] text-gr dark:text-white/60 mt-0.5 leading-relaxed">
+                        <p className="text-xs text-gr dark:text-white/60 mt-0.5 leading-relaxed">
                           {recommendation.reason}
                         </p>
                       </div>
@@ -414,14 +414,14 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                           setShowSuppModal(true);
                         }}
                         className={cn(
-                          "shrink-0 rounded-lg border border-gd/35 bg-gd/12 px-2.5 py-1 text-[10px] font-bold text-gd hover:bg-gd/22 transition-colors",
+                          "shrink-0 rounded-lg border border-gd/35 bg-gd/12 px-2.5 py-1 text-xs font-bold text-gd hover:bg-gd/22 transition-colors",
                           !canAddSupplementProtocol && "border-white/15 bg-black/5 text-gr dark:text-white/55"
                         )}
                       >
                         {canAddSupplementProtocol ? 'Usar' : <Lock size={12} />}
                       </button>
                     </div>
-                    <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2 py-1 text-[10px] font-bold text-gr dark:text-white/60">
+                    <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/6 dark:bg-white/6 px-2 py-1 text-xs font-bold text-gr dark:text-white/60">
                       <Pill size={10} />
                       {recommendation.dose}
                     </div>
@@ -438,7 +438,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                 <h4 className="font-serif text-base font-black text-dk dark:text-white">Histórico na Agenda</h4>
                 <CalendarDays size={15} className="text-gd" />
               </div>
-              <p className="text-[11px] text-gr dark:text-white/60 leading-relaxed">
+              <p className="text-[12.5px] text-gr dark:text-white/60 leading-relaxed">
                 Registros anteriores de suplementos ficam junto dos lembretes e check-ins na Agenda.
               </p>
               <button
@@ -460,7 +460,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
               </div>
               <div>
                 <h5 className="text-sm font-black text-dk dark:text-white">Lembrete rápido</h5>
-                <p className="text-[11px] text-gr dark:text-white/60 mt-1 leading-relaxed">
+                <p className="text-[12.5px] text-gr dark:text-white/60 mt-1 leading-relaxed">
                   Suplemento não substitui refeição. Use como complemento da dieta e ajuste doses com acompanhamento profissional.
                 </p>
               </div>
@@ -479,7 +479,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
           >
             <div className="flex items-center gap-2.5 text-white">
               <CheckCircle2 size={15} className="text-gd" />
-              <span className="text-[12px] font-bold">{saveMessage}</span>
+              <span className="text-[13px] font-bold">{saveMessage}</span>
             </div>
           </motion.div>
         )}
@@ -505,7 +505,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                 </div>
                 <div>
                   <h4 className="text-base font-black text-dk dark:text-white">Excluir suplemento</h4>
-                  <p className="text-[11px] text-gr dark:text-white/60 mt-1 leading-relaxed">
+                  <p className="text-[12.5px] text-gr dark:text-white/60 mt-1 leading-relaxed">
                     Deseja remover <span className="font-bold text-dk dark:text-white">{showDeleteConfirm.name}</span> da rotina de hoje?
                   </p>
                 </div>
@@ -517,7 +517,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                     playSound('UI');
                     setShowDeleteConfirm(null);
                   }}
-                  className="rounded-xl border border-white/15 bg-black/5 dark:bg-white/5 py-2.5 text-[11px] font-bold text-gr dark:text-white/70 hover:border-white/25 transition-colors"
+                  className="rounded-xl border border-white/15 bg-black/5 dark:bg-white/5 py-2.5 text-[12.5px] font-bold text-gr dark:text-white/70 hover:border-white/25 transition-colors"
                 >
                   Cancelar
                 </button>
@@ -527,7 +527,7 @@ export const SaudeSuplementos: React.FC<SaudeSuplementosProps> = ({
                     deleteSupplement(today, showDeleteConfirm.id);
                     setShowDeleteConfirm(null);
                   }}
-                  className="rounded-xl bg-red-500 py-2.5 text-[11px] font-black text-white shadow-lg shadow-red-500/30 hover:bg-red-600 transition-colors"
+                  className="rounded-xl bg-red-500 py-2.5 text-[12.5px] font-black text-white shadow-lg shadow-red-500/30 hover:bg-red-600 transition-colors"
                 >
                   Excluir
                 </button>

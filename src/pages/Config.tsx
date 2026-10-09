@@ -238,7 +238,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
           <Icon size={18} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr/55 dark:text-white/35">{eyebrow}</p>
+          <p className="text-xs font-black text-gr/55 dark:text-white/35">{eyebrow}</p>
           <h2 className="text-[15px] font-black leading-tight text-dk dark:text-white">{title}</h2>
         </div>
       </div>
@@ -252,7 +252,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       .filter(Boolean) as Array<NonNullable<ReturnType<typeof navItemsById.get>>>;
 
     if (!selectedItems.length) {
-      return <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/40">{empty}</p>;
+      return <p className="mt-1 text-[12.5px] font-semibold text-gr dark:text-white/40">{empty}</p>;
     }
 
     return (
@@ -260,7 +260,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         {selectedItems.map((item) => {
           const ItemIcon = item.icon;
           return (
-            <span key={item.id} className="inline-flex items-center gap-1 rounded-lg border border-gd/15 bg-gd/8 px-2 py-0.5 text-[10px] font-bold text-gd">
+            <span key={item.id} className="inline-flex items-center gap-1 rounded-lg border border-gd/15 bg-gd/8 px-2 py-0.5 text-xs font-bold text-gd">
               <ItemIcon size={10} />
               {item.label.split(' ')[0]}
             </span>
@@ -300,7 +300,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               onChange([...selected, item.id]);
             }}
             className={cn(
-              'flex min-h-[48px] items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[12px] font-bold transition-all',
+              'flex min-h-[48px] items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[13px] font-bold transition-all',
               isSelected
                 ? 'border-gd bg-gd/10 text-gd shadow-sm'
                 : 'border-transparent bg-cr text-gr hover:bg-black/5 dark:bg-white/5 dark:text-white/60 dark:hover:bg-white/10',
@@ -498,7 +498,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               </div>
               <div>
                 <p className="text-[13.5px] font-bold text-dk dark:text-white">Alterar senha</p>
-                <p className="text-[11px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
+                <p className="text-[12.5px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
               </div>
             </div>
             <form onSubmit={handleChangePassword} className="space-y-3">
@@ -560,7 +560,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center group-active:scale-95 transition-transform">
         <Icon size={15} className="text-white/80" />
       </div>
-      <span className="text-[9.5px] font-bold text-white/55">{label}</span>
+      <span className="text-[11px] font-bold text-white/55">{label}</span>
     </button>
   );
 
@@ -594,7 +594,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                         if (!item) return null;
                         const Icon = item.icon;
                         return (
-                          <span key={btnId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gd/8 border border-gd/15 text-[10px] font-bold text-gd">
+                          <span key={btnId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gd/8 border border-gd/15 text-xs font-bold text-gd">
                             <Icon size={10} />
                             {item.label.split(' ')[0]}
                           </span>
@@ -602,14 +602,14 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                       })}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-gr dark:text-white/40 mt-0.5">Nenhum atalho selecionado</p>
+                    <p className="text-[12.5px] text-gr dark:text-white/40 mt-0.5">Nenhum atalho selecionado</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => { triggerHaptic('light'); setQuickAccessOpen(!quickAccessOpen); }}
                   className={cn(
-                    'shrink-0 px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all',
+                    'shrink-0 px-3 py-1.5 rounded-xl text-[13px] font-bold transition-all',
                     quickAccessOpen
                       ? 'bg-black/8 dark:bg-white/10 text-dk dark:text-white'
                       : 'bg-gd/10 text-gd hover:bg-gd/15'
@@ -620,7 +620,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               </div>
               {quickAccessOpen && (
                 <div className="mt-4 space-y-2 pt-4 border-t border-black/5 dark:border-white/5">
-                  <p className="text-[10px] font-bold uppercase text-gr dark:text-white/40 tracking-wider">Atalhos visíveis no menu lateral:</p>
+                  <p className="text-xs font-bold text-gr dark:text-white/40 tracking-wider">Atalhos visíveis no menu lateral:</p>
                   <div className="grid grid-cols-2 gap-2">
                     {DESKTOP_GROUPS.flatMap(g => g.items).filter(item => item.id !== 'dashboard').map((item) => {
                       const isSelected = (state.settings.quickAccess || []).includes(item.id);
@@ -638,7 +638,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                             applySettingsPatch({ quickAccess: updated });
                           }}
                           className={cn(
-                            'p-3 rounded-xl text-[12px] font-semibold transition-all border-2 flex items-center gap-2',
+                            'p-3 rounded-xl text-[13px] font-semibold transition-all border-2 flex items-center gap-2',
                             isSelected
                               ? 'bg-gd/10 border-gd text-gd'
                               : 'bg-cr dark:bg-white/5 border-transparent text-gr dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10',
@@ -668,7 +668,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               stacked
             >
               <div className="flex w-full flex-col items-start gap-1.5">
-                <p className="text-left text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">
+                <p className="text-left text-xs font-black text-gr dark:text-white/45">
                   Tema ativo: <span className="text-dk dark:text-white">{activeThemeName}</span>
                 </p>
                 <SegmentedControl
@@ -692,7 +692,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               <button
                 type="button"
                 onClick={() => { triggerHaptic('light'); setActiveTab('customizacao'); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-gd/10 text-gd hover:bg-gd/15 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-bold bg-gd/10 text-gd hover:bg-gd/15 transition-all"
               >
                 Abrir <ChevronRight size={13} />
               </button>
@@ -1002,7 +1002,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     </div>
 
       {/* App version footnote */}
-        <p className="text-center text-[10px] text-gr/40 dark:text-white/20 font-mono pb-2">
+        <p className="text-center text-xs text-gr/40 dark:text-white/20 font-mono pb-2">
           FlexoraMind {__APP_VERSION__ as string}
         </p>
 

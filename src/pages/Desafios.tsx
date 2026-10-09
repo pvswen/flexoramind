@@ -66,7 +66,7 @@ export function Desafios() {
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
         <CardGlow />
         <div className="relative z-10">
-          <p className="text-[10px] font-black uppercase tracking-[2px] text-gr dark:text-white/50 mb-4">Linha do tempo</p>
+          <p className="text-xs font-black text-gr dark:text-white/50 mb-4">Linha do tempo</p>
           <div className="flex items-center gap-0">
             {MILESTONE_DAYS.map((mDay, idx) => {
               const isDone = Boolean(state.challenges[mDay]);
@@ -84,7 +84,7 @@ export function Desafios() {
                   )}
                   {/* dot */}
                   <div className={cn(
-                    'w-9 h-9 rounded-full border-2 flex items-center justify-center text-[11px] font-black z-10 transition-all',
+                    'w-9 h-9 rounded-full border-2 flex items-center justify-center text-[12.5px] font-black z-10 transition-all',
                     isDone
                       ? 'bg-gd border-gd text-white shadow-md shadow-gd/30'
                       : isActive
@@ -94,7 +94,7 @@ export function Desafios() {
                     {isDone ? <CheckCircle2 size={16} /> : mDay}
                   </div>
                   {/* label + badge preview */}
-                  <p className={cn('text-[9px] font-bold mt-1.5 text-center', isDone ? 'text-gd' : 'text-gr/60')}>
+                  <p className={cn('text-[11px] font-bold mt-1.5 text-center', isDone ? 'text-gd' : 'text-gr/60')}>
                     Dia {mDay}
                   </p>
                   {badge && (
@@ -121,7 +121,7 @@ export function Desafios() {
           </div>
           <div>
             <p className="text-xs font-black text-gd">Desafio ativo!</p>
-            <p className="text-[10px] text-gr dark:text-white/55">
+            <p className="text-xs text-gr dark:text-white/55">
               Faltam <strong className="text-gd">{7 - currentDay}</strong> dia{7 - currentDay !== 1 ? 's' : ''} para o primeiro marco
             </p>
           </div>
@@ -133,7 +133,7 @@ export function Desafios() {
         <div className="space-y-2">
           <button
             onClick={() => setShowBadges(v => !v)}
-            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[2.5px] text-gd w-full select-none active:scale-95 transition-transform"
+            className="flex items-center gap-2 text-xs font-black text-gd w-full select-none active:scale-95 transition-transform"
           >
             <Award size={14} />
             <span>Badges Conquistados ({earnedBadges.length})</span>
@@ -156,7 +156,7 @@ export function Desafios() {
                       <div className="w-10 h-10 text-[#2EC4B6]">
                         {badge.icon('#2EC4B6')}
                       </div>
-                      <p className="text-[9px] font-black text-center text-dk dark:text-white leading-tight">{badge.name}</p>
+                      <p className="text-[11px] font-black text-center text-dk dark:text-white leading-tight">{badge.name}</p>
                     </div>
                   ))}
                 </div>
@@ -190,7 +190,7 @@ export function Desafios() {
             )}
           >
             {!isLocked && !isDone && (
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-gd to-gm" />
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd" />
             )}
             {isDone && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gd/60" />
@@ -207,7 +207,7 @@ export function Desafios() {
                     {isLocked ? <Lock size={13} /> : isDone ? <CheckCircle2 size={13} /> : <Target size={13} />}
                   </div>
                   <span className={cn(
-                    'text-[9px] font-black uppercase tracking-[2.5px]',
+                    'text-[11px] font-black ',
                     isLocked ? 'text-gr/60' : isDone ? 'text-gd/70' : 'text-gd'
                   )}>
                     Dia {cDay} — {isLocked ? 'Bloqueado' : isDone ? 'Concluído' : 'Disponível'}
@@ -232,13 +232,13 @@ export function Desafios() {
                   {!isLocked && !isDone && (
                     <div className="flex items-center gap-1 bg-gm/15 border border-gm/20 px-2.5 py-1 rounded-full shrink-0">
                       <Zap size={10} className="text-gm" />
-                      <span className="text-[10px] font-black text-gm">{c.xp} XP</span>
+                      <span className="text-xs font-black text-gm">{c.xp} XP</span>
                     </div>
                   )}
                   {isDone && (
                     <div className="flex items-center gap-1 bg-gd/10 border border-gd/20 px-2.5 py-1 rounded-full shrink-0">
                       <CheckCircle2 size={10} className="text-gd" />
-                      <span className="text-[10px] font-black text-gd">{c.xp} XP</span>
+                      <span className="text-xs font-black text-gd">{c.xp} XP</span>
                     </div>
                   )}
                 </div>
@@ -254,7 +254,7 @@ export function Desafios() {
 
               {/* Description */}
               <p className={cn(
-                'text-[12px] leading-relaxed',
+                'text-[13px] leading-relaxed',
                 isLocked ? 'text-gr/40' : isDone ? 'text-gr dark:text-white/40' : 'text-white/60'
               )}>
                 {isLocked ? `Disponível a partir do dia ${cDay}. Continue sua jornada!` : c.desc}
@@ -262,7 +262,7 @@ export function Desafios() {
 
               {/* Badge reward hint */}
               {!isLocked && !isDone && badge && (
-                <p className="text-[9px] text-gd/60 mt-2 flex items-center gap-1">
+                <p className="text-[11px] text-gd/60 mt-2 flex items-center gap-1">
                   <Award size={9} />
                   Recompensa: badge <strong className="text-gd">{badge.name}</strong>
                 </p>
@@ -275,7 +275,7 @@ export function Desafios() {
                     disabled={isDone}
                     onClick={() => handleComplete(cDay, c.xp)}
                     className={cn(
-                      'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-[12px] transition-all border',
+                      'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-[13px] transition-all border',
                       isDone
                         ? 'bg-gd/10 border-gd/20 text-gd/60 cursor-default'
                         : 'bg-gd/15 border-gd/30 text-gd hover:bg-gd/25 hover:border-gd/50 hover:scale-[1.02] active:scale-95 group-hover:shadow-sm'

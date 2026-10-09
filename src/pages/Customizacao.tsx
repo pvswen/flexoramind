@@ -124,7 +124,7 @@ function SegmentedButton({
  onClick={onClick}
  disabled={disabled}
  className={cn(
- 'inline-flex items-center justify-center rounded-[18px] px-3 py-2 text-[11px] font-bold transition-all duration-200',
+ 'inline-flex items-center justify-center rounded-[18px] px-3 py-2 text-[12.5px] font-bold transition-all duration-200',
  active
  ? 'bg-gd text-white shadow-[0_12px_24px_rgba(37,99,235,0.22)]'
  : 'text-gr hover:bg-white/70 hover:text-dk dark:text-white/55 dark:hover:bg-white/6 dark:hover:text-white',
@@ -157,7 +157,7 @@ function ThemeMiniPreview({ colors, active }: { colors: ThemeColors; active: boo
           <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colors.accent }} />
         </div>
         <span
-          className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+          className="text-[11px] font-black tracking-wider px-2 py-0.5 rounded-full"
           style={{ backgroundColor: `${colors.primary}18`, color: colors.primary }}
         >
           Flexora UI
@@ -186,7 +186,7 @@ function ThemeMiniPreview({ colors, active }: { colors: ThemeColors; active: boo
             <div className="h-2 w-full rounded-full overflow-hidden" style={{ backgroundColor: `${colors.primary}18` }}>
               <div className="h-full rounded-full w-3/4" style={{ backgroundColor: colors.primary }} />
             </div>
-            <div className="flex items-center justify-between text-[9px] font-bold" style={{ color: colors.text }}>
+            <div className="flex items-center justify-between text-[11px] font-bold" style={{ color: colors.text }}>
               <span className="opacity-60">Rotina diária</span>
               <span style={{ color: colors.primary }}>75%</span>
             </div>
@@ -207,7 +207,7 @@ function ThemeMiniPreview({ colors, active }: { colors: ThemeColors; active: boo
               <span className="text-sm font-black" style={{ color: colors.secondary }}>
                 2.450
               </span>
-              <span className="text-[9px] opacity-60" style={{ color: colors.text }}>
+              <span className="text-[11px] opacity-60" style={{ color: colors.text }}>
                 kcal
               </span>
             </div>
@@ -217,7 +217,7 @@ function ThemeMiniPreview({ colors, active }: { colors: ThemeColors; active: boo
           </div>
 
           <div
-            className="rounded-[14px] py-2 px-2.5 text-center text-[10px] font-black shadow-xs flex items-center justify-center gap-1"
+            className="rounded-[14px] py-2 px-2.5 text-center text-xs font-black shadow-xs flex items-center justify-center gap-1"
             style={{
               backgroundColor: colors.accent,
               color: '#FFFFFF',
@@ -253,12 +253,12 @@ function AtmosphereOptionCard({
           </div>
           <div className="min-w-0">
             <p className="text-base font-black tracking-tight text-dk dark:text-white">{title}</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">{description}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-gr dark:text-white/50">{description}</p>
           </div>
         </div>
 
         {badge && (
-          <span className="shrink-0 rounded-full border border-black/8 bg-black/3 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-dk dark:border-white/10 dark:bg-white/4 dark:text-white/70">
+          <span className="shrink-0 rounded-full border border-black/8 bg-black/3 px-2.5 py-1 text-xs font-black text-dk dark:border-white/10 dark:bg-white/4 dark:text-white/70">
             {badge}
           </span>
         )}
@@ -340,14 +340,14 @@ const ThemeAppIcon = React.memo<{
       {/* Theme title */}
       <span
         className={cn(
-          'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+          'w-full truncate text-center text-xs font-bold transition-colors leading-tight',
           isActive ? 'text-gd' : 'text-dk dark:text-white/80 group-hover:text-gd',
         )}
       >
         {theme.name}
       </span>
       {tone && (
-        <span className="text-[9px] font-medium text-gr dark:text-white/40 -mt-1 leading-none truncate max-w-full">
+        <span className="text-[11px] font-medium text-gr dark:text-white/40 -mt-1 leading-none truncate max-w-full">
           {tone}
         </span>
       )}
@@ -575,10 +575,10 @@ export default function Customizacao() {
  <div>
  <div className="flex items-start justify-between gap-3 mb-4">
  <div>
- <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/35">Tema ativo</p>
+ <p className="text-xs font-black text-gr dark:text-white/35">Tema ativo</p>
  <h2 className="mt-0.5 text-xl font-black leading-tight text-dk dark:text-white">{activeThemeName}</h2>
  {activeThemeSummary && (
- <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">
+ <p className="mt-1 text-[13px] leading-relaxed text-gr dark:text-white/50">
  {activeThemeSummary}
  </p>
  )}
@@ -601,7 +601,7 @@ export default function Customizacao() {
  type="button"
  onClick={() => setThemeMode(currentThemeId, mode)}
  className={cn(
- 'flex-1 flex items-center justify-center gap-1.5 rounded-full py-2 text-[11px] font-bold transition-[color,background-color,box-shadow]',
+ 'flex-1 flex items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-bold transition-[color,background-color,box-shadow]',
  isActive
  ? 'bg-gd text-white shadow-[0_4px_12px_rgba(37,99,235,0.28)]'
  : 'text-gr hover:text-dk dark:text-white/55 dark:hover:text-white',
@@ -622,7 +622,7 @@ export default function Customizacao() {
 
   {/* ── Filter chips ─────────────────────────────────────────────────────── */}
   <div className="space-y-2">
-  <p className="px-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/35">Filtrar por estilo</p>
+  <p className="px-0.5 text-xs font-black text-gr dark:text-white/35">Filtrar por estilo</p>
   <div className="flex flex-wrap items-center gap-2">
   {([
   { key: 'all', label: '🌟 Todos' },
@@ -639,7 +639,7 @@ export default function Customizacao() {
     setThemeFilter(f.key);
   }}
   className={cn(
-  'rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-95 select-none',
+  'rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-95 select-none',
   themeFilter === f.key
   ? 'border-gd bg-gd text-white shadow-[0_6px_16px_rgba(37,99,235,0.28)]'
   : 'border-black/8 bg-white/70 text-gr dark:border-white/10 dark:bg-white/5 dark:text-white/55 hover:border-gd/30 hover:text-dk dark:hover:text-white',
@@ -714,7 +714,7 @@ export default function Customizacao() {
               </div>
 
               <span className={cn(
-                'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+                'w-full truncate text-center text-xs font-bold transition-colors leading-tight',
                 isActive ? 'text-gd' : 'text-dk dark:text-white/80',
               )}>
                 {theme.name}
@@ -800,7 +800,7 @@ export default function Customizacao() {
  type="button"
  onClick={() => { playSound('UI'); syncCustomization({ glassBlur: value }); }}
  className={cn(
- 'flex-1 rounded-[14px] py-2 text-[11px] font-bold transition-[background-color,color,box-shadow] duration-150',
+ 'flex-1 rounded-[14px] py-2 text-[12.5px] font-bold transition-[background-color,color,box-shadow] duration-150',
  currentGlassBlur === value
  ? 'bg-gd text-white shadow-[0_12px_24px_rgba(37,99,235,0.22)]'
  : 'text-gr hover:text-dk dark:text-white/55 dark:hover:text-white',
@@ -826,12 +826,12 @@ export default function Customizacao() {
  <div>
  <div className="flex items-center gap-2">
  <h2 className="text-lg font-black tracking-tight text-dk dark:text-white">Meus Temas</h2>
- <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/8 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-amber-600 dark:border-amber-400/30 dark:text-amber-400">
+ <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/8 px-2.5 py-1 text-[11px] font-black text-amber-600 dark:border-amber-400/30 dark:text-amber-400">
  <Crown size={9} />
  Pro
  </span>
  </div>
- <p className="mt-1 text-[12px] leading-relaxed text-gr dark:text-white/50">
+ <p className="mt-1 text-[13px] leading-relaxed text-gr dark:text-white/50">
  Crie paletas com cores personalizadas exclusivas.
  </p>
  </div>
@@ -896,7 +896,7 @@ export default function Customizacao() {
 
  {/* Theme name */}
  <span className={cn(
- 'w-full truncate text-center text-[10.5px] font-bold transition-colors leading-tight',
+ 'w-full truncate text-center text-xs font-bold transition-colors leading-tight',
  isActive ? 'text-gd' : 'text-dk dark:text-white/80',
  )}>
  {theme.name}

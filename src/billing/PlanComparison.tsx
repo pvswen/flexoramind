@@ -55,7 +55,7 @@ function PlanCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr/60 dark:text-white/35">{badge}</p>
+          <p className="text-xs font-black text-gr/60 dark:text-white/35">{badge}</p>
           <h3 className="mt-1 text-lg font-black text-dk dark:text-white">{title}</h3>
         </div>
         <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl', pro ? 'bg-gd text-white' : 'bg-black/5 text-gr dark:bg-white/8')}>
@@ -82,7 +82,7 @@ export function PlanComparison({ compact = false, showCta = true, className }: P
     <section className={cn('space-y-4', className)}>
       {!compact && (
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gd">Comparar planos</p>
+          <p className="text-xs font-black text-gd">Comparar planos</p>
           <h2 className="mt-1 text-xl font-black text-dk dark:text-white">Free forte, Pro mais profundo</h2>
           <p className="mt-1 text-sm leading-relaxed text-gr dark:text-white/55">
             O plano gratuito preserva o uso essencial. O Pro amplia personalização, histórico, relatórios e exportações.
@@ -102,7 +102,7 @@ export function PlanComparison({ compact = false, showCta = true, className }: P
           `Histórico: ${formatEntitlementLimit(entitlements.historyDays)} dias`,
           entitlements.exportReports ? 'Exportação ativa' : 'Exportação Pro',
         ].map((item) => (
-          <div key={item} className="rounded-2xl border border-black/6 bg-black/[0.025] px-3 py-2 text-[11px] font-black text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55">
+          <div key={item} className="rounded-2xl border border-black/6 bg-black/[0.025] px-3 py-2 text-[12.5px] font-black text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/55">
             {item}
           </div>
         ))}

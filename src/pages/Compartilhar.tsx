@@ -231,13 +231,17 @@ function drawProgressRing(
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
 
-  const ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  ring.addColorStop(0, primary);
-  ring.addColorStop(1, secondary);
+  // Redesign "Duas metades": o progresso sobe pelos dois lados a partir de baixo,
+  // metade Corpo (cor secundária, à esquerda) e metade Mente (cor primária, à direita).
   if (progress > 0) {
-    ctx.strokeStyle = ring;
+    const sweep = Math.PI * progress;
+    ctx.strokeStyle = secondary;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+    ctx.arc(cx, cy, r, Math.PI / 2, Math.PI / 2 + sweep);
+    ctx.stroke();
+    ctx.strokeStyle = primary;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, Math.PI / 2, Math.PI / 2 - sweep, true);
     ctx.stroke();
   }
   ctx.lineCap = 'butt';
@@ -860,7 +864,7 @@ export function Compartilhar() {
             <div className={cn(glassCardClass, "p-4 relative z-10")}>
               {/* Top bar */}
               <div className="flex items-center justify-between mb-3 px-1">
-                <span className="text-[9px] font-black tracking-[3px] uppercase text-gr flex items-center gap-1.5">
+                <span className="text-[11px] font-black text-gr flex items-center gap-1.5">
                   <Sparkles size={11} className="text-gd" /> Imagem
                 </span>
 
@@ -868,7 +872,7 @@ export function Compartilhar() {
                   {/* Dark/Light card toggle */}
                   <button
                     onClick={() => { playSound('UI'); setCardMode(m => m === 'dark' ? 'light' : 'dark'); }}
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-black/4 dark:bg-white/5 text-[9px] font-bold text-gr hover:text-gd transition-all"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-black/4 dark:bg-white/5 text-[11px] font-bold text-gr hover:text-gd transition-all"
                     title={cardMode === 'dark' ? 'Modo escuro' : 'Modo claro'}
                   >
                     {cardMode === 'dark' ? <Moon size={10} /> : <Sun size={10} />}
@@ -880,7 +884,7 @@ export function Compartilhar() {
                     <button
                       onClick={() => { playSound('UI'); setFormat('story'); }}
                       className={cn(
-                        "flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold transition-all",
+                        "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold transition-all",
                         format === 'story' ? "bg-gd text-white shadow-sm" : "text-gr hover:text-dk"
                       )}
                     >
@@ -889,7 +893,7 @@ export function Compartilhar() {
                     <button
                       onClick={() => { playSound('UI'); setFormat('square'); }}
                       className={cn(
-                        "flex items-center gap-1 px-2 py-1 rounded-md text-[9px] font-bold transition-all",
+                        "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold transition-all",
                         format === 'square' ? "bg-gd text-white shadow-sm" : "text-gr hover:text-dk"
                       )}
                     >
@@ -918,7 +922,7 @@ export function Compartilhar() {
             </button>
             <button
               onClick={() => { triggerHaptic('success'); playSound('UI'); share(); }}
-              className="flex-[1.6] bg-linear-to-r from-gd to-gm text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5 select-none"
+              className="flex-[1.6] bg-gd text-white font-black py-3.5 rounded-2xl shadow-lg shadow-gd/20 transition-all flex items-center justify-center gap-2 text-sm active:scale-95 hover:-translate-y-0.5 select-none"
             >
               <Share2 size={18} /> Compartilhar
             </button>
@@ -930,9 +934,9 @@ export function Compartilhar() {
           {/* Message */}
           <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4 relative overflow-hidden")}>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/30 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/6 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 " />
             <div className="relative z-10 space-y-4">
-              <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+              <label className="text-xs font-black text-dk dark:text-white flex items-center gap-2">
                 <Type size={13} className="text-gd" /> Sua Mensagem
               </label>
               <textarea
@@ -949,20 +953,20 @@ export function Compartilhar() {
                     <button
                       key={i}
                       onClick={() => { playSound('UI'); setMsg(qm); }}
-                      className="text-[9px] font-bold text-gr hover:text-gd px-2.5 py-1 rounded-lg bg-black/3 dark:bg-white/5 hover:bg-gd/10 transition-all"
+                      className="text-[11px] font-bold text-gr hover:text-gd px-2.5 py-1 rounded-lg bg-black/3 dark:bg-white/5 hover:bg-gd/10 transition-all"
                     >
                       <Zap size={8} className="inline mr-0.5 -mt-0.5" /> {i + 1}
                     </button>
                   ))}
                 </div>
-                <span className="text-[9px] text-gr font-medium">{msg.length}/120</span>
+                <span className="text-[11px] text-gr font-medium">{msg.length}/120</span>
               </div>
             </div>
           </div>
 
           {/* Theme selector */}
           <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4")}>
-            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+            <label className="text-xs font-black text-dk dark:text-white flex items-center gap-2">
               <Sparkles size={13} className="text-gd" /> Tema do Card
             </label>
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[340px] overflow-y-auto pr-1 scrollbar-thin">
@@ -1020,7 +1024,7 @@ export function Compartilhar() {
                       )}
                     </div>
                     <span className={cn(
-                      "text-[8px] font-black uppercase tracking-wider transition-colors truncate w-full text-center",
+                      "text-[11px] font-black tracking-wider transition-colors truncate w-full text-center",
                       isActive ? "text-gd" : "text-gr"
                     )}>
                       {t.name}
@@ -1032,7 +1036,7 @@ export function Compartilhar() {
           </div>
 
           <div className={cn(glassCardClass, "p-5 md:p-7 space-y-4")}>
-            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2">
+            <label className="text-xs font-black text-dk dark:text-white flex items-center gap-2">
               <Lock size={13} className="text-gd" /> Marca do app
             </label>
             <button
@@ -1061,7 +1065,7 @@ export function Compartilhar() {
 
           {/* Stats shown on card */}
           <div className={cn(glassCardClass, "p-5 md:p-7 bg-linear-to-r from-gd/6 to-transparent")}>
-            <label className="text-[10px] font-black text-dk dark:text-white uppercase tracking-[3px] flex items-center gap-2 mb-4">
+            <label className="text-xs font-black text-dk dark:text-white flex items-center gap-2 mb-4">
               <Flame size={13} className="text-gd" /> Estatísticas no cartão
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1074,7 +1078,7 @@ export function Compartilhar() {
                 <div key={i} className="flex items-center gap-2.5 p-3 rounded-xl bg-black/3 dark:bg-white/4">
                   <item.icon size={14} className="text-gd shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[9px] text-gr font-bold uppercase tracking-wider">{item.label}</p>
+                    <p className="text-[11px] text-gr font-bold tracking-wider">{item.label}</p>
                     <p className="text-xs font-black text-dk dark:text-white truncate">{item.value}</p>
                   </div>
                 </div>

@@ -20,6 +20,7 @@ import {
 } from '../lib/utils';
 import { pageTransition, panelTransition, softOut, softSpring } from '../lib/motion';
 import { PageHero, type PageHeroMetric } from '../components/PageHero';
+import { DayBalance } from '../components/SplitRing';
 import { CardGlow } from '../components/CardGlow';
 import { StrengthXPIcon, SerenityXPIcon } from '../components/Icons';
 import { HomeCarousel } from '../components/HomeCarousel';
@@ -306,7 +307,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                       <Calendar size={16} />
                     </div>
                     <div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-gr">Revisão Semanal</div>
+                      <div className="text-xs font-black tracking-widest text-gr">Revisão Semanal</div>
                       <div className="text-sm font-bold text-dk dark:text-white">Sua semana em números</div>
                     </div>
                   </div>
@@ -331,7 +332,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                         <s.Icon size={18} className={s.colorTxt} />
                       </div>
                       <div>
-                        <div className="text-[10px] text-gr font-bold">{s.label}</div>
+                        <div className="text-xs text-gr font-bold">{s.label}</div>
                         <div className="text-base font-black text-dk dark:text-white">{s.value}</div>
                       </div>
                     </button>
@@ -340,7 +341,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
 
                 <button
                   onClick={dismissWeeklyReview}
-                  className="w-full py-3 rounded-2xl bg-linear-to-r from-gd to-gm text-white font-bold text-sm flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-2xl bg-gd text-white font-bold text-sm flex items-center justify-center gap-2"
                 >
                   Continuar essa semana <ArrowRight size={16} />
                 </button>
@@ -382,13 +383,26 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         description={heroDescription}
         icon={Sparkles}
         metrics={heroMetrics}
-      />
+      >
+        <DayBalance
+          corpo={[
+            { label: 'Água', value: todayHydration / hydrationGoal },
+            { label: 'Passos', value: (todayCheckin?.steps || 0) / 6000 },
+            { label: 'Treino', value: hasWorkoutToday ? 1 : 0 },
+          ]}
+          mente={[
+            { label: 'Humor', value: todayCheckin?.mood ? 1 : 0 },
+            { label: 'Sono', value: (todayCheckin?.sleepHours || 0) / 8 },
+            { label: 'Diário', value: state.diary?.[todayDate] || state.diary?.[String(currentDay)] ? 1 : 0 },
+          ]}
+        />
+      </PageHero>
 
       {/* ── Painel dos 4 Pilares da Vida (Grid 2x2 Mobile) ────────────────── */}
       <section>
         <div className="flex items-center justify-between mb-2.5 px-0.5">
           <SectionHeader icon={Target} label="Pilares da Vida" />
-          <span className="text-[10px] font-bold text-gr dark:text-white/45">Toque para acessar</span>
+          <span className="text-xs font-bold text-gr dark:text-white/45">Toque para acessar</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {([
@@ -443,14 +457,14 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               )}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[10px] font-black uppercase tracking-[0.16em] opacity-80">{p.label}</span>
+                <span className="text-xs font-black opacity-80">{p.label}</span>
                 <div className="w-7 h-7 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <p.icon size={15} />
                 </div>
               </div>
               <div className="space-y-1">
                 <div className="text-base sm:text-lg font-black text-dk dark:text-white leading-tight truncate">{p.value}</div>
-                <div className="text-[10px] text-gr dark:text-white/60 truncate font-medium">{p.sub}</div>
+                <div className="text-xs text-gr dark:text-white/60 truncate font-medium">{p.sub}</div>
               </div>
               <div className="mt-2.5 h-1.5 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                 <motion.div
@@ -477,9 +491,9 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         return (
           <section>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-black uppercase tracking-[2px] text-gr dark:text-white/45">Hoje:</span>
+              <span className="text-xs font-black text-gr dark:text-white/45">Hoje:</span>
               {events.map((ev, i) => (
-                <span key={i} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gd/8 border border-gd/15 text-[11px] font-bold text-gd">
+                <span key={i} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gd/8 border border-gd/15 text-[12.5px] font-bold text-gd">
                   {ev.emoji} {ev.label}
                 </span>
               ))}
@@ -495,7 +509,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
 
           <div className="flex items-center gap-2 mb-3">
             <Zap size={12} className="text-gd" />
-            <span className="text-[10px] font-black uppercase tracking-[2px] text-gr">Registro Rápido</span>
+            <span className="text-xs font-black text-gr">Registro Rápido</span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-2">
@@ -516,8 +530,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                 <span>+500ml</span>
               </button>
               {todayHydration > 0 && (
-                <span className="text-[11px] text-blue-400 font-bold ml-1">
-                  {todayHydration} <span className="text-[9px] text-blue-300/60 font-medium">/ {hydrationGoal}ml</span>
+                <span className="text-[12.5px] text-blue-400 font-bold ml-1">
+                  {todayHydration} <span className="text-[11px] text-blue-300/60 font-medium">/ {hydrationGoal}ml</span>
                 </span>
               )}
             </div>
@@ -564,7 +578,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                 className="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs font-bold text-dk dark:text-white outline-none"
                 aria-label="Peso em kg"
               />
-              <button onClick={handleQuickWeight} className="px-4 py-2 rounded-xl bg-linear-to-r from-gd to-gm text-white text-xs font-black shrink-0">Salvar</button>
+              <button onClick={handleQuickWeight} className="px-4 py-2 rounded-xl bg-gd text-white text-xs font-black shrink-0">Salvar</button>
               <button onClick={() => { setQuickLogWeightFocus(false); setQuickLogWeight(''); }} className="p-2 rounded-xl bg-black/5 dark:bg-white/8 text-gr shrink-0" aria-label="Cancelar"><X size={14} /></button>
             </div>
           ) : (
@@ -579,19 +593,12 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               </div>
               {todayCheckin?.weight
                 ? <span className="text-xs font-black text-gd">{todayCheckin.weight} kg</span>
-                : <span className="text-[10px] text-gr/40 font-medium">Toque para adicionar</span>
+                : <span className="text-xs text-gr/40 font-medium">Toque para adicionar</span>
               }
             </button>
           )}
         </div>
       </section>
-
-      {/* ── Carousel + PWA ────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <HomeCarousel setActiveTab={setActiveTab} />
-        <PwaInstallCard />
-      </section>
-
 
       {/* ── Card de Ação Imediata (Next Best Action) ────────────────────────── */}
       <section>
@@ -603,23 +610,28 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
           onClick={() => nav(nextBestAction.nav)}
           className={cn(appInteractiveCardClass, 'p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4')}
         >
-          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-linear-to-b from-gd to-gm opacity-80" />
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gd opacity-80" />
           <CardGlow />
           <div className="relative z-10 flex items-center gap-3.5 min-w-0">
             <div className={cn(appIconBadgeClass, 'shrink-0')}><nextBestAction.icon size={22} /></div>
             <div className="min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-[0.16em] text-gd">Ação Recomendada</span>
+              <span className="text-[11px] font-black text-gd">Ação Recomendada</span>
               <h3 className="font-serif text-base sm:text-lg font-black text-dk dark:text-white leading-tight truncate">{nextBestAction.title}</h3>
               <p className="text-xs text-gr dark:text-white/65 line-clamp-1 mt-0.5">{nextBestAction.desc}</p>
             </div>
           </div>
           <button
             type="button"
-            className="relative z-10 w-full sm:w-auto px-4 py-2.5 bg-linear-to-r from-gd to-gm text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:opacity-90 active:scale-95 transition-all flex justify-center items-center gap-2 shrink-0 select-none"
+            className="relative z-10 w-full sm:w-auto px-4 py-2.5 bg-gd text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:opacity-90 active:scale-95 transition-all flex justify-center items-center gap-2 shrink-0 select-none"
           >
             {nextBestAction.actionText} <ArrowRight size={14} />
           </button>
         </motion.div>
+      </section>
+
+      {/* ── Daily Missions ────────────────────────────────────────────────── */}
+      <section>
+        <DailyMissions currentDay={currentDay} />
       </section>
 
       {/* ── Meus Números ─────────────────────────────────────────────── */}
@@ -638,8 +650,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               <CardGlow />
               <div className="relative z-10 flex items-start justify-between mb-2">
                 <div>
-                  <div className="text-[10px] font-black text-gd tracking-[2px] uppercase mb-1">Nível Atual</div>
-                  <div className="text-xl font-serif font-black text-dk dark:text-white uppercase tracking-tight">{lv.name}</div>
+                  <div className="text-xs font-black text-gd mb-1">Nível Atual</div>
+                  <div className="text-xl font-serif font-black text-dk dark:text-white tracking-tight">{lv.name}</div>
                 </div>
                 <div className={cn(appIconBadgeClass, 'shadow-sm opacity-90 transition-transform duration-300 group-hover:scale-[1.04]')}>
                   {lv.icon}
@@ -651,12 +663,12 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                   <div className="text-sm text-gr font-bold leading-none pb-[3px]">XP</div>
                 </div>
                 <div>
-                  <div className="flex justify-between text-[10px] font-bold text-gr/70 uppercase mb-1.5 px-0.5">
+                  <div className="flex justify-between text-xs font-bold text-gr/70 mb-1.5 px-0.5">
                     <span>Faltam {xpNeed - xpIn} XP</span>
                     <span className="text-gd">Nível {lIdx + 2}</span>
                   </div>
                   <div className="h-2.5 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden p-[1.5px] border border-black/5 dark:border-white/5">
-                    <div className="h-full bg-linear-to-r from-gd to-gm rounded-full transition-all duration-1000 shadow-sm" style={{ width: `${xpPct}%` }} />
+                    <div className="h-full bg-gd rounded-full transition-all duration-1000 shadow-sm" style={{ width: `${xpPct}%` }} />
                   </div>
                 </div>
               </div>
@@ -678,19 +690,14 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               >
                 <div className={appAccentLineClass} />
                 <CardGlow />
-                <div className="text-[10px] font-bold text-gd tracking-[2px] uppercase mb-2 relative z-10">{item.title}</div>
+                <div className="text-xs font-bold text-gd mb-2 relative z-10">{item.title}</div>
                 <div className="text-3xl text-gd mb-1 transition-transform duration-300 group-hover:scale-[1.04] relative z-10">{item.icon}</div>
                 <div className="text-2xl font-serif font-black text-dk dark:text-white relative z-10">{item.val}</div>
-                <div className="text-[10px] text-gr/70 font-bold uppercase relative z-10">{item.sub}</div>
+                <div className="text-xs text-gr/70 font-bold relative z-10">{item.sub}</div>
               </motion.div>
             </div>
           ))}
         </div>
-      </section>
-
-      {/* ── Daily Missions ────────────────────────────────────────────────── */}
-      <section>
-        <DailyMissions currentDay={currentDay} />
       </section>
 
       {/* ── Métricas ──────────────────────────────────────────────────────── */}
@@ -701,11 +708,11 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             sub: `${todayHydration} / ${hydrationGoal} ml`,
             content: (
               <div className="w-full relative z-10">
-                <div className="flex justify-between text-[10px] font-bold mb-1.5 text-gd">
+                <div className="flex justify-between text-xs font-bold mb-1.5 text-gd">
                   <span>Progresso</span><span>{hydrationPct}%</span>
                 </div>
                 <div className="h-2 bg-black/5 dark:bg-white/8 rounded-full overflow-hidden">
-                  <div className="h-full bg-linear-to-r from-gd to-gm transition-all duration-1000" style={{ width: `${hydrationPct}%` }} />
+                  <div className="h-full bg-gd transition-all duration-1000" style={{ width: `${hydrationPct}%` }} />
                 </div>
               </div>
             ),
@@ -726,11 +733,11 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             content: suppsTotal > 0 ? (
               <div className="flex gap-1 overflow-hidden mt-1 relative z-10">
                 {supplementsToday.map((s: any, i: number) => (
-                  <div key={i} className={cn('h-1.5 flex-1 rounded-full', s.taken ? 'bg-linear-to-r from-gd to-gm' : 'bg-black/5 dark:bg-white/8')} />
+                  <div key={i} className={cn('h-1.5 flex-1 rounded-full', s.taken ? 'bg-gd' : 'bg-black/5 dark:bg-white/8')} />
                 ))}
               </div>
             ) : (
-              <div className="text-[10px] text-gr/50 font-bold uppercase mt-2 relative z-10">Nenhum suplemento adicionado</div>
+              <div className="text-xs text-gr/50 font-bold mt-2 relative z-10">Nenhum suplemento adicionado</div>
             ),
           },
         ]).map((card, i) => (
@@ -780,13 +787,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
           {todayCheckin?.sleepHours ? (
             <div className={cn(appSubtlePanelClass, 'mt-2 p-3 flex items-center justify-between relative z-10 transition-all')}>
               <div className="text-lg font-black text-dk dark:text-white">{todayCheckin.sleepHours}h</div>
-              <div className="text-xs font-bold uppercase text-gd">
+              <div className="text-xs font-bold text-gd">
                 {['Péssima', 'Ruim', 'Regular', 'Boa', 'Ótima'][todayCheckin.sleepQuality ? todayCheckin.sleepQuality - 1 : 2]}
               </div>
             </div>
           ) : (
             <div className={cn(appSubtlePanelClass, 'mt-2 p-3 flex items-center justify-between opacity-80 relative z-10')}>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gr">Pendente</span>
+              <span className="text-xs font-bold tracking-widest text-gr">Pendente</span>
               <ChevronRight size={14} className="text-gr" />
             </div>
           )}
@@ -836,7 +843,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
             className={cn(appInteractiveCardClass, 'p-5 cursor-pointer')}
           >
             <div className={appAccentLineClass} style={{ height: 4 }} />
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-gd to-gm" />
+            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gd" />
             <CardGlow />
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-5">
@@ -845,18 +852,18 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                     <CheckCircle2 size={18} />
                   </div>
                   <div>
-                    <div className="text-[10px] font-black uppercase tracking-[2px] text-gd">Rotina Diária</div>
+                    <div className="text-xs font-black text-gd">Rotina Diária</div>
                     <h3 className="text-base font-black text-dk dark:text-white">Linha do tempo de hábitos</h3>
                   </div>
                 </div>
                 <div className={cn(
                   'flex flex-col items-center justify-center w-14 h-14 rounded-2xl border transition-all',
                   todayPct === 100
-                    ? 'bg-linear-to-b from-gd to-gm border-transparent shadow-lg shadow-gd/20'
+                    ? 'bg-gd border-transparent shadow-lg shadow-gd/20'
                     : 'bg-gd/10 border-gd/30',
                 )}>
                   <span className={cn('text-lg font-black leading-none', todayPct === 100 ? 'text-white' : 'text-gd')}>{todayPct}%</span>
-                  <span className={cn('text-[8px] font-bold uppercase', todayPct === 100 ? 'text-white/70' : 'text-gr')}>feito</span>
+                  <span className={cn('text-[11px] font-bold ', todayPct === 100 ? 'text-white/70' : 'text-gr')}>feito</span>
                 </div>
               </div>
 
@@ -868,8 +875,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
                           <div className={cn(
-                            'w-5 h-5 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-black transition-all',
-                            done ? 'bg-linear-to-b from-gd to-gm text-white' : 'bg-black/5 dark:bg-white/8 text-gr',
+                            'w-5 h-5 rounded-lg flex items-center justify-center shrink-0 text-xs font-black transition-all',
+                            done ? 'bg-gd text-white' : 'bg-black/5 dark:bg-white/8 text-gr',
                           )}>
                             {done ? '✓' : mod.icon}
                           </div>
@@ -877,13 +884,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                             {mod.title}
                           </span>
                         </div>
-                        <span className={cn('text-[10px] font-black tabular-nums', done ? 'text-gd' : 'text-gr/70')}>
+                        <span className={cn('text-xs font-black tabular-nums', done ? 'text-gd' : 'text-gr/70')}>
                           {mod.done}/{mod.tasks.length}
                         </span>
                       </div>
                       <div className="h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-linear-to-r from-gd to-gm rounded-full"
+                          className="h-full bg-gd rounded-full"
                           initial={{ width: 0 }}
                           animate={{ width: `${mod.pct}%` }}
                           transition={{ duration: 0.9, ease: 'easeOut', delay: 0.1 }}
@@ -926,7 +933,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                 return (
                   <div key={i} className={cn('flex gap-3 p-3 rounded-2xl border border-black/3 dark:border-white/5', bgCls)}>
                     <div className={cn('shrink-0 mt-0.5', textCls)}><tip.icon size={14} /></div>
-                    <p className="text-[12px] text-dk dark:text-white leading-relaxed font-medium">{tip.text}</p>
+                    <p className="text-[13px] text-dk dark:text-white leading-relaxed font-medium">{tip.text}</p>
                   </div>
                 );
               })}
@@ -950,8 +957,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               <RefreshCw size={14} />
             </div>
             <div>
-              <p className="text-[11px] font-black text-dk dark:text-white">Novidades do app</p>
-              <p className="text-[10px] text-gr dark:text-white/55">{RECENT_UPDATES[0]?.t} · {RECENT_UPDATES[0]?.v}</p>
+              <p className="text-[12.5px] font-black text-dk dark:text-white">Novidades do app</p>
+              <p className="text-xs text-gr dark:text-white/55">{RECENT_UPDATES[0]?.t} · {RECENT_UPDATES[0]?.v}</p>
             </div>
           </div>
           <ChevronRight size={14} className="text-gr" />
@@ -981,13 +988,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                         <div className="flex items-center gap-2">
                           {deadlineDays !== null && (
                             <span className={cn(
-                              'text-[10px] font-black px-1.5 py-0.5 rounded-full',
+                              'text-xs font-black px-1.5 py-0.5 rounded-full',
                               deadlineDays > 14 ? 'text-gd bg-gd/10' : deadlineDays > 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-red-400 bg-red-400/10'
                             )}>
                               {deadlineDays}d
                             </span>
                           )}
-                          <span className="text-[11px] font-black text-gd">{pct}%</span>
+                          <span className="text-[12.5px] font-black text-gd">{pct}%</span>
                         </div>
                       </div>
                       <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
@@ -995,7 +1002,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                           initial={{ width: 0 }}
                           animate={{ width: `${pct}%` }}
                           transition={{ duration: 0.6, ease: 'easeOut' }}
-                          className="h-full rounded-full bg-linear-to-r from-gd to-gm"
+                          className="h-full rounded-full bg-gd"
                         />
                       </div>
                     </div>
@@ -1003,7 +1010,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                 })}
                 <button
                   onClick={() => nav('metas')}
-                  className="w-full text-[11px] font-bold text-gd flex items-center justify-center gap-1 pt-1 hover:opacity-70 transition-opacity"
+                  className="w-full text-[12.5px] font-bold text-gd flex items-center justify-center gap-1 pt-1 hover:opacity-70 transition-opacity"
                 >
                   Ver todas as metas <ChevronRight size={12} />
                 </button>
@@ -1012,6 +1019,13 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
           </section>
         );
       })()}
+
+      {/* ── Carousel + PWA ────────────────────────────────────────────────── */}
+      <section className="flex flex-col gap-4">
+        <HomeCarousel setActiveTab={setActiveTab} />
+        <PwaInstallCard />
+      </section>
+
 
       {/* ── Quote Footer ──────────────────────────────────────────────────── */}
       <motion.div
@@ -1027,7 +1041,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
         {/* Botão de Emergência discreto — Fase 12.2 */}
         <button
           onClick={() => nav('crise')}
-          className="mt-6 inline-flex items-center gap-1.5 text-[10px] text-gr/40 hover:text-red-400/60 transition-colors font-medium"
+          className="mt-6 inline-flex items-center gap-1.5 text-xs text-gr/40 hover:text-red-400/60 transition-colors font-medium"
           aria-label="Modo de Emergência"
         >
           <span>🛡️</span> Emergência

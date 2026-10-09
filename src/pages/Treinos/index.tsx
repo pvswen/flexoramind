@@ -69,7 +69,7 @@ const TranslatedInstructions = ({ id, fallback }: { id: string, fallback: string
     <ol className="space-y-3">
       {steps.map((step, index) => (
         <li key={`${id || 'custom'}-${index}`} className="flex gap-3">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[11px] font-black text-gd">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[12.5px] font-black text-gd">
             {index + 1}
           </span>
           <span className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
@@ -283,7 +283,7 @@ const ExerciseImageLoadingIndicator = React.memo(({
       />
       <ImageIcon size={iconSize} className="relative z-10" />
     </div>
-    {label ? <span className="relative z-10 text-[10px] font-black uppercase tracking-[0.12em]">{label}</span> : null}
+    {label ? <span className="relative z-10 text-xs font-black ">{label}</span> : null}
   </div>
 ));
 
@@ -419,7 +419,7 @@ const ExerciseCatalogLoadingState = React.memo(({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-gd">
+          <p className="text-[12.5px] font-black text-gd">
             {compact ? 'Atualizando busca' : 'Preparando biblioteca'}
           </p>
         </div>
@@ -563,25 +563,25 @@ const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, on
           <p className="line-clamp-2 text-[14px] font-black leading-snug text-dk dark:text-white">{translated.name}</p>
           {isSelected ? <CheckCircle2 size={16} className="shrink-0 text-gd" /> : null}
         </div>
-        <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/45">
+        <p className="mt-1 text-[12.5px] font-semibold text-gr dark:text-white/45">
           {presentation.targetLabel} • {presentation.equipmentLabel}
         </p>
-        <p className="mt-1 line-clamp-2 text-[11px] font-medium text-gr dark:text-white/55">
+        <p className="mt-1 line-clamp-2 text-[12.5px] font-medium text-gr dark:text-white/55">
           {presentation.description}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-[10px] font-black text-gd">
+          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-xs font-black text-gd">
             {presentation.instructions.length} passos
           </span>
-          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-[10px] font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
+          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-xs font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
             {presentation.environment === 'academia' ? 'Academia' : 'Casa'}
           </span>
         </div>
         {visibleInstructions.length > 0 && (
           <ol className="mt-3 space-y-1.5 border-t border-black/6 pt-3 dark:border-white/8">
             {visibleInstructions.map((step, index) => (
-              <li key={`${exercise.id}-catalog-step-${index}`} className="flex gap-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/55">
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[9px] font-black text-gd">
+              <li key={`${exercise.id}-catalog-step-${index}`} className="flex gap-2 text-[12.5px] font-medium leading-relaxed text-gr dark:text-white/55">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[11px] font-black text-gd">
                   {index + 1}
                 </span>
                 <span className="line-clamp-2">{step}</span>
@@ -1408,7 +1408,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           transition={panelTransition}
-          className="bg-linear-to-r from-gd to-gm rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
+          className="bg-gd rounded-2xl p-4 text-white shadow-lg border border-white/20 overflow-hidden"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -1417,7 +1417,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               </div>
               <div>
                 <p className="text-sm font-bold">Pronto para o próximo nível?</p>
-                <p className="text-[10px] opacity-80">Você já completou {totalWorkoutsCompleted} treinos! Que tal mudar para o nível {state.experienceLevel === 'beginner' ? 'Intermediário' : 'Avançado'}?</p>
+                <p className="text-xs opacity-80">Você já completou {totalWorkoutsCompleted} treinos! Que tal mudar para o nível {state.experienceLevel === 'beginner' ? 'Intermediário' : 'Avançado'}?</p>
               </div>
             </div>
             <button
@@ -1425,7 +1425,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 playSound('SUCCESS');
                 setExperienceLevel(state.experienceLevel === 'beginner' ? 'intermediate' : 'advanced');
               }}
-              className="bg-white text-gd px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-opacity-90 transition-all shrink-0"
+              className="bg-white text-gd px-4 py-2 rounded-xl text-xs font-black tracking-wider hover:bg-opacity-90 transition-all shrink-0"
             >
               Subir de Nível
             </button>
@@ -1486,7 +1486,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 Em Casa
               </span>
               <span className={cn(
-                "text-[10px] font-medium leading-tight hidden sm:block transition-colors duration-300",
+                "text-xs font-medium leading-tight hidden sm:block transition-colors duration-300",
                 workoutType === 'casa' ? "text-white/70" : "text-gr"
               )}>
                 Sem equipamentos
@@ -1520,7 +1520,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 Academia
               </span>
               <span className={cn(
-                "text-[10px] font-medium leading-tight hidden sm:block transition-colors duration-300",
+                "text-xs font-medium leading-tight hidden sm:block transition-colors duration-300",
                 workoutType === 'academia' ? "text-white/70" : "text-gr"
               )}>
                 Com equipamentos
@@ -1537,14 +1537,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button onClick={() => { playSound('UI'); setActiveTab('desafios'); }} className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border border-gm/30 flex items-center justify-between overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-300 bg-dk dark:bg-white/5 text-left w-full">
               {/* Glows */}
-              <div className="absolute inset-0 bg-linear-to-br from-gm/20 via-transparent to-gd/10 pointer-events-none" />
+              <div className="absolute inset-0 pointer-events-none" />
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gm/45 to-transparent" />
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="bg-gm/20 p-1.5 rounded-lg border border-gm/30">
                     <Target size={12} className="text-gm" />
                   </div>
-                  <span className="text-[10px] font-black text-gm uppercase tracking-[3px]">Missões</span>
+                  <span className="text-xs font-black text-gm ">Missões</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Desafios Diários</h3>
                 <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
@@ -1564,14 +1564,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
               className="group relative rounded-2xl p-5 sm:p-6 shadow-lg border flex items-center justify-between overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-[transform,box-shadow,border-color,background-color] duration-300 text-left bg-dk dark:bg-white/5 border-white/10 dark:border-white/10"
             >
               {/* Accent wash */}
-              <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/10 pointer-events-none" />
+              <div className="absolute inset-0 pointer-events-none" />
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/45 to-transparent" />
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="bg-gd/20 p-1.5 rounded-lg border border-gd/30">
                     <ClipboardList size={12} className="text-gd" />
                   </div>
-                  <span className="text-[10px] font-black text-gd uppercase tracking-[3px]">Rastreio</span>
+                  <span className="text-xs font-black text-gd ">Rastreio</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black text-white leading-tight">Meus Treinos</h3>
                 <p className="text-xs text-white/50 mt-1 flex items-center gap-1.5">
@@ -1598,7 +1598,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   <div className="p-1.5 rounded-lg bg-gd/15 text-gd">
                     <Bell size={13} />
                   </div>
-                  <span className="text-[10px] font-black text-gd uppercase tracking-[2.5px]">Dias de Treino</span>
+                  <span className="text-xs font-black text-gd ">Dias de Treino</span>
                 </div>
                 {(() => {
                   const td = state.trainingDays ?? [1, 3, 5];
@@ -1606,7 +1606,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   const isToday = td.includes(todayIdx);
                   return (
                     <span className={cn(
-                      'text-[10px] font-black px-2.5 py-1 rounded-full',
+                      'text-xs font-black px-2.5 py-1 rounded-full',
                       isToday
                         ? 'bg-gm/15 text-gm border border-gm/30'
                         : 'bg-black/5 dark:bg-white/5 text-gr border border-black/5 dark:border-white/8'
@@ -1636,7 +1636,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       }}
                       aria-label={String(label)}
                       className={cn(
-                        'flex flex-col items-center gap-1 py-2 rounded-xl border text-[10px] font-black transition-all',
+                        'flex flex-col items-center gap-1 py-2 rounded-xl border text-xs font-black transition-all',
                         isSelected
                           ? 'bg-gd text-white border-gd shadow-md shadow-gd/25'
                           : 'bg-black/4 dark:bg-white/4 text-gr border-black/6 dark:border-white/8 hover:border-gd/30 hover:text-gd'
@@ -1651,7 +1651,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 })}
               </div>
 
-              <p className="mt-3 text-[10px] text-gr text-center">
+              <p className="mt-3 text-xs text-gr text-center">
                 {(state.trainingDays ?? [1, 3, 5]).length} dia{(state.trainingDays ?? [1, 3, 5]).length !== 1 ? 's' : ''} selecionado{(state.trainingDays ?? [1, 3, 5]).length !== 1 ? 's' : ''} por semana
               </p>
             </div>
@@ -1662,7 +1662,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             <div className={cn(glassCardClass, "p-5 sm:p-6")}>
               <CardGlow />
               <div className="relative z-10">
-                <div className="text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 text-gd">
+                <div className="text-xs font-bold mb-4 flex items-center gap-2 text-gd">
                   <Dumbbell size={14} /> ✦ Série de Treinos
                 </div>
 
@@ -1682,7 +1682,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         )}
                       >
                         <WIcon size={18} className={isActive ? w.color : 'text-gr'} />
-                        <span className={cn('text-[11px] leading-tight', isActive ? w.color : 'text-gr dark:text-white/50')}>{w.title}</span>
+                        <span className={cn('text-[12.5px] leading-tight', isActive ? w.color : 'text-gr dark:text-white/50')}>{w.title}</span>
                         {isActive && <CheckCircle2 size={11} className={w.color} />}
                       </button>
                     );
@@ -1696,7 +1696,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gd transition-transform duration-300 group-hover:scale-[1.04]">
                       <path d="M12 5v14M5 12h14" />
                     </svg>
-                    <span className="text-[9px] font-black text-gd uppercase tracking-[1.5px] leading-tight">Nova</span>
+                    <span className="text-[11px] font-black text-gd tracking-[1.5px] leading-tight">Nova</span>
                   </button>
                 </div>
 
@@ -1709,7 +1709,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   const todayIdx = new Date().getDay();
                   return (
                     <div className="mb-5">
-                      <p className="text-[9px] font-black uppercase tracking-[2px] text-gr/60 mb-2">Esta Semana</p>
+                      <p className="text-[11px] font-black text-gr/60 mb-2">Esta Semana</p>
                       <div className="grid grid-cols-7 gap-1 mb-3">
                         {[0,1,2,3,4,5,6].map(dayIdx => {
                           const dayWorkout = plan?.schedule?.[dayIdx];
@@ -1720,7 +1720,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               key={dayIdx}
                               onClick={() => { playSound('UI'); setSelectedScheduleDay(dayIdx); }}
                               className={cn(
-                                'flex flex-col items-center gap-0.5 py-2 rounded-xl border text-[10px] font-black transition-all relative',
+                                'flex flex-col items-center gap-0.5 py-2 rounded-xl border text-xs font-black transition-all relative',
                                 isSel
                                   ? 'bg-gd text-white border-gd shadow-md shadow-gd/25'
                                   : dayWorkout
@@ -1745,13 +1745,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         if (dw) return (
                           <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gd/15 bg-gd/5">
                             <div className="min-w-0">
-                              <p className="text-[10px] font-black text-gd uppercase tracking-wide">{dayNames[selectedScheduleDay]}</p>
+                              <p className="text-xs font-black text-gd tracking-wide">{dayNames[selectedScheduleDay]}</p>
                               <p className="text-sm font-black text-dk dark:text-white leading-tight">{dw.focus}</p>
-                              <p className="text-[10px] text-gr mt-0.5">{dw.exercises.length} exercícios</p>
+                              <p className="text-xs text-gr mt-0.5">{dw.exercises.length} exercícios</p>
                             </div>
                             <button
                               onClick={() => handleStartWorkout({ title: `${plan.title} — ${dw.focus}`, exercises: dw.exercises })}
-                              className="shrink-0 flex items-center gap-2 bg-gd text-white px-4 py-2.5 rounded-2xl font-black text-[11px] uppercase tracking-wider shadow-lg shadow-gd/25 hover:opacity-90 active:scale-95 transition-all"
+                              className="shrink-0 flex items-center gap-2 bg-gd text-white px-4 py-2.5 rounded-2xl font-black text-[12.5px] tracking-wider shadow-lg shadow-gd/25 hover:opacity-90 active:scale-95 transition-all"
                             >
                               <Play size={13} fill="currentColor" />
                               Iniciar
@@ -1761,7 +1761,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         return (
                           <div className="flex items-center gap-2 p-3.5 rounded-2xl border border-black/5 dark:border-white/8 bg-black/2 dark:bg-white/2">
                             <Circle size={13} className="text-gr/40 shrink-0" />
-                            <p className="text-[11px] font-bold text-gr/60">{dayNames[selectedScheduleDay]} — Descanso</p>
+                            <p className="text-[12.5px] font-bold text-gr/60">{dayNames[selectedScheduleDay]} — Descanso</p>
                           </div>
                         );
                       })() : null}
@@ -1797,7 +1797,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           </div>
                           <div className="relative z-10 flex-1 min-w-0">
                             <div className={cn("text-sm font-black leading-tight transition-colors", isActive ? "text-gd" : "text-dk dark:text-white/80")}>{w.title}</div>
-                            <div className="text-[10px] text-gr font-semibold mt-0.5">Série Personalizada</div>
+                            <div className="text-xs text-gr font-semibold mt-0.5">Série Personalizada</div>
                           </div>
                           {isActive
                             ? <CheckCircle2 size={20} className="relative z-10 text-gd shrink-0 drop-shadow-sm" />
@@ -1838,18 +1838,18 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           <div className="sticky top-[76px] md:top-[100px] z-40">
             <div className={cn(glassCardClass, 'workout-tracker-status theme-chrome-surface relative overflow-hidden p-0')}>
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gd/65 to-transparent" />
-              <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/6 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 " />
               <div className="relative p-4 lg:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/10 px-3 py-1 text-xs font-black text-gd">
                       <Activity size={12} />
                       Sessão ativa
                     </div>
                     <h2 className="mt-3 text-lg font-black leading-none tracking-tight text-dk dark:text-white lg:text-xl">
                       {activeSession.workoutTitle}
                     </h2>
-                    <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/55 lg:text-xs">
+                    <p className="mt-1 text-[12.5px] font-semibold text-gr dark:text-white/55 lg:text-xs">
                       {workoutType === 'academia' ? 'Treino de academia' : 'Treino em casa'}
                     </p>
                   </div>
@@ -1865,7 +1865,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                 <div className="mt-5 grid grid-cols-3 gap-3">
                   <div className="rounded-[20px] border border-gd/18 bg-gd/[0.07] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-gd/16 dark:bg-gd/[0.10]">
-                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                    <div className="mb-1 inline-flex items-center gap-1 text-xs font-black text-gr dark:text-white/40">
                       <Timer size={11} className="text-gd" />
                       <span>Tempo</span>
                     </div>
@@ -1873,18 +1873,18 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </div>
 
                   <div className="rounded-[20px] border border-[color:var(--color-phys)]/16 bg-[color:var(--color-phys)]/[0.06] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-[color:var(--color-phys)]/14 dark:bg-[color:var(--color-phys)]/[0.08]">
-                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                    <div className="mb-1 inline-flex items-center gap-1 text-xs font-black text-gr dark:text-white/40">
                       <Weight size={11} className="text-[color:var(--color-phys)]" />
                       <span>Volume</span>
                     </div>
                     <div className="text-base font-black tabular-nums text-dk dark:text-white lg:text-[1.05rem]">
                       {activeSession.totalVolume}
-                      <span className="ml-1 text-[10px] font-bold text-gr dark:text-white/45">kg</span>
+                      <span className="ml-1 text-xs font-bold text-gr dark:text-white/45">kg</span>
                     </div>
                   </div>
 
                   <div className="rounded-[20px] border border-gm/16 bg-gm/[0.06] px-3 py-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] dark:border-gm/14 dark:bg-gm/[0.08]">
-                    <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/40">
+                    <div className="mb-1 inline-flex items-center gap-1 text-xs font-black text-gr dark:text-white/40">
                       <ListChecks size={11} className="text-gm" />
                       <span>Séries</span>
                     </div>
@@ -1903,8 +1903,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Descanso</p>
-                        <p className="mt-1 text-[11px] font-semibold text-dk dark:text-white/85">
+                        <p className="text-xs font-black text-gr dark:text-white/45">Descanso</p>
+                        <p className="mt-1 text-[12.5px] font-semibold text-dk dark:text-white/85">
                           {isResting ? 'Cronômetro rodando' : 'Pronto para iniciar'}
                         </p>
                       </div>
@@ -1954,16 +1954,16 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           <section className="space-y-4 pt-1 lg:pt-2">
             <div className="flex flex-wrap items-end justify-between gap-3 px-1">
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-black/6 bg-white/70 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:border-white/8 dark:bg-white/[0.04] dark:text-white/45">
+                <div className="inline-flex items-center gap-2 rounded-full border border-black/6 bg-white/70 px-3 py-1 text-xs font-black text-gr dark:border-white/8 dark:bg-white/[0.04] dark:text-white/45">
                   <ClipboardList size={12} className="text-gd" />
                   Exercícios da sessão
                 </div>
-                <p className="mt-2 text-[12px] font-medium leading-relaxed text-gr dark:text-white/55">
+                <p className="mt-2 text-[13px] font-medium leading-relaxed text-gr dark:text-white/55">
                   Registre cargas, repetições e notas sem misturar a lista com a barra fixa da sessão.
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/[0.07] px-3 py-1.5 text-[11px] font-black text-dk dark:border-gd/16 dark:bg-gd/[0.10] dark:text-white/85">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gd/18 bg-gd/[0.07] px-3 py-1.5 text-[12.5px] font-black text-dk dark:border-gd/16 dark:bg-gd/[0.10] dark:text-white/85">
                 <CheckCircle2 size={13} className="text-gd" />
                 <span>{trackerCompletedExercises}/{activeSession.exercises.length} concluídos</span>
               </div>
@@ -1990,7 +1990,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       'absolute inset-x-4 top-0 h-[2px] rounded-full bg-linear-to-r',
                       allDone ? 'from-gm via-gd to-transparent' : 'from-gd/80 via-gm/60 to-transparent'
                     )} />
-                    <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-gd/5 via-transparent to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 " />
                     {/* Exercise Header */}
                     <div className="relative flex items-start gap-4 border-b border-black/5 p-4 lg:p-5 dark:border-white/8">
                       {/* Thumbnail */}
@@ -2033,7 +2033,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-dk dark:text-white lg:text-[1.05rem]">
                             <TranslatedName id={catalogExerciseId} originalName={ex.name} />
                           </h3>
-                          <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
+                          <p className="mt-1 text-[12.5px] font-medium text-gr dark:text-white/45">{ex.sets.length} série{ex.sets.length > 1 ? 's' : ''} registrada{ex.sets.length > 1 ? 's' : ''}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => toggleFavorite(catalogExerciseId)} aria-label={favoriteExerciseIds.has(catalogExerciseId) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} className={cn('flex h-9 w-9 items-center justify-center rounded-[16px] border border-black/6 bg-white/70 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04]', favoriteExerciseIds.has(catalogExerciseId) ? 'text-rose-500' : 'text-gr hover:text-rose-500')}>
@@ -2045,12 +2045,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         </div>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-black/6 bg-white/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gr shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04] dark:text-white/55">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-black/6 bg-white/70 px-2.5 py-1 text-xs font-black text-gr shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/8 dark:bg-white/[0.04] dark:text-white/55">
                           <ClipboardList size={11} className="text-gd" />
                           {completedSets}/{ex.sets.length} concluídas
                         </span>
                         <span className={cn(
-                          'inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em]',
+                          'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-black ',
                           allDone
                             ? 'border-gm/20 bg-gm/12 text-gm'
                             : 'border-amber-500/15 bg-amber-500/10 text-amber-500'
@@ -2076,7 +2076,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   <div className="px-4 sm:px-5 pt-3 pb-4 sm:pb-5">
                     <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-3 lg:p-4 dark:border-white/8 dark:bg-white/[0.03]">
                       {/* Column headers */}
-                      <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 px-1.5 mb-3 text-[9px] lg:text-[10px] font-bold uppercase tracking-widest text-gr">
+                      <div className="grid grid-cols-[26px_1fr_1fr_1.5fr_38px] lg:grid-cols-[32px_1fr_1fr_1fr_40px_40px] gap-1.5 px-1.5 mb-3 text-[11px] lg:text-xs font-bold tracking-widest text-gr">
                         <div className="text-center">#</div>
                         <div className="text-center">KG</div>
                         <div className="text-center">Reps</div>
@@ -2125,13 +2125,13 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             {/* PSE — hidden on mobile */}
                             <button
                               onClick={() => { const nextRpe = ((set.rpe || 0) % 10) + 1; updateSet(ex.exerciseId, set.id, { rpe: nextRpe }); }}
-                              className="tracker-rpe-button hidden w-full rounded-[16px] py-2.5 text-[10px] font-black text-gr transition-colors hover:text-gd lg:block"
+                              className="tracker-rpe-button hidden w-full rounded-[16px] py-2.5 text-xs font-black text-gr transition-colors hover:text-gd lg:block"
                             >
                               {set.rpe || '—'}
                             </button>
                             {/* Anterior */}
                             <div className="px-1 text-center">
-                              <span className="block truncate text-[9px] font-medium text-gr lg:text-[10px]">
+                              <span className="block truncate text-[11px] font-medium text-gr lg:text-xs">
                                 {getAnteriorData(ex.name, idx)}
                               </span>
                             </div>
@@ -2225,17 +2225,17 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center shrink-0", workout.bg || "bg-gd/10")}>
                           <Dumbbell size={14} className={workout.color || "text-gd"} />
                         </div>
-                        <span className={cn("text-[9px] font-black uppercase tracking-[2px]", workout.color || "text-gd")}>
+                        <span className={cn("text-[11px] font-black ", workout.color || "text-gd")}>
                           {(workout as any).isRestDay ? 'Descanso' : 'Treino do Dia'}
                         </span>
                       </div>
                       <h3 className="text-lg font-black text-dk dark:text-white leading-tight">{workout.title}</h3>
-                      <p className="text-[11px] mt-1 text-gr dark:text-white/50 leading-relaxed">{workout.desc}</p>
+                      <p className="text-[12.5px] mt-1 text-gr dark:text-white/50 leading-relaxed">{workout.desc}</p>
                     </div>
                     {!(workout as any).isRestDay && (
                       <button
                         onClick={() => handleStartWorkout(workout)}
-                        className="shrink-0 flex flex-col items-center gap-1.5 bg-gd hover:opacity-90 text-white px-4 py-3 rounded-2xl font-black text-[11px] uppercase tracking-wider shadow-lg shadow-gd/25 transition-[opacity,transform] duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                        className="shrink-0 flex flex-col items-center gap-1.5 bg-gd hover:opacity-90 text-white px-4 py-3 rounded-2xl font-black text-[12.5px] tracking-wider shadow-lg shadow-gd/25 transition-[opacity,transform] duration-300 hover:scale-[1.02] active:scale-[0.98]"
                       >
                         <Play size={16} fill="currentColor" />
                         Iniciar
@@ -2251,11 +2251,11 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     <div className="space-y-1.5">
                       {(workout.exercises || []).map((ex: any, i: number) => (
                         <div key={ex.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-black/3 dark:bg-white/3">
-                          <span className="w-5 h-5 rounded-full bg-gd/15 flex items-center justify-center text-[9px] font-black text-gd shrink-0">{i + 1}</span>
+                          <span className="w-5 h-5 rounded-full bg-gd/15 flex items-center justify-center text-[11px] font-black text-gd shrink-0">{i + 1}</span>
                           <div className="flex-1 min-w-0">
-                            <p className="text-[11px] font-bold text-dk dark:text-white truncate">{ex.name}</p>
+                            <p className="text-[12.5px] font-bold text-dk dark:text-white truncate">{ex.name}</p>
                           </div>
-                          <span className="text-[10px] font-black text-gd shrink-0">{ex.reps}</span>
+                          <span className="text-xs font-black text-gd shrink-0">{ex.reps}</span>
                         </div>
                       ))}
                     </div>
@@ -2351,7 +2351,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                 </button>
                 <div className="absolute bottom-6 left-6 right-6">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="bg-gd text-white text-[10px] font-black px-2 py-0.5 rounded-lg uppercase tracking-widest shadow-lg">
+                    <span className="bg-gd text-white text-xs font-black px-2 py-0.5 rounded-lg tracking-widest shadow-lg">
                       {selectedExercise.reps}
                     </span>
                   </div>
@@ -2363,7 +2363,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
               <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
                 <div className="space-y-3">
-                  <h4 className="text-xs font-black uppercase tracking-[2px] text-gd">Instruções de Execução</h4>
+                  <h4 className="text-xs font-black text-gd">Instruções de Execução</h4>
                   <TranslatedInstructions id={selectedExercise.exerciseId || selectedExercise.id} fallback={selectedExercise.desc} />
                 </div>
 
@@ -2439,7 +2439,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <Plus size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">Nova série</p>
+                      <p className="text-xs font-black text-gd">Nova série</p>
                       <h3 className="truncate text-base font-black text-dk dark:text-white">Montar série</h3>
                     </div>
                   </div>
@@ -2458,7 +2458,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <div className="grid gap-3 rounded-[20px] border border-black/6 bg-white/72 p-3 shadow-sm dark:border-white/8 dark:bg-white/[0.04] md:hidden">
                         <div className="grid gap-2.5">
                           <div>
-                            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Nome da série</label>
+                            <label className="mb-1.5 block text-xs font-black text-gr dark:text-white/45">Nome da série</label>
                             <input
                               type="text"
                               value={customTitle}
@@ -2469,7 +2469,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                           </div>
 
                           <div>
-                            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Dias</label>
+                            <label className="mb-1.5 block text-xs font-black text-gr dark:text-white/45">Dias</label>
                             <div className="grid grid-cols-7 gap-1">
                               {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((label, idx) => {
                                 const isSelected = customDays.includes(idx);
@@ -2482,7 +2482,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                       setCustomDays(prev => isSelected ? prev.filter(d => d !== idx) : [...prev, idx].sort());
                                     }}
                                     className={cn(
-                                      'h-9 rounded-lg border text-[9px] font-black transition-colors',
+                                      'h-9 rounded-lg border text-[11px] font-black transition-colors',
                                       isSelected
                                         ? 'border-gd bg-gd text-white'
                                         : 'border-black/8 bg-black/3 text-gr hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/45',
@@ -2516,12 +2516,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       <div className="rounded-[20px] border border-black/6 bg-white/72 p-3 shadow-sm dark:border-white/8 dark:bg-white/[0.04]">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-sm font-black uppercase tracking-[0.16em] text-dk dark:text-white">Escolha exercícios</p>
+                            <p className="text-sm font-black text-dk dark:text-white">Escolha exercícios</p>
                             <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
                               Biblioteca local com passo a passo.
                             </p>
                           </div>
-                          <div className="shrink-0 rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-gd">
+                          <div className="shrink-0 rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-xs font-black text-gd">
                             {exerciseCatalogStatusLabel}
                           </div>
                         </div>
@@ -2534,7 +2534,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               { label: 'Academia', value: exerciseCatalogStats?.academia ?? 0 },
                             ].map((stat) => (
                               <div key={stat.label} className="rounded-[16px] border border-black/6 bg-black/[0.025] px-3 py-2 dark:border-white/8 dark:bg-white/[0.03]">
-                                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">{stat.label}</p>
+                                <p className="text-xs font-black text-gr dark:text-white/45">{stat.label}</p>
                                 <p className="mt-0.5 text-lg font-black text-dk dark:text-white">{stat.value}</p>
                               </div>
                             ))}
@@ -2580,7 +2580,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                         if (groupIndex === 2) setExerciseCatalogEquipmentFilter(filter.key as typeof exerciseCatalogEquipmentFilter);
                                       }}
                                       className={cn(
-                                        'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors',
+                                        'shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-black transition-colors',
                                         selected
                                           ? 'border-gd/30 bg-gd/10 text-gd'
                                           : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
@@ -2597,7 +2597,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                         <div className="mt-3">
                           <div className="mb-3 flex items-center justify-between gap-3">
-                            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">
+                            <p className="text-xs font-black text-gr dark:text-white/45">
                               {isExerciseCatalogBootstrapping
                                 ? (hasExerciseCatalogSearch ? `Buscando…` : 'Preparando biblioteca')
                                 : `Exibindo ${visibleExerciseCatalog.length} de ${filteredExerciseCatalog.length}`}
@@ -2613,7 +2613,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                   transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
                                 />
                                 <p className="text-sm font-black text-dk dark:text-white">Carregando biblioteca…</p>
-                                <p className="max-w-[220px] text-[11px] font-medium leading-relaxed text-gr dark:text-white/45">
+                                <p className="max-w-[220px] text-[12.5px] font-medium leading-relaxed text-gr dark:text-white/45">
                                   Os resultados de “<strong className="text-gd">{exerciseCatalogSearch}</strong>” aparecerão assim que a biblioteca terminar de carregar.
                                 </p>
                               </div>
@@ -2666,7 +2666,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     customExercises.length === 0 ? 'hidden md:flex' : 'flex',
                   )}>
                     <div className="hidden md:block shrink-0 border-b border-black/6 px-4 py-4 dark:border-white/8">
-                      <p className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Detalhes da série</p>
+                      <p className="mb-3 text-xs font-black text-gr dark:text-white/45">Detalhes da série</p>
                       <div className="grid gap-2.5">
                         <input
                           type="text"
@@ -2684,7 +2684,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                 type="button"
                                 onClick={() => { playSound('UI'); setCustomDays(prev => isSelected ? prev.filter(d => d !== idx) : [...prev, idx].sort()); }}
                                 className={cn(
-                                  'h-9 rounded-lg border text-[9px] font-black transition-colors',
+                                  'h-9 rounded-lg border text-[11px] font-black transition-colors',
                                   isSelected ? 'border-gd bg-gd text-white' : 'border-black/8 bg-black/3 text-gr hover:border-gd/25 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/45',
                                 )}
                               >
@@ -2704,7 +2704,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     <div className="shrink-0 border-b border-black/6 px-4 py-3 dark:border-white/8">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gd">Série montada</p>
+                          <p className="text-xs font-black text-gd">Série montada</p>
                           <h4 className="text-base font-black text-dk dark:text-white">{customExercises.length} exercício{customExercises.length === 1 ? '' : 's'}</h4>
                         </div>
                         <button
@@ -2714,7 +2714,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                             setActiveCustomExerciseIndex(0);
                             playSound('UI');
                           }}
-                          className="rounded-full px-3 py-1.5 text-[11px] font-black text-red-500 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-40"
+                          className="rounded-full px-3 py-1.5 text-[12.5px] font-black text-red-500 transition-colors hover:bg-red-500/10 disabled:pointer-events-none disabled:opacity-40"
                           disabled={customExercises.length === 0}
                         >
                           Limpar
@@ -2759,9 +2759,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">#{idx + 1}</p>
+                                      <p className="text-xs font-black text-gr dark:text-white/45">#{idx + 1}</p>
                                       <p className="mt-0.5 line-clamp-2 text-sm font-black text-dk dark:text-white">{ex.name}</p>
-                                      <p className="mt-1 text-[11px] font-semibold text-gr dark:text-white/50">
+                                      <p className="mt-1 text-[12.5px] font-semibold text-gr dark:text-white/50">
                                         {ex.targetLabel || 'Foco'} - {ex.equipmentLabel || 'Equipamento'}
                                       </p>
                                     </div>
@@ -2797,7 +2797,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                         onChange={(e) => updateCustomExerciseDraft(idx, { restTime: Number(e.target.value) })}
                                         className="w-full rounded-lg border border-cd bg-sb px-3 py-2 pr-6 text-xs font-bold outline-none focus:border-gd dark:border-white/10 dark:bg-black/20"
                                       />
-                                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold text-gr">s</span>
+                                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gr">s</span>
                                     </div>
                                   </div>
 
@@ -2836,7 +2836,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                         <ArrowDown size={14} />
                                       </button>
                                     </div>
-                                    <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-1 text-[10px] font-black text-gd">
+                                    <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-1 text-xs font-black text-gd">
                                       {(ex.instructions?.length || 0)} passos
                                     </span>
                                   </div>
@@ -2844,8 +2844,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                   {idx === activeCustomExerciseIndex && ex.instructions?.length ? (
                                     <ol className="mt-3 space-y-2 border-t border-black/6 pt-3 dark:border-white/8">
                                       {ex.instructions.slice(0, 4).map((step, stepIndex) => (
-                                        <li key={`${ex.exerciseDbId || ex.name}-selected-step-${stepIndex}`} className="flex gap-2 text-[11px] font-medium leading-relaxed text-gr dark:text-white/55">
-                                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[10px] font-black text-gd">{stepIndex + 1}</span>
+                                        <li key={`${ex.exerciseDbId || ex.name}-selected-step-${stepIndex}`} className="flex gap-2 text-[12.5px] font-medium leading-relaxed text-gr dark:text-white/55">
+                                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gd/10 text-xs font-black text-gd">{stepIndex + 1}</span>
                                           <span>{step}</span>
                                         </li>
                                       ))}
@@ -2919,7 +2919,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                 <div className="space-y-5">
                   <div>
-                    <label className="mb-2 block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Título da Série</label>
+                    <label className="mb-2 block text-sm font-bold tracking-wider text-dk dark:text-white">Título da Série</label>
                     <input
                       type="text"
                       value={customTitle}
@@ -2931,7 +2931,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                   {/* Days of week selector */}
                   <div>
-                    <label className="mb-2 block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Dias da Semana <span className="text-[10px] text-gr font-medium normal-case tracking-normal">(opcional)</span></label>
+                    <label className="mb-2 block text-sm font-bold tracking-wider text-dk dark:text-white">Dias da Semana <span className="text-xs text-gr font-medium normal-case tracking-normal">(opcional)</span></label>
                     <div className="grid grid-cols-7 gap-1.5">
                       {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((label, idx) => {
                         const isSelected = customDays.includes(idx);
@@ -2946,7 +2946,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               );
                             }}
                             className={cn(
-                              'flex flex-col items-center gap-0.5 py-2.5 rounded-xl border text-[10px] font-black transition-all',
+                              'flex flex-col items-center gap-0.5 py-2.5 rounded-xl border text-xs font-black transition-all',
                               isSelected
                                 ? 'bg-gd border-gd text-white shadow-md shadow-gd/20'
                                 : 'bg-black/3 dark:bg-white/3 border-black/8 dark:border-white/10 text-gr dark:text-white/40 hover:border-gd/30'
@@ -2958,7 +2958,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                       })}
                     </div>
                     {customDays.length > 0 && (
-                      <p className="mt-1.5 text-[10px] text-gd font-bold">
+                      <p className="mt-1.5 text-xs text-gd font-bold">
                         {customDays.length} dia{customDays.length > 1 ? 's' : ''} selecionado{customDays.length > 1 ? 's' : ''}
                       </p>
                     )}
@@ -2968,12 +2968,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     <div className="rounded-[24px] border border-black/6 bg-black/[0.03] p-4 dark:border-white/8 dark:bg-white/[0.03]">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-sm font-black uppercase tracking-[0.18em] text-dk dark:text-white">Biblioteca de Exercícios</p>
+                          <p className="text-sm font-black text-dk dark:text-white">Biblioteca de Exercícios</p>
                           <p className="mt-1 text-xs font-medium text-gr dark:text-white/55">
                             Use exercícios de casa e academia e toque em um item para preencher o exercício {activeCustomExerciseIndex + 1}.
                           </p>
                         </div>
-                        <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+                        <div className="rounded-full border border-gd/18 bg-gd/[0.08] px-3 py-1 text-xs font-black text-gd">
                           {exerciseCatalogSearch.trim() || hasExerciseCatalogFilters
                             ? `${filteredExerciseCatalog.length} resultado${filteredExerciseCatalog.length === 1 ? '' : 's'}`
                             : `${exerciseCatalogLoadedCount} exercício${exerciseCatalogLoadedCount === 1 ? '' : 's'}`}
@@ -2991,7 +2991,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               key={stat.label}
                               className="rounded-[16px] border border-black/6 bg-white/65 px-3 py-2 dark:border-white/8 dark:bg-white/[0.04]"
                             >
-                              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gr dark:text-white/45">{stat.label}</p>
+                              <p className="text-xs font-black text-gr dark:text-white/45">{stat.label}</p>
                               <p className="mt-0.5 text-lg font-black text-dk dark:text-white">{stat.value}</p>
                             </div>
                           ))}
@@ -3018,7 +3018,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                 type="button"
                                 onClick={() => setExerciseCatalogBodyFilter(filter.key)}
                                 className={cn(
-                                  'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors',
+                                  'shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-black transition-colors',
                                   selected
                                     ? 'border-gd/30 bg-gd/10 text-gd'
                                     : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
@@ -3039,7 +3039,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                 type="button"
                                 onClick={() => setExerciseCatalogEquipmentFilter(filter.key)}
                                 className={cn(
-                                  'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors',
+                                  'shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition-colors',
                                   selected
                                     ? 'border-gd/30 bg-gd/10 text-gd'
                                     : 'border-black/8 bg-white/70 text-gr hover:border-gd/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55',
@@ -3059,15 +3059,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               <ListChecks size={17} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-black uppercase tracking-[0.16em] text-gd">Passo a passo selecionado</p>
+                              <p className="text-xs font-black text-gd">Passo a passo selecionado</p>
                               <p className="mt-1 text-sm font-black text-dk dark:text-white">{selectedCatalogEntry?.presentation.displayName}</p>
-                              <p className="mt-1 text-[11px] font-medium text-gr dark:text-white/50">
+                              <p className="mt-1 text-[12.5px] font-medium text-gr dark:text-white/50">
                                 Fonte: {selectedCatalogEntry?.presentation.sourceName} • {selectedCatalogEntry?.presentation.sourceInstructionCount} instruções originais • imagem FreeDB
                               </p>
                               <ol className="mt-3 space-y-2">
                                 {selectedCatalogEntry?.presentation.instructions.map((step, index) => (
                                   <li key={`${selectedCatalogEntry?.exercise.id}-step-${index}`} className="flex gap-2 text-xs font-medium text-gr dark:text-white/60">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-gd dark:bg-white/10">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-xs font-black text-gd dark:bg-white/10">
                                       {index + 1}
                                     </span>
                                     <span>{step}</span>
@@ -3135,8 +3135,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-3">
-                        <label className="block text-sm font-bold uppercase tracking-wider text-dk dark:text-white">Exercícios da Série</label>
-                        <span className="rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-gd">
+                        <label className="block text-sm font-bold tracking-wider text-dk dark:text-white">Exercícios da Série</label>
+                        <span className="rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-xs font-black text-gd">
                           {customExercises.length} selecionado{customExercises.length > 1 ? 's' : ''}
                         </span>
                       </div>
@@ -3168,7 +3168,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-start justify-between gap-3">
                                   <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gr dark:text-white/45">Exercício {idx + 1}</p>
+                                    <p className="text-xs font-black text-gr dark:text-white/45">Exercício {idx + 1}</p>
                                     <p className="mt-1 truncate text-sm font-black text-dk dark:text-white">
                                       {ex.name || 'Toque em um item da biblioteca'}
                                     </p>
@@ -3215,7 +3215,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                       }}
                                       className="w-full rounded-lg border border-cd bg-sb px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-black/20"
                                     />
-                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-gr font-bold pointer-events-none">s</span>
+                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-gr font-bold pointer-events-none">s</span>
                                   </div>
                                   <input
                                     type="text"
@@ -3229,7 +3229,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                     className="rounded-lg border border-cd bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-black/20"
                                   />
                                 </div>
-                                <p className="mt-1 text-[9px] text-gr dark:text-white/35">Repetições &middot; Descanso (s) &middot; Descrição</p>
+                                <p className="mt-1 text-[11px] text-gr dark:text-white/35">Repetições &middot; Descanso (s) &middot; Descrição</p>
                               </div>
                             </div>
                           </div>
@@ -3267,7 +3267,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                 <div className="hidden space-y-6">
                   <div>
-                    <label className="block text-sm font-bold text-dk dark:text-white mb-2 uppercase tracking-wider">Título da Série</label>
+                    <label className="block text-sm font-bold text-dk dark:text-white mb-2 tracking-wider">Título da Série</label>
                     <input
                       type="text"
                       value={customTitle}
@@ -3278,7 +3278,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                   </div>
 
                   <div className="space-y-4">
-                    <label className="block text-sm font-bold text-dk dark:text-white uppercase tracking-wider">Exercícios</label>
+                    <label className="block text-sm font-bold text-dk dark:text-white tracking-wider">Exercícios</label>
                     {customExercises.map((ex, idx) => (
                       <div key={idx} className="p-4 rounded-2xl border border-gd/10 bg-gd/5 space-y-3 relative">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

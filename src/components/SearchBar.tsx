@@ -8,7 +8,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
   Home, CheckSquare, Target, Trophy, Heart, Calendar, Activity, Brain, Book, Wind, Moon, AlertCircle, Dumbbell, Utensils, Share2, Palette, HelpCircle, User, Settings
 };
 
-export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default' }: { setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
+export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, onClose, hideCloseButton, variant = 'default', autoFocus = true }: { autoFocus?: boolean, setActiveTab: (tab: string) => void, className?: string, isOpen?: boolean, onClose?: () => void, hideCloseButton?: boolean, variant?: 'default' | 'overlay' }) {
   const [isOpen, setIsOpen] = useState(controlledIsOpen ?? false);
   const [query, setQuery] = useState('');
   const deferredQuery = React.useDeferredValue(query);
@@ -58,7 +58,8 @@ export function SearchBar({ setActiveTab, className, isOpen: controlledIsOpen, o
                   "placeholder:text-dk/40 dark:placeholder:text-white/40",
                   variant === 'default' ? "text-dk dark:text-white" : "text-dk dark:text-white"
                 )}
-                autoFocus
+                autoFocus={autoFocus}
+                aria-label="Pesquisar telas"
               />
               {!hideCloseButton && onClose && (
                 <button 

@@ -1,10 +1,12 @@
-import { Menu, X, Search, ArrowLeft } from 'lucide-react';
+import { Menu, X, Search, ArrowLeft, LifeBuoy } from 'lucide-react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext } from '../context/AppContext';
-import { BADGES } from '../data/core/badges';
+import { ALL_BADGES as BADGES } from '../data/core/badges';
 import { cn } from '../lib/utils';
 import { SearchBar } from './SearchBar';
+import { PillarMark } from './PillarMark';
+import { getNavPillar } from '../data/core/nav-items';
 
 const TAB_DESCRIPTIONS: Record<string, string> = {
   passos: 'Passos e caminhada.',
@@ -126,7 +128,8 @@ export const Topbar = memo(function Topbar({
               </div>
 
               <div className="flex flex-col justify-center h-full min-w-0">
-                <div className="flex items-center overflow-hidden min-w-0">
+                <div className="flex items-center gap-2 overflow-hidden min-w-0">
+                  <PillarMark tab={activeTab} className="shrink-0" />
                   <h2 className="font-serif text-[18px] sm:text-[20px] md:text-[22px] lg:text-[26px] text-dk dark:text-white font-black leading-none tracking-tight line-clamp-1 break-words">
                     {title}
                   </h2>
@@ -134,7 +137,7 @@ export const Topbar = memo(function Topbar({
 
                 {activeTab === 'dashboard' && (
                   <div className="hidden min-[380px]:flex items-start overflow-hidden">
-                    <p className="text-[10px] sm:text-[11px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 line-clamp-1">
+                    <p className="text-xs sm:text-[12.5px] text-grl dark:text-gr leading-none items-center ml-[1px] font-medium mt-0.5 line-clamp-1">
                       {`- ${formattedDate}`}
                     </p>
                   </div>
@@ -149,6 +152,17 @@ export const Topbar = memo(function Topbar({
             </div>
 
             <div className={cn('flex items-center gap-1 min-[400px]:gap-2 md:gap-4 shrink-0 h-full', isMobileSearchOpen && 'hidden')}>
+              {getNavPillar(activeTab) === 'mente' && activeTab !== 'crise' && (
+                // Plano "Duas metades": acesso fixo à Emergência nas telas de Mente.
+                <button
+                  onClick={() => setActiveTab('crise')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-700 px-3 text-xs font-bold text-white shadow-sm transition-transform active:scale-95"
+                  aria-label="Abrir Emergência"
+                >
+                  <LifeBuoy size={15} aria-hidden="true" />
+                  <span className="hidden min-[400px]:inline">Ajuda agora</span>
+                </button>
+              )}
               <button
                 onClick={() => setIsMobileSearchOpen(true)}
                 className="min-[580px]:hidden p-1.5 rounded-full hover:bg-dk/5 dark:hover:bg-white/5 text-dk/70 dark:text-white/70 transition-all active:scale-95"
@@ -166,7 +180,7 @@ export const Topbar = memo(function Topbar({
                   <span className="inline text-sm font-bold text-dk dark:text-white truncate max-w-[104px]">
                     {state.name || 'Usuário'}
                   </span>
-                  <span className="mt-0.5 inline text-[10px] font-bold text-gd truncate max-w-[114px]">
+                  <span className="mt-0.5 inline text-xs font-bold text-gd truncate max-w-[114px]">
                     {mobileProfileTitle}
                   </span>
                 </div>

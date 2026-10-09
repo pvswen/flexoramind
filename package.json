@@ -1,8 +1,8 @@
 {
   "name": "flexoramind",
   "private": true,
-  "version": "0.55.1",
-  "buildNumber": 60,
+  "version": "0.56.0",
+  "buildNumber": 61,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.safety.json",
@@ -34,7 +34,8 @@
     "test:watch": "vitest",
     "lint": "tsc --noEmit",
     "fix:mojibake": "node scripts/fixMojibake.cjs",
-    "check:mojibake": "node scripts/checkMojibake.cjs"
+    "check:mojibake": "node scripts/checkMojibake.cjs",
+    "preview:ui": "vite --config tools/preview/vite.config.ts"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.2.0",
@@ -46,6 +47,8 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "8.3.0",
     "@capacitor/local-notifications": "^8.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
     "@tailwindcss/vite": "^4.1.14",
     "@tanstack/react-virtual": "^3.13.23",
     "@types/howler": "^2.2.12",

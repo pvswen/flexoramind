@@ -29,11 +29,11 @@ export function WorkoutSlideVisual() {
               <Dumbbell size={22} />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-300">Série em andamento</span>
+              <span className="text-xs font-black text-cyan-300">Série em andamento</span>
               <h3 className="font-serif text-base font-black text-white leading-tight">Supino com Halteres</h3>
             </div>
           </div>
-          <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-black text-cyan-300">
+          <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-xs font-black text-cyan-300">
             Peito & Tríceps
           </span>
         </div>
@@ -41,19 +41,19 @@ export function WorkoutSlideVisual() {
         {/* Timer e Séries */}
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <div className="flex items-center gap-1.5 text-white/50 text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-white/50 text-xs font-bold tracking-wider">
               <Clock size={12} className="text-cyan-300" /> Tempo
             </div>
             <div className="text-2xl font-black font-serif text-white mt-1">00:45</div>
-            <span className="text-[9px] text-emerald-400 font-bold">● Descanso ideal</span>
+            <span className="text-[11px] text-emerald-400 font-bold">● Descanso ideal</span>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <div className="flex items-center gap-1.5 text-white/50 text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-white/50 text-xs font-bold tracking-wider">
               <Zap size={12} className="text-amber-300" /> Repetições
             </div>
             <div className="text-2xl font-black font-serif text-white mt-1">4 × 12</div>
-            <span className="text-[9px] text-white/50 font-bold">Carga: 24 kg</span>
+            <span className="text-[11px] text-white/50 font-bold">Carga: 24 kg</span>
           </div>
         </div>
 
@@ -63,7 +63,7 @@ export function WorkoutSlideVisual() {
             <div
               key={s}
               className={cn(
-                'flex-1 py-1.5 rounded-xl text-center text-[10px] font-black border transition-all',
+                'flex-1 py-1.5 rounded-xl text-center text-xs font-black border transition-all',
                 idx < 2
                   ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
                   : idx === 2
@@ -111,7 +111,7 @@ export function HealthSlideVisual() {
               <Droplets size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-teal-300">Hidratação Fluida</p>
+              <p className="text-xs font-black tracking-wider text-teal-300">Hidratação Fluida</p>
               <p className="text-base font-black text-white">2.250 <span className="text-xs font-normal text-white/60">/ 3.000 ml</span></p>
             </div>
           </div>
@@ -121,25 +121,25 @@ export function HealthSlideVisual() {
         {/* Sono e Jejum Grid */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <div className="flex items-center gap-1.5 text-indigo-300 text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-indigo-300 text-xs font-bold tracking-wider">
               <Moon size={13} /> Sono
             </div>
             <div className="text-xl font-black font-serif text-white mt-1">8h 15m</div>
-            <p className="text-[9px] text-emerald-400 font-bold mt-0.5">Score: 94 (Excelente)</p>
+            <p className="text-[11px] text-emerald-400 font-bold mt-0.5">Score: 94 (Excelente)</p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <div className="flex items-center gap-1.5 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bold tracking-wider">
               <Flame size={13} /> Jejum 16:8
             </div>
             <div className="text-xl font-black font-serif text-white mt-1">14h 20m</div>
-            <p className="text-[9px] text-teal-300 font-bold mt-0.5">Fase: Cetose ativa</p>
+            <p className="text-[11px] text-teal-300 font-bold mt-0.5">Fase: Cetose ativa</p>
           </div>
         </div>
 
         {/* Linha de Progresso Visual de Sono */}
         <div className="space-y-1">
-          <div className="flex justify-between text-[9px] font-bold text-white/50">
+          <div className="flex justify-between text-[11px] font-bold text-white/50">
             <span>Meta de Descanso</span>
             <span className="text-emerald-400">Meta batida! 🎉</span>
           </div>
@@ -193,13 +193,13 @@ export function MindSlideVisual() {
         </div>
 
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-300">Respiração Guiada</span>
+          <span className="text-xs font-black text-violet-300">Respiração Guiada</span>
           <p className="text-sm font-black text-white mt-0.5">Inspire a calma, expire o estresse</p>
         </div>
 
         {/* Seletor de Humor do Dia */}
         <div className="w-full rounded-2xl border border-white/10 bg-white/5 p-3">
-          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">Check-in de Humor</p>
+          <p className="text-xs font-bold text-white/50 tracking-wider mb-2">Check-in de Humor</p>
           <div className="flex justify-between items-center px-1">
             {[
               { emoji: '😞', label: 'Baixo' },
@@ -217,7 +217,7 @@ export function MindSlideVisual() {
                 )}
               >
                 <span className="text-xl">{m.emoji}</span>
-                <span className="text-[8px] font-black text-white">{m.label}</span>
+                <span className="text-[11px] font-black text-white">{m.label}</span>
               </div>
             ))}
           </div>
@@ -257,11 +257,11 @@ export function RpgSlideVisual() {
             <Trophy size={28} />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">Nível Atual</span>
+            <span className="text-xs font-black tracking-wider text-amber-300">Nível Atual</span>
             <h3 className="font-serif text-lg font-black text-white leading-tight">Mente Blindada</h3>
-            <p className="text-[11px] text-white/60">3.450 / 4.000 XP (86%)</p>
+            <p className="text-[12.5px] text-white/60">3.450 / 4.000 XP (86%)</p>
           </div>
-          <span className="rounded-full bg-amber-400/20 border border-amber-400/40 px-2.5 py-1 text-[11px] font-black text-amber-300">
+          <span className="rounded-full bg-amber-400/20 border border-amber-400/40 px-2.5 py-1 text-[12.5px] font-black text-amber-300">
             Nível 5
           </span>
         </div>
@@ -271,7 +271,7 @@ export function RpgSlideVisual() {
           <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div className="h-full rounded-full bg-linear-to-r from-amber-400 to-orange-500 w-[86%]" />
           </div>
-          <p className="text-right text-[9px] font-bold text-amber-300/80">Faltam 550 XP para o Nível 6</p>
+          <p className="text-right text-[11px] font-bold text-amber-300/80">Faltam 550 XP para o Nível 6</p>
         </div>
 
         {/* Sequência & 3 Escudos */}
@@ -281,7 +281,7 @@ export function RpgSlideVisual() {
               <Flame size={18} />
             </div>
             <div>
-              <p className="text-[9px] font-bold text-white/50 uppercase">Ofensiva</p>
+              <p className="text-[11px] font-bold text-white/50 ">Ofensiva</p>
               <p className="text-sm font-black text-white">14 Dias Seguidos</p>
             </div>
           </div>
@@ -335,11 +335,11 @@ export function GoalsSlideVisual() {
               <Target size={22} />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-rose-300">Meta Prioritária</span>
+              <span className="text-xs font-black tracking-wider text-rose-300">Meta Prioritária</span>
               <h3 className="font-serif text-base font-black text-white leading-tight">Alcançar 68 kg com Saúde</h3>
             </div>
           </div>
-          <span className="rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[9px] font-black text-rose-300">
+          <span className="rounded-full border border-rose-400/30 bg-rose-400/10 px-2 py-0.5 text-[11px] font-black text-rose-300">
             Físico
           </span>
         </div>
@@ -363,17 +363,17 @@ export function GoalsSlideVisual() {
         {/* Prazo e Conclusão */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <p className="text-[9px] font-bold text-white/50 uppercase">Prazo Final</p>
+            <p className="text-[11px] font-bold text-white/50 ">Prazo Final</p>
             <p className="text-sm font-black text-white mt-0.5">30 de Outubro</p>
-            <span className="inline-block mt-1 text-[9px] font-black text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full">
+            <span className="inline-block mt-1 text-[11px] font-black text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full">
               📅 Faltam 12 dias
             </span>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <p className="text-[9px] font-bold text-white/50 uppercase">Recompensa</p>
+            <p className="text-[11px] font-bold text-white/50 ">Recompensa</p>
             <p className="text-sm font-black text-white mt-0.5">+50 XP Geral</p>
-            <span className="inline-block mt-1 text-[9px] font-black text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full">
+            <span className="inline-block mt-1 text-[11px] font-black text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full">
               🏆 Badge Campeão
             </span>
           </div>

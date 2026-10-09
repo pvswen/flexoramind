@@ -18,6 +18,7 @@ import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { Loading } from './components/Loading';
 import { LEVELS } from './data/core/levels';
+import { PAGE_TITLES } from './data/core/nav-items';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Brain, BicepsFlexed, MessageCircle, Trophy, Sparkles, X } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -80,6 +81,8 @@ const SleepTrackerPage = lazy(loadSleepTrackerPage);
 const TAB_PREFETCHERS: Record<string, (() => Promise<any>) | undefined> = {
   dashboard: loadDashboard,
   checklist: loadChecklist,
+  metas: loadMetas,
+  passos: loadPassos,
   xp: loadXPPage,
   desafios: loadDesafios,
   saude: loadSaude,
@@ -327,7 +330,7 @@ function LevelUpModal() {
           )}
         >
           {/* Animated shimmer background */}
-          <div className="absolute inset-0 bg-linear-to-br from-gd/20 via-transparent to-gm/20 pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none" />
           <motion.div
             animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
             transition={{ duration: 0.8, delay: 0.3 }}
@@ -336,7 +339,7 @@ function LevelUpModal() {
             {levelUpData.icon}
           </motion.div>
           <div>
-            <div className="text-[10px] font-bold tracking-[3px] uppercase text-gd mb-2">Subiu de Nivel!</div>
+            <div className="text-xs font-bold text-gd mb-2">Subiu de Nivel!</div>
             <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
             <p className="text-sm text-gr dark:text-white/60 mt-2">
               Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
@@ -347,11 +350,11 @@ function LevelUpModal() {
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
-            className="h-1.5 bg-linear-to-r from-gd to-gm rounded-full"
+            className="h-1.5 bg-gd rounded-full"
           />
           <button
             onClick={() => setLevelUpData(null)}
-            className="mt-2 px-8 py-3 bg-linear-to-r from-gd to-gm text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
+            className="mt-2 px-8 py-3 bg-gd text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
           >
             <Sparkles size={16} className="inline mr-2" />
             Incrivel!
@@ -373,30 +376,8 @@ const PageRouteFallback = () => (
   <div className="min-h-[180px] w-full" aria-hidden="true" />
 );
 
-const PTITLES: Record<string, string> = {
-  passos: 'Passos',
-  dashboard: 'Início',
-  checklist: 'Rotina',
-  metas: 'Metas',
-  xp: 'Progresso',
-  desafios: 'Desafios',
-  saude: 'Saúde',
-  mental: 'Mente',
-  diario: 'Diário de Humor',
-  meditacao: 'Meditação',
-  treinos: 'Treinos',
-  refeicoes: 'Refeições',
-  calendario: 'Agenda',
-  compartilhar: 'Compartilhar',
-  config: 'Config',
-  perfil: 'Perfil',
-  sobre: 'O que é o FlexoraMind?',
-  ajuda: 'Ajuda',
-  changelog: 'Notas de Atualização',
-  customizacao: 'Temas',
-  sono: 'Sono',
-  crise: 'Emergência',
-};
+// Títulos do topo: src/data/core/nav-items.ts (fonte única da navegação).
+const PTITLES = PAGE_TITLES;
 
 
 

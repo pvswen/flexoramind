@@ -154,7 +154,7 @@ export const SleepTracker = React.memo(function SleepTracker({
       />
 
       <section className={cn(glassCardClass, 'relative overflow-hidden p-5')}>
-        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gd to-gm opacity-70" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gd opacity-70" />
         <CardGlow />
         <div className="relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
@@ -167,7 +167,7 @@ export const SleepTracker = React.memo(function SleepTracker({
 
           <div className="rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
             <div className="mb-3 flex items-center justify-between">
-              <label className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Horas dormidas</label>
+              <label className="text-xs font-black text-gr dark:text-white/45">Horas dormidas</label>
               <span className="text-sm font-black text-gd">{sleepHours.toFixed(1)}h</span>
             </div>
             <input
@@ -180,7 +180,7 @@ export const SleepTracker = React.memo(function SleepTracker({
               className="w-full accent-gd cursor-pointer"
               aria-label="Horas dormidas"
             />
-            <div className="mt-2 flex justify-between text-[10px] font-bold text-gr dark:text-white/35 select-none">
+            <div className="mt-2 flex justify-between text-xs font-bold text-gr dark:text-white/35 select-none">
               <span>4h</span>
               <span>8h (recomendado)</span>
               <span>12h</span>
@@ -189,7 +189,7 @@ export const SleepTracker = React.memo(function SleepTracker({
 
           <div className="mt-4 rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
             <div className="mb-3 flex items-center justify-between">
-              <label className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Qualidade</label>
+              <label className="text-xs font-black text-gr dark:text-white/45">Qualidade</label>
               <span className="text-xs font-black text-gd">{QUALITY_LABELS[Math.round(sleepQuality)]}</span>
             </div>
             <div className="grid grid-cols-5 gap-2">
@@ -216,8 +216,8 @@ export const SleepTracker = React.memo(function SleepTracker({
           {last7.length > 0 && (
             <div className="mt-4 rounded-2xl border border-black/5 bg-black/[0.025] p-4 dark:border-white/8 dark:bg-white/[0.03]">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-gr dark:text-white/45">Últimos 7 dias</span>
-                <span className="text-[10px] font-bold text-gd">Meta: 8h/noite</span>
+                <span className="text-xs font-black text-gr dark:text-white/45">Últimos 7 dias</span>
+                <span className="text-xs font-bold text-gd">Meta: 8h/noite</span>
               </div>
               <div className="flex items-end justify-between gap-2 h-24 pt-4 relative">
                 <div className="absolute left-0 right-0 top-[33.3%] border-b border-dashed border-gd/30 pointer-events-none" />
@@ -227,17 +227,17 @@ export const SleepTracker = React.memo(function SleepTracker({
                   const dateLabel = new Date(entry.date + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'narrow' });
                   return (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                      <span className="text-[9px] font-black text-dk dark:text-white leading-none">{entry.hours}h</span>
+                      <span className="text-[11px] font-black text-dk dark:text-white leading-none">{entry.hours}h</span>
                       <div className="w-full max-w-[24px] h-full flex items-end">
                         <div
                           style={{ height: `${barHeight}%` }}
                           className={cn(
                             'w-full rounded-t-lg transition-all',
-                            isGoalMet ? 'bg-linear-to-t from-gd to-gl' : 'bg-linear-to-t from-orange-400 to-amber-300'
+                            isGoalMet ? 'bg-gd' : 'bg-linear-to-t from-orange-400 to-amber-300'
                           )}
                         />
                       </div>
-                      <span className="text-[9px] font-bold text-gr dark:text-white/40 uppercase">{dateLabel}</span>
+                      <span className="text-[11px] font-bold text-gr dark:text-white/40 ">{dateLabel}</span>
                     </div>
                   );
                 })}
@@ -252,7 +252,7 @@ export const SleepTracker = React.memo(function SleepTracker({
             placeholder="Algo afetou seu sono? Ex.: acordou a noite, treino tarde, estresse..."
             className="mt-4 min-h-[100px] w-full resize-none rounded-2xl border border-black/5 bg-black/[0.03] p-4 text-sm text-dk outline-none transition focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
           />
-          <div className="mt-2 text-right text-[10px] font-bold text-gr dark:text-white/35">{sleepNotes.length}/220</div>
+          <div className="mt-2 text-right text-xs font-bold text-gr dark:text-white/35">{sleepNotes.length}/220</div>
 
           <button
             type="button"

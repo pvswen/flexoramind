@@ -9,11 +9,11 @@ export const glassCardClass = cn(
   "glass theme-surface-card relative group overflow-hidden isolate"
 );
 
-export const appAccentLineClass = "absolute left-0 right-0 top-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-60 pointer-events-none";
+export const appAccentLineClass = "absolute left-0 right-0 top-0 h-0.5 bg-gd opacity-60 pointer-events-none";
 
-export const appSectionLabelClass = "text-[10px] font-bold tracking-[2.5px] uppercase mb-4 flex items-center gap-2 text-gd";
+export const appSectionLabelClass = "text-xs font-bold mb-4 flex items-center gap-2 text-gd";
 
-export const appHeroEyebrowClass = "inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-gd";
+export const appHeroEyebrowClass = "inline-flex items-center gap-2 rounded-full border border-gd/20 bg-gd/10 px-3 py-1 text-xs font-black text-gd";
 
 export const appIconBadgeClass = "w-12 h-12 rounded-2xl bg-gd/10 text-gd flex items-center justify-center shrink-0";
 

@@ -78,7 +78,7 @@ function ColorPicker({ label, value, onChange, onClose }: {
             />
             <div>
               <span className="block text-[15px] font-black text-dk dark:text-white leading-tight">{label}</span>
-              <span className="block text-[11px] font-medium text-gr dark:text-white/50 mt-0.5">Escolha uma cor</span>
+              <span className="block text-[12.5px] font-medium text-gr dark:text-white/50 mt-0.5">Escolha uma cor</span>
             </div>
           </div>
           <button
@@ -91,7 +91,7 @@ function ColorPicker({ label, value, onChange, onClose }: {
 
         {/* Hex input */}
         <div className="mb-6 flex items-center gap-3 rounded-2xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3">
-          <span className="text-[11px] font-black text-gr dark:text-white/40 uppercase tracking-widest">HEX</span>
+          <span className="text-[12.5px] font-black text-gr dark:text-white/40 tracking-widest">HEX</span>
           <input
             type="text" value={hex} maxLength={7} placeholder="#000000"
             onChange={(e) => commit(e.target.value)}
@@ -160,7 +160,7 @@ function ColorRow({ label, colorKey, value, onTap, index }: {
       />
       <div className="flex-1 text-left">
         <p className="text-[14px] font-black text-dk dark:text-white leading-tight">{label}</p>
-        <p className="mt-0.5 text-[11px] font-mono text-gr dark:text-white/50 uppercase tracking-wider">
+        <p className="mt-0.5 text-[12.5px] font-mono text-gr dark:text-white/50 tracking-wider">
           {value}
         </p>
       </div>
@@ -186,13 +186,13 @@ function ContrastIndicatorCard({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Eye size={15} className="text-gd shrink-0" />
-          <span className="text-[12px] font-black uppercase tracking-wider text-dk dark:text-white">
+          <span className="text-[13px] font-black tracking-wider text-dk dark:text-white">
             Acessibilidade ({title})
           </span>
         </div>
         <span
           className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black border uppercase tracking-wider',
+            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black border tracking-wider',
             contrast.bgClass,
             contrast.colorClass
           )}
@@ -213,7 +213,7 @@ function ContrastIndicatorCard({
           FlexoraMind: Texto & Leitura
         </p>
         <p
-          className="text-[11px] mt-1 leading-relaxed opacity-80 transition-colors duration-200"
+          className="text-[12.5px] mt-1 leading-relaxed opacity-80 transition-colors duration-200"
           style={{ color: textColor }}
         >
           {contrast.isAccessible
@@ -371,7 +371,7 @@ export default function CriadorTemas({
           </motion.div>
 
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gd leading-none mb-1.5">
+            <p className="text-xs font-black text-gd leading-none mb-1.5">
               {mode === 'edit' ? 'Editando Tema' : 'Studio de Temas'}
             </p>
             <input
@@ -440,7 +440,7 @@ export default function CriadorTemas({
                 <Sparkles size={16} className="text-gd" />
                 <span className="text-[13px] font-black text-dk dark:text-white">Paletas Harmônicas</span>
               </div>
-              <span className="text-[10px] font-bold text-gr dark:text-white/40">1 toque para aplicar</span>
+              <span className="text-xs font-bold text-gr dark:text-white/40">1 toque para aplicar</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {HARMONIC_PRESETS.map((preset) => (
@@ -458,7 +458,7 @@ export default function CriadorTemas({
                       <span className="h-2.5 w-2.5 rounded-full ring-1 ring-white dark:ring-black" style={{ backgroundColor: preset.accentLight }} />
                     </div>
                   </div>
-                  <span className="text-[11px] font-black text-dk dark:text-white leading-tight truncate w-full">
+                  <span className="text-[12.5px] font-black text-dk dark:text-white leading-tight truncate w-full">
                     {preset.name}
                   </span>
                 </button>
@@ -478,7 +478,7 @@ export default function CriadorTemas({
                   type="button"
                   onClick={() => setTab(t.key)}
                   className={cn(
-                    'flex items-center gap-2 rounded-[16px] px-5 py-2.5 text-[12px] font-black transition-all duration-300',
+                    'flex items-center gap-2 rounded-[16px] px-5 py-2.5 text-[13px] font-black transition-all duration-300',
                     tab === t.key
                       ? 'bg-gd text-white shadow-md'
                       : 'text-gr dark:text-white/50 hover:text-dk dark:hover:text-white',

@@ -29,7 +29,7 @@ function ManualInstallSheet({
             </div>
             <div>
               <h3 className="text-base font-black text-dk dark:text-white">Adicionar à tela inicial</h3>
-              <p className="mt-0.5 text-[12px] font-semibold leading-snug text-gr dark:text-white/55">
+              <p className="mt-0.5 text-[13px] font-semibold leading-snug text-gr dark:text-white/55">
                 Seu navegador precisa concluir a instalação pelo menu.
               </p>
             </div>
@@ -50,7 +50,7 @@ function ManualInstallSheet({
             : ['Abra o menu do navegador.', 'Escolha Instalar app ou Adicionar à tela inicial.', 'Confirme a instalação do FlexoraMind.']
           ).map((step, index) => (
             <div key={step} className="flex items-center gap-3 rounded-2xl border border-black/5 bg-black/[0.025] px-3 py-2.5 dark:border-white/8 dark:bg-white/[0.03]">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gd/10 text-[11px] font-black text-gd">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gd/10 text-[12.5px] font-black text-gd">
                 {index + 1}
               </span>
               <p className="text-[12.5px] font-semibold leading-snug text-dk dark:text-white/80">{step}</p>
@@ -95,10 +95,10 @@ export function PwaInstallButton({
 
   const classes =
     tone === 'dark'
-      ? 'border border-white/15 bg-white/8 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white hover:bg-white/12'
+      ? 'border border-white/15 bg-white/8 px-5 py-3 text-[12.5px] font-black text-white hover:bg-white/12'
       : tone === 'compact'
-        ? 'rounded-xl bg-gd/10 px-3 py-1.5 text-[12px] font-bold text-gd hover:bg-gd/15'
-        : 'bg-linear-to-r from-gd to-gm px-5 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-white shadow-lg shadow-gd/20 hover:opacity-95';
+        ? 'rounded-xl bg-gd/10 px-3 py-1.5 text-[13px] font-bold text-gd hover:bg-gd/15'
+        : 'bg-gd px-5 py-3 text-[12.5px] font-black text-white shadow-lg shadow-gd/20 hover:opacity-95';
 
   return (
     <>
@@ -111,7 +111,7 @@ export function PwaInstallButton({
           <Download size={tone === 'compact' ? 14 : 15} />
           {installPrompt.isPromptReady ? label : tone === 'compact' ? 'Adicionar' : 'Adicionar à tela inicial'}
         </button>
-        {status && <span className="text-[10px] font-bold text-gd">{status}</span>}
+        {status && <span className="text-xs font-bold text-gd">{status}</span>}
       </div>
       <ManualInstallSheet isOpen={manualOpen} isIos={installPrompt.isIos} onClose={() => setManualOpen(false)} />
     </>
@@ -133,7 +133,7 @@ export function PwaInstallCard({ className }: { className?: string }) {
   return (
     <>
       <div className={cn(glassCardClass, 'relative overflow-hidden p-5 sm:p-6', className)}>
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gd to-gm opacity-70" />
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-gd opacity-70" />
         <CardGlow />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -141,12 +141,12 @@ export function PwaInstallCard({ className }: { className?: string }) {
               <Smartphone size={22} />
             </div>
             <div className="min-w-0">
-              <div className="mb-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-gd">
+              <div className="mb-1 flex items-center gap-1.5 text-xs font-black text-gd">
                 <Plus size={12} />
                 App web
               </div>
               <h3 className="text-base font-black leading-tight text-dk dark:text-white">Instale o FlexoraMind no seu dispositivo</h3>
-              <p className="mt-1 text-[12px] font-semibold leading-relaxed text-gr dark:text-white/55">
+              <p className="mt-1 text-[13px] font-semibold leading-relaxed text-gr dark:text-white/55">
                 Acesse pela tela inicial, com visual de aplicativo e sem precisar abrir o navegador.
               </p>
             </div>
@@ -154,14 +154,14 @@ export function PwaInstallCard({ className }: { className?: string }) {
           <button
             type="button"
             onClick={handleInstall}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[16px] bg-linear-to-r from-gd to-gm px-5 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-white shadow-lg shadow-gd/20 transition-all hover:opacity-95 active:scale-95"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[16px] bg-gd px-5 py-3 text-[12.5px] font-black text-white shadow-lg shadow-gd/20 transition-all hover:opacity-95 active:scale-95"
           >
             <Download size={15} />
             {installPrompt.isPromptReady ? 'Instalar agora' : 'Adicionar'}
           </button>
         </div>
         {!installPrompt.isPromptReady && (
-          <div className="relative z-10 mt-3 flex items-center gap-2 rounded-2xl border border-black/5 bg-black/[0.025] px-3 py-2 text-[11px] font-semibold text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/45">
+          <div className="relative z-10 mt-3 flex items-center gap-2 rounded-2xl border border-black/5 bg-black/[0.025] px-3 py-2 text-[12.5px] font-semibold text-gr dark:border-white/8 dark:bg-white/[0.03] dark:text-white/45">
             <Info size={13} className="shrink-0 text-gd" />
             Se o botão nativo não aparecer, use o menu do navegador para adicionar à tela inicial.
           </div>

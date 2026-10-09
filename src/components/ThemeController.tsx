@@ -337,6 +337,7 @@ export const ThemeController = () => {
         '--theme-glass-border': appearance === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)',
         '--color-sb': modeColors.bg,
         '--color-phys': modeColors.secondary,
+        '--theme-corpo': modeColors.secondary,
       };
 
       const styleEl = getThemeStyleEl();

@@ -70,7 +70,7 @@ export function SettingsRow({
             {label}
           </p>
           {description ? (
-            <p className="mt-0.5 text-[11px] leading-snug text-gr dark:text-white/45">
+            <p className="mt-0.5 text-[12.5px] leading-snug text-gr dark:text-white/45">
               {description}
             </p>
           ) : null}
@@ -145,7 +145,7 @@ export function SegmentedControl<T extends string>({
               onChange(option.value);
             }}
             className={cn(
-              'min-w-[66px] flex-1 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-all duration-150 ease-out active:scale-[0.96]',
+              'min-w-[66px] flex-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all duration-150 ease-out active:scale-[0.96]',
               selected
                 ? 'bg-gd text-white shadow-md shadow-gd/25 -translate-y-px'
                 : 'text-gr hover:bg-black/5 dark:hover:bg-white/10',

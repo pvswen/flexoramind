@@ -284,7 +284,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
 
               {/* Title */}
               <div className="px-6 pt-4 pb-2 text-center">
-                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/40">
+                <p className="text-[12.5px] font-black text-white/40">
                   Data de Nascimento
                 </p>
               </div>
@@ -353,7 +353,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Selecion
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="flex-[2] py-3.5 rounded-full text-sm font-black text-white transition-all hover:opacity-90 bg-linear-to-b from-gd to-gm shadow-lg shadow-gd/30"
+                  className="flex-[2] py-3.5 rounded-full text-sm font-black text-white transition-all hover:opacity-90 bg-gd shadow-lg shadow-gd/30"
                 >
                   Confirmar
                 </button>
