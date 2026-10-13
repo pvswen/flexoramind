@@ -12,7 +12,8 @@ const config: CapacitorConfig = {
   plugins: {
     FirebaseAuthentication: {
       skipNativeAuth: true,
-      providers: ['google.com'],
+      // apple.com: Entrar com a Apple no iOS (diretriz 4.8). Exige a capacidade no Xcode e o provedor no Firebase.
+      providers: ['google.com', 'apple.com'],
     },
   }
 };

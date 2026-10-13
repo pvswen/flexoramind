@@ -142,7 +142,7 @@ export const CrisisModePage = React.memo(function CrisisModePage() {
             icon={Phone}
             label="Ajuda agora"
             title="Contatos importantes"
-            helper="Toque no numero mais adequado para o nivel de risco."
+            helper="Toque no número mais adequado para o nível de risco."
           />
           <div className="grid gap-2">
             {EMERGENCY_CONTACTS.map((contact) => (

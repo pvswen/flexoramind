@@ -18,6 +18,10 @@ interface ImportMetaEnv {
   readonly VITE_STRIPE_PUBLISHABLE_KEY?: string;
   readonly VITE_STRIPE_PRICE_PRO_MONTHLY?: string;
   readonly VITE_STRIPE_PRICE_PRO_YEARLY?: string;
+  /** "true" libera todos os recursos para testes (nunca em produção). */
+  readonly VITE_TEMPORARY_FULL_ACCESS?: string;
+  /** Chave do reCAPTCHA Enterprise para o App Check na web. */
+  readonly VITE_APP_CHECK_SITE_KEY?: string;
 }
 
 interface ImportMeta {

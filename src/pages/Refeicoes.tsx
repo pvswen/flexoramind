@@ -15,6 +15,10 @@ import { useSoundContext } from '../context/SoundContext';
 import { MEAL_PLAN } from '../constants';
 import { useBilling } from '../billing/BillingContext';
 import { triggerHaptic } from '../utils/haptic';
+import { ageFromDob } from '../utils/dateKey';
+import { cancelTimerAlert, scheduleTimerAlert } from '../services/notificationService';
+import { useModalDismiss } from '../hooks/useModalDismiss';
+import { AppDialog } from '../components/AppDialog';
 
 // ── Accent tokens ──────────────────────────────────────────────
 const accent = {
@@ -61,37 +65,57 @@ const FASTING_PROTOCOLS: FastingProtocol[] = [
   { id: 'osc',   name: 'Oscilante', fastHours: 14, eatHours: 10, desc: 'Jejum suave e adaptativo — ideal para quem está começando e quer criar o hábito.' },
 ];
 
+// O jejum fica salvo no aparelho (localStorage): antes ficava na sessão e sumia ao fechar o app (B9).
+function readFastingValue(key: string): string | null {
+  try {
+    const value = localStorage.getItem(key) ?? sessionStorage.getItem(key);
+    if (value !== null) sessionStorage.removeItem(key);
+    return value;
+  } catch { return null; }
+}
+
 const FastingTracker = React.memo(function FastingTracker() {
   const { playSound } = useSoundContext();
   const [protocol, setProtocol] = useState<FastingProtocol>(() => {
     try {
-      const saved = sessionStorage.getItem('fasting_protocol');
-      return saved ? JSON.parse(saved) : FASTING_PROTOCOLS[0];
+      const saved = readFastingValue('fasting_protocol');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return FASTING_PROTOCOLS.find(p => p.id === parsed?.id) || FASTING_PROTOCOLS[0];
     } catch { return FASTING_PROTOCOLS[0]; }
   });
   const [fastingStart, setFastingStart] = useState<number | null>(() => {
-    try {
-      const saved = sessionStorage.getItem('fasting_start');
-      return saved ? Number(saved) : null;
-    } catch { return null; }
+    const saved = Number(readFastingValue('fasting_start'));
+    return Number.isFinite(saved) && saved > 0 && saved <= Date.now() ? saved : null;
   });
   const [elapsed, setElapsed] = useState(() =>
     fastingStart ? Math.floor((Date.now() - fastingStart) / 1000) : 0
   );
 
   useEffect(() => {
-    if (fastingStart) sessionStorage.setItem('fasting_start', String(fastingStart));
-    else sessionStorage.removeItem('fasting_start');
+    try {
+      if (fastingStart) localStorage.setItem('fasting_start', String(fastingStart));
+      else localStorage.removeItem('fasting_start');
+    } catch { /* modo privado */ }
   }, [fastingStart]);
 
   useEffect(() => {
-    try { sessionStorage.setItem('fasting_protocol', JSON.stringify(protocol)); } catch {}
+    try { localStorage.setItem('fasting_protocol', JSON.stringify(protocol)); } catch { /* modo privado */ }
   }, [protocol]);
+
+  // Aviso no fim do jejum, mesmo com o app fechado (app nativo).
+  useEffect(() => {
+    if (!fastingStart) { void cancelTimerAlert('fasting'); return; }
+    const endsAt = fastingStart + protocol.fastHours * 3600 * 1000;
+    if (endsAt > Date.now()) void scheduleTimerAlert('fasting', new Date(endsAt), 'Jejum concluído', `Você completou ${protocol.fastHours} horas de jejum.`);
+  }, [fastingStart, protocol.fastHours]);
 
   useEffect(() => {
     if (!fastingStart) return;
-    const iv = setInterval(() => setElapsed(Math.floor((Date.now() - fastingStart) / 1000)), 1000);
-    return () => clearInterval(iv);
+    const update = () => setElapsed(Math.floor((Date.now() - fastingStart) / 1000));
+    update();
+    const iv = setInterval(update, 1000);
+    document.addEventListener('visibilitychange', update);
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', update); };
   }, [fastingStart]);
 
   const targetSecs   = protocol.fastHours * 3600;
@@ -252,7 +276,7 @@ const MealCard = React.memo(function MealCard({ meal, isSuggestion, onDelete, on
             <span className={cn('text-xs font-black px-2 py-0.5 rounded-full', meta.bg, meta.color)}>
               ~{meal.kcal} kcal
             </span>
-            <div className={cn('flex items-center gap-1 transition-transform', expanded && 'rotate-180')}>
+            <div className="flex items-center gap-1">
               {isSuggestion ? (
                 <button 
                   onClick={(e) => { e.stopPropagation(); playSound('UI'); onDelete?.(); }}
@@ -279,7 +303,8 @@ const MealCard = React.memo(function MealCard({ meal, isSuggestion, onDelete, on
                   </button>
                 </>
               )}
-              <ChevronDown size={14} className="text-gr dark:text-white/40 ml-1" />
+              {/* Só a seta gira; antes os botões de editar e apagar giravam junto (M3). */}
+              <ChevronDown size={14} aria-hidden="true" className={cn('text-gr dark:text-white/40 ml-1 transition-transform', expanded && 'rotate-180')} />
             </div>
           </div>
         </div>
@@ -342,11 +367,9 @@ const ShoppingList = React.memo(function ShoppingList() {
   const { playSound } = useSoundContext();
   const [newItem, setNewItem] = useState('');
   const [filterChecked, setFilterChecked] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
-  const allIngredients = useMemo(() => Array.from(new Set([
-    ...MEAL_PLAN.flatMap(d => d.meals.flatMap(m => m.ings)),
-    ...(state.customShoppingItems || [])
-  ])).sort(), [state.customShoppingItems]);
+  const allIngredients = useMemo(() => collectShoppingItems(state), [state.customMeals, state.customShoppingItems]);
 
   const checkedCount = allIngredients.filter(i => state.shopping[i]).length;
   const displayItems = filterChecked ? allIngredients.filter(i => !state.shopping[i]) : allIngredients;
@@ -401,12 +424,22 @@ const ShoppingList = React.memo(function ShoppingList() {
             {filterChecked ? 'Mostrar Todos' : 'Ocultar Comprados'}
           </button>
           <button
-            onClick={() => { playSound('UI'); clearShopping(); }}
-            className="text-xs font-bold px-3 py-1.5 rounded-xl border border-red-400/30 text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-all flex items-center gap-1.5"
+            onClick={() => { playSound('UI'); setConfirmClear(true); }}
+            className="text-xs font-bold px-3 py-1.5 rounded-xl border border-red-400/30 text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-all flex items-center gap-1.5"
           >
             <Trash2 size={11} /> Limpar tudo
           </button>
         </div>
+        {/* "Limpar tudo" agora pede confirmação (M3). */}
+        <AppDialog
+          open={confirmClear}
+          title="Limpar a lista de compras?"
+          message="Os itens marcados e os que você adicionou serão removidos."
+          confirmLabel="Limpar"
+          destructive
+          onConfirm={() => { clearShopping(); setConfirmClear(false); }}
+          onCancel={() => setConfirmClear(false)}
+        />
 
         {/* Items list */}
         <div className="flex-1 overflow-y-auto space-y-1.5 max-h-[400px] pr-1 scrollbar-hide">
@@ -455,12 +488,7 @@ const NutritionalGoal = React.memo(function NutritionalGoal() {
   const { state } = useAppContext();
 
   const age = useMemo(() => {
-    const bd = new Date(state.dob);
-    const today = new Date();
-    let a = today.getFullYear() - bd.getFullYear();
-    const m = today.getMonth() - bd.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) a--;
-    return a;
+    return ageFromDob(state.dob) ?? 25;
   }, [state.dob]);
 
   const { tdee } = useMemo(() => {
@@ -711,10 +739,31 @@ function AddMealForm({ day, onClose, editMeal }: { day: string; onClose: () => v
 // ══════════════════════════════════════════════════════════════
 // Day Totals overview bar
 // ══════════════════════════════════════════════════════════════
+/**
+ * Itens da lista de compras: sugestões do cardápio, refeições criadas e itens avulsos.
+ * O contador do topo e a lista usam a mesma conta (antes cada um contava uma coisa; M3).
+ */
+function collectShoppingItems(state: { customMeals?: Record<string, Array<{ ings?: string[] }>>; customShoppingItems?: string[] }): string[] {
+  return Array.from(new Set([
+    ...MEAL_PLAN.flatMap(d => d.meals.flatMap(m => m.ings)),
+    ...Object.values(state.customMeals || {}).flatMap(dayMeals => (dayMeals || []).flatMap(m => m.ings || [])),
+    ...(state.customShoppingItems || []),
+  ])).sort();
+}
+
+/** Ordem do dia: as refeições aparecem como uma linha do tempo, do café ao jantar (M3). */
+const MEAL_ORDER = ['Café da Manhã', 'Lanche 1', 'Almoço', 'Lanche 2', 'Jantar', 'Outro'];
+function mealOrder(type?: string) {
+  const index = MEAL_ORDER.indexOf(type || '');
+  return index === -1 ? MEAL_ORDER.length : index;
+}
+
 const DayTotalsBar = React.memo(function DayTotalsBar({ dayIndex }: { dayIndex: number }) {
   const { state } = useAppContext();
   const dayName = MEAL_PLAN[dayIndex].day;
-  const staticMeals = MEAL_PLAN[dayIndex].meals;
+  // Sugestões escondidas não entram no total do dia (M3).
+  const hiddenSet = new Set(state.hiddenSuggestions?.[dayName] || []);
+  const staticMeals = MEAL_PLAN[dayIndex].meals.filter(m => !hiddenSet.has(`${m.type}-${m.name}`));
   const customMeals = state.customMeals?.[dayName] || [];
   
   const totalKcal = staticMeals.reduce((s, m) => s + m.kcal, 0) + customMeals.reduce((s, m) => s + m.kcal, 0);
@@ -756,6 +805,9 @@ export const Refeicoes = React.memo(() => {
 
   const [selectedDay, setSelectedDay] = useState(getInitialDay);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [confirmClearDay, setConfirmClearDay] = useState(false);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(showAddForm, () => setShowAddForm(false));
   const [editingMeal, setEditingMeal] = useState<any>(null);
   const { state, deleteCustomMeal, addCustomMeal, updateState, hideSuggestion } = useAppContext();
   const dayName = MEAL_PLAN[selectedDay].day;
@@ -767,7 +819,10 @@ export const Refeicoes = React.memo(() => {
       .filter(m => !hiddenSet.has(m.id));
     
     const customOnes = (state.customMeals?.[dayName] || []).map(m => ({ ...m, isSuggestion: false }));
-    return [...suggestions, ...customOnes];
+    return [...suggestions, ...customOnes]
+      .map((meal, index) => ({ meal, index }))
+      .sort((a, b) => mealOrder(a.meal.type) - mealOrder(b.meal.type) || a.index - b.index)
+      .map(({ meal }) => meal);
   }, [selectedDay, state.customMeals, state.hiddenSuggestions, dayName]);
   const customMealsForDay = state.customMeals?.[dayName] || [];
   const openAddMealForm = React.useCallback(() => {
@@ -781,15 +836,12 @@ export const Refeicoes = React.memo(() => {
   }, [customMealsForDay.length, entitlements.maxCustomMealsPerDay, openUpgrade, playSound]);
   const visibleKcal = currentMeals.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
   const shoppingSummary = useMemo(() => {
-    const allIngredients = Array.from(new Set([
-      ...MEAL_PLAN.flatMap(d => d.meals.flatMap(m => m.ings)),
-      ...Object.values(state.customMeals || {}).flatMap((dayMeals: any) => dayMeals.flatMap((m: any) => m.ings || [])),
-    ]));
+    const allIngredients = collectShoppingItems(state);
     return {
       total: allIngredients.length,
       checked: allIngredients.filter((item) => state.shopping?.[item]).length,
     };
-  }, [state.customMeals, state.shopping]);
+  }, [state.customMeals, state.customShoppingItems, state.shopping]);
 
   return (
     <motion.div
@@ -867,21 +919,24 @@ export const Refeicoes = React.memo(() => {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <DayTotalsBar dayIndex={selectedDay} />
+            <AppDialog
+              open={confirmClearDay}
+              title={`Limpar as refeições de ${dayName}?`}
+              message="As refeições que você criou para este dia serão removidas."
+              confirmLabel="Limpar"
+              destructive
+              onConfirm={() => {
+                playSound('UI');
+                updateState({ customMeals: { ...(state.customMeals || {}), [dayName]: [] } });
+                setConfirmClearDay(false);
+              }}
+              onCancel={() => setConfirmClearDay(false)}
+            />
             <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
               {(state.customMeals?.[dayName]?.length || 0) > 0 && (
                 <button
-                  onClick={() => {
-                    if (window.confirm(`Deseja realmente limpar todas as suas refeições de ${dayName}?`)) {
-                      playSound('UI');
-                      // Clear by setting to empty array
-                      updateState({
-                        customMeals: {
-                          ...(state.customMeals || {}),
-                          [dayName]: []
-                        }
-                      });
-                    }
-                  }}
+                  onClick={() => setConfirmClearDay(true)}
+                  aria-label={`Limpar refeições de ${dayName}`}
                   className="p-2 text-red-500 hover:bg-red-500/10 rounded-xl transition-all"
                   title="Limpar minhas refeições"
                 >
@@ -920,7 +975,7 @@ export const Refeicoes = React.memo(() => {
             >
               {currentMeals.map((meal, i) => (
                 <MealCard 
-                  key={meal.isSuggestion ? `s-${i}` : `c-${(meal as any).id}`} 
+                  key={meal.isSuggestion ? `s-${(meal as any).id}` : `c-${(meal as any).id}`} 
                   meal={meal} 
                   isSuggestion={meal.isSuggestion}
                   onDelete={meal.isSuggestion 

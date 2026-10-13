@@ -16,6 +16,10 @@ import { cn, glassCardClass } from './lib/utils';
 import { softSpring } from './lib/motion';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
+import { EmailVerificationBanner } from './components/EmailVerificationBanner';
+import { StepsProvider } from './context/StepsContext';
+import { ActiveTimersBar } from './components/ActiveTimersBar';
+import { useModalDismiss } from './hooks/useModalDismiss';
 import { Loading } from './components/Loading';
 import { LEVELS } from './data/core/levels';
 import { PAGE_TITLES } from './data/core/nav-items';
@@ -304,10 +308,17 @@ function LevelUpModal() {
     prevLevelIdx.current = newIdx;
   }, [state.xp, playSound]);
 
-  if (!levelUpData) return null;
+  // Celebração mais curta: fecha sozinha em 4 s, com voltar ou Esc, e anima a saída (M8).
+  useModalDismiss(!!levelUpData, () => setLevelUpData(null));
+  useEffect(() => {
+    if (!levelUpData) return;
+    const timer = window.setTimeout(() => setLevelUpData(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [levelUpData]);
 
   return (
     <AnimatePresence>
+      {levelUpData && (
       <motion.div
         key="level-up-overlay"
         initial={{ opacity: 0 }}
@@ -339,7 +350,7 @@ function LevelUpModal() {
             {levelUpData.icon}
           </motion.div>
           <div>
-            <div className="text-xs font-bold text-gd mb-2">Subiu de Nivel!</div>
+            <div className="text-xs font-bold text-gd mb-2">Subiu de nível!</div>
             <h2 className="text-3xl font-serif font-black text-dk dark:text-white">{levelUpData.to}</h2>
             <p className="text-sm text-gr dark:text-white/60 mt-2">
               Parabéns! Você evoluiu de <strong className="text-gd">{levelUpData.from}</strong> para{' '}
@@ -349,7 +360,7 @@ function LevelUpModal() {
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
-            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.4 }}
+            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
             className="h-1.5 bg-gd rounded-full"
           />
           <button
@@ -357,7 +368,7 @@ function LevelUpModal() {
             className="mt-2 px-8 py-3 bg-gd text-white font-black rounded-2xl shadow-lg hover:opacity-90 transition-all hover:-translate-y-0.5"
           >
             <Sparkles size={16} className="inline mr-2" />
-            Incrivel!
+            Incrível!
           </button>
           <button
             onClick={() => setLevelUpData(null)}
@@ -368,6 +379,7 @@ function LevelUpModal() {
           </button>
         </motion.div>
       </motion.div>
+      )}
     </AnimatePresence>
   );
 }
@@ -642,7 +654,7 @@ function AppContent() {
       await new Promise(resolve => setTimeout(resolve, 3000));
       const permission = await requestNotificationPermissionIfDefault();
       if (permission !== 'unsupported') {
-        console.log('[App] Notification permission requested:', permission);
+        // Permissão pedida; o resultado já fica no serviço de notificações.
       }
     };
 
@@ -839,7 +851,7 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion={animationsDisabled || isLiteAnimations ? "always" : "never"}>
-    <div className="relative w-full min-h-screen overflow-x-hidden z-0">
+    <div className="relative w-full min-h-screen overflow-x-hidden supports-[overflow:clip]:overflow-x-clip z-0">
       <ErrorDisplay error={error} onClear={() => setError(null)} />
       <SyncStatus />
       {!user && <a href="#/emergencia" className="fixed bottom-3 right-3 z-[100] rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-lg">Preciso de ajuda agora</a>}
@@ -885,7 +897,7 @@ function AppContent() {
             toggleSidebar={toggleSidebar} 
           />
           <main className={cn(
-            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden",
+            "flex-1 pb-20 min-[1180px]:pb-0 min-h-screen flex flex-col transition-colors duration-500 max-w-full overflow-x-hidden supports-[overflow:clip]:overflow-x-clip",
             isSidebarCollapsed
               ? "min-[1180px]:ml-0 w-full"
               : "min-[1180px]:ml-[210px] min-[1440px]:ml-[260px] min-[1180px]:w-[calc(100%-210px)] min-[1440px]:w-[calc(100%-260px)] w-full"
@@ -900,7 +912,7 @@ function AppContent() {
             />
               {/* Nav content container - uses activeTab for specific class management */}
               <div className={cn(
-                "app-content-frame flex-1 mx-auto w-full overflow-x-hidden transition-all duration-300",
+                "app-content-frame flex-1 mx-auto w-full overflow-x-hidden supports-[overflow:clip]:overflow-x-clip transition-all duration-300",
                 useDesktopPageLayout && "desktop-layout-frame",
                 activeTab === 'passos'
                   ? "passos-tab-content px-0 pt-[64px] md:pt-[88px] max-w-none"
@@ -951,6 +963,7 @@ function AppContent() {
               )}
 
               <ThemeController />
+              <EmailVerificationBanner />
               <AnimatePresence mode="wait">
                 {/*
                   Native map screens are sensitive to parent translate animations while bounds are calculated.
@@ -1015,6 +1028,7 @@ function AppContent() {
                 </motion.div>
               </AnimatePresence>
             </div>
+            <ActiveTimersBar activeTab={activeTab} setActiveTab={handleSetActiveTab} />
           </main>
         </motion.div>
       )}
@@ -1031,8 +1045,10 @@ export default function App() {
         <SoundProvider>
           <BillingProvider>
             <TimerProvider>
-              <AppContent />
-              <UpgradeModal />
+              <StepsProvider>
+                <AppContent />
+                <UpgradeModal />
+              </StepsProvider>
             </TimerProvider>
           </BillingProvider>
         </SoundProvider>

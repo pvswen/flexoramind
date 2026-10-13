@@ -105,3 +105,21 @@ npx firebase deploy --only hosting --project flexoramind
 ```
 
 Confirme no navegador o login, o projeto `flexoramind`, a URL pública, login, onboarding, sincronização, emergência offline e a página de changelog `v0.55.1`. Não copie a configuração do Android para substituir a configuração Web; o `appId` Web é próprio do aplicativo Web.
+
+## 7. Plano de melhorias de 09/10/2026 (versão 0.57.0)
+
+Estes passos dependem de console, conta ou aparelho e não podem ser feitos pelo código:
+
+1. **Acesso total de testes.** O acesso total agora só liga com `VITE_TEMPORARY_FULL_ACCESS=true` no `.env`. O padrão é desligado, e o preflight recusa a opção ligada em produção. Ligue só em builds de teste.
+2. **Verificação de email.** O app envia o link no cadastro e mostra o aviso "Confirme seu email". No Firebase Console, em Authentication › Templates, revise o modelo de "Verificação de endereço de email" em português e o domínio de ação.
+3. **Entrar com a Apple (iOS).** Faça as três configurações:
+    - No Firebase Console, ative o provedor Apple.
+    - No Xcode, vá em App › Signing & Capabilities e adicione "Sign in with Apple".
+    - No Apple Developer, ative o recurso no App ID `com.flexoramind.life`.
+4. **App Check.** Siga a ordem abaixo:
+    - Crie uma chave do reCAPTCHA Enterprise para o domínio do site e preencha `VITE_APP_CHECK_SITE_KEY`.
+    - Acompanhe as métricas no console antes de exigir o App Check no Firestore e no Storage.
+    - Nas funções, a exigência liga com `ENFORCE_APP_CHECK=true` em `functions/.env.<PROJETO>`. Ligue só quando os apps nativos também enviarem o token, porque eles precisam de Play Integrity e App Attest.
+5. **Regras do Storage.** Publique as regras com `npx firebase deploy --only storage`. Elas passam a aceitar JPEG no fundo de tema personalizado, que é o formato usado como alternativa no Safari.
+6. **Venda nos apps.** Nos apps nativos, o botão de assinar fica oculto e a venda acontece só pela web. Para vender dentro do app, é preciso integrar StoreKit e Play Billing (por exemplo, via RevenueCat).
+7. **Funções.** Publique com `npm --prefix functions run deploy`, porque elas passaram a aceitar a opção de App Check.

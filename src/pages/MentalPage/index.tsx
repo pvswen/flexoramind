@@ -14,7 +14,7 @@ const MOODS = [
   { value: 2, label: 'Baixo', emoji: '😕' },
   { value: 3, label: 'Neutro', emoji: '😐' },
   { value: 4, label: 'Bom', emoji: '😊' },
-  { value: 5, label: 'Otimo', emoji: '🤩' },
+  { value: 5, label: 'Ótimo', emoji: '🤩' },
 ];
 
 const GROUNDING_STEPS = [
@@ -22,13 +22,13 @@ const GROUNDING_STEPS = [
   'Toque 4 texturas ao seu redor.',
   'Perceba 3 sons diferentes.',
   'Identifique 2 cheiros ou respire devagar.',
-  'Tome um gole de agua ou note 1 sabor.',
+  'Tome um gole de água ou note 1 sabor.',
 ];
 
 const CHECKIN_NOTES = [
-  'Uma pequena pausa tambem conta.',
+  'Uma pequena pausa também conta.',
   'Observe o que você sente antes de tentar resolver tudo.',
-  'O registro ajuda a enxergar padroes com o tempo.',
+  'O registro ajuda a enxergar padrões com o tempo.',
 ];
 
 function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; title: string; helper?: string }) {
@@ -147,9 +147,9 @@ export const MentalPage = React.memo(function MentalPage({
         icon={Brain}
         metrics={[
           { icon: Smile, label: 'Humor', value: mood ? `${selectedMoodEmoji} ${selectedMoodLabel}` : 'Pendente', helper: mood ? 'selecionado agora' : 'sem registro' },
-          { icon: Activity, label: 'Energia', value: energy ? `${energy}/5` : '--', helper: 'nivel atual' },
-          { icon: Heart, label: 'Media humor', value: moodAverage, helper: 'ultimos registros' },
-          { icon: Sparkles, label: 'Media energia', value: energyAverage, helper: 'ultimos registros' },
+          { icon: Activity, label: 'Energia', value: energy ? `${energy}/5` : '--', helper: 'nível atual' },
+          { icon: Heart, label: 'Média de humor', value: moodAverage, helper: 'últimos registros' },
+          { icon: Sparkles, label: 'Média de energia', value: energyAverage, helper: 'últimos registros' },
         ]}
       />
 
@@ -207,7 +207,7 @@ export const MentalPage = React.memo(function MentalPage({
             value={note}
             onChange={(event) => setNote(event.target.value)}
             maxLength={220}
-            placeholder="O que esta ocupando sua mente agora?"
+            placeholder="O que está ocupando sua mente agora?"
             className="mt-4 min-h-[110px] w-full resize-none rounded-2xl border border-black/5 bg-black/[0.03] p-4 text-sm text-dk outline-none transition-all focus:border-gd dark:border-white/8 dark:bg-white/[0.04] dark:text-white"
           />
           <div className="mt-2 flex items-center justify-between gap-3 text-xs font-bold text-gr dark:text-white/40">

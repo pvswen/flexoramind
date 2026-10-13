@@ -6,7 +6,7 @@ import { Lock, Target, Zap, CheckCircle2, ChevronRight, Award, Flame, Trophy } f
 import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { triggerHaptic } from '../utils/haptic';
-import { getJourneyDay } from '../utils/journey';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { PageHero } from '../components/PageHero';
 import { CardGlow } from '../components/CardGlow';
 
@@ -26,7 +26,7 @@ export function Desafios() {
   const { playSound } = useSoundContext();
   const [showBadges, setShowBadges] = useState(false);
 
-  const currentDay = getJourneyDay(state.startDate);
+  const currentDay = useJourneyDay(state.startDate);
 
   const completedCount = Object.values(state.challenges || {}).filter(Boolean).length;
   const totalChallenges = Object.keys(CHALLENGES).length;

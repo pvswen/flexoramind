@@ -5,8 +5,9 @@ import { PageHero } from '../components/PageHero';
 import { useSoundContext } from '../context/SoundContext';
 import { useBilling } from '../billing/BillingContext';
 import { triggerHaptic } from '../utils/haptic';
-import { getDaysInCurrentMonth, getJourneyDay } from '../utils/journey';
-import { getLevelInfo } from '../utils/gamification';
+import { getDaysInCurrentMonth, journeyDayForDate } from '../utils/journey';
+import { calculateStreak, getLevelInfo } from '../utils/gamification';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Download, Share2, Sparkles, Flame, Zap, RectangleVertical, Square, Type, Check, Dumbbell, BookOpen, Sun, Moon, Lock } from 'lucide-react';
@@ -26,16 +27,6 @@ const QUICK_MESSAGES = [
 ];
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-function computeStreak(days: Record<string, DayData>): number {
-  const sorted = Object.keys(days).sort().reverse();
-  let streak = 0;
-  for (const k of sorted) {
-    if (days[k]?.completed) streak++;
-    else break;
-  }
-  return streak;
-}
-
 function hexToRgba(hex: string, alpha: number): string {
   if (hex.startsWith('rgba')) {
     const m = hex.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -387,17 +378,24 @@ export function Compartilhar() {
   const bgImgRef = useRef<HTMLImageElement | null>(null);
 
   // ── Derived stats ────────────────────────────────────────────────────
+  const journeyDay = useJourneyDay(state.startDate);
   const stats = useMemo(() => {
     const daysInMonth = getDaysInCurrentMonth();
-    const currentDay = getJourneyDay(state.startDate);
-    const overallCompleted = (Object.values(state.days) as DayData[]).filter(d => d.completed).length;
-    const overallPct = Math.round((overallCompleted / daysInMonth) * 100);
-    const streak = computeStreak(state.days);
+    const currentDay = journeyDay;
+    // Dias concluídos no mês corrente, pela chave real de cada data (B1).
+    const now = new Date();
+    let overallCompleted = 0;
+    for (let d = 1; d <= now.getDate(); d++) {
+      const key = journeyDayForDate(state.startDate, new Date(now.getFullYear(), now.getMonth(), d));
+      if (key >= 1 && (state.days[String(key)] as DayData | undefined)?.completed) overallCompleted++;
+    }
+    const overallPct = Math.min(100, Math.round((overallCompleted / daysInMonth) * 100));
+    const streak = calculateStreak(state.days, journeyDay);
     const { lIdx, lv } = getLevelInfo(state.xp);
     const workoutCount = state.workoutHistory?.length ?? 0;
     const diaryCount = Object.keys(state.diary || {}).length;
     return { currentDay, daysInMonth, overallCompleted, overallPct, streak, lIdx, lv, workoutCount, diaryCount };
-  }, [state]);
+  }, [state, journeyDay]);
 
   // ── Load theme bg image ──────────────────────────────────────────────
   useEffect(() => {

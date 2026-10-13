@@ -1,6 +1,6 @@
 import { useAuthIdentity } from './useAuthIdentity';
 import { useGamificationActions } from './gamificationActions';
-import { buildHydratedState, readBootstrapState, writeBootstrapState } from './profileCache';
+import { buildHydratedState, clearLocalAccountData, readBootstrapState, writeBootstrapState } from './profileCache';
 import { reminderSortScore, normalizeRemindersCollection, normalizeReminderEntry, buildReminderFingerprint, createReminderId, normalizeReminderTime, normalizeReminderFrequency, normalizeReminderType } from './reminders';
 import { useActivityActions } from './activityActions';
 import { useCheckinActions } from './checkinActions';
@@ -119,7 +119,11 @@ interface AppContextType {
   isDeveloper: boolean;
   error: string | null;
   setError: (error: string | null) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+  /** Conta por email ainda sem confirmação: nada é salvo na nuvem até confirmar (B2). */
+  emailVerificationPending: boolean;
+  resendVerificationEmail: () => Promise<void>;
+  refreshEmailVerification: () => Promise<boolean>;
   deleteAccount: () => Promise<void>;
   deactivateAccount: (days: number) => Promise<void>;
   completeTutorial: () => void;
@@ -130,7 +134,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-import { auth, db, signOut, doc, setDoc, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType } from '../firebase';
+import { auth, db, signOut, doc, setDoc, handleFirestoreError, getFriendlyFirestoreErrorMessage, OperationType, sendEmailVerification, terminate, clearIndexedDbPersistence } from '../firebase';
 import type { User } from 'firebase/auth';
 
 
@@ -184,6 +188,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<AppState>(defaultState);
   const loadedUid = React.useRef<string | null>(null);
+  // Estado no momento em que a tela foi liberada antes do primeiro snapshot (B6).
+  const preloadBaselineRef = React.useRef<string | null>(null);
+  const [cloudWriteEpoch, setCloudWriteEpoch] = useState(0);
   useLegacyPhotoMigration(user && loadedUid.current === user.uid && !isDeletingAccount.current ? user : null, state.photoURL, showUserError);
   const lastSavedSnapshotRef = React.useRef('');
   // Never derive privileges from editable profile state or the bootstrap cache.
@@ -205,6 +212,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsDataLoaded(false);
     setDeveloperIdentity(null);
     lastSavedSnapshotRef.current = '';
+    preloadBaselineRef.current = null;
 
     if (user) {
       const syncQueue = new CloudStateQueue(user.uid, setSyncStatus);
@@ -285,7 +293,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const hydrated = buildHydratedState(data);
             const pending = syncQueue.mergePending(writableUserDocument(hydrated));
             lastSavedSnapshotRef.current = JSON.stringify(pending);
-            setState({ ...hydrated, ...pending } as AppState);
+            // Ações feitas antes do primeiro snapshot são reaplicadas por cima dos dados da nuvem (B6).
+            const baseline = preloadBaselineRef.current;
+            preloadBaselineRef.current = null;
+            const baselineDoc = baseline ? JSON.parse(baseline) as Record<string, unknown> : null;
+            setState((prev) => {
+              if (!baselineDoc) return { ...hydrated, ...pending } as AppState;
+              const localChanges = diffState(baselineDoc, writableUserDocument(prev));
+              return { ...hydrated, ...applyStateChanges(pending, localChanges) } as AppState;
+            });
             writeBootstrapState(user.uid, hydrated);
           } else {
             const previousSnapshot = JSON.parse(lastSavedSnapshotRef.current || '{}');
@@ -302,6 +318,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setIsDataLoaded(true);
         } else {
           if (isDeletingAccount.current) return;
+          // Sem documento no cache não quer dizer conta nova: aparelho novo ou cache limpo offline.
+          // Espera a resposta do servidor antes de criar o perfil; sem isso, valores zerados
+          // sobrescreviam XP e histórico ao reconectar (B4).
+          if (docSnap.metadata.fromCache) {
+            setIsDataLoaded(true);
+            return;
+          }
           // Seed a minimal profile from Firebase Auth
           const seedState: Record<string, unknown> = { ...defaultState };
           const currentUser = auth.currentUser;
@@ -319,7 +342,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           );
           const next = buildHydratedState(sanitizedSeed);
           lastSavedSnapshotRef.current = serializeState(next).snapshot;
-          setState(next);
+          const seedBaseline = preloadBaselineRef.current;
+          preloadBaselineRef.current = null;
+          const seedBaselineDoc = seedBaseline ? JSON.parse(seedBaseline) as Record<string, unknown> : null;
+          setState((prev) => {
+            if (!seedBaselineDoc) return next;
+            const localChanges = diffState(seedBaselineDoc, writableUserDocument(prev));
+            return { ...next, ...applyStateChanges(writableUserDocument(next), localChanges) } as AppState;
+          });
           loadedUid.current = user.uid;
           writeBootstrapState(user.uid, next);
           setIsDataLoaded(true);
@@ -361,6 +391,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Combined Loading State
   const isFullyLoaded = isDataLoaded;
 
+  // Guarda o estado em que a tela foi liberada (cache ou tempo-limite) para reaplicar
+  // as ações feitas antes do primeiro snapshot (B6).
+  useEffect(() => {
+    if (!user || !isDataLoaded || loadedUid.current === user.uid || preloadBaselineRef.current !== null) return;
+    preloadBaselineRef.current = JSON.stringify(writableUserDocument(state));
+  }, [user, isDataLoaded, state]);
+
   // Persist only changed fields. The queue retains pending patches across offline reloads.
   useEffect(() => {
     if (!isFullyLoaded || isDeletingAccount.current || !user || loadedUid.current !== user.uid || !canWriteCloudState(user)) return;
@@ -373,7 +410,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       lastSavedSnapshotRef.current = snapshot;
       writeBootstrapState(user.uid, state);
     }
-  }, [state, user, isFullyLoaded]);
+  }, [state, user, isFullyLoaded, cloudWriteEpoch]);
 
   // No theme transition necessary anymore
 
@@ -641,10 +678,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const { unlockBadge, completeTutorial, completeDailyMission, awardStreakShield, dismissWeeklyReview, addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress } = useGamificationActions(setState);
 
-  const logout = React.useCallback(() => {
-    signOut(auth);
-    // We don't call setState(defaultState) here to avoid race conditions with Firestore save.
-    // The onAuthStateChanged -> onSnapshot effect will handle resetting the state.
+  const logout = React.useCallback(async () => {
+    const uid = auth.currentUser?.uid;
+    // Tenta enviar o que falta; se continuar offline, a fila fica guardada para não perder dados.
+    const drained = await (syncQueueRef.current?.drain(4000) ?? Promise.resolve(true)).catch(() => false);
+    await signOut(auth).catch(() => undefined);
+    // Sair limpa do aparelho o cache do Firestore, o perfil e os rascunhos desta conta (B25).
+    clearLocalAccountData(uid, !drained);
+    try {
+      await terminate(db);
+      await clearIndexedDbPersistence(db);
+    } catch {
+      // Outra aba ainda usa o cache; ele é limpo quando todas fecharem.
+    }
+    window.location.reload();
+  }, []);
+
+  const emailVerificationPending = !!user && !canWriteCloudState(user) && !!user.email;
+
+  const resendVerificationEmail = React.useCallback(async () => {
+    const current = auth.currentUser;
+    if (!current) return;
+    auth.languageCode = 'pt-BR';
+    await sendEmailVerification(current);
+  }, []);
+
+  const refreshEmailVerification = React.useCallback(async () => {
+    const current = auth.currentUser;
+    if (!current) return false;
+    await current.reload();
+    if (!current.emailVerified) return false;
+    // O token precisa do novo email_verified para as regras aceitarem as gravações.
+    await current.getIdToken(true);
+    setCloudWriteEpoch((epoch) => epoch + 1);
+    return true;
   }, []);
 
   const deleteAccount = React.useCallback(async () => {
@@ -685,7 +752,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
-    completeDailyMission, awardStreakShield, dismissWeeklyReview
+    completeDailyMission, awardStreakShield, dismissWeeklyReview,
+    emailVerificationPending, resendVerificationEmail, refreshEmailVerification
   }), [
     state, updateState, updateProfile, updateSettings, persistPublicState, updateDailyCheckin, toggleTask, toggleChallenge, 
     saveDiary, deleteDiary, toggleWorkout, toggleShopping, addShoppingItem, clearShopping, clearHistory, awardXP, setGuiaPage, 
@@ -694,7 +762,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addCustomWorkout, deleteCustomWorkout, addCustomMeal, updateCustomMeal, deleteCustomMeal, hideSuggestion, saveWorkoutSession, updateCustomization, unlockBadge, toggleFavoriteExercise,
     addGoal, updateGoal, deleteGoal, toggleGoalActive, updateGoalProgress,
     user, isAuthReady, isDataLoaded, syncStatus, isDeveloper, error, setError, logout, deleteAccount, deactivateAccount, completeTutorial,
-    completeDailyMission, awardStreakShield, dismissWeeklyReview
+    completeDailyMission, awardStreakShield, dismissWeeklyReview,
+    emailVerificationPending, resendVerificationEmail, refreshEmailVerification, cloudWriteEpoch
   ]);
 
   return (

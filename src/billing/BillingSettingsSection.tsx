@@ -20,6 +20,8 @@ export function BillingSettingsSection() {
     error,
     openCheckout,
     openBillingPortal,
+    canManageSubscription,
+    isPaymentConfigured,
   } = useBilling();
   const [action, setAction] = useState<'checkout' | 'portal' | null>(null);
   const periodEnd = formatBillingDate(snapshot.currentPeriodEnd);
@@ -59,6 +61,22 @@ export function BillingSettingsSection() {
         </div>
 
         <div className="flex flex-col gap-2 sm:min-w-[190px]">
+          {/* Quem tem assinatura no Stripe sempre vê "Gerenciar", mesmo com o acesso de testes ligado (B3, M12). */}
+          {canManageSubscription && (TEMPORARY_TEST_FULL_ACCESS || !isPro || snapshot.status === 'lifetime') && (
+            <button
+              type="button"
+              disabled={action === 'portal'}
+              onClick={async () => {
+                setAction('portal');
+                await openBillingPortal();
+                setAction(null);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-gd/30 px-4 py-2.5 text-sm font-black text-gd transition-all hover:bg-gd/10 disabled:opacity-60"
+            >
+              {action === 'portal' ? <Loader2 size={16} className="animate-spin" /> : <ExternalLink size={16} />}
+              Gerenciar assinatura
+            </button>
+          )}
           {TEMPORARY_TEST_FULL_ACCESS ? (
             <div className="inline-flex items-center justify-center gap-2 rounded-2xl border border-gd/30 bg-gd/10 px-4 py-2.5 text-xs font-black text-gd shadow-sm">
               <Crown size={15} />
@@ -87,7 +105,7 @@ export function BillingSettingsSection() {
               {action === 'portal' ? <Loader2 size={16} className="animate-spin" /> : <ExternalLink size={16} />}
               Gerenciar
             </button>
-          ) : (
+          ) : !isPaymentConfigured ? null : (
             <button
               type="button"
               disabled={action === 'checkout'}

@@ -40,6 +40,23 @@ type ReleaseNote = {
 const RELEASES: ReleaseNote[] = [
   {
     version: `v${__APP_VERSION__}`,
+    date: '13 de outubro de 2026',
+    summary: 'Seus registros ficam mais seguros, os timers contam certo mesmo com o celular bloqueado e as telas ficaram mais fáceis de usar. Build 62.',
+    changes: [
+      { type: 'correcao', title: 'Cada dia no seu lugar', description: 'Depois de um mês de uso, um dia novo podia apagar o anterior. Agora cada dia tem o próprio registro.' },
+      { type: 'correcao', title: 'Conta por email salva na nuvem', description: 'Enviamos o link de confirmação no cadastro. Confirme o email para seu progresso ficar salvo em todos os aparelhos.' },
+      { type: 'correcao', title: 'Sincronização mais confiável', description: 'Abrir o app sem internet num aparelho novo não zera mais seu progresso, e uma alteração recusada não trava as outras.' },
+      { type: 'interface', title: 'Timers que contam certo', description: 'Pomodoro, meditação, descanso e jejum seguem o relógio, continuam depois de fechar o app e avisam quando terminam.' },
+      { type: 'interface', title: 'Tudo à vista', description: 'Uma barra mostra o Pomodoro, a meditação e a contagem de passos em andamento em qualquer tela.' },
+      { type: 'treinos', title: 'Treino sem distração', description: 'Durante o treino e a meditação a barra do celular some e a tela fica acesa. O descanso de cada exercício é respeitado.' },
+      { type: 'interface', title: 'Voltar fecha a janela aberta', description: 'O botão voltar e o Esc fecham o modal em vez de trocar de tela, sem perder o que você estava escrevendo.' },
+      { type: 'interface', title: 'Saúde, Agenda e Refeições', description: 'Abas de Saúde fixas ao rolar, cardápio no painel do dia da Agenda e refeições na ordem do dia.' },
+      { type: 'premium', title: 'Assinatura', description: 'Quem assina sempre encontra o botão para gerenciar ou cancelar. No iPhone, dá para entrar com a Apple.' },
+      { type: 'privacidade', title: 'Sair limpa o aparelho', description: 'Ao sair da conta, rascunhos e dados guardados no aparelho são apagados.' },
+    ],
+  },
+  {
+    version: 'v0.56.0',
     date: '9 de outubro de 2026',
     summary: 'Novo visual "Duas metades": Corpo e Mente ganham cores próprias, o texto ficou maior e o Início mostra o seu dia num anel. Build 61.',
     changes: [

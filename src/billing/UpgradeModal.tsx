@@ -7,10 +7,13 @@ import { panelTransition } from '../lib/motion';
 import { getFeatureDefinition } from '../features/registry';
 import { useBilling, TEMPORARY_TEST_FULL_ACCESS } from './BillingContext';
 import { PlanComparison } from './PlanComparison';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 export function UpgradeModal() {
   const { upgradeRequest, closeUpgrade, openCheckout, error, isPaymentConfigured } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(!TEMPORARY_TEST_FULL_ACCESS && !!upgradeRequest, closeUpgrade);
 
   if (TEMPORARY_TEST_FULL_ACCESS || typeof document === 'undefined') return null;
 

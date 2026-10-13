@@ -43,8 +43,14 @@ async function compressImageToWebP(file: File, quality = 0.80): Promise<Blob> {
       ctx.drawImage(img, 0, 0, width, height);
       canvas.toBlob(
         (blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('canvas toBlob returned null'));
+          if (!blob) { reject(new Error('canvas toBlob returned null')); return; }
+          if (blob.type === 'image/webp') { resolve(blob); return; }
+          // Safari não gera WebP e devolvia PNG, grande demais para fotos. JPEG mantém o arquivo pequeno (B31).
+          canvas.toBlob(
+            (jpeg) => (jpeg ? resolve(jpeg) : reject(new Error('canvas toBlob returned null'))),
+            'image/jpeg',
+            0.82,
+          );
         },
         'image/webp',
         quality,
@@ -87,7 +93,7 @@ export async function uploadThemeBackground(
   let blob: Blob;
   try {
     blob = await compressImageToWebP(file);
-    if (blob.size > MAX_FILE_SIZE_BYTES || !['image/webp', 'image/png'].includes(blob.type)) throw new Error('Invalid compressed image');
+    if (blob.size > MAX_FILE_SIZE_BYTES || !['image/webp', 'image/jpeg', 'image/png'].includes(blob.type)) throw new Error('Invalid compressed image');
   } catch {
     const err = new Error('COMPRESSION_FAILED') as Error & { code: ThemeImageUploadError };
     err.code = 'COMPRESSION_FAILED';
@@ -96,6 +102,8 @@ export async function uploadThemeBackground(
 
   // Upload
   try {
+    // O nome do arquivo segue "bg.webp" por compatibilidade com as regras e fundos já salvos;
+    // o tipo real vai no contentType.
     const path = `users/${userId}/themes/${themeId}/bg.webp`;
     const ref = storageRef(storage, path);
     const snapshot = await uploadBytes(ref, blob, { contentType: blob.type });

@@ -17,6 +17,7 @@ const backend = { ...await optionalEnv('functions/.env'), ...await optionalEnv(`
 const required = ['FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_STORAGE_BUCKET', 'FIREBASE_MESSAGING_SENDER_ID', 'FIREBASE_APP_ID', 'APP_BASE_URL', 'STRIPE_PRICE_PRO_MONTHLY', 'STRIPE_PRICE_PRO_YEARLY'];
 for (const key of required) if (!web[`VITE_${key}`]?.trim()) issues.push(`Missing VITE_${key}`);
 if (web.VITE_USE_FIREBASE_EMULATORS === 'true') issues.push('Emulators are enabled in the production build environment.');
+if (web.VITE_TEMPORARY_FULL_ACCESS === 'true') issues.push('VITE_TEMPORARY_FULL_ACCESS libera tudo sem cobrança; desligue no build de produção.');
 if (web.VITE_FIREBASE_PROJECT_ID !== project) issues.push('Web Firebase project does not match --project.');
 if (web.VITE_FIREBASE_DATABASE_ID && web.VITE_FIREBASE_DATABASE_ID !== '(default)') issues.push('Backend and rules require Firestore database (default).');
 if (Object.keys(web).some(key => /SECRET|PRIVATE_KEY|SERVICE_ACCOUNT/i.test(key) && web[key])) issues.push('A server secret is exposed through a VITE_ variable.');

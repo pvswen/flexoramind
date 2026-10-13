@@ -7,7 +7,7 @@ import { ALL_BADGES as BADGES } from '../data/core/badges';
 import { NAV_DESKTOP_GROUPS, NAV_DRAWER_GROUPS, NAV_DRAWER_UTILITY, getNavLabel, type NavGroup } from '../data/core/nav-items';
 import { triggerHaptic } from '../utils/haptic';
 import { SearchBar } from './SearchBar';
-import { getJourneyDay } from '../utils/journey';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { getLevelInfo, calculateStreak } from '../utils/gamification';
 import Logo from '../assets/logo.svg?url';
 
@@ -54,7 +54,7 @@ export const Sidebar = React.memo(({
   );
   const mobileProfileTitle = activeBadge?.name || 'Membro FlexoraMind';
 
-  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
+  const currentDay = useJourneyDay(state.startDate);
   const streak = useMemo(() => calculateStreak(state.days, currentDay), [currentDay, state.days]);
   const { lv, xpPct } = useMemo(() => getLevelInfo(state.xp), [state.xp]);
 
@@ -264,7 +264,7 @@ export const Sidebar = React.memo(({
 
       {/* Mobile Nav - Modern Floating Pill Dock */}
       <nav className={cn(
-        "min-[1180px]:hidden fixed left-3 right-3 max-w-lg mx-auto z-[110] rounded-[26px] border px-2 pb-[calc(env(safe-area-inset-bottom)+0.4rem)] pt-2 shadow-[0_18px_40px_rgba(15,23,42,0.20)] transition-all duration-300 backdrop-blur-2xl bg-white/85 dark:bg-zinc-950/85 border-black/8 dark:border-white/10 theme-chrome-surface theme-nav-dock",
+        "mobile-dock min-[1180px]:hidden fixed left-3 right-3 max-w-lg mx-auto z-[110] rounded-[26px] border px-2 pb-[calc(env(safe-area-inset-bottom)+0.4rem)] pt-2 shadow-[0_18px_40px_rgba(15,23,42,0.20)] transition-all duration-300 backdrop-blur-2xl bg-white/85 dark:bg-zinc-950/85 border-black/8 dark:border-white/10 theme-chrome-surface theme-nav-dock",
         "bottom-3"
       )}>
         <div className="flex items-center gap-1">

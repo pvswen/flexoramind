@@ -77,6 +77,10 @@ vi.mock('../context/TimerContext', () => ({
     workoutTimer: { time: 0, running: false, isCountdown: false },
     updateWorkoutTimer: vi.fn(),
   }),
+  useWorkoutTimer: () => ({
+    workoutTimer: { time: 0, running: false, isCountdown: false },
+    updateWorkoutTimer: vi.fn(),
+  }),
 }));
 
 vi.mock('../billing/BillingContext', () => ({

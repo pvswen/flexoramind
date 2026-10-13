@@ -8,7 +8,7 @@ import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { composeDiaryText, countDiaryWords, splitDiaryText } from '../../lib/diary';
 import { triggerHaptic } from '../../utils/haptic';
-import { getJourneyDay } from '../../utils/journey';
+import { useJourneyDay } from '../../hooks/useJourneyDay';
 
 const MOODS = [
   { value: 1, label: 'Muito baixo', emoji: '😞' },
@@ -47,7 +47,8 @@ export const DiarioPage = React.memo(function DiarioPage({
   setActiveSubTab: (tab: string | null) => void;
 }) {
   const { state, saveDiary, deleteDiary, awardXP } = useAppContext();
-  const dayKey = String(getJourneyDay(state.startDate));
+  const journeyDay = useJourneyDay(state.startDate);
+  const dayKey = String(journeyDay);
   const currentEntry = state.diary[dayKey];
   const currentEntryText = useMemo(() => splitDiaryText(currentEntry?.text), [currentEntry?.text]);
   const todayLabel = useMemo(() => new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), []);

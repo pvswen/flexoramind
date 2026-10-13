@@ -1,6 +1,6 @@
-import { localDateKey } from '../utils/dateKey';
+import { localDateKey, dateKeyFromTimestamp, daysUntil } from '../utils/dateKey';
 import { useLocalDateKey } from '../hooks/useLocalDateKey';
-import { getJourneyDay } from '../utils/journey';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { getLevelInfo, calculateStreak, calculateTaskProgress } from '../utils/gamification';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -27,6 +27,7 @@ import { HomeCarousel } from '../components/HomeCarousel';
 import { DailyMissions } from '../components/DailyMissions';
 import { PwaInstallCard } from '../components/PwaInstallPrompt';
 import { triggerHaptic } from '../utils/haptic';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -75,7 +76,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
   const todayCheckin = state.dailyCheckins?.[todayDate];
 
   const today = useMemo(() => new Date(), []);
-  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
+  const currentDay = useJourneyDay(state.startDate);
 
   const dayKey = String(currentDay);
   const dayData = useMemo(
@@ -106,6 +107,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
     const day = new Date().getDay();
     return (day === 0 || day === 1) && state.lastWeeklyReviewDate !== todayDate;
   }, [state.lastWeeklyReviewDate, todayDate]);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(showWeeklyReview, dismissWeeklyReview);
 
   const weeklyStats = useMemo(() => {
     const now = new Date();
@@ -115,7 +118,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
       d.setDate(d.getDate() - i);
       const dk = localDateKey(d);
       if (state.dailyCheckins?.[dk]) checkins++;
-      if ((state.workoutHistory || []).some((s: any) => s.date?.startsWith(dk))) workouts++;
+      if ((state.workoutHistory || []).some((s: any) => typeof s.date === 'string' && dateKeyFromTimestamp(s.date) === dk)) workouts++;
     }
     return { workouts, checkins, streak, xp: state.xp };
   }, [state.dailyCheckins, state.workoutHistory, streak, state.xp]);
@@ -152,7 +155,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
   }, [todayPct, streak]);
 
   const hasWorkoutToday = useMemo(
-    () => (state.workoutHistory || []).some((s: any) => s.date?.startsWith(todayDate)),
+    () => (state.workoutHistory || []).some((s: any) => typeof s.date === 'string' && dateKeyFromTimestamp(s.date) === todayDate),
     [state.workoutHistory, todayDate]
   );
 
@@ -483,7 +486,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
       {(() => {
         const events: { emoji: string; label: string }[] = [];
         if (todayCheckin?.mood) events.push({ emoji: '😊', label: 'Check-in mental' });
-        if ((state.workoutHistory || []).some((s: any) => s.date?.startsWith(todayDate))) events.push({ emoji: '🏋️', label: 'Treino' });
+        if ((state.workoutHistory || []).some((s: any) => typeof s.date === 'string' && dateKeyFromTimestamp(s.date) === todayDate)) events.push({ emoji: '🏋️', label: 'Treino' });
         if (suppsTaken > 0) events.push({ emoji: '💊', label: `${suppsTaken} supl.` });
         if (hydrationPct >= 100) events.push({ emoji: '💧', label: 'Hidratado!' });
         if (todayCheckin?.sleepHours) events.push({ emoji: '😴', label: `${todayCheckin.sleepHours}h sono` });
@@ -977,10 +980,8 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
               <CardGlow />
               <div className="relative z-10 space-y-3">
                 {topGoals.map((goal: any) => {
-                  const pct = Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100));
-                  const deadlineDays = goal.deadline
-                    ? Math.max(0, Math.round((new Date(goal.deadline).getTime() - Date.now()) / 86400000))
-                    : null;
+                  const pct = goal.targetValue > 0 ? Math.min(100, Math.max(0, Math.round((goal.currentValue / goal.targetValue) * 100))) : 0;
+                  const deadlineDays = daysUntil(goal.deadline);
                   return (
                     <div key={goal.id} className="space-y-1.5">
                       <div className="flex items-center justify-between">
@@ -991,7 +992,7 @@ export const Dashboard = React.memo(({ setActiveTab, setSubTab }: {
                               'text-xs font-black px-1.5 py-0.5 rounded-full',
                               deadlineDays > 14 ? 'text-gd bg-gd/10' : deadlineDays > 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-red-400 bg-red-400/10'
                             )}>
-                              {deadlineDays}d
+                              {deadlineDays < 0 ? 'Atrasada' : `${deadlineDays}d`}
                             </span>
                           )}
                           <span className="text-[12.5px] font-black text-gd">{pct}%</span>

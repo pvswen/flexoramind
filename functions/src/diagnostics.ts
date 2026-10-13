@@ -1,8 +1,9 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from './admin.js';
+import { APP_CHECK } from './appCheck.js';
 
-export const reportClientError = onCall(async request => {
+export const reportClientError = onCall({ ...APP_CHECK }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Autenticação necessária.');
   const data = request.data;
   if (!data || !['unexpected', 'permission-denied', 'unavailable', 'network', 'chunk-load'].includes(data.code) ||

@@ -4,12 +4,13 @@ import { Brain, CheckCircle2, Clock, Pause, Play, RotateCcw, Sparkles, Square, W
 import { CardGlow } from '../../components/CardGlow';
 import { PageHero } from '../../components/PageHero';
 import { useAppContext } from '../../context/AppContext';
-import { useTimerContext } from '../../context/TimerContext';
+import { useSelfCareTimer } from '../../context/TimerContext';
 import { cn, glassCardClass } from '../../lib/utils';
 import { pageTransition } from '../../lib/motion';
 import { triggerHaptic } from '../../utils/haptic';
 import { formatTime } from '../../utils/formatTime';
-import { getJourneyDay } from '../../utils/journey';
+import { useJourneyDay } from '../../hooks/useJourneyDay';
+import { useFocusMode } from '../../hooks/useFocusMode';
 import { countWords } from '../../utils/healthCalculations';
 
 const SESSIONS = [
@@ -45,19 +46,47 @@ function SectionTitle({ icon: Icon, title, helper }: { icon: React.ElementType; 
   );
 }
 
+/**
+ * A sessão em andamento fica salva no aparelho: o timer é global, e trocar de tela fazia a página
+ * esquecer a sessão escolhida e não registrar a prática que terminava fora dela (B23).
+ */
+const RUN_KEY = 'flexoramind:meditation-run';
+interface StoredRun { sessionId: string; breathingId: string; duration: number; started: boolean; recorded: boolean }
+function readRun(): StoredRun | null {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RUN_KEY) || 'null') as StoredRun | null;
+    return parsed && typeof parsed.sessionId === 'string' && Number(parsed.duration) > 0 ? parsed : null;
+  } catch { return null; }
+}
+function writeRun(run: StoredRun) {
+  try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* modo privado */ }
+}
+
 export const MeditacaoPage = React.memo(function MeditacaoPage() {
   const { state, saveDiary, awardXP, unlockBadge } = useAppContext();
-  const { selfCareTimer, updateSelfCareTimer } = useTimerContext();
-  const [selectedSessionId, setSelectedSessionId] = useState(SESSIONS[0].id);
-  const [selectedBreathingId, setSelectedBreathingId] = useState(BREATHING[0].id);
-  const [activeDuration, setActiveDuration] = useState(SESSIONS[0].seconds);
+  const { selfCareTimer, updateSelfCareTimer } = useSelfCareTimer();
+  const [initialRun] = useState(readRun);
+  const [selectedSessionId, setSelectedSessionId] = useState(initialRun?.sessionId || SESSIONS[0].id);
+  const [selectedBreathingId, setSelectedBreathingId] = useState(initialRun?.breathingId || BREATHING[0].id);
+  const [activeDuration, setActiveDuration] = useState(initialRun?.duration || SESSIONS[0].seconds);
   const [saved, setSaved] = useState(false);
-  const previousRunning = useRef(false);
-  const recordedForRun = useRef(false);
+  const previousRunning = useRef(selfCareTimer.running);
+  // Meditação em andamento ocupa a tela: sem a barra de navegação e com a tela acesa (M6).
+  useFocusMode(selfCareTimer.running);
+  const recordedForRun = useRef(initialRun?.recorded ?? false);
+  // Parar manualmente não pode virar "concluída" quando o timer zera (B10).
+  const stoppedManually = useRef(false);
+  const runRef = useRef<StoredRun | null>(initialRun);
+  const saveRun = (patch: Partial<StoredRun>) => {
+    const base: StoredRun = runRef.current || { sessionId: selectedSessionId, breathingId: selectedBreathingId, duration: activeDuration, started: false, recorded: false };
+    runRef.current = { ...base, ...patch };
+    writeRun(runRef.current);
+  };
 
   const selectedSession = SESSIONS.find((session) => session.id === selectedSessionId) || SESSIONS[0];
   const selectedBreathing = BREATHING.find((item) => item.id === selectedBreathingId) || BREATHING[0];
-  const dayKey = String(getJourneyDay(state.startDate));
+  const journeyDay = useJourneyDay(state.startDate);
+  const dayKey = String(journeyDay);
   const elapsed = Math.max(0, activeDuration - selfCareTimer.time);
   const progress = activeDuration > 0 ? Math.min(100, (elapsed / activeDuration) * 100) : 0;
 
@@ -91,15 +120,23 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     awardXP(completed ? 15 : 8, completed ? 'Meditação concluída' : 'Meditação registrada', 'mental');
     unlockBadge('primeira_meditacao');
     recordedForRun.current = true;
+    saveRun({ recorded: true });
     setSaved(true);
   };
 
   useEffect(() => {
-    if (previousRunning.current && !selfCareTimer.running && selfCareTimer.time === 0) {
+    if (previousRunning.current && !selfCareTimer.running && selfCareTimer.time === 0 && !stoppedManually.current) {
       recordPractice(true);
     }
     previousRunning.current = selfCareTimer.running;
   }, [selfCareTimer.running, selfCareTimer.time]);
+
+  // Sessão que terminou enquanto a pessoa estava em outra tela: registra ao voltar.
+  useEffect(() => {
+    const run = runRef.current;
+    if (run?.started && !run.recorded && !selfCareTimer.running && selfCareTimer.time === 0) recordPractice(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!saved) return;
@@ -112,6 +149,9 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     setSelectedSessionId(session.id);
     setActiveDuration(session.seconds);
     recordedForRun.current = false;
+    stoppedManually.current = false;
+    runRef.current = { sessionId: session.id, breathingId: selectedBreathingId, duration: session.seconds, started: false, recorded: false };
+    writeRun(runRef.current);
     setSaved(false);
     updateSelfCareTimer({ running: false, time: session.seconds });
   };
@@ -122,6 +162,9 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     setSelectedBreathingId(journey.breathingId);
     setActiveDuration(journey.seconds);
     recordedForRun.current = false;
+    stoppedManually.current = false;
+    runRef.current = { sessionId: journey.id, breathingId: journey.breathingId, duration: journey.seconds, started: false, recorded: false };
+    writeRun(runRef.current);
     setSaved(false);
     updateSelfCareTimer({ running: false, time: journey.seconds });
   };
@@ -133,21 +176,31 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
     }
 
     const time = selfCareTimer.time > 0 ? selfCareTimer.time : selectedSession.seconds;
+    const duration = selfCareTimer.time <= 0 ? selectedSession.seconds : activeDuration;
     if (selfCareTimer.time <= 0) {
       setActiveDuration(selectedSession.seconds);
       recordedForRun.current = false;
     }
+    stoppedManually.current = false;
+    runRef.current = { sessionId: selectedSessionId, breathingId: selectedBreathingId, duration, started: true, recorded: recordedForRun.current };
+    writeRun(runRef.current);
     setSaved(false);
     updateSelfCareTimer({ running: true, time });
   };
 
   const stopTimer = () => {
+    stoppedManually.current = true;
     recordPractice(false);
+    // Mesmo sem registro (menos de 20 s), esta sessão não conta mais como concluída.
+    saveRun({ recorded: true });
     updateSelfCareTimer({ running: false, time: 0 });
   };
 
   const resetTimer = () => {
     recordedForRun.current = false;
+    stoppedManually.current = false;
+    runRef.current = { sessionId: selectedSessionId, breathingId: selectedBreathingId, duration: selectedSession.seconds, started: false, recorded: false };
+    writeRun(runRef.current);
     setSaved(false);
     updateSelfCareTimer({ running: false, time: selectedSession.seconds });
     setActiveDuration(selectedSession.seconds);
@@ -169,7 +222,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
         metrics={[
           { icon: Clock, label: 'Tempo', value: formatTime(selfCareTimer.time || selectedSession.seconds), helper: selfCareTimer.running ? 'em andamento' : selectedSession.title },
           { icon: Wind, label: 'Ritmo', value: selectedBreathing.title, helper: `${selectedBreathing.inhale}s / ${selectedBreathing.exhale}s` },
-          { icon: Brain, label: 'Cue', value: currentBreathCue, helper: 'proximo passo' },
+          { icon: Brain, label: 'Etapa', value: currentBreathCue, helper: 'próximo passo' },
           { icon: CheckCircle2, label: 'Registro', value: saved ? 'Salvo' : 'Pendente', helper: `dia ${dayKey}` },
         ]}
       />
@@ -245,7 +298,7 @@ export const MeditacaoPage = React.memo(function MeditacaoPage() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelectedBreathingId(item.id)}
+                onClick={() => { setSelectedBreathingId(item.id); saveRun({ breathingId: item.id }); }}
                 className={cn(
                   'rounded-2xl border px-3 py-2.5 text-center text-xs font-black transition-all',
                   selectedBreathingId === item.id

@@ -18,14 +18,15 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAppContext, DayData } from '../context/AppContext';
-import { useTimerContext } from '../context/TimerContext';
+import { usePomodoro } from '../context/TimerContext';
 import { useSoundContext } from '../context/SoundContext';
 import { MODULES, TOTAL_TASKS } from '../constants';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
 import { triggerHaptic } from '../utils/haptic';
-import { getJourneyDay } from '../utils/journey';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { calculateStreak, calculateTaskProgress } from '../utils/gamification';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 type RoutineTask = {
   text: string;
@@ -61,15 +62,17 @@ export const Checklist = React.memo(function Checklist({
   isEmbedded?: boolean;
 }) {
   const { state, toggleTask, awardXP } = useAppContext();
-  const { pomodoro, updatePomodoro } = useTimerContext();
+  const { pomodoro, updatePomodoro } = usePomodoro();
   const { playSound } = useSoundContext();
 
   const focusCardRef = useRef<HTMLDivElement>(null);
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
   const [selectedTask, setSelectedTask] = useState<SelectedTask | null>(null);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(!!selectedTask, () => setSelectedTask(null));
   const [statusFilter, setStatusFilter] = useState<'todas' | 'pendentes' | 'feitas'>('todas');
 
-  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
+  const currentDay = useJourneyDay(state.startDate);
 
   const dayKey = String(currentDay);
   const dayData = useMemo(
@@ -159,7 +162,7 @@ export const Checklist = React.memo(function Checklist({
   };
 
   const handleResetPomodoro = () => {
-    updatePomodoro({ running: false, time: focusDuration });
+    updatePomodoro({ running: false, time: focusDuration, taskName: '' });
   };
 
   const handleSwapPhase = () => {

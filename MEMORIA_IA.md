@@ -401,3 +401,28 @@ Não feito (mudança estrutural com risco de fluxo, ficou para outra versão): t
 abas fixas em Saúde, botões fixos em Passos, Meditação em tela cheia, barra Pomodoro na Rotina, celebração de nível mais curta, limite de 50 no `workoutHistory`.
 `TEMPORARY_TEST_FULL_ACCESS=true` mantido por decisão do usuário (12/09); o E2E "FlexoraMind Free" falha até ser desligado.
 Validação na nuvem: typecheck, 103 testes, `npm run check` ok; E2E e aparelhos ficam com o usuário.
+
+## 21. Plano de melhorias e correção de bugs — v0.57.0 / build 62 (2026-10-13)
+
+Plano em Claude Docs: https://claude.ai/code/artifact/2d8acf1e-8883-4e0b-ad4c-f76750eb5fec. Progresso item a item em
+`PLANO_MELHORIAS_PROGRESSO.md`; passos de console/conta em `PENDENCIAS_MANUAIS.md` §7. Entregue sem commit.
+
+- **Dias:** `getJourneyDay` sem teto (dia 32, 33…); `journeyDayForDate`; `hooks/useJourneyDay` recalcula à meia-noite.
+  Chaves 1–31 iguais às antigas, sem migração; dados já sobrescritos antes da correção não voltam.
+- **Sync (`services/cloudState.ts`):** erros permanentes vão para `flexoramind:sync-failed:<uid>`; `sync-done` evita reenvio entre abas;
+  `mergeHistoryList` mescla listas v1 com o servidor; Firestore com cache multiaba no navegador.
+  AppContext não cria perfil a partir do cache (`fromCache`) e reaplica ações feitas antes do primeiro snapshot (`preloadBaselineRef`).
+- **Email:** `sendEmailVerification` no cadastro + `components/EmailVerificationBanner` (`refreshEmailVerification` força token novo).
+- **Limites:** `services/historyLimits.ts` (treinos 200, peso/medições 370 = regras v1). Logout limpa cache do Firestore e chaves locais.
+- **Timers:** `TimerContext` por âncora de relógio, salvo em `flexoramind:timers`, um contexto por timer
+  (`usePomodoro`, `useSelfCareTimer`, `useWorkoutTimer`; `useTimerContext` segue compatível). Avisos via `scheduleTimerAlert`.
+  `context/StepsContext` (passos no app todo), `components/ActiveTimersBar`, `hooks/useFocusMode` (some a barra, tela acesa).
+- **Conta:** `VITE_TEMPORARY_FULL_ACCESS` (padrão desligado), `IN_APP_PURCHASE_AVAILABLE` (sem compra no nativo),
+  `canManageSubscription`, senha com reautenticação, Apple no iOS, App Check opcional (`functions/src/appCheck.ts`).
+- **Telas:** `hooks/useModalDismiss` (pilha; voltar/Esc fecham o modal de cima), `components/AppDialog`, abas de Saúde sticky
+  (contêineres com `overflow-x: clip` quando suportado), aba Refeições no painel do dia, diário paginado, nível fecha em 4 s.
+- **Técnica:** `Treinos/parts.tsx` (tipos, constantes e componentes pequenos); removidos recharts, html-to-image,
+  react-easy-crop, howler e express; `dotenv` só em devDependencies.
+- **Não feito:** compra dentro do app (StoreKit/Play Billing), migração automática para o esquema v2, novas suítes de teste
+  (o usuário pediu para não mexer em testes; só o mock de `useWorkoutTimer` foi acrescentado ao teste existente).
+- Validação na nuvem: `npm run check` completo ok (typecheck, 103 testes, auditorias, mojibake, versão, build) e functions com tsc.

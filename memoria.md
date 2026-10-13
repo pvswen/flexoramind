@@ -1,7 +1,7 @@
 # FlexoraMind — Memória Técnica e Arquitetural Completa
 
-> **Data:** 9 de Outubro de 2026  
-> **Versão do Sistema:** `0.56.0` (Build 61, redesign "Duas metades")  
+> **Data:** 13 de Outubro de 2026  
+> **Versão do Sistema:** `0.57.0` (Build 62, redesign "Duas metades" + plano de correções)  
 > **Ambiente:** Node 22 / React 19 / TypeScript 5.8 / Vite 6.4 / Tailwind CSS v4 / Capacitor 8 / Firebase 12  
 > **Status de Integridade:** Auditado, 103 testes aprovados, build web e nativo em conformidade.
 

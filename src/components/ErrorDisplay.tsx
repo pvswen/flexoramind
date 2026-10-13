@@ -35,6 +35,7 @@ export function ErrorDisplay({ error, onClear }: ErrorDisplayProps) {
             </div>
             <button
               onClick={onClear}
+              aria-label="Fechar mensagem"
               className={isAccessIssue
                 ? 'p-1 hover:bg-amber-100 dark:hover:bg-amber-800/50 rounded-lg text-amber-400 dark:text-amber-500 transition-colors'
                 : 'p-1 hover:bg-red-100 dark:hover:bg-red-800/50 rounded-lg text-red-400 dark:text-red-500 transition-colors'}

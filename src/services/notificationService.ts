@@ -50,6 +50,22 @@ function readDelivered(scope: string): Record<string, number> {
 }
 
 const inFlight = new Set<string>();
+/** Agenda o aviso de fim de um timer no aparelho (funciona com o app em segundo plano; B8). */
+export async function scheduleTimerAlert(timerId: string, at: Date, title: string, body: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    if (await refreshPermission() !== 'granted') return;
+    const id = nativeId(`timer:${timerId}`);
+    await LocalNotifications.cancel({ notifications: [{ id }] }).catch(() => undefined);
+    await LocalNotifications.schedule({ notifications: [{ id, title, body, schedule: { at, allowWhileIdle: true }, extra: { flexoramind: true } }] });
+  } catch { /* aviso é um extra; o timer continua funcionando */ }
+}
+
+export async function cancelTimerAlert(timerId: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try { await LocalNotifications.cancel({ notifications: [{ id: nativeId(`timer:${timerId}`) }] }); } catch { /* nada agendado */ }
+}
+
 export async function send(payload: NotificationPayload, options: DeliveryOptions): Promise<boolean> {
   if (await refreshPermission() !== 'granted') return false;
   const delivered = readDelivered(options.scope);

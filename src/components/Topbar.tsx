@@ -121,6 +121,7 @@ export const Topbar = memo(function Topbar({
 
                 <button
                   onClick={toggleSidebar}
+                  aria-label={isSidebarCollapsed ? 'Abrir menu lateral' : 'Recolher menu lateral'}
                   className="hidden min-[1180px]:flex p-2 rounded-xl hover:bg-gp dark:hover:bg-white/5 text-gd dark:text-dk2 transition-colors active:scale-95"
                 >
                   {isSidebarCollapsed ? <Menu size={20} /> : <X size={20} />}

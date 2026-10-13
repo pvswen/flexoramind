@@ -7,6 +7,7 @@ import '@fontsource-variable/bricolage-grotesque/wght.css';
 import './preview.css';
 import { SoundProvider } from '../../src/context/SoundContext';
 import { TimerProvider } from '../../src/context/TimerContext';
+import { StepsProvider } from '../../src/context/StepsContext';
 import { BillingProvider } from '../../src/billing/BillingContext';
 import { ThemeController } from '../../src/components/ThemeController';
 import { Sidebar } from '../../src/components/Sidebar';
@@ -61,5 +62,5 @@ function Preview() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <SoundProvider><BillingProvider><TimerProvider><Preview /></TimerProvider></BillingProvider></SoundProvider>,
+  <SoundProvider><BillingProvider><TimerProvider><StepsProvider><Preview /></StepsProvider></TimerProvider></BillingProvider></SoundProvider>,
 );

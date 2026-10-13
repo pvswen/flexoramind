@@ -1,10 +1,10 @@
 # FlexoraMind - App Mobile
 
-Site publicado: [flexoramind.vercel.app](https://flexoramind.vercel.app) · versão `0.56.0` · build `61`.
+Site publicado: [flexoramind.vercel.app](https://flexoramind.vercel.app) · versão `0.57.0` · build `62`.
 
 > Aplicativo completo de saúde física e mental — React + Vite + Capacitor.
 
-[![Versão](https://img.shields.io/badge/version-0.56.0-blue)](https://github.com/pvswen/flexoramind/releases)
+[![Versão](https://img.shields.io/badge/version-0.57.0-blue)](https://github.com/pvswen/flexoramind/releases)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript)](https://typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite)](https://vitejs.dev)
@@ -61,7 +61,7 @@ npm ci --prefix functions
 
 ## Desenvolvimento
 
-Requisitos: Node.js 22, Java 21 para os emuladores Firebase/Android e Android SDK 36 para compilar Android. iOS exige macOS/Xcode. A versão e o número de build têm origem em `package.json` (0.56.0 / 61); execute `npm run version:sync` depois de alterá-los.
+Requisitos: Node.js 22, Java 21 para os emuladores Firebase/Android e Android SDK 36 para compilar Android. iOS exige macOS/Xcode. A versão e o número de build têm origem em `package.json` (0.57.0 / 62); execute `npm run version:sync` depois de alterá-los.
 
 Veja [MEMORIA_IA.md](MEMORIA_IA.md) para decisões técnicas, evidências de validação, implantação e pendências. Build aprovado não equivale a release homologado.
 
@@ -198,7 +198,7 @@ functions/              # Firebase Functions
 
 ---
 
-## Funcionalidades (v0.56.0)
+## Funcionalidades (v0.57.0)
 
 ### Sistema de Metas
 - Templates: perda de peso, ganho muscular, sono, meditação
@@ -335,4 +335,4 @@ Proprietário — Desenvolvido por Pedro Vinicius
 
 ---
 
-**Versão**: v0.56.0 | **Build**: 61 | **Última atualização**: Outubro 2026 (redesign "Duas metades") | **Homologação iOS/Stripe real**: pendente
+**Versão**: v0.57.0 | **Build**: 62 | **Última atualização**: Outubro 2026 (correções de dados, timers e acessibilidade) | **Homologação iOS/Stripe real**: pendente

@@ -14,6 +14,19 @@ function parseDateKey(key: string, fallback?: string) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** As entradas do diário usam o dia da jornada ("5") como chave; converte para a data real (B27). */
+function diaryDate(key: string, startDate: string | undefined, ts?: number): Date | null {
+  if (/^\d+$/.test(key) && startDate) {
+    const start = parseDateKey(startDate);
+    if (start) {
+      const date = new Date(start);
+      date.setDate(date.getDate() + Number(key) - 1);
+      return date;
+    }
+  }
+  return parseDateKey(key) || (typeof ts === 'number' && ts > 0 ? new Date(ts) : null);
+}
+
 function inLastDays(date: Date | null, days: number) {
   if (!date) return false;
   const cutoff = new Date();
@@ -36,7 +49,7 @@ function buildReport(state: AppState, days = 30) {
     .filter((session) => inLastDays(parseDateKey(session.id, session.date), days));
 
   const diaryEntries = Object.entries(state.diary || {})
-    .map(([key, value]) => ({ key, ...value, parsedDate: parseDateKey(key) }))
+    .map(([key, value]) => ({ key, ...value, parsedDate: diaryDate(key, state.startDate, value.ts) }))
     .filter((entry) => inLastDays(entry.parsedDate, days));
 
   const moodValues = checkins.map((entry) => Number(entry.mood || 0));

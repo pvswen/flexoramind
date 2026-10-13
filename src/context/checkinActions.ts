@@ -1,4 +1,5 @@
 import React from 'react';
+import { keepNewest } from '../services/historyLimits';
 import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroState, SelfCareTimerState, WorkoutTimerState, CustomMeal, AppState, HealthMetrics, SupplementLog, AppReminder, Goal, CustomWorkout, WorkoutSet, WorkoutSession, DayData, DiaryEntry } from './appState';
 
 export function useCheckinActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
@@ -52,19 +53,25 @@ export function useCheckinActions(setState: React.Dispatch<React.SetStateAction<
   const addHealthMetrics = React.useCallback((metrics: HealthMetrics) => {
     setState((prev) => ({
       ...prev,
-      healthHistory: [...(prev.healthHistory || []), metrics],
+      healthHistory: keepNewest([...(prev.healthHistory || []), metrics], 'healthHistory', false),
       weight: metrics.weight,
-      weightHistory: [...(prev.weightHistory || []), { date: metrics.date, weight: metrics.weight }]
+      weightHistory: keepNewest([...(prev.weightHistory || []), { date: metrics.date, weight: metrics.weight }], 'weightHistory', false)
     }));
   }, []);
 
   const editHealthMetric = React.useCallback((date: string, updatedMetrics: HealthMetrics) => {
-    setState((prev) => ({
-      ...prev,
-      healthHistory: (prev.healthHistory || []).map(m => m.date === date ? updatedMetrics : m),
-      weight: updatedMetrics.weight,
-      weightHistory: (prev.weightHistory || []).map(w => w.date === date ? { date: updatedMetrics.date, weight: updatedMetrics.weight } : w)
-    }));
+    setState((prev) => {
+      const history = prev.healthHistory || [];
+      // Só a medição mais recente define o peso atual; editar uma antiga não pode trocá-lo (B16).
+      const latestDate = history.reduce<string>((latest, m) => (m.date > latest ? m.date : latest), '');
+      const editingLatest = date === latestDate || updatedMetrics.date >= latestDate;
+      return {
+        ...prev,
+        healthHistory: history.map(m => m.date === date ? updatedMetrics : m),
+        ...(editingLatest ? { weight: updatedMetrics.weight } : {}),
+        weightHistory: (prev.weightHistory || []).map(w => w.date === date ? { date: updatedMetrics.date, weight: updatedMetrics.weight } : w)
+      };
+    });
   }, []);
 
   const logSupplement = React.useCallback((date: string, log: SupplementLog) => {

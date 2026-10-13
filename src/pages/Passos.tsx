@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -17,12 +18,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
-import { useDeviceSteps } from '../hooks/useDeviceSteps';
+import { useSteps } from '../context/StepsContext';
 import { cn, glassCardClass } from '../lib/utils';
 import { PageHero } from '../components/PageHero';
 import { CardGlow } from '../components/CardGlow';
 import { triggerHaptic } from '../utils/haptic';
 import { localDateKey } from '../utils/dateKey';
+import { useLocalDateKey } from '../hooks/useLocalDateKey';
 import { stepsToCalories, stepsToDistanceKm } from '../utils/healthCalculations';
 
 const DAILY_GOAL = 6000;
@@ -74,22 +76,25 @@ export const Passos = React.memo(({
   setActiveTab: (tab: string) => void;
   setActiveSubTab: (tab: string | null) => void;
 }) => {
-  const { state, awardXP } = useAppContext();
-  const stepTracking = useDeviceSteps();
+  const { state, awardXP, updateDailyCheckin } = useAppContext();
+  const stepTracking = useSteps();
   const { isMobileWeb, isTracking, statusText, startTracking, stopTracking, resetSteps } = stepTracking;
 
-  const todayKey = React.useMemo(() => localDateKey(), []);
+  const todayKey = useLocalDateKey();
   const savedTodaySteps = state.dailyCheckins?.[todayKey]?.steps || 0;
   const todaySteps = Math.max(savedTodaySteps, stepTracking.steps);
-  const xpAwardedRef = React.useRef(false);
+  const xpAlreadyAwarded = !!state.dailyCheckins?.[todayKey]?.stepsXpAwarded;
+  const xpAwardedRef = React.useRef<string | null>(null);
 
+  // O prêmio fica gravado no dia: antes cada visita à tela dava mais +20 XP (B11).
   React.useEffect(() => {
-    if (todaySteps >= DAILY_GOAL && !xpAwardedRef.current) {
-      xpAwardedRef.current = true;
+    if (todaySteps >= DAILY_GOAL && !xpAlreadyAwarded && xpAwardedRef.current !== todayKey) {
+      xpAwardedRef.current = todayKey;
+      updateDailyCheckin(todayKey, { stepsXpAwarded: true });
       triggerHaptic('success');
       awardXP(20, 'Meta de passos atingida (6.000 passos)', 'physical');
     }
-  }, [todaySteps, awardXP]);
+  }, [todaySteps, xpAlreadyAwarded, todayKey, awardXP, updateDailyCheckin]);
 
   const mergedCheckins = React.useMemo(
     () => ({
@@ -185,7 +190,7 @@ export const Passos = React.memo(({
   return (
     <div className="passos-page-shell passos-theme-page w-full">
       <div className="passos-theme-bg-clone relative w-full">
-        <div className="passos-content-shell mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-10 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-2 md:pt-4">
+        <div className="passos-content-shell mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-10 pb-[calc(13rem+env(safe-area-inset-bottom))] sm:pb-[calc(8rem+env(safe-area-inset-bottom))] pt-2 md:pt-4">
           <PageHero
             eyebrow="Passos"
             title="Painel de movimento"
@@ -196,17 +201,17 @@ export const Passos = React.memo(({
                 icon: Footprints,
                 label: 'Hoje',
                 value: todaySteps.toLocaleString('pt-BR'),
-                helper: `${goalProgress}% da meta diaria`,
+                helper: `${goalProgress}% da meta diária`,
               },
               {
                 icon: BarChart3,
-                label: 'Media',
+                label: 'Média',
                 value: weeklyAverage.toLocaleString('pt-BR'),
                 helper: 'passos por dia',
               },
               {
                 icon: Flame,
-                label: 'Sequencia',
+                label: 'Sequência',
                 value: streak,
                 helper: 'dias ativos',
               },
@@ -214,14 +219,14 @@ export const Passos = React.memo(({
                 icon: Target,
                 label: 'Meta ideal',
                 value: recommendedTarget.toLocaleString('pt-BR'),
-                helper: 'sugestao de hoje',
+                helper: 'sugestão de hoje',
               },
             ]}
           >
             <div className="space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-gr">
-                  <span>{goalProgress}% concluido</span>
+                  <span>{goalProgress}% concluído</span>
                   <span>{DAILY_GOAL.toLocaleString('pt-BR')} passos</span>
                 </div>
                 <div className="h-3 overflow-hidden rounded-full bg-black/6 dark:bg-white/6">
@@ -233,7 +238,7 @@ export const Passos = React.memo(({
               </div>
 
               {isMobileWeb && (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="hidden flex-col gap-2 sm:flex sm:flex-row sm:items-center">
                   <p className="text-xs font-semibold text-gr sm:flex-1">{statusText}</p>
                   <div className="flex items-center gap-2">
                     {!isTracking ? (
@@ -249,7 +254,7 @@ export const Passos = React.memo(({
                       <button
                         type="button"
                         onClick={() => stopTracking()}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 text-sm font-black text-white shadow-md shadow-red-500/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-700 px-4 py-3 text-sm font-black text-white shadow-md shadow-red-700/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
                       >
                         <Square size={15} />
                         Parar
@@ -260,11 +265,49 @@ export const Passos = React.memo(({
                       onClick={() => resetSteps()}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/8 bg-black/4 text-gr transition-[background-color,transform] duration-300 active:scale-[0.98] dark:border-white/8 dark:bg-white/4 dark:text-white/60"
                       title="Zerar passos"
+                      aria-label="Zerar passos"
                     >
                       <RefreshCw size={14} />
                     </button>
                   </div>
                 </div>
+              )}
+              {isMobileWeb && typeof document !== 'undefined' && createPortal(
+                // No celular os controles ficam fixos acima da barra de navegação, sempre ao alcance (M5).
+                <div className="fixed inset-x-3 z-[104] mx-auto flex max-w-lg items-center gap-2 rounded-2xl border border-black/8 bg-sb/95 p-2 shadow-lg backdrop-blur bottom-[calc(env(safe-area-inset-bottom)+92px)] dark:border-white/10 sm:hidden">
+                  <p className="min-w-0 flex-1 truncate pl-1 text-xs font-semibold text-gr" aria-live="polite">{isTracking ? `${todaySteps.toLocaleString('pt-BR')} passos · ${statusText}` : statusText}</p>
+                  <div className="flex items-center gap-2">
+                    {!isTracking ? (
+                      <button
+                        type="button"
+                        onClick={() => startTracking()}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gd px-4 py-3 text-sm font-black text-white shadow-md shadow-gd/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
+                      >
+                        <Play size={15} />
+                        Iniciar
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => stopTracking()}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-700 px-4 py-3 text-sm font-black text-white shadow-md shadow-red-700/20 transition-[opacity,transform] duration-300 hover:opacity-95 active:scale-[0.98] sm:flex-none"
+                      >
+                        <Square size={15} />
+                        Parar
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => resetSteps()}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/8 bg-black/4 text-gr transition-[background-color,transform] duration-300 active:scale-[0.98] dark:border-white/8 dark:bg-white/4 dark:text-white/60"
+                      title="Zerar passos"
+                      aria-label="Zerar passos"
+                    >
+                      <RefreshCw size={14} />
+                    </button>
+                  </div>
+                </div>,
+                document.body,
               )}
             </div>
           </PageHero>

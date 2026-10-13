@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useJourneyDay } from '../hooks/useJourneyDay';
+import { calculateStreak } from '../utils/gamification';
 import { motion } from 'motion/react';
 import { pageTransition } from '../lib/motion';
 import { cn, glassCardClass } from '../lib/utils';
@@ -436,18 +438,8 @@ export function Sobre({ setActiveTab }: { setActiveTab: (id: string) => void }) 
     () => (Object.values(state.days || {}) as DayData[]).filter(d => d?.completed).length,
     [state.days],
   );
-  const streak = useMemo(() => {
-    const today = new Date();
-    const start = new Date(`${state.startDate}T00:00:00`);
-    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    const curr = Math.min(daysInMonth, Math.floor(Math.abs(today.getTime() - start.getTime()) / 86400000) + 1);
-    let s = 0;
-    for (let d = curr; d >= 1; d--) {
-      if (state.days?.[String(d)]?.completed) s++;
-      else break;
-    }
-    return s;
-  }, [state.days, state.startDate]);
+  const journeyDay = useJourneyDay(state.startDate);
+  const streak = useMemo(() => calculateStreak(state.days, journeyDay), [state.days, journeyDay]);
 
   const diaryEntries = useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
   const workoutSessions = useMemo(() => state.workoutHistory?.length || 0, [state.workoutHistory]);

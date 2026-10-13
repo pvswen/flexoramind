@@ -81,6 +81,26 @@ export function readBootstrapState(uid: string): Partial<AppState> | null {
   }
 }
 
+/** Remove do aparelho o perfil em cache e as filas desta conta (B25). */
+export function clearLocalAccountData(uid: string | null | undefined, keepPendingQueue: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key) keys.push(key);
+    }
+    for (const key of keys) {
+      const forUser = !!uid && key.endsWith(`:${uid}`);
+      const isQueue = key.startsWith('flexoramind:sync:');
+      if (key === 'flexoramind:last_auth_email' || (forUser && !(keepPendingQueue && isQueue))) localStorage.removeItem(key);
+    }
+    sessionStorage.clear();
+  } catch {
+    // Storage indisponível (modo privado): nada a limpar.
+  }
+}
+
 export function writeBootstrapState(uid: string, state: AppState) {
   if (typeof window === 'undefined') return;
   try {

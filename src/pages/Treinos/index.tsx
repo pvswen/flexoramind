@@ -18,7 +18,7 @@ import {
   HomeIntermediateLevelIcon,
 } from '../../components/GymWorkoutLevelIcons';
 import { useAppContext, CustomWorkout, WorkoutSession, WorkoutSet } from '../../context/AppContext';
-import { useTimerContext } from '../../context/TimerContext';
+import { useWorkoutTimer } from '../../context/TimerContext';
 import { useSoundContext } from '../../context/SoundContext';
 import { useExerciseImage, useExerciseImageById } from '../../hooks/useExerciseImage';
 import { useExerciseTranslation } from '../../hooks/useExerciseTranslation';
@@ -38,567 +38,45 @@ import {
   matchesExerciseCatalogSearch,
 } from '../../services/exerciseCatalog';
 import { triggerHaptic } from '../../utils/haptic';
-import { getJourneyDay } from '../../utils/journey';
+import { cancelTimerAlert, scheduleTimerAlert } from '../../services/notificationService';
+import { useJourneyDay } from '../../hooks/useJourneyDay';
+import { useFocusMode } from '../../hooks/useFocusMode';
+import { useModalDismiss } from '../../hooks/useModalDismiss';
 
 
 
 
 
-type ExerciseRecommendationOverride = {
-  name: string;
-  desc: string;
-};
-
-// ── TRANSLATION COMPONENTS ──────────────────────────────────────────────────
-const TranslatedName = ({ id, originalName }: { id: string, originalName: string }) => {
-  const exercise = getExerciseById(id);
-  const translated = useExerciseTranslation(id, originalName, exercise?.instructions || []);
-  return <>{translated.name}</>;
-};
-
-const TranslatedInstructions = ({ id, fallback }: { id: string, fallback: string }) => {
-  const exercise = getExerciseById(id);
-  const translated = useExerciseTranslation(id, exercise?.name || '', exercise?.instructions || []);
-  const steps = translated.instructions.length > 0
-    ? translated.instructions
-    : fallback
-      ? [fallback]
-      : ['Execute o movimento com controle, mantendo postura estável e respiração contínua.'];
-
-  return (
-    <ol className="space-y-3">
-      {steps.map((step, index) => (
-        <li key={`${id || 'custom'}-${index}`} className="flex gap-3">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[12.5px] font-black text-gd">
-            {index + 1}
-          </span>
-          <span className="text-sm sm:text-base text-gr dark:text-gray-300 leading-relaxed">
-            {step}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-};
-
-const EXERCISE_RECOMMENDATION_OVERRIDES: Record<string, ExerciseRecommendationOverride> = {
-  // Casa
-  Bodyweight_Squat: { name: 'Agachamento Livre', desc: 'Mantenha os pés na largura dos ombros, desça o quadril com controle e suba empurrando o chão com os calcanhares.' },
-  Pushups: { name: 'Flexão de Braço', desc: 'Mantenha o corpo em linha reta, desça o peito próximo ao solo e empurre com firmeza mantendo o core contraído.' },
-  Plank: { name: 'Prancha Isométrica', desc: 'Apoie-se nos antebraços e pontas dos pés, mantendo o abdômen e glúteos sob tensão constante.' },
-  Crunches: { name: 'Abdominal Crunch', desc: 'Eleve apenas as escápulas do chão focando na contração da parte superior do abdômen.' },
-  Bodyweight_Walking_Lunge: { name: 'Afundo Alternado', desc: 'Dê um passo à frente e flexione ambos os joelhos até formar ângulos de 90 graus.' },
-  Dumbbell_Lunges: { name: 'Afundo', desc: 'Desça com o tronco ereto e o joelho de trás próximo ao solo para recrutar pernas e glúteos.' },
-  Freehand_Jump_Squat: { name: 'Agachamento com Salto', desc: 'Agache e salte de forma explosiva, amortecendo a aterrissagem para iniciar a próxima repetição.' },
-  Burpees: { name: 'Burpee Completo', desc: 'Movimento dinâmico que combina agachamento, flexão e salto para condicionamento total.' },
-  Russian_Twist: { name: 'Giro Russo', desc: 'Sentado com tronco inclinado, gire de lado a lado para trabalhar os oblíquos com controle.' },
-  Hyperextensions_Back_Extensions: { name: 'Hiperextensão Lombar', desc: 'Eleve o tronco na cadeira romana para fortalecer a lombar e eretores da espinha.' },
-  Air_Bike: { name: 'Bicicleta Abdominal', desc: 'Alterne cotovelo e joelho opostos em movimento contínuo simulando um pedal.' },
-  Butt_Lift_Bridge: { name: 'Ponte de Glúteo', desc: 'Eleve o quadril em direção ao teto apertando os glúteos intensamente no topo do movimento.' },
-  'Push-Ups_-_Close_Triceps_Position': { name: 'Flexão Diamante', desc: 'Mãos juntas formando um diamante para focar a carga de trabalho no tríceps.' },
-  Bench_Dips: { name: 'Mergulho no Banco', desc: 'Apoie as mãos em um banco e desça o corpo flexionando os cotovelos para isolar o tríceps.' },
-  Pullups: { name: 'Barra Fixa', desc: 'Puxe o corpo até o queixo passar a barra, controlando a descida para maximizar dorsais.' },
-  'Chin-Up': { name: 'Barra Supinada', desc: 'Puxe o corpo com as palmas voltadas para você para enfatizar o trabalho de bíceps.' },
-  Mountain_Climbers: { name: 'Escalador', desc: 'Em posição de prancha, traga os joelhos ao peito alternadamente em ritmo acelerado.' },
-  Side_Bridge: { name: 'Prancha Lateral', desc: 'Sustente o peso sobre um antebraço mantendo o corpo reto e quadril elevado.' },
-  Inchworm: { name: 'Caminhada de Mãos', desc: 'Saia da posição de pé, caminhe com as mãos até a prancha e retorne sentindo o alongamento.' },
-
-  // Academia
-  Barbell_Full_Squat: { name: 'Agachamento Barra', desc: 'Posicione a barra no trapézio, desça com coluna neutra e suba com potência nas pernas.' },
-  'Barbell_Bench_Press_-_Medium_Grip': { name: 'Supino Reto', desc: 'Desça a barra até tocar levemente o peito e empurre com explosão mantendo as costas firmes.' },
-  'One-Arm_Dumbbell_Row': { name: 'Remada Alternada', desc: 'Puxe a carga em direção ao abdômen apertando as costas.' },
-  Seated_Cable_Rows: { name: 'Remada Baixa Polia', desc: 'Puxe o triângulo em direção ao abdômen retraindo totalmente as escápulas no final.' },
-  Barbell_Shoulder_Press: { name: 'Desenvolvimento Barra', desc: 'Empurre a barra acima da cabeça com o core travado e sem usar impulso das pernas.' },
-  Ab_Crunch_Machine: { name: 'Abdominal Máquina', desc: 'Flexione o tronco na máquina focando na contração profunda do reto abdominal.' },
-  Leg_Press: { name: 'Leg Press 45°', desc: 'Empurre a plataforma com os calcanhares sem travar totalmente os joelhos no topo.' },
-  'Barbell_Incline_Bench_Press_-_Medium_Grip': { name: 'Supino Inclinado', desc: 'Trabalhe a porção superior do peitoral controlando a barra em todo o range.' },
-  'Close-Grip_Front_Lat_Pulldown': { name: 'Puxada Frontal', desc: 'Puxe a barra em direção ao peito focando em trazer os cotovelos para baixo e para trás.' },
-  'Wide-Grip_Lat_Pulldown': { name: 'Puxada Aberta', desc: 'Utilize pegada larga para focar na expansão lateral das dorsais.' },
-  Leg_Extensions: { name: 'Cadeira Extensora', desc: 'Estenda os joelhos até o topo e aperte o quadríceps por um segundo.' },
-  Barbell_Curl: { name: 'Rosca Direta Barra', desc: 'Flexione os braços mantendo os cotovelos fixos ao lado do corpo para isolar o bíceps.' },
-  Triceps_Pushdown: { name: 'Tríceps Pulley', desc: 'Empurre a barra para baixo até estender completamente os braços sentindo o tríceps.' },
-  Barbell_Deadlift: { name: 'Levantamento Terra', desc: 'Tire a barra do chão mantendo-a próxima às pernas e use a força do quadril e costas.' },
-  Dumbbell_Alternate_Bicep_Curl: { name: 'Rosca Alternada', desc: 'Alterne a flexão dos braços com halteres, girando o punho no topo.' },
-  Lying_Leg_Curls: { name: 'Mesa Flexora', desc: 'Puxe o rolo em direção aos glúteos focando nos isquiotibiais.' },
-  Seated_Calf_Raise: { name: 'Panturrilha Sentado', desc: 'Suba e desça a carga focando no alongamento e contração do sóleo.' },
-  Cable_Crossover: { name: 'Cross Over', desc: 'Traga as polias à frente do corpo cruzando levemente para pico de contração no peito.' },
-  'Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head': { name: 'Tríceps Testa', desc: 'Deitado, leve a barra em direção à testa flexionando apenas os cotovelos.' },
-  Preacher_Curl: { name: 'Rosca Scott', desc: 'Apoie os braços no banco scott para isolamento total do bíceps sem roubo.' },
-  Hack_Squat: { name: 'Agachamento Hack', desc: 'Use a máquina hack para enfatizar o quadríceps com segurança lombar.' },
-  Face_Pull: { name: 'Puxada para o rosto', desc: 'Puxe a corda em direção ao rosto abrindo os cotovelos para atingir o deltoide posterior.' },
-  'Stiff-Legged_Barbell_Deadlift': { name: 'Stiff Barra', desc: 'Desça a barra mantendo as pernas quase estendidas para alongar os posteriores.' },
-};
-
-const STATIC_EXERCISE_MAP = new Map<string, any>();
-for (const plan of [...Object.values(WORKOUTS), ...Object.values(GYM_WORKOUTS)]) {
-  for (const day of Object.values(plan.schedule)) {
-    for (const exercise of (day as any).exercises) {
-      const localizedContent = getExerciseContentPtBr(exercise.id);
-      const override = EXERCISE_RECOMMENDATION_OVERRIDES[exercise.id];
-      STATIC_EXERCISE_MAP.set(exercise.id, {
-        ...exercise,
-        ...(localizedContent ? {
-          name: localizedContent.title,
-          desc: localizedContent.description,
-          image: localizedContent.image,
-        } : {}),
-        ...(override || {}),
-      });
-    }
-  }
-}
-
-const PHASES_INFO: Record<number, { name: string; focus: string; tip: string; color: string }> = {
-  1: { name: 'Despertar', focus: 'Conexão Corpo & Mente', tip: 'Comece devagar. O objetivo hoje é apenas sentir o seu corpo se movimentando.', color: 'from-gd to-gm' },
-  2: { name: 'Hábito Doce', focus: 'Consistência Gentil', tip: 'Não se cobre perfeição. O importante é aparecer para você mesmo todos os dias.', color: 'from-gm to-gd' },
-  3: { name: 'Fluidez', focus: 'Ritmo & Respiração', tip: 'Tente sincronizar cada movimento com uma respiração profunda e calma.', color: 'from-gd/80 to-gm/80' },
-  4: { name: 'Presença', focus: 'Foco no Agora', tip: 'Se a mente divagar, gentilmente traga o foco de volta para a sensação do exercício.', color: 'from-gm/80 to-gd/80' },
-  5: { name: 'Fortalecer', focus: 'Resiliência Interna', tip: 'Sinta a força que você já tem. Cada repetição constrói segurança em si mesmo.', color: 'from-gd to-gl' },
-  6: { name: 'Energia Vital', focus: 'Disposição & Ânimo', tip: 'Use o exercício como uma ferramenta para renovar sua energia mental.', color: 'from-gl to-gd' },
-  7: { name: 'Superação', focus: 'Pequenas Vitórias', tip: 'Celebre o fato de ter começado. Cada fase vencida é um carinho na sua autoestima.', color: 'from-gd to-gm' },
-  8: { name: 'Harmonia', focus: 'Equilíbrio Total', tip: 'Corpo e mente trabalham juntos. Sinta essa integração durante o treino.', color: 'from-gm to-gd' },
-  9: { name: 'Vigor', focus: 'Confiança Renovada', tip: 'Você está mais forte do que imagina. Deixe essa confiança transbordar para sua vida.', color: 'from-gd/90 to-gl/90' },
-  10: { name: 'Plenitude', focus: 'Autocuidado Ativo', tip: 'Treinar é um ato de amor próprio. Aproveite este tempo que é só seu.', color: 'from-gl/90 to-gd/90' },
-  11: { name: 'Liberdade', focus: 'Expressão Corporal', tip: 'Sinta a liberdade de se movimentar sem julgamentos. Você é capaz.', color: 'from-gd to-gm' },
-  12: { name: 'Estilo de Vida', focus: 'Bem-Estar Eterno', tip: 'Parabéns! O movimento agora faz parte de quem você é. Siga brilhando.', color: 'from-gm to-gd' },
-};
-
-const LEVEL_WARMUPS: Record<string, string[]> = {
-  beginner: ['Respiração profunda (2 min)', 'Soltar as articulações (1 min)', 'Caminhada calma (2 min)'],
-  intermediate: ['Polichinelos lentos (2 min)', 'Rotação de punhos e tornozelos (1 min)', 'Agachamento leve (2 min)'],
-  advanced: ['Caminhada com joelhos altos (2 min)', 'Alongamento global (1 min)', 'Movimentos livres (2 min)'],
-  superior: ['Rotação de ombros (2 min)', 'Alongamento de peitoral (1 min)', 'Ativação de manguito (2 min)'],
-  inferior: ['Agachamento sem peso (2 min)', 'Alongamento de quadril (1 min)', 'Elevação de joelhos (2 min)'],
-  fullbody: ['Polichinelos (2 min)', 'Alongamento dinâmico (2 min)', 'Rotação de tronco (1 min)'],
-  default: ['Respiração suave (1 min)', 'Alongamento leve (2 min)', 'Soltura articular (2 min)']
-};
-
-const COACH_TIPS = {
-  beginner: {
-    tip: "Foque na execução e resistência inicial. Iniciantes respondem melhor a treinos full body com volume moderado (Schoenfeld, 2016).",
-    focus: "Forma & Adaptação",
-    color: "text-gd",
-    bg: "bg-gp dark:bg-gd/10"
-  },
-  intermediate: {
-    tip: "Aumente o volume progressivamente. Maior volume semanal (~10–20 séries por músculo) gera mais hipertrofia.",
-    focus: "Hipertrofia Consistente",
-    color: "text-gm",
-    bg: "bg-gp dark:bg-gm/10"
-  },
-  advanced: {
-    tip: "Explore técnicas como Drop set e Rest-pause. Intensidade + volume + progressão = hipertrofia máxima.",
-    focus: "Desempenho e hipertrofia máxima",
-    color: "text-gd dark:text-gl",
-    bg: "bg-gp dark:bg-gd/10"
-  }
-};
-
-type SelectedExercise = {
-  id: string;
-  exerciseId?: string;
-  name: string;
-  reps: string;
-  desc: string;
-  icon: React.ReactNode;
-  image?: string;
-};
-
-type CustomExerciseDraft = {
-  name: string;
-  reps: string;
-  desc: string;
-  icon: React.ReactNode;
-  image?: string;
-  exerciseDbId?: string;
-  restTime?: number;
-  instructions?: string[];
-  bodyPartLabel?: string;
-  targetLabel?: string;
-  equipmentLabel?: string;
-  environment?: 'casa' | 'academia';
-};
-
-type ResolvedExerciseImageProps = {
-  exerciseName: string;
-  exerciseId?: string;
-  alt: string;
-  overrideSrc?: string;
-  className?: string;
-  fallbackClassName?: string;
-  iconSize?: number;
-  emptyLabel?: string;
-  loadingLabel?: string;
-};
-
-type ExerciseCatalogItemProps = {
-  exercise: ExerciseDbCatalogExercise;
-  presentation: ExerciseCatalogPresentation;
-  isSelected: boolean;
-  onSelect: () => void;
-};
-
-type ExerciseCatalogEntry = {
-  exercise: ExerciseDbCatalogExercise;
-  presentation: ExerciseCatalogPresentation;
-};
-
-const CUSTOM_WORKOUT_CATALOG_LIMIT = 800;
-const CUSTOM_WORKOUT_CATALOG_BATCH_SIZE = 5;
-
-const createEmptyCustomExercise = (): CustomExerciseDraft => ({
-  name: '',
-  reps: '',
-  desc: '',
-  icon: <Dumbbell size={16} />,
-  image: '',
-  exerciseDbId: '',
-  restTime: 60,
-});
-
-const ExerciseImageLoadingIndicator = React.memo(({
-  iconSize = 18,
-  label,
-  className,
-}: {
-  iconSize?: number;
-  label?: string;
-  className?: string;
-}) => (
-  <div className={cn(
-    'relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-gd/[0.06] text-gd',
-    className,
-  )}>
-    <motion.div
-      className="absolute inset-0 bg-linear-to-r from-transparent via-white/55 to-transparent dark:via-white/12"
-      animate={{ x: ['-140%', '140%'] }}
-      transition={{ duration: 1.25, repeat: Infinity, ease: 'easeInOut' }}
-    />
-    <div className="relative flex items-center justify-center">
-      <motion.div
-        className="absolute rounded-full border-2 border-transparent border-r-gd border-t-gd"
-        style={{ width: iconSize + 18, height: iconSize + 18 }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
-      />
-      <ImageIcon size={iconSize} className="relative z-10" />
-    </div>
-    {label ? <span className="relative z-10 text-xs font-black ">{label}</span> : null}
-  </div>
-));
-
-ExerciseImageLoadingIndicator.displayName = 'ExerciseImageLoadingIndicator';
-
-const ResolvedExerciseImage = React.memo(({
-  exerciseName,
-  exerciseId,
-  alt,
-  overrideSrc,
-  className = 'h-full w-full object-cover',
-  fallbackClassName,
-  iconSize = 18,
-  emptyLabel,
-  loadingLabel,
-}: ResolvedExerciseImageProps) => {
-  const hasExerciseId = !!exerciseId?.trim();
-  const { imageUrl: imageById, isLoading: imageByIdLoading } = useExerciseImageById(
-    exerciseId || '',
-    hasExerciseId,
-    overrideSrc,
-  );
-  const { imageUrl: imageByName, isLoading: imageByNameLoading } = useExerciseImage(
-    hasExerciseId ? '' : exerciseName,
-    hasExerciseId ? null : overrideSrc,
-  );
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  const [hasLoaded, setHasLoaded] = useState(false);
-  const imageUrl = hasExerciseId ? imageById : imageByName;
-  const isLoading = hasExerciseId ? imageByIdLoading : imageByNameLoading;
-
-  useEffect(() => {
-    setFailedSource(null);
-    setHasLoaded(false);
-  }, [imageUrl]);
-
-  const resolvedSource = imageUrl && imageUrl !== failedSource ? imageUrl : null;
-  const isImagePending = Boolean(resolvedSource) && !hasLoaded;
-  const label = isLoading || isImagePending ? loadingLabel : emptyLabel;
-
-  if (resolvedSource) {
-    return (
-      <div className="relative h-full w-full overflow-hidden">
-        <img
-          src={resolvedSource}
-          alt={alt}
-          className={cn(className, hasLoaded ? 'opacity-100' : 'opacity-0')}
-          referrerPolicy="no-referrer"
-          onLoad={() => setHasLoaded(true)}
-          onError={() => setFailedSource(resolvedSource)}
-        />
-        {!hasLoaded && (
-          <ExerciseImageLoadingIndicator
-            iconSize={iconSize}
-            label={label || 'Imagem'}
-            className={cn('absolute inset-0', fallbackClassName)}
-          />
-        )}
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <ExerciseImageLoadingIndicator
-        iconSize={iconSize}
-        label={label || 'Imagem'}
-        className={fallbackClassName}
-      />
-    );
-  }
-
-  return (
-    <div className={cn(
-      'flex h-full w-full flex-col items-center justify-center gap-2 text-grl',
-      fallbackClassName,
-    )}>
-      <ImageOff size={iconSize} />
-      {label ? <span>{label}</span> : null}
-    </div>
-  );
-});
-
-ResolvedExerciseImage.displayName = 'ResolvedExerciseImage';
-
-const CATALOG_BODY_FILTERS = [
-  { key: 'all', label: 'Tudo', terms: [] },
-  { key: 'peito', label: 'Peito', terms: ['peito', 'peitoral'] },
-  { key: 'costas', label: 'Costas', terms: ['costas', 'dorsais', 'trapézio'] },
-  { key: 'pernas', label: 'Pernas', terms: ['pernas', 'quadríceps', 'posterior de coxa', 'glúteos', 'panturrilhas'] },
-  { key: 'ombros', label: 'Ombros', terms: ['ombros', 'deltoides'] },
-  { key: 'bracos', label: 'Braços', terms: ['braços', 'bíceps', 'tríceps', 'antebraços'] },
-  { key: 'abdomen', label: 'Abdômen', terms: ['abdômen', 'abdominal', 'lombar'] },
-  { key: 'cardio', label: 'Cardio', terms: ['cardio', 'condicionamento', 'cardiorrespiratório'] },
-] as const;
-
-const CATALOG_EQUIPMENT_FILTERS = [
-  { key: 'all', label: 'Todos', terms: [] },
-  { key: 'peso-corporal', label: 'Peso corporal', terms: ['peso corporal'] },
-  { key: 'halter', label: 'Halter', terms: ['halter'] },
-  { key: 'barra', label: 'Barra', terms: ['barra', 'barra w', 'barra olímpica'] },
-  { key: 'polia', label: 'Polia', terms: ['polia'] },
-  { key: 'maquina', label: 'Máquina', terms: ['máquina', 'smith'] },
-  { key: 'elastico', label: 'Elástico', terms: ['elástico', 'faixa elástica'] },
-] as const;
-
-const CATALOG_ENVIRONMENT_FILTERS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'casa', label: 'Casa' },
-  { key: 'academia', label: 'Academia' },
-] as const;
-
-const ExerciseCatalogLoadingState = React.memo(({
-  loadedCount,
-  compact = false,
-}: {
-  loadedCount: number;
-  compact?: boolean;
-}) => (
-  <div className={compact ? '' : 'space-y-3'}>
-    <div className={cn(
-      'rounded-[22px] border border-gd/20 bg-linear-to-r from-gd/[0.08] via-gd/[0.04] to-transparent px-4 py-4',
-      compact ? 'mt-4' : '',
-    )}>
-      <div className="flex items-center gap-3">
-        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gd/20 bg-gd/10">
-          <motion.div
-            className="absolute inset-1 rounded-full border-2 border-transparent border-r-gd border-t-gd"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          />
-          <Activity size={16} className="text-gd" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="text-[12.5px] font-black text-gd">
-            {compact ? 'Atualizando busca' : 'Preparando biblioteca'}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-gd/10">
-        <motion.div
-          className="h-full w-24 rounded-full bg-linear-to-r from-gd via-gm to-gd"
-          animate={{ x: ['-120%', '360%'] }}
-          transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
-    </div>
-
-    {!compact && Array.from({ length: 3 }, (_, index) => (
-      <motion.div
-        key={index}
-        className="flex items-center gap-3 rounded-[20px] border border-black/6 bg-white/70 px-3 py-3 dark:border-white/8 dark:bg-white/[0.04]"
-        animate={{ opacity: [0.42, 1, 0.42] }}
-        transition={{ duration: 1.2, repeat: Infinity, delay: index * 0.12, ease: 'easeInOut' }}
-      >
-        <div className="h-14 w-14 shrink-0 rounded-[18px] bg-gd/12" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="h-3.5 w-2/3 rounded-full bg-black/8 dark:bg-white/10" />
-          <div className="h-3 w-1/2 rounded-full bg-black/6 dark:bg-white/8" />
-          <div className="h-3 w-1/3 rounded-full bg-black/5 dark:bg-white/7" />
-        </div>
-      </motion.div>
-    ))}
-  </div>
-));
-
-ExerciseCatalogLoadingState.displayName = 'ExerciseCatalogLoadingState';
-
-const CatalogLocalLoadingState = React.memo(() => (
-  <div className="space-y-3">
-    {Array.from({ length: 5 }, (_, index) => (
-      <motion.div
-        key={`local-catalog-loader-${index}`}
-        className="relative overflow-hidden rounded-[20px] border border-black/6 bg-white/72 p-3 dark:border-white/8 dark:bg-white/[0.04]"
-        animate={{ opacity: [0.68, 1, 0.68] }}
-        transition={{ duration: 1.4, repeat: Infinity, delay: index * 0.08, ease: 'easeInOut' }}
-      >
-        <motion.div
-          className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-transparent via-white/70 to-transparent dark:via-white/10"
-          animate={{ x: ['-140%', '520%'] }}
-          transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <div className="relative flex gap-3">
-          <div className="h-20 w-20 shrink-0 rounded-[18px] bg-gd/[0.08]" />
-          <div className="min-w-0 flex-1 space-y-2 py-1">
-            <div className="h-3.5 w-4/5 rounded-full bg-black/8 dark:bg-white/10" />
-            <div className="h-3 w-2/3 rounded-full bg-black/6 dark:bg-white/8" />
-            <div className="h-3 w-full rounded-full bg-black/5 dark:bg-white/7" />
-            <div className="h-3 w-1/2 rounded-full bg-black/5 dark:bg-white/7" />
-          </div>
-        </div>
-      </motion.div>
-    ))}
-  </div>
-));
-
-CatalogLocalLoadingState.displayName = 'CatalogLocalLoadingState';
-
-const ExerciseCatalogItem = React.memo(({ exercise, presentation, isSelected, onSelect }: ExerciseCatalogItemProps) => {
-  const rowRef = useRef<HTMLButtonElement | null>(null);
-  const [shouldLoadImage, setShouldLoadImage] = useState(false);
-  const { imageUrl, isLoading } = useExerciseImageById(exercise.id, shouldLoadImage);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
-
-  useEffect(() => {
-    if (!rowRef.current || shouldLoadImage) {
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setShouldLoadImage(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '220px' });
-
-    observer.observe(rowRef.current);
-    return () => observer.disconnect();
-  }, [shouldLoadImage]);
-
-  useEffect(() => {
-    setImageLoaded(false);
-    setImageFailed(false);
-  }, [imageUrl]);
-
-  const translated = useExerciseTranslation(exercise.id, presentation.displayName, exercise.instructions);
-  const showImageLoading = !shouldLoadImage || isLoading || Boolean(imageUrl && !imageLoaded && !imageFailed);
-  const visibleInstructions = translated.instructions.length > 0
-    ? translated.instructions.slice(0, 3)
-    : presentation.instructions.slice(0, 3);
-
-  return (
-    <button
-      ref={rowRef}
-      onClick={onSelect}
-      aria-label={presentation.displayName}
-      className={cn(
-        'grid w-full grid-cols-[96px_minmax(0,1fr)] gap-3 rounded-[20px] border p-3 text-left transition-all active:scale-[0.99]',
-        isSelected
-          ? 'border-gd/45 bg-gd/10 shadow-[0_16px_32px_rgba(37,99,235,0.12)]'
-          : 'border-black/6 bg-white/70 hover:border-gd/22 hover:bg-gd/[0.05] dark:border-white/8 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]',
-      )}
-    >
-      <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-black/6 bg-black/[0.04] dark:border-white/8 dark:bg-white/[0.05]">
-        {imageUrl && !imageFailed ? (
-          <div className="relative h-full w-full">
-            <img
-              src={imageUrl}
-              alt={exercise.name}
-              className={cn('h-full w-full object-cover transition-opacity', imageLoaded ? 'opacity-100' : 'opacity-0')}
-              referrerPolicy="no-referrer"
-              onLoad={() => setImageLoaded(true)}
-              onError={() => setImageFailed(true)}
-            />
-            {showImageLoading && (
-              <ExerciseImageLoadingIndicator
-                iconSize={16}
-                className="absolute inset-0"
-              />
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center text-grl">
-            {showImageLoading ? (
-              <ExerciseImageLoadingIndicator iconSize={16} />
-            ) : (
-              <ImageOff size={16} />
-            )}
-          </div>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-[14px] font-black leading-snug text-dk dark:text-white">{translated.name}</p>
-          {isSelected ? <CheckCircle2 size={16} className="shrink-0 text-gd" /> : null}
-        </div>
-        <p className="mt-1 text-[12.5px] font-semibold text-gr dark:text-white/45">
-          {presentation.targetLabel} • {presentation.equipmentLabel}
-        </p>
-        <p className="mt-1 line-clamp-2 text-[12.5px] font-medium text-gr dark:text-white/55">
-          {presentation.description}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <span className="rounded-full border border-gd/18 bg-gd/[0.08] px-2 py-0.5 text-xs font-black text-gd">
-            {presentation.instructions.length} passos
-          </span>
-          <span className="rounded-full border border-black/8 bg-white/70 px-2 py-0.5 text-xs font-bold text-gr dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50">
-            {presentation.environment === 'academia' ? 'Academia' : 'Casa'}
-          </span>
-        </div>
-        {visibleInstructions.length > 0 && (
-          <ol className="mt-3 space-y-1.5 border-t border-black/6 pt-3 dark:border-white/8">
-            {visibleInstructions.map((step, index) => (
-              <li key={`${exercise.id}-catalog-step-${index}`} className="flex gap-2 text-[12.5px] font-medium leading-relaxed text-gr dark:text-white/55">
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gd/10 text-[11px] font-black text-gd">
-                  {index + 1}
-                </span>
-                <span className="line-clamp-2">{step}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-    </button>
-  );
-});
-
-ExerciseCatalogItem.displayName = 'ExerciseCatalogItem';
+import {
+  TranslatedName,
+  TranslatedInstructions,
+  EXERCISE_RECOMMENDATION_OVERRIDES,
+  STATIC_EXERCISE_MAP,
+  PHASES_INFO,
+  LEVEL_WARMUPS,
+  COACH_TIPS,
+  CUSTOM_WORKOUT_CATALOG_LIMIT,
+  CUSTOM_WORKOUT_CATALOG_BATCH_SIZE,
+  createEmptyCustomExercise,
+  ExerciseImageLoadingIndicator,
+  ResolvedExerciseImage,
+  CATALOG_BODY_FILTERS,
+  CATALOG_EQUIPMENT_FILTERS,
+  CATALOG_ENVIRONMENT_FILTERS,
+  ExerciseCatalogLoadingState,
+  CatalogLocalLoadingState,
+  ExerciseCatalogItem,
+  type ExerciseRecommendationOverride,
+  type SelectedExercise,
+  type CustomExerciseDraft,
+  type ResolvedExerciseImageProps,
+  type ExerciseCatalogItemProps,
+  type ExerciseCatalogEntry,
+} from './parts';
 
 export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiveTab: (tab: string) => void, setActiveSubTab: (tab: string | null) => void }) => {
   const { state, toggleWorkout, setExperienceLevel, updateState, addCustomWorkout, deleteCustomWorkout, saveWorkoutSession, awardXP, unlockBadge, toggleFavoriteExercise } = useAppContext();
-  const { workoutTimer, updateWorkoutTimer } = useTimerContext();
+  const { workoutTimer, updateWorkoutTimer } = useWorkoutTimer();
   const { playSound } = useSoundContext();
   const { entitlements, openUpgrade } = useBilling();
   const [workoutType, setWorkoutType] = useState<'casa' | 'academia'>('casa');
@@ -633,6 +111,12 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const [showWorkoutSuccess, setShowWorkoutSuccess] = useState(false);
   const [treinosTab, setTreinosTab] = useState<'biblioteca' | 'ativo'>('biblioteca');
   const [selectedExercise, setSelectedExercise] = useState<SelectedExercise | null>(null);
+  // Voltar e Esc fecham o modal de cima em vez de trocar de tela (B12).
+  useModalDismiss(!!selectedExercise, () => setSelectedExercise(null));
+  useModalDismiss(showCustomModal, () => setShowCustomModal(false));
+  useModalDismiss(showCancelModal, () => setShowCancelModal(false));
+  useModalDismiss(!!pendingWorkoutData, () => setPendingWorkoutData(null));
+  useModalDismiss(showWorkoutSuccess, () => setShowWorkoutSuccess(false));
   const [customTitle, setCustomTitle] = useState('');
   const [customExercises, setCustomExercises] = useState<CustomExerciseDraft[]>([]);
   const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseDbCatalogExercise[]>([]);
@@ -668,8 +152,15 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   // Workout Tracker State
   const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
   const [pendingSession, setPendingSession] = useState<WorkoutSession | null>(() => {
-    const saved = sessionStorage.getItem('fitness_pendingWorkoutSession');
-    return saved ? JSON.parse(saved) : null;
+    // Rascunho corrompido não pode derrubar a tela (B28).
+    try {
+      const saved = sessionStorage.getItem('fitness_pendingWorkoutSession');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return parsed && typeof parsed === 'object' && Array.isArray(parsed.exercises) ? parsed as WorkoutSession : null;
+    } catch {
+      sessionStorage.removeItem('fitness_pendingWorkoutSession');
+      return null;
+    }
   });
 
   useEffect(() => {
@@ -681,7 +172,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
   const [restTimer, setRestTimer] = useState<number>(0);
   const [isResting, setIsResting] = useState(false);
-  const restIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  // Fim do descanso pelo relógio: com a tela bloqueada o intervalo quase não roda (B8).
+  const restEndsAtRef = useRef<number | null>(null);
   const catalogListRef = useRef<HTMLDivElement>(null);
 
   const initialLevel = (state.experienceLevel as keyof typeof WORKOUTS) || 'intermediate';
@@ -708,26 +200,53 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   }, [originalExerciseById]);
 
   // Rest Timer Logic
-  useEffect(() => {
-    if (isResting && restTimer > 0) {
-      restIntervalRef.current = setInterval(() => {
-        setRestTimer(prev => {
-          if (prev <= 1) {
-            setIsResting(false);
-            playSound('UI');
-            if (restIntervalRef.current) clearInterval(restIntervalRef.current);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
-      if (restIntervalRef.current) clearInterval(restIntervalRef.current);
+  const startRest = React.useCallback((seconds: number) => {
+    const safe = Math.max(0, Math.min(600, Math.round(seconds)));
+    setRestTimer(safe);
+    if (safe <= 0) {
+      restEndsAtRef.current = null;
+      setIsResting(false);
+      void cancelTimerAlert('rest');
+      return;
     }
-    return () => {
-      if (restIntervalRef.current) clearInterval(restIntervalRef.current);
+    restEndsAtRef.current = Date.now() + safe * 1000;
+    setIsResting(true);
+    void scheduleTimerAlert('rest', new Date(restEndsAtRef.current), 'Descanso encerrado', 'Hora da próxima série.');
+  }, []);
+
+  const pauseRest = React.useCallback(() => {
+    restEndsAtRef.current = null;
+    setIsResting(false);
+    void cancelTimerAlert('rest');
+  }, []);
+
+  const adjustRest = React.useCallback((seconds: number) => {
+    if (isResting) startRest(seconds);
+    else setRestTimer(Math.max(0, Math.min(600, seconds)));
+  }, [isResting, startRest]);
+
+  useEffect(() => {
+    if (!isResting) return;
+    const tickRest = () => {
+      const endsAt = restEndsAtRef.current;
+      if (!endsAt) return;
+      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setRestTimer(remaining);
+      if (remaining === 0) {
+        restEndsAtRef.current = null;
+        setIsResting(false);
+        playSound('UI');
+        triggerHaptic('medium');
+      }
     };
-  }, [isResting, restTimer, playSound]);
+    tickRest();
+    const interval = setInterval(tickRest, 500);
+    document.addEventListener('visibilitychange', tickRest);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', tickRest);
+    };
+  }, [isResting, playSound]);
 
   const handleStartWorkout = (workoutData: any) => {
     if (activeSession) {
@@ -801,47 +320,42 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     if (!activeSession) return;
     triggerHaptic('light');
     playSound('UI');
-    const newSession = { ...activeSession };
-    const exercise = newSession.exercises.find(ex => ex.exerciseId === exerciseId);
-    if (exercise) {
-      const lastSet = exercise.sets[exercise.sets.length - 1];
-      exercise.sets.push({
-        id: `set-${Date.now()}`,
-        type: 'N',
-        weight: lastSet?.weight || 0,
-        reps: lastSet?.reps || 0,
-        completed: false
-      });
-      setActiveSession(newSession);
-    }
+    // Cópias novas em vez de alterar o estado anterior.
+    if (!activeSession.exercises.some(ex => ex.exerciseId === exerciseId)) return;
+    setActiveSession({
+      ...activeSession,
+      exercises: activeSession.exercises.map(ex => {
+        if (ex.exerciseId !== exerciseId) return ex;
+        const lastSet = ex.sets[ex.sets.length - 1];
+        return {
+          ...ex,
+          sets: [...ex.sets, { id: `set-${Date.now()}`, type: 'N' as const, weight: lastSet?.weight || 0, reps: lastSet?.reps || 0, completed: false }],
+        };
+      }),
+    });
   };
 
   const updateSet = (exerciseId: string, setId: string, updates: Partial<WorkoutSet>) => {
     if (!activeSession) return;
-    const newSession = { ...activeSession };
-    const exercise = newSession.exercises.find(ex => ex.exerciseId === exerciseId);
-    if (exercise) {
-      const setIndex = exercise.sets.findIndex(s => s.id === setId);
-      if (setIndex !== -1) {
-        exercise.sets[setIndex] = { ...exercise.sets[setIndex], ...updates };
-
-        // Recalculate volume and sets
-        let volume = 0;
-        let sets = 0;
-        newSession.exercises.forEach(ex => {
-          ex.sets.forEach(s => {
-            if (s.completed) {
-              volume += (s.weight || 0) * (s.reps || 0);
-              sets++;
-            }
-          });
-        });
-        newSession.totalVolume = volume;
-        newSession.totalSets = sets;
-
-        setActiveSession(newSession);
+    const target = activeSession.exercises.find(ex => ex.exerciseId === exerciseId);
+    if (!target || !target.sets.some(s => s.id === setId)) return;
+    // Carga e repetições nunca negativas: −100 kg × −20 dava volume positivo e liberava conquista (B17).
+    const clean: Partial<WorkoutSet> = { ...updates };
+    if (clean.weight !== undefined) clean.weight = Math.min(1000, Math.max(0, Number(clean.weight) || 0));
+    if (clean.reps !== undefined) clean.reps = Math.min(1000, Math.max(0, Math.round(Number(clean.reps) || 0)));
+    const exercises = activeSession.exercises.map(ex => ex.exerciseId !== exerciseId ? ex : {
+      ...ex,
+      sets: ex.sets.map(s => s.id === setId ? { ...s, ...clean } : s),
+    });
+    let volume = 0;
+    let sets = 0;
+    exercises.forEach(ex => ex.sets.forEach(s => {
+      if (s.completed) {
+        volume += Math.max(0, s.weight || 0) * Math.max(0, s.reps || 0);
+        sets++;
       }
-    }
+    }));
+    setActiveSession({ ...activeSession, exercises, totalVolume: volume, totalSets: sets });
   };
 
   const toggleSetCompletion = (exerciseId: string, setId: string) => {
@@ -861,9 +375,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
         updateSet(exerciseId, setId, { completed: isNowCompleted });
 
         if (isNowCompleted) {
-          // Start rest timer
-          setRestTimer(restTime);
-          setIsResting(true);
+          // Descanso do próprio exercício quando ele tem um; senão, o do nível.
+          const ownRest = Number(getOriginalExercise(exercise.catalogExerciseId || exerciseId)?.restTime ?? getOriginalExercise(exerciseId)?.restTime);
+          startRest(ownRest > 0 && ownRest <= 600 ? ownRest : restTime);
         }
       }
     }
@@ -899,6 +413,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return () => window.removeEventListener('app-back-request', handleAppBackRequest);
   }, [activeSession, playSound]);
 
+  // Sessão aberta em tela cheia: sem a barra de navegação e com a tela acesa (M1).
+  useFocusMode(treinosTab === 'ativo' && !!activeSession);
+
   const restTime = useMemo(() => {
     if (activeWorkout === 'beginner') return 60;
     if (activeWorkout === 'intermediate') return 45;
@@ -915,7 +432,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     return false;
   }, [state.experienceLevel, totalWorkoutsCompleted]);
 
-  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
+  const currentDay = useJourneyDay(state.startDate);
 
   const completedExercises = useMemo(() => state.workouts[currentDay] || [], [state.workouts, currentDay]);
 
@@ -925,10 +442,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     if (!isDone) {
       triggerHaptic('success');
       playSound('SUCCESS');
-      // Reset and start timer for rest/next set tracking
-      updateWorkoutTimer({ time: 0, running: true, isCountdown: false });
+      // Antes ligava um cronômetro global que nunca parava e zerava a sessão pendente (B21).
     }
-  }, [completedExercises, toggleWorkout, currentDay, playSound, updateWorkoutTimer]);
+  }, [completedExercises, toggleWorkout, currentDay, playSound]);
 
   const formatTime = React.useCallback((s: number) => {
     const mins = Math.floor(s / 60);
@@ -939,7 +455,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
   const lastPerformanceByExercise = useMemo(() => {
     const map = new Map<string, WorkoutSet[]>();
     const history = state.workoutHistory ?? [];
-    for (let i = history.length - 1; i >= 0; i--) {
+    // O histórico vem do mais novo para o mais antigo: a primeira ocorrência é a mais recente (B26).
+    for (let i = 0; i < history.length; i++) {
       const session = history[i];
       for (const exercise of session.exercises) {
         if (!map.has(exercise.name) && exercise.sets.length > 0) {
@@ -1019,12 +536,17 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
     });
   }, [customExercises.length]);
 
+  // Os próprios estados de carregamento não podem estar nas dependências: o efeito rodava de novo,
+  // cancelava a carga em andamento e o indicador ficava girando para sempre (B20).
+  const catalogLoadStartedRef = useRef(false);
   useEffect(() => {
-    if (!showCustomModal || exerciseCatalog.length > 0 || isExerciseCatalogLoading || hasAttemptedExerciseCatalogLoad) {
+    if (!showCustomModal || exerciseCatalog.length > 0 || catalogLoadStartedRef.current) {
       return;
     }
+    catalogLoadStartedRef.current = true;
 
     let isCancelled = false;
+    let finished = false;
 
     const loadExerciseCatalog = async () => {
       setIsExerciseCatalogLoading(true);
@@ -1060,6 +582,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
           setExerciseCatalogError('Falha ao carregar a biblioteca de exercícios.');
         }
       } finally {
+        finished = true;
         if (!isCancelled) {
           setIsExerciseCatalogLoading(false);
         }
@@ -1070,8 +593,14 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
     return () => {
       isCancelled = true;
+      if (!finished) {
+        // Modal fechado no meio da carga: libera para tentar de novo na próxima abertura.
+        catalogLoadStartedRef.current = false;
+        setIsExerciseCatalogLoading(false);
+        setHasAttemptedExerciseCatalogLoad(false);
+      }
     };
-  }, [exerciseCatalog.length, hasAttemptedExerciseCatalogLoad, isExerciseCatalogLoading, showCustomModal, workoutType]);
+  }, [exerciseCatalog.length, showCustomModal]);
 
   useEffect(() => {
     if (!showCustomModal && exerciseCatalog.length === 0) {
@@ -1382,7 +911,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
             },
             {
               icon: CheckCircle2,
-              label: 'Exercicios',
+              label: 'Exercícios',
               value: activeSession ? `${trackerCompletedExercises}/${activeSession.exercises.length}` : '0/0',
               helper: 'concluídos',
             },
@@ -1911,7 +1440,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
 
                       <div className="ml-auto flex items-center gap-1.5 rounded-[18px] border border-black/6 bg-black/[0.03] px-2 py-2 dark:border-white/8 dark:bg-white/[0.04] lg:ml-0">
                         <button
-                          onClick={() => { playSound('UI'); setRestTimer(Math.max(0, restTimer - 15)); }}
+                          onClick={() => { playSound('UI'); adjustRest(restTimer - 15); }}
                           aria-label="-15 segundos"
                           className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
                         >
@@ -1919,7 +1448,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                         </button>
                         <span className="w-[66px] text-center font-mono text-xl font-black tabular-nums text-gd">{formatTime(restTimer)}</span>
                         <button
-                          onClick={() => { playSound('UI'); setRestTimer(restTimer + 15); }}
+                          onClick={() => { playSound('UI'); adjustRest(restTimer + 15); }}
                           aria-label="+15 segundos"
                           className="tracker-rest-control flex h-8 w-8 items-center justify-center rounded-[14px] bg-black/[0.05] text-dk transition-colors hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white"
                         >
@@ -1931,8 +1460,8 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                     <button
                       onClick={() => {
                         playSound('UI');
-                        if (isResting) { setIsResting(false); }
-                        else { if (restTimer === 0) setRestTimer(restTime); setIsResting(true); }
+                        if (isResting) pauseRest();
+                        else startRest(restTimer === 0 ? restTime : restTimer);
                       }}
                       className={cn(
                         'tracker-rest-action inline-flex shrink-0 items-center justify-center gap-2 rounded-[20px] px-5 py-3 text-sm font-black text-white transition-all max-[375px]:w-full',
@@ -2110,6 +1639,10 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               inputMode="decimal"
                               placeholder="0"
                               value={set.weight || ''}
+                              min="0"
+                              max="1000"
+                              step="0.5"
+                              aria-label={`Carga da série ${idx + 1} em kg`}
                               onChange={(e) => updateSet(ex.exerciseId, set.id, { weight: parseFloat(e.target.value) || 0 })}
                               className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
                             />
@@ -2119,6 +1652,9 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                               inputMode="numeric"
                               placeholder="0"
                               value={set.reps || ''}
+                              min="0"
+                              max="1000"
+                              aria-label={`Repetições da série ${idx + 1}`}
                               onChange={(e) => updateSet(ex.exerciseId, set.id, { reps: parseInt(e.target.value) || 0 })}
                               className="tracker-set-input w-full px-1.5 py-2 text-center text-sm font-black text-dk transition-all outline-none placeholder:text-black/20 focus:ring-2 focus:ring-gd/60 dark:text-white dark:placeholder:text-white/20"
                             />
@@ -2794,7 +2330,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                         min="0"
                                         max="600"
                                         value={ex.restTime ?? 60}
-                                        onChange={(e) => updateCustomExerciseDraft(idx, { restTime: Number(e.target.value) })}
+                                        onChange={(e) => updateCustomExerciseDraft(idx, { restTime: Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0))) })}
                                         className="w-full rounded-lg border border-cd bg-sb px-3 py-2 pr-6 text-xs font-bold outline-none focus:border-gd dark:border-white/10 dark:bg-black/20"
                                       />
                                       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gr">s</span>
@@ -3210,7 +2746,7 @@ export const Treinos = React.memo(({ setActiveTab, setActiveSubTab }: { setActiv
                                       value={ex.restTime ?? 60}
                                       onChange={(e) => {
                                         const newExs = [...customExercises];
-                                        newExs[idx] = { ...newExs[idx], restTime: Number(e.target.value) };
+                                        newExs[idx] = { ...newExs[idx], restTime: Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0))) };
                                         setCustomExercises(newExs);
                                       }}
                                       className="w-full rounded-lg border border-cd bg-sb px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-black/20"

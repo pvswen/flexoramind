@@ -52,7 +52,7 @@ export function useDeviceSteps(): UseDeviceStepsApi {
   checkinsRef.current = state.dailyCheckins;
   const [steps, setSteps] = React.useState(() => state.dailyCheckins?.[getTodayKey()]?.steps || 0);
   const [isTracking, setIsTracking] = React.useState(false);
-  const [statusText, setStatusText] = React.useState('Aguardando inicio...');
+  const [statusText, setStatusText] = React.useState('Aguardando início…');
 
   // Refs for stable access inside event handlers
   const isTrackingRef = React.useRef(false);
@@ -194,7 +194,9 @@ export function useDeviceSteps(): UseDeviceStepsApi {
 
   React.useEffect(() => () => {
     window.removeEventListener('devicemotion', handleMotion as EventListener);
-  }, [handleMotion]);
+    // Salva o que ainda não foi gravado (a gravação normal acontece a cada 20 passos; B22).
+    if (isTrackingRef.current) persistSteps(stepsRef.current);
+  }, [handleMotion, persistSteps]);
 
   // Pause/continue tracking based on app visibility (background mode)
   React.useEffect(() => {

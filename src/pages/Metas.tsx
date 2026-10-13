@@ -1,4 +1,4 @@
-import { localDateKey } from '../utils/dateKey';
+import { localDateKey, daysUntil } from '../utils/dateKey';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -12,6 +12,8 @@ import { CardGlow } from '../components/CardGlow';
 import { cn, glassCardClass, appInteractiveCardClass } from '../lib/utils';
 import { pageTransition, panelTransition } from '../lib/motion';
 import { triggerHaptic } from '../utils/haptic';
+import { useModalDismiss } from '../hooks/useModalDismiss';
+import { AppDialog } from '../components/AppDialog';
 
 const CATEGORY_ICONS = {
   physical: Dumbbell,
@@ -62,6 +64,8 @@ export const Metas = React.memo(() => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(showTemplates, () => setShowTemplates(false));
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const goals = state.goals || [];
@@ -87,21 +91,24 @@ export const Metas = React.memo(() => {
   const handleUpdateProgress = (goal: Goal, newValue: number) => {
     triggerHaptic('light');
     updateGoalProgress(goal.id, Math.max(0, newValue));
-    if (newValue >= goal.targetValue && !goal.completedAt) {
+    // Meta com alvo 0 ou negativo era concluída no primeiro toque e dava +50 XP (B17).
+    if (goal.targetValue > 0 && newValue >= goal.targetValue && !goal.completedAt) {
       triggerHaptic('success');
       awardXP(50, 'Meta concluída!', 'mental');
     }
   };
 
+  // Diálogos do app no lugar de confirm() e prompt() do navegador (M9).
+  const [goalToDelete, setGoalToDelete] = useState<string | null>(null);
+  const [progressGoal, setProgressGoal] = useState<Goal | null>(null);
+
   const handleDelete = (id: string) => {
     triggerHaptic('light');
-    if (confirm('Tem certeza que deseja excluir esta meta?')) {
-      deleteGoal(id);
-    }
+    setGoalToDelete(id);
   };
 
   const progressPercentage = (current: number, target: number) =>
-    Math.min(100, Math.round((current / target) * 100));
+    target > 0 ? Math.min(100, Math.max(0, Math.round((current / target) * 100))) : 0;
 
   return (
     <motion.div
@@ -227,11 +234,12 @@ export const Metas = React.memo(() => {
                         </p>
                         {/* Countdown de prazo — Fase 6.3 */}
                         {goal.deadline && (() => {
-                          const daysLeft = Math.max(0, Math.round((new Date(goal.deadline).getTime() - Date.now()) / 86400000));
-                          const urgency = daysLeft === 0 ? 'text-red-500 bg-red-500/10' : daysLeft <= 3 ? 'text-orange-400 bg-orange-400/10' : daysLeft <= 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-gd bg-gd/10';
+                          const daysLeft = daysUntil(goal.deadline);
+                          if (daysLeft === null) return null;
+                          const urgency = daysLeft <= 0 ? 'text-red-500 bg-red-500/10' : daysLeft <= 3 ? 'text-orange-400 bg-orange-400/10' : daysLeft <= 7 ? 'text-yellow-400 bg-yellow-400/10' : 'text-gd bg-gd/10';
                           return (
                             <span className={cn('inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-xs font-black', urgency)}>
-                              {daysLeft === 0 ? '🔥 Vence hoje!' : daysLeft === 1 ? '⚡ Amanhã' : `📅 ${daysLeft} dias`}
+                              {daysLeft < 0 ? `Atrasada há ${-daysLeft} ${daysLeft === -1 ? 'dia' : 'dias'}` : daysLeft === 0 ? '🔥 Vence hoje!' : daysLeft === 1 ? '⚡ Amanhã' : `📅 ${daysLeft} dias`}
                             </span>
                           );
                         })()}
@@ -239,12 +247,14 @@ export const Metas = React.memo(() => {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => setEditingGoal(goal)}
+                          aria-label={`Editar meta ${goal.title}`}
                           className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-dk dark:hover:text-white transition-colors active:scale-95 select-none"
                         >
                           <Edit2 size={14} />
                         </button>
                         <button
                           onClick={() => handleDelete(goal.id)}
+                          aria-label={`Excluir meta ${goal.title}`}
                           className="p-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 hover:text-red-500 transition-colors active:scale-95 select-none"
                         >
                           <Trash2 size={14} />
@@ -299,12 +309,7 @@ export const Metas = React.memo(() => {
                         </button>
                       )}
                       <button
-                        onClick={() => {
-                          const newValue = prompt(`Atualizar progresso (${goal.unit}):`, goal.currentValue.toString());
-                          if (newValue !== null) {
-                            handleUpdateProgress(goal, parseFloat(newValue) || 0);
-                          }
-                        }}
+                        onClick={() => setProgressGoal(goal)}
                         className="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/5 text-gr dark:text-white/60 text-xs font-bold hover:bg-black/10 transition-colors"
                       >
                         Editar
@@ -399,6 +404,34 @@ export const Metas = React.memo(() => {
           </div>
         </section>
       )}
+
+      <AppDialog
+        open={!!goalToDelete}
+        title="Excluir esta meta?"
+        message="O progresso registrado nela também será apagado."
+        confirmLabel="Excluir"
+        destructive
+        onConfirm={() => { if (goalToDelete) deleteGoal(goalToDelete); setGoalToDelete(null); }}
+        onCancel={() => setGoalToDelete(null)}
+      />
+      <AppDialog
+        open={!!progressGoal}
+        title="Atualizar progresso"
+        confirmLabel="Salvar"
+        input={{
+          label: progressGoal ? `Valor atual (${progressGoal.unit})` : 'Valor atual',
+          initialValue: String(progressGoal?.currentValue ?? ''),
+          validate: (value) => {
+            const n = parseFloat(value.replace(',', '.'));
+            return Number.isFinite(n) && n >= 0 ? null : 'Digite um número igual ou maior que zero.';
+          },
+        }}
+        onConfirm={(value) => {
+          if (progressGoal && value !== undefined) handleUpdateProgress(progressGoal, parseFloat(value.replace(',', '.')));
+          setProgressGoal(null);
+        }}
+        onCancel={() => setProgressGoal(null)}
+      />
 
       {/* Templates Modal */}
       <AnimatePresence>
@@ -528,6 +561,8 @@ interface GoalFormModalProps {
 }
 
 function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(true, onClose);
   const [title, setTitle] = useState(goal?.title || '');
   const [category, setCategory] = useState<Goal['category']>(goal?.category || 'physical');
   const [targetType, setTargetType] = useState<Goal['targetType']>(goal?.targetType || 'custom');
@@ -538,13 +573,14 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !targetValue) return;
+    const parsedTarget = parseFloat(targetValue.replace(',', '.'));
+    if (!title.trim() || !(parsedTarget > 0)) return;
 
     onSave({
       title,
       category,
       targetType,
-      targetValue: parseFloat(targetValue) || 0,
+      targetValue: parsedTarget,
       currentValue: goal?.currentValue ?? 0,
       unit,
       deadline: deadline || undefined,
@@ -644,6 +680,8 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
                 value={targetValue}
                 onChange={(e) => setTargetValue(e.target.value)}
                 placeholder="0"
+                min="0.01"
+                step="any"
                 className="w-full p-3 rounded-xl border-2 border-transparent bg-cr dark:bg-white/5 focus:border-gd outline-none text-sm font-medium"
                 required
               />
@@ -697,7 +735,8 @@ function GoalFormModal({ goal, onClose, onSave }: GoalFormModalProps) {
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 rounded-xl bg-gd text-white font-bold shadow-lg shadow-gd/25 hover:opacity-90 transition-opacity"
+              disabled={!title.trim() || !(parseFloat(targetValue.replace(',', '.')) > 0)}
+              className="flex-1 py-3 rounded-xl bg-gd text-white font-bold shadow-lg shadow-gd/25 hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {goal ? 'Salvar' : 'Criar meta'}
             </button>

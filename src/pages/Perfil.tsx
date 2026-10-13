@@ -19,6 +19,9 @@ import { useBilling } from '../billing/BillingContext';
 import { PlanComparison } from '../billing/PlanComparison';
 import { ProReportsPanel } from '../billing/ProReportsPanel';
 import { triggerHaptic } from '../utils/haptic';
+import { ageFromDob } from '../utils/dateKey';
+import { RANGES, inRange, rangeMessage } from '../utils/validation';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 const CROP_MAX_SIZE = 280;
 const CROP_MIN_SIZE = 220;
@@ -57,6 +60,8 @@ function ImageCropper({ src, onConfirm, onCancel }: {
   onConfirm: (dataUrl: string) => void;
   onCancel: () => void;
 }) {
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(true, onCancel);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -378,7 +383,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentBadgeId = state.customization?.activeBadge || '';
-  const { isPro, openCheckout, loading: billingLoading } = useBilling();
+  const { isPro, openCheckout, loading: billingLoading, isPaymentConfigured } = useBilling();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
 
   // Keep form state in sync with AppContext (handles Firestore updates from other devices)
@@ -410,13 +415,9 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
     if (!dob) return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: 0, age: 0 };
     
-    const birthDate = new Date(dob);
-    if (isNaN(birthDate.getTime())) return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: 0, age: 0 };
-    
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+    const parsedAge = ageFromDob(dob);
+    if (parsedAge === null) return { bmi: bmi.toFixed(1), bmiCategory, bmiColor, bmr: 0, age: 0 };
+    const age = parsedAge;
 
     const bmr = gender === 'male' 
       ? (10 * w) + (6.25 * (h * 100)) - (5 * age) + 5
@@ -562,10 +563,20 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    playSound('SUCCESS');
-    setIsLoading(true);
     setMessage('');
     setError('');
+    // Peso negativo ou altura zero não podem ser salvos (B17). Altura aceita metros (1,75) ou centímetros (175).
+    {
+      const h = parseFloat(height.replace(',', '.'));
+      const w = parseFloat(weight.replace(',', '.'));
+      const wg = parseFloat(weightGoal.replace(',', '.'));
+      const heightCm = h > 0 && h < 3 ? h * 100 : h;
+      if (!isNaN(w) && !inRange(w, RANGES.weightKg)) { setError(rangeMessage('O peso', RANGES.weightKg, 'kg')); return; }
+      if (!isNaN(wg) && !inRange(wg, RANGES.weightKg)) { setError(rangeMessage('A meta de peso', RANGES.weightKg, 'kg')); return; }
+      if (!isNaN(h) && !inRange(heightCm, RANGES.heightCm)) { setError(rangeMessage('A altura', RANGES.heightCm, 'cm')); return; }
+    }
+    playSound('SUCCESS');
+    setIsLoading(true);
 
     try {
       const h = parseFloat(height.replace(',', '.'));
@@ -986,7 +997,7 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
 
               <PlanComparison compact showCta={false} />
 
-              <button
+              {isPaymentConfigured ? <button
                 type="button"
                 disabled={isStartingCheckout || billingLoading}
                 onClick={async () => {
@@ -997,8 +1008,10 @@ export function Perfil({ setActiveTab, onGoToSettings }: { setActiveTab?: (id: s
                 className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gd px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-gd/25 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 <Crown size={17} />
-                {isStartingCheckout ? 'Abrindo checkout...' : 'Assinar Premium'}
-              </button>
+                {isStartingCheckout ? 'Abrindo checkout…' : 'Assinar Premium'}
+              </button> : (
+                <p className="text-xs font-semibold text-gr dark:text-white/55">A assinatura ainda não está disponível neste app.</p>
+              )}
             </div>
           )}
         </div>

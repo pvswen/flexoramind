@@ -1,20 +1,22 @@
 import React from 'react';
+import { keepNewest } from '../services/historyLimits';
+import { ageFromDob } from '../utils/dateKey';
 import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroState, SelfCareTimerState, WorkoutTimerState, CustomMeal, AppState, HealthMetrics, SupplementLog, AppReminder, Goal, CustomWorkout, WorkoutSet, WorkoutSession, DayData, DiaryEntry } from './appState';
 
 export function useWeightActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
   const updateWeight = React.useCallback((weight: number) => {
     setState((prev) => {
-      const newHistory = [...(prev.weightHistory || []), { date: new Date().toISOString(), weight }];
-      
+      const newHistory = keepNewest([...(prev.weightHistory || []), { date: new Date().toISOString(), weight }], 'weightHistory', false);
+      if (!Number.isFinite(weight) || weight <= 0) return prev;
+
       // Calculate new health metrics
       const h = prev.height > 3 ? prev.height / 100 : prev.height;
+      // Sem altura ou data de nascimento válidas, só o peso é registrado (IMC e TMB davam NaN ou infinito; B15/B17).
+      const age = ageFromDob(prev.dob);
+      if (!(h > 0) || age === null) {
+        return { ...prev, weight, weightHistory: newHistory };
+      }
       const bmi = weight / Math.pow(h, 2);
-      
-      const birthDate = new Date(prev.dob);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
       
       const bmr = prev.gender === 'male' 
         ? (10 * weight) + (6.25 * (h * 100)) - (5 * age) + 5
@@ -38,7 +40,7 @@ export function useWeightActions(setState: React.Dispatch<React.SetStateAction<A
         ...prev, 
         weight, 
         weightHistory: newHistory,
-        healthHistory: [...(prev.healthHistory || []), newHealthMetric]
+        healthHistory: keepNewest([...(prev.healthHistory || []), newHealthMetric], 'healthHistory', false)
       };
     });
   }, []);

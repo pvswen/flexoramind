@@ -57,7 +57,8 @@ export function ToastContainer() {
   };
 
   return createPortal(
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+    // Avisos lidos pelo leitor de tela sem tirar o foco (B30).
+    <div role="status" aria-live="polite" className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
       <AnimatePresence>
         {toasts.map((toast) => {
           const Icon = icons[toast.type];
@@ -74,12 +75,13 @@ export function ToastContainer() {
                 colors[toast.type]
               )}
             >
-              <Icon size={18} className="shrink-0" />
+              <Icon size={18} className="shrink-0" aria-hidden="true" />
               <p className="text-sm font-medium text-dk dark:text-white pr-2">
                 {toast.message}
               </p>
               <button
                 onClick={() => removeToast(toast.id)}
+                aria-label="Fechar aviso"
                 className="shrink-0 p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               >
                 <X size={14} />

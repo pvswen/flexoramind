@@ -1,7 +1,10 @@
 import { localDateKey } from '../../utils/dateKey';
+import { useLocalDateKey } from '../../hooks/useLocalDateKey';
+import { calculateStreak } from '../../utils/gamification';
+import { getJourneyDay } from '../../utils/journey';
 import { useAppContext, DayData, DiaryEntry } from '../../context/AppContext';
 import { WorkoutTimeline } from '../../components/WorkoutTimeline';
-import { MOOD_DATA, MOOD_EMOJIS, MODULES, TOTAL_TASKS } from '../../constants';
+import { MOOD_DATA, MOOD_EMOJIS, MODULES, TOTAL_TASKS, MEAL_PLAN } from '../../constants';
 import { WORKOUTS } from '../Treinos';
 import { CheckinGrid } from '../../components/CheckinGrid';
 import { useSoundContext } from '../../context/SoundContext';
@@ -12,10 +15,11 @@ import { openSystemNotificationSettings } from '../../utils/notificationSettings
 import { CardGlow } from '../../components/CardGlow';
 import { PageHero } from '../../components/PageHero';
 import React, { useState, useEffect } from 'react';
-import { Book, BookOpen, Dumbbell, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints, NotebookPen, Quote, Sparkles } from 'lucide-react';
+import { Book, BookOpen, Dumbbell, Utensils, CheckCircle2, Search, Calendar as CalendarIcon, Wind, Heart, Clock, Plus, Trash2, Flame, Moon, Activity, ChevronLeft, ChevronRight, Frown, Meh, Smile, SmilePlus, TrendingUp, Droplets, Scale, BarChart2, Bell, Pill, Lock, Footprints, NotebookPen, Quote, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { countDiaryWords, splitDiaryText } from '../../lib/diary';
 import { triggerHaptic } from '../../utils/haptic';
+import { useModalDismiss } from '../../hooks/useModalDismiss';
 
 
 
@@ -25,7 +29,9 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const { entitlements, openUpgrade } = useBilling();
     const startDate = React.useMemo(() => new Date(state.startDate + 'T00:00:00'), [state.startDate]);
 
-    const today = React.useMemo(() => new Date(), []);
+    const todayKey = useLocalDateKey();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const today = React.useMemo(() => new Date(), [todayKey]);
     const currentDay = today.getDate();
 
     const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -34,6 +40,8 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const [showDiaryForm, setShowDiaryForm] = useState(false);
     const [showYearPicker, setShowYearPicker] = useState(false);
     const [diaryToDelete, setDiaryToDelete] = useState<string | null>(null);
+    // Voltar e Esc fecham a confirmação (B12).
+    useModalDismiss(!!diaryToDelete, () => setDiaryToDelete(null));
 
     const yearRange = React.useMemo(() => {
         const start = viewYear - 6;
@@ -79,7 +87,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>('default');
     const [saveMessage, setSaveMessage] = useState<string | null>(null);
     const [calTab, setCalTab] = useState<'calendario' | 'treinos' | 'lembretes' | 'resumo'>('calendario');
-    const [dayCardTab, setDayCardTab] = useState<'diario' | 'saude' | 'treino'>('diario');
+    const [dayCardTab, setDayCardTab] = useState<'diario' | 'saude' | 'treino' | 'refeicoes'>('diario');
     const customReminderCount = state.reminders?.length || 0;
     const canAddCustomReminder = customReminderCount < entitlements.maxAdvancedReminders;
     const openAddReminder = React.useCallback(() => {
@@ -200,6 +208,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
     }, [text, selectedDay, state.diary, saveDiary, mood, energy, tags, wc, hasBonus, awardXP, getRelativeDayKey, viewYear, viewMonth]);
 
     const historyEntries = React.useMemo(() => (Object.entries(state.diary) as [string, any][]), [state.diary]);
+    // Busca adiada e lista em páginas de 20: antes tudo era desenhado e reprocessado a cada tecla (M10).
+    const deferredSearch = React.useDeferredValue(search);
+    const [historyLimit, setHistoryLimit] = useState(20);
+    useEffect(() => { setHistoryLimit(20); }, [deferredSearch]);
 
     const filteredEntries = React.useMemo(() => [...historyEntries]
         .sort((a, b) => Number(b[0]) - Number(a[0]))
@@ -212,10 +224,18 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                 ...parsed.activityLines,
                 ...(de.tags || []),
             ].join(' ').toLowerCase();
-            return !search || searchable.includes(search.toLowerCase());
-        }), [historyEntries, search]);
+            return !deferredSearch || searchable.includes(deferredSearch.toLowerCase());
+        }), [historyEntries, deferredSearch]);
 
-    const completedDays = React.useMemo(() => (Object.values(state.days) as DayData[]).filter(d => d.completed).length, [state.days]);
+    // Dias concluídos no mês corrente (antes contava a jornada inteira) e sequência real (B1).
+    const completedDays = React.useMemo(() => {
+        let n = 0;
+        for (let d = 1; d <= currentDay; d++) {
+            if ((state.days[getRelativeDayKey(today.getFullYear(), today.getMonth(), d)] as DayData | undefined)?.completed) n++;
+        }
+        return n;
+    }, [state.days, currentDay, today, getRelativeDayKey]);
+    const currentStreak = React.useMemo(() => calculateStreak(state.days, getJourneyDay(state.startDate, today)), [state.days, state.startDate, today]);
 
     const getDayStatus = React.useCallback((d: number) => {
         const viewingDate = new Date(viewYear, viewMonth, d);
@@ -234,8 +254,8 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
         { label: 'Dias concluídos', value: completedDays },
         { label: 'Dias restantes', value: Math.max(0, todayDaysInMonth - currentDay) },
         { label: 'Taxa de conclusão', value: `${Math.round((completedDays / todayDaysInMonth) * 100)}%` },
-        { label: 'Sequência atual', value: <>{(Object.values(state.days) as DayData[]).filter(d => d.completed).length} <Flame size={16} className="inline" /></> },
-    ], [completedDays, todayDaysInMonth, currentDay, state.days]);
+        { label: 'Sequência atual', value: <>{currentStreak} <Flame size={16} className="inline" /></> },
+    ], [completedDays, todayDaysInMonth, currentDay, currentStreak]);
     const activeReminders = React.useMemo(() => (state.reminders || []).filter(reminder => reminder.active).length, [state.reminders]);
     const diaryEntriesCount = React.useMemo(() => Object.keys(state.diary || {}).length, [state.diary]);
     const monthCompletionRate = React.useMemo(() => `${Math.round((completedDays / Math.max(1, todayDaysInMonth)) * 100)}%`, [completedDays, todayDaysInMonth]);
@@ -546,6 +566,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                 { id: 'diario' as const, label: 'Diário', icon: Book },
                                                 { id: 'saude' as const, label: 'Saúde', icon: Heart },
                                                 { id: 'treino' as const, label: 'Treino', icon: Dumbbell },
+                                                { id: 'refeicoes' as const, label: 'Refeições', icon: Utensils },
                                             ]).map(({ id, label, icon: Icon }) => (
                                                 <button
                                                     key={id}
@@ -782,6 +803,40 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                                                     );
                                                                 })}
                                                                 {wk.length > 4 && <p className="text-xs text-gr text-center">+{wk.length - 4} mais</p>}
+                                                            </div>
+                                                        );
+                                                    })()}
+                                                </motion.div>
+                                            )}
+                                            {dayCardTab === 'refeicoes' && (
+                                                // Painel do dia também mostra o cardápio daquele dia da semana (M2).
+                                                <motion.div key="dc-refeicoes" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }}>
+                                                    {(() => {
+                                                        const weekdayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+                                                        const weekday = selectedDay ? weekdayNames[new Date(viewYear, viewMonth, selectedDay).getDay()] : '';
+                                                        const plan = MEAL_PLAN.find(d => d.day === weekday);
+                                                        const hidden = new Set(state.hiddenSuggestions?.[weekday] || []);
+                                                        const meals = [
+                                                            ...(plan?.meals || []).filter(m => !hidden.has(`${m.type}-${m.name}`)).map(m => ({ key: `s-${m.type}-${m.name}`, type: m.type, name: m.name, kcal: m.kcal })),
+                                                            ...(state.customMeals?.[weekday] || []).map(m => ({ key: `c-${m.id}`, type: m.type, name: m.name, kcal: m.kcal })),
+                                                        ];
+                                                        if (!meals.length) return <p className="text-xs text-gr italic py-6 text-center">Nenhuma refeição planejada para {weekday.toLowerCase()}.</p>;
+                                                        const total = meals.reduce((sum, m) => sum + (Number(m.kcal) || 0), 0);
+                                                        return (
+                                                            <div className="space-y-2">
+                                                                {meals.map(m => (
+                                                                    <div key={m.key} className="flex items-center justify-between gap-3 rounded-xl bg-black/[0.03] px-3 py-2 dark:bg-white/[0.04]">
+                                                                        <div className="min-w-0">
+                                                                            <p className="text-xs font-bold text-gr dark:text-white/50">{m.type}</p>
+                                                                            <p className="truncate text-sm font-semibold text-dk dark:text-white">{m.name}</p>
+                                                                        </div>
+                                                                        <span className="shrink-0 text-xs font-bold text-gd">{m.kcal} kcal</span>
+                                                                    </div>
+                                                                ))}
+                                                                <div className="flex items-center justify-between pt-1">
+                                                                    <span className="text-xs font-bold text-gr">Cardápio de {weekday}: {total} kcal</span>
+                                                                    <button onClick={() => { playSound('UI'); setActiveTab('refeicoes'); }} className="text-xs font-bold text-gd">Abrir Refeições</button>
+                                                                </div>
                                                             </div>
                                                         );
                                                     })()}
@@ -1196,7 +1251,7 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     />
                                 </div>
                                 <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
-                                    {filteredEntries.length > 0 ? filteredEntries.map(([day, entry]) => {
+                                    {filteredEntries.length > 0 ? filteredEntries.slice(0, historyLimit).map(([day, entry]) => {
                                         const de = entry as DiaryEntry;
                                         const entryDate = new Date(startDate.getTime() + (Number(day) - 1) * 24 * 60 * 60 * 1000);
                                         const parsed = splitDiaryText(de.text);
@@ -1319,6 +1374,15 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                             <p className="text-sm font-semibold text-gr">Nenhuma entrada encontrada.</p>
                                         </div>
                                     )}
+                                    {filteredEntries.length > historyLimit && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setHistoryLimit((limit) => limit + 20)}
+                                            className="w-full rounded-xl border border-gd/25 py-2.5 text-sm font-bold text-gd hover:bg-gd/10"
+                                        >
+                                            Mostrar mais ({filteredEntries.length - historyLimit})
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -1333,10 +1397,10 @@ export const Calendario = React.memo(({ initialSubTab, setActiveTab, setActiveSu
                                     <span className="text-xs font-black text-gd">Progressão Semanal</span>
                                 </div>
                                 <div className="space-y-3">
-                                    {Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, w) => {
+                                    {Array.from({ length: Math.ceil(todayDaysInMonth / 7) }, (_, w) => {
                                         let dn = 0, tot = 0;
-                                        for (let d = w * 7 + 1; d <= Math.min(w * 7 + 7, daysInMonth) && d <= currentDay; d++) {
-                                            const dd = state.days[String(d)] as DayData;
+                                        for (let d = w * 7 + 1; d <= Math.min(w * 7 + 7, todayDaysInMonth) && d <= currentDay; d++) {
+                                            const dd = state.days[getRelativeDayKey(today.getFullYear(), today.getMonth(), d)] as DayData;
                                             if (dd) { tot++; if (dd.completed) dn++; }
                                         }
                                         const pct = tot ? Math.round((dn / tot) * 100) : 0;

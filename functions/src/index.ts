@@ -5,6 +5,7 @@ import { providerPlan, billingReturnUrl } from './billingPolicy.js';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import Stripe from 'stripe';
+import { APP_CHECK } from './appCheck.js';
 
 export { deleteAccount, deactivateAccount, reactivateAccount, processScheduledAccountDeletions } from './accountLifecycle.js';
 export { reportClientError } from './diagnostics.js';
@@ -322,7 +323,7 @@ class StripePaymentProvider implements PaymentProviderAdapter<Stripe.Event> {
 
 const stripeProvider = new StripePaymentProvider();
 
-export const createCheckoutSession = onCall({ secrets: [stripeSecretKey] }, async (request) => {
+export const createCheckoutSession = onCall({ ...APP_CHECK, secrets: [stripeSecretKey] }, async (request) => {
   const auth = request.auth;
   if (!auth?.uid) {
     throw new HttpsError('unauthenticated', 'Usuário autenticado é obrigatório.');
@@ -335,7 +336,7 @@ export const createCheckoutSession = onCall({ secrets: [stripeSecretKey] }, asyn
   }, request.data || {});
 });
 
-export const createBillingPortalSession = onCall({ secrets: [stripeSecretKey] }, async (request) => {
+export const createBillingPortalSession = onCall({ ...APP_CHECK, secrets: [stripeSecretKey] }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) {
     throw new HttpsError('unauthenticated', 'Usuário autenticado é obrigatório.');
@@ -344,7 +345,7 @@ export const createBillingPortalSession = onCall({ secrets: [stripeSecretKey] },
   return stripeProvider.createBillingPortalSession(uid, request.data || {});
 });
 
-export const refreshBillingStatus = onCall({ secrets: [stripeSecretKey] }, async (request) => {
+export const refreshBillingStatus = onCall({ ...APP_CHECK, secrets: [stripeSecretKey] }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) {
     throw new HttpsError('unauthenticated', 'Usuário autenticado é obrigatório.');

@@ -2826,3 +2826,6 @@
   outline: 2px solid var(--color-gd);
   outline-offset: 2px;
 }
+
+/* Modo foco (treino e meditação em andamento): a barra de navegação do celular sai da frente. */
+body.focus-mode .mobile-dock { display: none; }

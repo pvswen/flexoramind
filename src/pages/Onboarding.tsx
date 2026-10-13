@@ -11,9 +11,9 @@ import {
   auth, googleProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   updateProfile as updateFirebaseProfile, getAdditionalUserInfo,
-  sendPasswordResetEmail, db
+  sendPasswordResetEmail, sendEmailVerification, db
 } from '../firebase';
-import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
+import { GoogleAuthProvider, OAuthProvider, signInWithCredential } from 'firebase/auth';
 import { doc, runTransaction } from 'firebase/firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
@@ -175,6 +175,20 @@ const isGoogleUserCancelledError = (err: unknown) => {
   const code = (err as { code?: string })?.code;
   return code === 'auth/popup-closed-by-user' || code === 'native/google-cancelled';
 };
+
+const isAppleCancelledError = (err: unknown) => {
+  const code = String((err as { code?: string })?.code || '');
+  const message = String((err as { message?: string })?.message || '');
+  return code === '1001' || /cancel/i.test(code) || /cancel/i.test(message);
+};
+
+function AppleMark() {
+  return (
+    <svg viewBox="0 0 17 20" width="17" height="20" aria-hidden="true" fill="currentColor">
+      <path d="M14.1 10.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4zM11.6 3.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1.1 3.1 1.2.1 2.3-.6 3.1-1.4z" />
+    </svg>
+  );
+}
 
 function BrandLockup({ compact = false }: { compact?: boolean }) {
   return (
@@ -466,6 +480,27 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     }
   }, [isNativePlatform, clearMessages, setInfoFeedback, handleAuthFailure, handleGoogleAuthComplete]);
 
+  const isIosApp = isNativePlatform && Capacitor.getPlatform() === 'ios';
+
+  const handleAppleLogin = useCallback(async () => {
+    clearMessages();
+    try {
+      triggerHaptic('medium');
+      setIsLoading(true);
+      const result = await FirebaseAuthentication.signInWithApple({ skipNativeAuth: true });
+      const idToken = result.credential?.idToken;
+      if (!idToken) throw { code: 'native/apple-token-missing' };
+      const credential = new OAuthProvider('apple.com').credential({ idToken, rawNonce: result.credential?.nonce });
+      const authResult = await signInWithCredential(auth, credential);
+      handleGoogleAuthComplete(authResult);
+    } catch (err: any) {
+      if (isAppleCancelledError(err)) setInfoFeedback('Login com a Apple cancelado.');
+      else handleAuthFailure('google', err, 'Falha ao entrar com a Apple.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [clearMessages, setInfoFeedback, handleAuthFailure, handleGoogleAuthComplete]);
+
   const handleEmailLogin = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     clearMessages();
@@ -602,7 +637,10 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       setIsLoading(true);
 
       if (!auth.currentUser) {
-        await createUserWithEmailAndPassword(auth, normEmail, password);
+        const credential = await createUserWithEmailAndPassword(auth, normEmail, password);
+        // Sem a confirmação do email nada é salvo na nuvem; o link sai já no cadastro (B2).
+        auth.languageCode = 'pt-BR';
+        void sendEmailVerification(credential.user).catch(() => undefined);
       }
 
       const finalPhoto = await uploadProfilePhoto(auth.currentUser!.uid, photoBase64 || auth.currentUser?.photoURL || '');
@@ -1043,6 +1081,19 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                       Continuar com Google
                     </button>
 
+                    {isIosApp && (
+                      // A Apple exige "Entrar com a Apple" quando o app oferece login com Google (diretriz 4.8).
+                      <button
+                        type="button"
+                        onClick={handleAppleLogin}
+                        disabled={isLoading}
+                        className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-black px-4 py-3.5 text-sm font-bold text-white shadow-lg transition hover:opacity-95 active:scale-[0.98] disabled:opacity-60 select-none"
+                      >
+                        <AppleMark />
+                        Continuar com a Apple
+                      </button>
+                    )}
+
                     <div className="flex items-center gap-3 py-1">
                       <div className="h-px flex-1 bg-white/10" />
                       <span className="text-xs tracking-wider text-white/40 font-bold">ou</span>
@@ -1113,6 +1164,18 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                     <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="size-5" />
                     Entrar com Google
                   </button>
+
+                  {isIosApp && (
+                    <button
+                      type="button"
+                      onClick={handleAppleLogin}
+                      disabled={isLoading}
+                      className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-black px-4 py-3 text-sm font-bold text-white shadow-md transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60 select-none"
+                    >
+                      <AppleMark />
+                      Entrar com a Apple
+                    </button>
+                  )}
 
                   <div className="flex items-center gap-3 py-0.5">
                     <div className="h-px flex-1 bg-white/10" />

@@ -1,4 +1,5 @@
-import { localDateKey } from '../../utils/dateKey';
+import { localDateKey, ageFromDob } from '../../utils/dateKey';
+import { RANGES, inRange, rangeMessage } from '../../utils/validation';
 import { useLocalDateKey } from '../../hooks/useLocalDateKey';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAppContext, HealthMetrics, SupplementLog } from '../../context/AppContext';
@@ -17,6 +18,7 @@ import { SaudeDicas } from './SaudeDicas';
 import { SaudeCheckin } from './SaudeCheckin';
 import { SaudeMetricas } from './SaudeMetricas';
 import { SaudeSuplementos } from './SaudeSuplementos';
+import { useModalDismiss } from '../../hooks/useModalDismiss';
 
 export const Saude = React.memo(({
   activeSubTab,
@@ -139,15 +141,16 @@ export const Saude = React.memo(({
     });
   }, [state.hydrationGoal, state.weight, setHydrationGoal]);
 
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(showMetricModal, () => setShowMetricModal(false));
+  useModalDismiss(showSuppModal, () => { setShowSuppModal(false); setEditingSupplement(null); });
+  useModalDismiss(showWeightGoalModal, () => setShowWeightGoalModal(false));
+  useModalDismiss(promptModal.isOpen, () => setPromptModal((current) => ({ ...current, isOpen: false })));
+  useModalDismiss(!!showDeleteConfirm?.show, () => setShowDeleteConfirm(null));
+
   // --- Calculations ---
   const calculateAge = (dob: string) => {
-    if (!dob) return 25;
-    const birthDate = new Date(dob);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
-    return age;
+    return ageFromDob(dob) ?? 25;
   };
   const age = calculateAge(state.dob);
   const h = state.height > 3 ? state.height / 100 : state.height;
@@ -166,7 +169,20 @@ export const Saude = React.memo(({
   const latestMetrics = state.healthHistory?.[state.healthHistory.length - 1];
   const tdee = Math.round(bmr * (latestMetrics?.activityLevel || 1.2));
 
+  // Altura 0 gravava IMC infinito e gordura acima de 100% dava massa magra negativa (B17).
+  const metricError = !inRange(metricForm.weight, RANGES.weightKg)
+    ? rangeMessage('O peso', RANGES.weightKg, 'kg')
+    : !inRange(metricForm.height, RANGES.heightCm)
+      ? rangeMessage('A altura', RANGES.heightCm, 'cm')
+      : metricForm.bodyFat && !inRange(metricForm.bodyFat, RANGES.bodyFatPct)
+        ? rangeMessage('A gordura corporal', RANGES.bodyFatPct, '%')
+        : null;
+  const weightGoalError = !inRange(weightGoalForm.weight, RANGES.weightKg) || !inRange(weightGoalForm.weightGoal, RANGES.weightKg)
+    ? rangeMessage('O peso e a meta', RANGES.weightKg, 'kg')
+    : null;
+
   const handleSaveMetrics = (existingDate?: string) => {
+    if (metricError) return;
     const newMetrics: HealthMetrics = {
       date: existingDate || new Date().toISOString(),
       weight: metricForm.weight,
@@ -306,7 +322,7 @@ export const Saude = React.memo(({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={pageTransition}
-      className="phys-page app-page-spacing app-page-stack overflow-hidden"
+      className="phys-page app-page-spacing app-page-stack overflow-hidden supports-[overflow:clip]:overflow-clip"
       {...swipeHandlers}
     >
       <PageHero
@@ -322,11 +338,13 @@ export const Saude = React.memo(({
         ]}
       />
 
-      {/* Tab Header */}
-      <div className="grid grid-cols-4 rounded-2xl border border-black/5 bg-white/60 p-1 shadow-sm backdrop-blur-xl dark:border-white/8 dark:bg-white/[0.04]">
+      {/* Tab Header — fixo logo abaixo do topo ao rolar (M4) */}
+      <div role="tablist" aria-label="Seções de Saúde" className="sticky top-[72px] md:top-[96px] z-30 grid grid-cols-4 rounded-2xl border border-black/5 bg-sb p-1 shadow-md dark:border-white/8 dark:bg-sb">
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => handleSetActiveTab(tab.id)}
             className={cn(
               'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all relative',
@@ -439,7 +457,8 @@ export const Saude = React.memo(({
                   <label className="text-xs font-bold text-gr mb-1 block">Gordura Corporal (%)</label>
                   <input type="number" value={metricForm.bodyFat || ''} onChange={(e) => setMetricForm({ ...metricForm, bodyFat: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
-                <button onClick={() => { playSound('UI'); handleSaveMetrics(editingMetric?.date); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4">
+                {metricError && <p role="alert" className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">{metricError}</p>}
+                <button disabled={!!metricError} onClick={() => { playSound('UI'); handleSaveMetrics(editingMetric?.date); }} className="w-full py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all mt-4 disabled:opacity-50 disabled:hover:scale-100">
                   {editingMetric ? 'Salvar Edição' : 'Salvar Medição'}
                 </button>
               </div>
@@ -533,9 +552,10 @@ export const Saude = React.memo(({
                   <label className="text-xs font-bold text-gr mb-1 block">Meta de Peso (kg)</label>
                   <input type="number" step="0.1" value={weightGoalForm.weightGoal || ''} onChange={(e) => setWeightGoalForm({ ...weightGoalForm, weightGoal: e.target.value === '' ? 0 : parseFloat(e.target.value) })} className="w-full p-3 rounded-xl bg-gp border border-gl/10 text-dk font-bold" />
                 </div>
+                {weightGoalError && <p role="alert" className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">{weightGoalError}</p>}
                 <div className="flex gap-3 mt-4">
                   <button onClick={() => { playSound('UI'); setShowWeightGoalModal(false); }} className="flex-1 py-3 bg-cr text-gr font-bold rounded-xl hover:bg-gp transition-all">Cancelar</button>
-                  <button onClick={() => { playSound('UI'); if (!isNaN(weightGoalForm.weight)) updateWeight(weightGoalForm.weight); if (!isNaN(weightGoalForm.weightGoal)) setWeightGoal(weightGoalForm.weightGoal); setShowWeightGoalModal(false); }} className="flex-1 py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all">Salvar</button>
+                  <button disabled={!!weightGoalError} onClick={() => { if (weightGoalError) return; playSound('UI'); if (weightGoalForm.weight !== state.weight) updateWeight(weightGoalForm.weight); setWeightGoal(weightGoalForm.weightGoal); setShowWeightGoalModal(false); }} className="flex-1 py-3 bg-gd text-white font-bold rounded-xl shadow-lg hover:scale-[1.02] transition-all disabled:opacity-50 disabled:hover:scale-100">Salvar</button>
                 </div>
               </div>
             </motion.div>

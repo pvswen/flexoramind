@@ -8,6 +8,7 @@ import { defineSecret } from 'firebase-functions/params';
 import Stripe from 'stripe';
 import { db } from './admin.js';
 import { hasRecentAuthentication, runAccountDeletion } from './accountDeletionCore.js';
+import { APP_CHECK } from './appCheck.js';
 
 const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY');
 const JOB_LEASE_MS = 10 * 60_000;
@@ -106,13 +107,13 @@ export async function processAccountDeletion(uid: string): Promise<'completed' |
   }
 }
 
-export const deleteAccount = onCall({ secrets: [stripeSecretKey], timeoutSeconds: 540 }, async request => {
+export const deleteAccount = onCall({ ...APP_CHECK, secrets: [stripeSecretKey], timeoutSeconds: 540 }, async request => {
   const uid = requireIdentity(request, true);
   await enqueueDeletion(uid);
   return { status: await processAccountDeletion(uid) };
 });
 
-export const deactivateAccount = onCall(async request => {
+export const deactivateAccount = onCall({ ...APP_CHECK }, async request => {
   const uid = requireIdentity(request, true);
   if (request.data?.days !== 30) throw new HttpsError('invalid-argument', 'O prazo de desativação é de 30 dias.');
   await db.runTransaction(async tx => {
@@ -125,7 +126,7 @@ export const deactivateAccount = onCall(async request => {
   return { scheduled: true };
 });
 
-export const reactivateAccount = onCall(async request => {
+export const reactivateAccount = onCall({ ...APP_CHECK }, async request => {
   const uid = requireIdentity(request);
   await db.runTransaction(async tx => {
     const ref = db.doc(`users/${uid}`);

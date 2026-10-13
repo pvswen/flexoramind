@@ -5,6 +5,42 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/spec/v2.0.0.html).
 
+## [0.57.0] - 2026-10-13 - correções e melhorias, build 62 (não publicado)
+
+### Dados
+- Cada dia real tem a própria chave: o dia da jornada não para mais no tamanho do mês e deixa de sobrescrever o dia anterior depois de 30 dias.
+- O dia muda à meia-noite com o app aberto; treinos noturnos, prazos de metas e idade usam a data local.
+- Cadastro por email envia o link de confirmação; o aviso "Confirme seu email" reenvia e confere.
+- Abrir offline num aparelho novo não zera mais XP e histórico; ações feitas antes do primeiro carregamento são mantidas.
+- A fila de sincronização separa alterações recusadas pelo servidor em vez de travar; várias abas não apagam a fila umas das outras.
+- Histórico de treinos de 50 para 200; peso e medições respeitam os limites das regras; listas são mescladas com as do servidor.
+- Editar uma medição antiga não muda o peso atual. Sair da conta limpa os dados locais.
+
+### Timers e XP
+- Pomodoro, meditação e descanso contam pelo relógio, continuam após fechar o app e avisam no fim; o jejum fica salvo no aparelho.
+- Barra fixa com Pomodoro, meditação e passos em andamento nas outras telas; passos continuam contando fora da tela Passos.
+- Meditação interrompida não conta como concluída; XP da meta de passos uma vez por dia.
+- Validação de peso, altura, gordura, cargas, repetições e metas; catálogo de exercícios não fica mais carregando para sempre.
+- Treino e meditação em andamento escondem a barra do celular e mantêm a tela acesa.
+
+### Conta e assinatura
+- Acesso total de testes passa a depender de `VITE_TEMPORARY_FULL_ACCESS` (desligado por padrão; o preflight recusa em produção).
+- "Gerenciar assinatura" aparece para quem tem assinatura no Stripe; nos apps nativos o botão de assinar fica oculto.
+- Troca de senha pede a senha atual e segue a regra do cadastro; não aparece para contas Google.
+- Entrar com a Apple no iOS. App Check opcional na web e nas funções (`VITE_APP_CHECK_SITE_KEY`, `ENFORCE_APP_CHECK`).
+- Fundo de tema no Safari salvo em JPEG (regras do Storage atualizadas).
+
+### Telas e acessibilidade
+- Voltar e Esc fecham o modal aberto em vez de trocar de tela; foco preso nos modais.
+- Diálogos do próprio app no lugar de `confirm`/`prompt`; "Limpar tudo" das compras pede confirmação.
+- Abas de Saúde fixas ao rolar; Agenda com aba Refeições no painel do dia e diário em páginas de 20.
+- Refeições em ordem do dia, total sem sugestões escondidas e contador de compras igual à lista.
+- Celebração de nível mais curta. Textos com acentos corrigidos, rótulos para leitores de tela e avisos com `aria-live`.
+
+### Técnica
+- Timers com um contexto por tipo (menos redesenho por segundo); partes da tela de Treinos em `Treinos/parts.tsx`.
+- Removidos pacotes sem uso: recharts, html-to-image, react-easy-crop, howler e express.
+
 ## [0.56.0] - 2026-10-09 - redesign "Duas metades", build 61 (não publicado)
 
 - Nova base visual: Mente em índigo (`#4C4BD0`), Corpo em âmbar (`#E0821C`, texto `#A85B06`), fundo `#F1F3F2`; tema escuro padrão em `#0F1420`.

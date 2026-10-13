@@ -1,4 +1,5 @@
 import React from 'react';
+import { keepNewest } from '../services/historyLimits';
 import type { AppSettings, ThemeId, CustomTheme, CustomizationState, PomodoroState, SelfCareTimerState, WorkoutTimerState, CustomMeal, AppState, HealthMetrics, SupplementLog, AppReminder, Goal, CustomWorkout, WorkoutSet, WorkoutSession, DayData, DiaryEntry } from './appState';
 
 export function useActivityActions(setState: React.Dispatch<React.SetStateAction<AppState>>) {
@@ -80,7 +81,7 @@ export function useActivityActions(setState: React.Dispatch<React.SetStateAction
 
       return {
         ...prev,
-        workoutHistory: [session, ...(prev.workoutHistory || [])].slice(0, 50),
+        workoutHistory: keepNewest([session, ...(prev.workoutHistory || [])], 'workoutHistory', true),
         xp: prev.xp + 50,
         xpPhysical: (prev.xpPhysical || 0) + 50,
         customization: {

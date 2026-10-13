@@ -1,8 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { Capacitor } from '@capacitor/core';
 import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification } from 'firebase/auth';
-import { initializeFirestore, getFirestore, persistentLocalCache, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, getDocFromServer, deleteField, serverTimestamp } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager, terminate, clearIndexedDbPersistence, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, getDocFromServer, deleteField, serverTimestamp } from 'firebase/firestore';
 import { recordDiagnostic } from './services/diagnostics';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { firebaseConfig, useFirebaseEmulators } from './firebase-config';
 import { connectAuthEmulator } from 'firebase/auth';
 import { connectFirestoreEmulator } from 'firebase/firestore';
@@ -22,14 +23,27 @@ try {
   auth = getAuth(app);
 }
 export { auth };
+
+// App Check na web: só liga com a chave configurada e fora dos emuladores. Nos apps nativos precisa de
+// um provedor próprio (Play Integrity / App Attest), por isso fica desligado lá por enquanto.
+if (import.meta.env.VITE_APP_CHECK_SITE_KEY && !useFirebaseEmulators && !Capacitor.isNativePlatform()) {
+  try {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(import.meta.env.VITE_APP_CHECK_SITE_KEY),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch { /* já iniciado (recarga do Vite) */ }
+}
 // Use modern persistentLocalCache (replaces deprecated enableIndexedDbPersistence).
 // Supports multi-tab via persistentMultipleTabManager.
 // Wrapped in try/catch so Vite HMR re-imports don't crash with "already initialized" error.
 let db: ReturnType<typeof getFirestore>;
 try {
   db = initializeFirestore(app, {
-    // Single-tab cache — appropriate for Capacitor mobile (single WebView).
-    localCache: persistentLocalCache(),
+    // Nativo tem uma única WebView; no navegador, várias abas dividem o mesmo cache (B18).
+    localCache: persistentLocalCache({
+      tabManager: Capacitor.isNativePlatform() ? persistentSingleTabManager(undefined) : persistentMultipleTabManager(),
+    }),
   }, firebaseConfig.firestoreDatabaseId);
 } catch {
   db = getFirestore(app);
@@ -95,4 +109,5 @@ export function handleFirestoreError(
   }
 }
 
+export { terminate, clearIndexedDbPersistence };
 export { signInWithPopup, signInWithRedirect, getRedirectResult, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, updatePassword, getAdditionalUserInfo, sendPasswordResetEmail, sendEmailVerification, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, getDocFromServer, deleteField, serverTimestamp };

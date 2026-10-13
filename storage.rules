@@ -37,7 +37,7 @@ service firebase.storage {
       allow create, update: if request.auth != null && request.auth.uid == uid && isPro(uid)
                            && !firestore.exists(/databases/(default)/documents/accountDeletionJobs/$(uid))
                            && themeId.size() <= 100 && request.resource.size <= 3 * 1024 * 1024
-                           && request.resource.contentType in ['image/webp', 'image/png'];
+                           && request.resource.contentType in ['image/webp', 'image/jpeg', 'image/png'];
     }
   }
 }

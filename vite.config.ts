@@ -40,10 +40,8 @@ export default defineConfig({
             if (id.includes('firebase/auth')) return 'vendor-firebase-auth';
             if (id.includes('firebase')) return 'vendor-firebase-core';
             // UI/Data
-            if (id.includes('recharts')) return 'vendor-charts';
             if (id.includes('lucide-react')) return 'vendor-icons';
             if (id.includes('@tanstack/react-virtual')) return 'vendor-virtual';
-            if (id.includes('html-to-image')) return 'vendor-html-to-image';
           }
         },
       },

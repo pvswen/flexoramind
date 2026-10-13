@@ -18,10 +18,17 @@ import type { Entitlements } from './entitlements';
 import type { FeatureId } from '../features/registry';
 
 /**
- * Flag temporária para habilitar testes completos de todas as funcionalidades da aplicação
- * sem travas, paywalls ou modais de cobrança.
+ * Acesso total para testes, sem travas nem cobrança. Antes era uma constante `true` publicada em produção:
+ * ninguém conseguia assinar e quem pagava não via o botão de cancelar (B3).
+ * Agora só liga com `VITE_TEMPORARY_FULL_ACCESS=true` no .env do build de testes.
  */
-export const TEMPORARY_TEST_FULL_ACCESS = true;
+export const TEMPORARY_TEST_FULL_ACCESS = import.meta.env.VITE_TEMPORARY_FULL_ACCESS === 'true';
+
+/**
+ * Nos apps da Apple e do Google, assinatura digital comprada fora da loja leva à recusa (Apple 3.1.1).
+ * Até haver compra dentro do app, a venda acontece só pela web.
+ */
+export const IN_APP_PURCHASE_AVAILABLE = !Capacitor.isNativePlatform();
 
 type UpgradeRequest = {
   feature: FeatureId;
@@ -36,6 +43,8 @@ type BillingContextValue = {
   error: string | null;
   upgradeRequest: UpgradeRequest;
   isPaymentConfigured: boolean;
+  /** Há uma assinatura no Stripe para gerenciar (mesmo com acesso de testes ou de desenvolvedor ligado). */
+  canManageSubscription: boolean;
   openCheckout: (priceId?: string) => Promise<void>;
   openBillingPortal: () => Promise<void>;
   openUpgrade: (feature: FeatureId, source?: string) => void;
@@ -96,11 +105,18 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [upgradeRequest, setUpgradeRequest] = useState<UpgradeRequest>(null);
 
+  // Só quem tem cliente no Stripe precisa consultar a assinatura ao voltar para o app.
+  const hasBillingCustomerRef = React.useRef(false);
+  hasBillingCustomerRef.current = !!(snapshot.stripeCustomerId || snapshot.customerId || snapshot.provider === 'stripe');
+  const portalOpenedRef = React.useRef(false);
+
   useEffect(() => {
     if (!user || !Capacitor.isNativePlatform()) return;
     let disposed = false;
     let lastRefresh = 0;
     const refresh = () => {
+      if (!hasBillingCustomerRef.current && !portalOpenedRef.current) return;
+      portalOpenedRef.current = false;
       if (disposed || Date.now() - lastRefresh < 10_000) return;
       lastRefresh = Date.now();
       void callBillingActionFunction('refreshBillingStatus').catch(() => {
@@ -145,7 +161,8 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     }
 
     let cancelled = false;
-    getIdTokenResult(user)
+    // Força um token novo para que um Pro concedido manualmente apareça sem esperar até 1 hora.
+    getIdTokenResult(user, true)
       .then((token) => {
         if (cancelled) return;
         const claims = token.claims as Record<string, unknown>;
@@ -220,11 +237,16 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
   const isPro = useMemo(() => (TEMPORARY_TEST_FULL_ACCESS || hasActiveProAccess(effectiveSnapshot)), [effectiveSnapshot]);
 
   const isPaymentConfigured = useMemo(
-    () => Boolean(import.meta.env.VITE_STRIPE_PRICE_PRO_MONTHLY),
+    () => IN_APP_PURCHASE_AVAILABLE && Boolean(import.meta.env.VITE_STRIPE_PRICE_PRO_MONTHLY),
     [],
   );
+  const canManageSubscription = !!(snapshot.stripeCustomerId || snapshot.customerId || snapshot.stripeSubscriptionId || snapshot.subscriptionId);
 
   const openCheckout = useCallback(async (priceId?: string) => {
+    if (!IN_APP_PURCHASE_AVAILABLE) {
+      setError('A assinatura ainda não está disponível no app.');
+      return;
+    }
     if (effectiveSnapshot.status === 'lifetime') {
       setError('Premium vitalício já está ativo para este perfil.');
       return;
@@ -271,6 +293,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
       const url = await callBillingUrlFunction('createBillingPortalSession', {
         returnUrl: urls.returnUrl,
       });
+      portalOpenedRef.current = true;
       await openPaymentUrl(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível abrir o portal de cobrança.');
@@ -297,6 +320,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     error,
     upgradeRequest,
     isPaymentConfigured,
+    canManageSubscription,
     openCheckout,
     openBillingPortal,
     openUpgrade,
@@ -309,6 +333,7 @@ export function BillingProvider({ children }: { children: React.ReactNode }) {
     error,
     upgradeRequest,
     isPaymentConfigured,
+    canManageSubscription,
     openCheckout,
     openBillingPortal,
     openUpgrade,

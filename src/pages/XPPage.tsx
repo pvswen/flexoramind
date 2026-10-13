@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useAppContext, DayData } from '../context/AppContext';
 import { LEVELS, MISSIONS, TOTAL_TASKS, BADGES } from '../constants';
-import { getJourneyDay } from '../utils/journey';
+import { useJourneyDay } from '../hooks/useJourneyDay';
 import { getLevelInfo, calculateStreak, calculateTaskProgress } from '../utils/gamification';
 import { cn, glassCardClass } from '../lib/utils';
 import { CardGlow } from '../components/CardGlow';
@@ -75,7 +75,7 @@ export const XPPage = React.memo(({
 
   const { lIdx, lv, lN, xpIn, xpNeed, xpPct } = useMemo(() => getLevelInfo(totalXP), [totalXP]);
 
-  const currentDay = useMemo(() => getJourneyDay(state.startDate), [state.startDate]);
+  const currentDay = useJourneyDay(state.startDate);
 
   const streak = useMemo(() => calculateStreak(state.days, currentDay), [currentDay, state.days]);
 

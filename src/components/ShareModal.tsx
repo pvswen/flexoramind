@@ -4,6 +4,7 @@ import { LEVELS } from '../constants';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Download, Share2, Sparkles, Palette, MessageSquare, Check } from 'lucide-react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -12,6 +13,8 @@ interface ShareModalProps {
 
 export function ShareModal({ isOpen, onClose }: ShareModalProps) {
   const { state } = useAppContext();
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(isOpen, onClose);
   const [msg, setMsg] = useState('Estou transformando minha vida! 🌱');
   const [msgError, setMsgError] = useState('');
   const [style, setStyle] = useState<'dark' | 'light' | 'forest'>('dark');

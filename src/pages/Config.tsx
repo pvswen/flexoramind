@@ -12,6 +12,10 @@ import {
   Vibrate, Download,
 } from 'lucide-react';
 import { auth, updatePassword } from '../firebase';
+import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
+
+// Mesma regra do cadastro (B24).
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
 import { motion, AnimatePresence } from 'motion/react';
 import { SupportSections } from '../components/SupportSections';
 import { BillingSettingsSection } from '../billing/BillingSettingsSection';
@@ -29,6 +33,7 @@ import {
   openNotificationSettingsAndRefreshPermission,
   type AppNotificationPermission,
 } from '../utils/notificationPermission';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 
 // ✓ Config mobile — redesign completo (v0.43.0)
 
@@ -48,10 +53,18 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  // Contas só com Google não têm senha para trocar.
+  const hasPasswordLogin = !!auth.currentUser?.providerData.some((provider) => provider.providerId === 'password');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordMessage, setPasswordMessage] = useState({ text: '', type: '' });
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showPasswordSheet, setShowPasswordSheet] = useState(false);
+  // Voltar e Esc fecham o modal (B12).
+  useModalDismiss(showPasswordSheet, () => setShowPasswordSheet(false));
+  useModalDismiss(showClearHistoryConfirm, () => setShowClearHistoryConfirm(false));
+  useModalDismiss(showDeleteConfirm, () => setShowDeleteConfirm(false));
+  useModalDismiss(showDeactivateConfirm, () => setShowDeactivateConfirm(false));
   const pwaInstall = usePwaInstallPrompt();
 
   useEffect(() => {
@@ -97,15 +110,23 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
       setPasswordMessage({ text: 'As senhas não coincidem', type: 'error' });
       return;
     }
-    if (newPassword.length < 6) {
-      setPasswordMessage({ text: 'A senha deve ter pelo menos 6 caracteres', type: 'error' });
+    if (!PASSWORD_REGEX.test(newPassword)) {
+      setPasswordMessage({ text: 'Use 8 caracteres ou mais, com maiúscula, minúscula, número e símbolo.', type: 'error' });
+      return;
+    }
+    if (!currentPassword) {
+      setPasswordMessage({ text: 'Digite a senha atual.', type: 'error' });
       return;
     }
     setIsChangingPassword(true);
     try {
-      if (auth.currentUser) {
-        await updatePassword(auth.currentUser, newPassword);
+      const current = auth.currentUser;
+      if (current?.email) {
+        // Confirma a senha atual antes de trocar: uma sessão aberta não basta (B24).
+        await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, currentPassword));
+        await updatePassword(current, newPassword);
         setPasswordMessage({ text: 'Senha alterada com sucesso!', type: 'success' });
+        setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
         setTimeout(() => setPasswordMessage({ text: '', type: '' }), 3000);
@@ -115,8 +136,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
     } catch (error: any) {
       if (error.code === 'auth/requires-recent-login') {
         setPasswordMessage({ text: 'Por segurança, faça login novamente para mudar a senha', type: 'error' });
+      } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        setPasswordMessage({ text: 'A senha atual não confere.', type: 'error' });
+      } else if (error.code === 'auth/too-many-requests') {
+        setPasswordMessage({ text: 'Muitas tentativas. Aguarde alguns minutos.', type: 'error' });
       } else {
-        setPasswordMessage({ text: 'Erro ao alterar senha: ' + error.message, type: 'error' });
+        setPasswordMessage({ text: 'Não foi possível alterar a senha agora. Tente de novo.', type: 'error' });
       }
     } finally {
       setIsChangingPassword(false);
@@ -498,19 +523,30 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               </div>
               <div>
                 <p className="text-[13.5px] font-bold text-dk dark:text-white">Alterar senha</p>
-                <p className="text-[12.5px] text-gr dark:text-white/40">Mínimo de 6 caracteres</p>
+                <p className="text-[12.5px] text-gr dark:text-white/40">8 ou mais caracteres, com maiúscula, minúscula, número e símbolo</p>
               </div>
             </div>
             <form onSubmit={handleChangePassword} className="space-y-3">
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                aria-label="Senha atual"
+                className="w-full p-3 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
+                placeholder="Senha atual"
+              />
               <div className="relative">
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  aria-label="Nova senha"
                   className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
                   placeholder="Nova senha"
                 />
-                <button type="button" onClick={() => setShowNewPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
+                <button type="button" onClick={() => setShowNewPassword((v) => !v)} aria-label={showNewPassword ? 'Ocultar senha' : 'Mostrar senha'} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
                   {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
@@ -519,10 +555,12 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  aria-label="Confirmar nova senha"
                   className="w-full p-3 pr-10 bg-cr dark:bg-white/5 border-2 border-transparent focus:border-gd rounded-xl outline-none text-sm font-medium transition-all placeholder:text-gr/40 dark:text-white"
                   placeholder="Confirmar nova senha"
                 />
-                <button type="button" onClick={() => setShowConfirmPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
+                <button type="button" onClick={() => setShowConfirmPassword((v) => !v)} aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'} className="absolute right-3 top-1/2 -translate-y-1/2 text-gr/50">
                   {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
@@ -536,7 +574,7 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
               )}
               <button
                 type="submit"
-                disabled={isChangingPassword || !newPassword}
+                disabled={isChangingPassword || !newPassword || !currentPassword}
                 onClick={() => triggerHaptic('medium')}
                 className="w-full bg-gd disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2 hover:opacity-90"
               >
@@ -877,15 +915,19 @@ export function Config({ subTab, setActiveTab }: { subTab?: string | null; setAc
         <div>
           <SectionLabel label="Segurança" />
           <Card>
-            <Row
-              icon={Lock}
-              iconBg="bg-emerald-500/10"
-              iconColor="text-emerald-500"
-              label="Alterar senha"
-              onPress={() => setShowPasswordSheet(true)}
-            >
-              <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
-            </Row>
+            {hasPasswordLogin ? (
+              <Row
+                icon={Lock}
+                iconBg="bg-emerald-500/10"
+                iconColor="text-emerald-500"
+                label="Alterar senha"
+                onPress={() => setShowPasswordSheet(true)}
+              >
+                <ChevronRight size={15} className="text-gr/40 dark:text-white/20" />
+              </Row>
+            ) : (
+              <p className="p-4 text-xs font-semibold text-gr dark:text-white/50">Você entra com o Google; a senha é gerenciada na sua conta Google.</p>
+            )}
           </Card>
         </div>
       </div>

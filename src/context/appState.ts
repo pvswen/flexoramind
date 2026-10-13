@@ -152,6 +152,8 @@ export interface AppState {
     energy?: number; 
     gratitude?: string;
     steps?: number;
+    /** XP da meta de passos já dado neste dia (B11). */
+    stepsXpAwarded?: boolean;
   }>;
   healthHistory?: HealthMetrics[];
   supplementLogs?: Record<string, SupplementLog[]>;
